@@ -31,6 +31,7 @@ It starts with D&D 5e (2024 rules), but the core is system-agnostic so other sys
 6. **i18n from day one.** No hard-coded UI strings, ever.
 7. **License-clean content.** Only ship open-licensed rules content (SRD under CC-BY-4.0). Everything else is homebrew/user-entered.
 8. **Record events, compute later.** Rolls, combat outcomes, level-ups are stored as an event log from the start so that statistics can be built later without retrofitting.
+9. **User data is sacred.** No app install, update, downgrade or bug may lose, corrupt or silently overwrite a user's data (see §6.5). When in doubt, open read-only and ask.
 
 ---
 
@@ -221,6 +222,29 @@ MyLibrary/
 
 Later options: per-player visibility (e.g. "only Alice knows this"), player editing of their own character (with last-save-wins + conflict warning), LAN live mode.
 
+### 6.5 Data safety across app versions
+**Requirement: installing, updating, downgrading or uninstalling Waystone must never lose, corrupt or silently overwrite user data.** This is a release blocker: no release ships unless it meets every rule below.
+
+**Rules**
+1. **User data never lives in the install folder.** Installers, updates and uninstalls touch only program files. Libraries are wherever the user put them; app settings are in the per-user config folder.
+2. **Old data is always readable.** Every format a released version could write must keep opening in all later versions, through migrations. Support for an old format is never removed.
+3. **Snapshot before upgrading data.** When a newer app first opens a library that contains older-format documents, it takes a full snapshot (zip) of the library *before* writing anything in the new format. Snapshots go to a local backup folder, not the synced library, so OneDrive doesn't duplicate them. The DM can restore a snapshot from the app.
+4. **Library format version.** `library.json` records the newest format and app version that wrote to it. If an *older* app opens a library written by a newer one, the whole library opens **read-only** with a clear "update Waystone" message, not just individual documents. Nothing is downgraded automatically.
+5. **Migrations are pure and fail safe.** A migration only transforms data in memory. If any migration fails, the document (or library) opens read-only with the error reported; nothing is partially written.
+6. **No silent field loss.** Migrations and the UI preserve fields they don't recognise. The UI edits by merging changes into the loaded document, never by rebuilding it from form state. Validation rejects a bad write; it never "cleans" data.
+7. **Never overwrite unseen changes.** Every save names the revision it replaces (§6.3). Conflict copies from sync tools are never deleted automatically.
+8. **Deletes are recoverable.** Deleting moves documents to a library-level trash, which the DM empties explicitly.
+9. **Writes are atomic and validated** (temp file + rename, schema check before write), so a crash or power cut can't leave a half-written file.
+
+**How it's enforced**
+- A **migration fixture corpus** (`packages/schema/fixtures/<app-version>/`). Every release adds sample documents in its format. CI checks that all fixtures from every past release open, migrate, validate and keep unknown fields.
+- **Upgrade tests** in CI: open a library made by the previous release with the new build, check the snapshot was taken and nothing changed on disk until the first save.
+- **Release checklist** item: "format changed? → schema version bumped, migration and fixtures added, upgrade test passing".
+
+**Status (2026-12-26)**
+- Already in place: atomic writes, revision checks, schema validation before writes, migrate-on-read, read-only for documents from newer versions (ADR 0002, ADR 0003).
+- To build before the first public release: library format version + library-wide read-only, pre-upgrade snapshots + restore, trash, fixture corpus + upgrade tests, installer that never touches user data.
+
 ---
 
 ## 7. System module: D&D 5e (2024 / SRD 5.2)
@@ -292,6 +316,7 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 ## 9. Quality & engineering practices
 - Monorepo CI on GitHub Actions: lint, type-check, unit tests, e2e smoke test, build installers on all 3 OSes.
 - Rules engine has high unit test coverage with known-good characters as fixtures.
+- Data safety (§6.5): migration fixture corpus from every release, upgrade tests in CI, and a release checklist item for format changes.
 - Architecture Decision Records in `docs/adr/` for significant choices.
 - Conventional commits; semantic versioning; CHANGELOG.
 - CONTRIBUTING.md, CODE_OF_CONDUCT.md once the repo is public.
@@ -309,6 +334,7 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 - [x] JSON Schema package (core kinds: library, world, campaign, player; event record) + generated TS types, Ajv validators, server-side validation — 2026-12-26, see ADR 0003
 - [ ] Design system foundations (visual direction, tokens, Radix-based components) + app shell (navigation, command palette)
 - [ ] SRD 5.2 content pipeline (official PDF → JSON) → first content pack
+- [ ] Data safety foundations (§6.5): library format version + library-wide read-only, pre-upgrade snapshots + restore, trash, migration fixture corpus + upgrade tests in CI
 
 ### Phase 1 — MVP
 - Library / world / campaign creation and management
@@ -355,6 +381,7 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 | R4 | OneDrive sync conflicts / partial syncs | One file per entity, atomic writes, conflict detection UI |
 | R5 | Players reading secrets from shared folders | Publish a separate stripped player folder (§6.4) |
 | R6 | "Flashy" UI vs performance | Performance budget in CI; animation guidelines in design system |
+| R7 | An app update loses or corrupts user data (bad migration, installer, downgrade) | §6.5 rules: snapshots before upgrades, library-wide read-only for newer formats, fixture corpus + upgrade tests in CI, release checklist |
 | Q1 | Name "Waystone": check availability (GitHub, npm, PyPI, domains, existing TTRPG tools) and trademark conflicts | Before the GitHub repo goes public |
 | Q2 | Local port & browser: open default browser vs `--app` mode window (Chromium) | Decide in packaging spike |
 | Q3 | Visual direction (mood boards, colour palette, typography) | Design exploration in Phase 0 |
@@ -383,3 +410,4 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 | 2026-12-26 | **Event log from day one** (rolls, level-ups, combat results) to enable statistics later. |
 | 2026-12-26 | Stack confirmed: Radix + Tailwind (own design system), i18next, pnpm + uv, JSON Schema as source of truth. |
 | 2026-12-26 | Validation straight from JSON Schema on both sides (Ajv in the UI, `jsonschema` in the server) instead of generating Zod/Pydantic models (ADR 0003). |
+| 2026-12-26 | **User data must never be lost, corrupted or overwritten between app versions.** Release-blocking rules in §6.5 (snapshots before upgrades, library format version, fail-safe migrations, trash, fixture corpus + upgrade tests). |
