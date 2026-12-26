@@ -56,5 +56,5 @@ class MigrationRegistry:
         return doc, True
 
 
+# Migration steps register here; current versions come from the JSON Schemas (schemas.py).
 registry = MigrationRegistry()
-registry.define("library", 1)

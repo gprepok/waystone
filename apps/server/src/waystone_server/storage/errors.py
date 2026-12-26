@@ -33,6 +33,10 @@ class InvalidDocument(StorageError):
     code = "invalid_document"
     status = 422
 
+    def __init__(self, message: str, issues: list[dict[str, str]] | None = None) -> None:
+        super().__init__(message)
+        self.issues = issues or []
+
 
 class NewerSchema(StorageError):
     """Refuse to overwrite a document written by a newer Waystone version (would lose data)."""

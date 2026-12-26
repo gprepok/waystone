@@ -119,16 +119,16 @@ flowchart LR
 - UI: **Radix UI primitives + Tailwind CSS** (shadcn/ui as a starting point we own and customise) — chosen over Mantine because we want a strongly custom, "flashy" visual identity
 - Animation: Motion (Framer Motion), respecting `prefers-reduced-motion`
 - Lists/tables: TanStack Virtual (virtualisation) · Search: MiniSearch in a Web Worker
-- Forms/validation: React Hook Form + Zod
+- Forms/validation: React Hook Form + Ajv (compiled JSON Schema validators, see ADR 0003)
 - i18n: i18next + react-i18next, ICU message format, `Intl` for numbers/dates
 - Tests: Vitest + Testing Library; Playwright for end-to-end
 
 **Backend**
-- Python 3.12+, FastAPI, Uvicorn, Pydantic v2, `watchfiles`
+- Python 3.12+, FastAPI, Uvicorn, Pydantic v2 (API bodies), `watchfiles`, `jsonschema`
 - Tooling: `uv` (deps/venv), Ruff (lint/format), pytest, mypy/pyright
 
 **Shared**
-- **JSON Schema** as the single source of truth for data files → generate Pydantic models and TS types/Zod schemas from it (avoids drift between frontend and backend).
+- **JSON Schema** as the single source of truth for data files: TS types are generated from it, the UI validates with Ajv, and the server validates with `jsonschema` using the same files. No hand-written duplicates, so frontend and backend can't drift (ADR 0003).
 
 **Packaging & CI**
 - PyInstaller (one-file/one-dir) per OS, bundling the built React assets.
@@ -144,7 +144,7 @@ Waystone/
     web/                  # React SPA
     server/               # Python FastAPI app + launcher
   packages/
-    schema/               # JSON Schemas + codegen (TS + Pydantic)
+    schema/               # JSON Schemas + generated TS types + validators
     core/                 # system-agnostic domain logic (TS)
     system-dnd5e-2024/    # rules engine, builder steps, sheet definitions (TS)
     ui/                   # design system / custom components
@@ -306,7 +306,7 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 - [ ] Windows installer (MSI, one-dir layout for faster start-up) + quit/tray control
 - [x] i18n plumbing (i18next, typed keys, pseudo-locale) — 2026-12-26
 - [x] Storage service (library open/create, atomic writes, revisions, watcher + live change stream, conflict-copy detection, schema versioning, event log) + TS storage adapter — 2026-12-26, see ADR 0002
-- [ ] JSON Schema package + TS/Pydantic codegen
+- [x] JSON Schema package (core kinds: library, world, campaign, player; event record) + generated TS types, Ajv validators, server-side validation — 2026-12-26, see ADR 0003
 - [ ] Design system foundations (visual direction, tokens, Radix-based components) + app shell (navigation, command palette)
 - [ ] SRD 5.2 content pipeline (official PDF → JSON) → first content pack
 
@@ -382,3 +382,4 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 | 2026-12-26 | Multi-platform builds, but **manual testing on Windows first**. |
 | 2026-12-26 | **Event log from day one** (rolls, level-ups, combat results) to enable statistics later. |
 | 2026-12-26 | Stack confirmed: Radix + Tailwind (own design system), i18next, pnpm + uv, JSON Schema as source of truth. |
+| 2026-12-26 | Validation straight from JSON Schema on both sides (Ajv in the UI, `jsonschema` in the server) instead of generating Zod/Pydantic models (ADR 0003). |

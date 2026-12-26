@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/library.schema.json",
+  "title": "LibraryDocument",
+  "description": "`library.json` at the root of a library folder.",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "library" },
+    "schemaVersion": { "const": 1 },
+    "app": { "const": "waystone" },
+    "id": { "$ref": "common.schema.json#/$defs/ulid" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "description": { "$ref": "common.schema.json#/$defs/richText" },
+    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": ["kind", "schemaVersion", "app", "id", "name", "createdAt"],
+  "additionalProperties": false
+}

@@ -24,6 +24,8 @@ jobs:
         with:
           python-version: "3.14"
       - run: pnpm install --frozen-lockfile
+      - name: Generated schema types are up to date
+        run: pnpm --filter @waystone/schema check
       - run: pnpm typecheck
       - run: pnpm test
       - name: Python lint & tests

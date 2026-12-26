@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 from .session import Session
 from .storage import ANY_REV, Library, StorageError
 from .storage.conflicts import find_conflict_copies
-from .storage.errors import RevisionConflict
+from .storage.errors import InvalidDocument, RevisionConflict
 
 router = APIRouter(prefix="/api")
 
@@ -38,6 +38,8 @@ def storage_error_response(_: Request, exc: Exception) -> JSONResponse:
     body: dict[str, Any] = {"error": exc.code, "message": str(exc)}
     if isinstance(exc, RevisionConflict):
         body["currentRev"] = exc.current_rev
+    if isinstance(exc, InvalidDocument) and exc.issues:
+        body["issues"] = exc.issues
     return JSONResponse(body, status_code=exc.status)
 
 

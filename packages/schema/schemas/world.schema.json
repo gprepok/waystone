@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/world.schema.json",
+  "title": "WorldDocument",
+  "description": "`worlds/<slug>-<id>/world.json`: a setting that can host several campaigns.",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "world" },
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "common.schema.json#/$defs/ulid" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "summary": { "type": "string", "maxLength": 500 },
+    "description": { "$ref": "common.schema.json#/$defs/richText" },
+    "tags": { "$ref": "common.schema.json#/$defs/tags" },
+    "visibility": { "$ref": "common.schema.json#/$defs/visibility" },
+    "dmNotes": { "$ref": "common.schema.json#/$defs/dmNotes" },
+    "links": { "$ref": "common.schema.json#/$defs/links" },
+    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "updatedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": ["kind", "schemaVersion", "id", "name", "visibility", "createdAt", "updatedAt"],
+  "additionalProperties": false
+}

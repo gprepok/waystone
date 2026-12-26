@@ -2,26 +2,17 @@
 
 import argparse
 import socket
-import sys
 import threading
 import webbrowser
-from pathlib import Path
 
 import uvicorn
 
 from . import __version__
 from .app import create_app
+from .resources import web_dist_dir
 
 DEV_PORT = 47800  # must match DEV_SERVER_PORT in apps/web/vite.config.ts
 HOST = "127.0.0.1"  # never bind to the network; LAN mode is a later, explicit feature
-
-
-def find_static_dir() -> Path | None:
-    """Locate the built web UI: inside the PyInstaller bundle, or apps/web/dist in a checkout."""
-    if getattr(sys, "frozen", False):
-        return Path(sys._MEIPASS) / "web"
-    checkout = Path(__file__).resolve().parents[4] / "apps" / "web" / "dist"
-    return checkout if checkout.is_dir() else None
 
 
 def free_port() -> int:
@@ -39,7 +30,7 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
 
     port = args.port or (DEV_PORT if args.dev else free_port())
-    app = create_app(None if args.dev else find_static_dir())
+    app = create_app(None if args.dev else web_dist_dir())
     url = f"http://{HOST}:{port}/"
 
     config = uvicorn.Config(app, host=HOST, port=port, log_level="info")

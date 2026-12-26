@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/player.schema.json",
+  "title": "PlayerDocument",
+  "description": "`worlds/<world>/campaigns/<campaign>/players/<id>.json`: a real person playing in the campaign.",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "player" },
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "common.schema.json#/$defs/ulid" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "pronouns": { "type": "string", "maxLength": 64 },
+    "active": { "type": "boolean" },
+    "dmNotes": { "$ref": "common.schema.json#/$defs/dmNotes" },
+    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "updatedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": ["kind", "schemaVersion", "id", "name", "active", "createdAt", "updatedAt"],
+  "additionalProperties": false
+}

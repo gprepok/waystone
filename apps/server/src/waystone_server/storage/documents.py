@@ -4,12 +4,15 @@ import json
 import threading
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from .atomic import atomic_write_bytes, encode_json, is_temp_file, revision
 from .errors import InvalidDocument, NewerSchema, NotFound, RevisionConflict
 from .migrations import Document, MigrationRegistry
 from .paths import CACHE_DIR, resolve_in, to_rel, validate_rel_path
+
+if TYPE_CHECKING:
+    from .schemas import SchemaSet
 
 MAX_DOCUMENT_BYTES = 5 * 1024 * 1024
 
@@ -45,9 +48,12 @@ def validate_document(data: Any) -> Document:
 
 
 class DocumentStore:
-    def __init__(self, root: Path, migrations: MigrationRegistry) -> None:
+    def __init__(
+        self, root: Path, migrations: MigrationRegistry, schemas: "SchemaSet | None" = None
+    ) -> None:
         self.root = root
         self.migrations = migrations
+        self.schemas = schemas  # validates kinds that have a JSON Schema; others pass through
         self._lock = threading.Lock()  # serialises read-compare-write within this process
 
     def _full(self, rel: str) -> Path:
@@ -83,6 +89,8 @@ class DocumentStore:
         current = self.migrations.current_version(doc["kind"])
         if current is not None and doc["schemaVersion"] != current:
             raise InvalidDocument(f"{doc['kind']} documents must be written at v{current}")
+        if self.schemas is not None and (issues := self.schemas.issues(doc)):
+            raise InvalidDocument(f"Invalid {doc['kind']} document", issues)
         content = encode_json(doc)
         if len(content) > MAX_DOCUMENT_BYTES:
             raise InvalidDocument("Document is too large")

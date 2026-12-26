@@ -1,0 +1,111 @@
+/* Generated from packages/schema/schemas — do not edit.
+ * Run `pnpm --filter @waystone/schema generate` after changing a schema. */
+
+/**
+ * 26-character ULID (time-sortable unique id).
+ */
+export type Ulid = string;
+export type Name = string;
+/**
+ * Markdown text.
+ */
+export type RichText = string;
+/**
+ * @maxItems 100
+ */
+export type Tags = string[];
+/**
+ * Real-world calendar date, e.g. 2026-12-26.
+ */
+export type CalendarDate = string;
+/**
+ * Who can see this: only the DM, or also players (included in the published player view).
+ */
+export type Visibility = "dm" | "players";
+/**
+ * Markdown notes that are never published to players, regardless of visibility.
+ */
+export type DmNotes = string;
+/**
+ * @maxItems 1000
+ */
+export type Links = Link[];
+/**
+ * UTC date-time in ISO 8601, e.g. 2026-12-26T21:00:00Z.
+ */
+export type Timestamp = string;
+
+/**
+ * `worlds/<world>/campaigns/<slug>-<id>/campaign.json`: a game run in a world with one ruleset.
+ */
+export interface CampaignDocument {
+  kind: "campaign";
+  schemaVersion: 1;
+  id: Ulid;
+  worldId: Ulid;
+  name: Name;
+  system: GameSystemRef;
+  status: "planning" | "active" | "paused" | "completed";
+  summary?: string;
+  description?: RichText;
+  levelRange?: LevelRange;
+  /**
+   * Overall tone, e.g. 'grim', 'heroic', 'lighthearted'.
+   */
+  tone?: string;
+  themes?: Tags;
+  /**
+   * Players (real people) taking part.
+   */
+  playerIds?: Ulid[];
+  startDate?: CalendarDate;
+  /**
+   * Free-text in-world start date until calendars are supported.
+   */
+  inWorldDate?: string;
+  tags?: Tags;
+  visibility: Visibility;
+  dmNotes?: DmNotes;
+  links?: Links;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+  ext?: Extensions;
+}
+/**
+ * Game system module and ruleset this campaign uses.
+ */
+export interface GameSystemRef {
+  /**
+   * System module id, e.g. 'dnd5e'.
+   */
+  id: string;
+  /**
+   * Ruleset within the system, e.g. '2024' (SRD 5.2) or '2014' (SRD 5.1).
+   */
+  ruleset: string;
+}
+/**
+ * Expected character levels (the system module defines the valid range).
+ */
+export interface LevelRange {
+  min: number;
+  max: number;
+}
+/**
+ * Typed reference to another entity (basis for the relationship map).
+ */
+export interface Link {
+  /**
+   * Relationship, e.g. 'ally', 'member-of', 'located-in'.
+   */
+  type: string;
+  target: Ulid;
+  note?: string;
+  visibility?: Visibility;
+}
+/**
+ * Free-form data for plug-ins and future features, keyed by namespace. Preserved as-is.
+ */
+export interface Extensions {
+  [k: string]: unknown | undefined;
+}

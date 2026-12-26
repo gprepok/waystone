@@ -1,3 +1,4 @@
+import type { ValidationIssue } from "@waystone/schema";
 import {
   type BaseDocument,
   type ChangeEvent,
@@ -40,12 +41,14 @@ export class HttpStorageAdapter implements StorageAdapter {
         error?: StorageErrorCode;
         message?: string;
         currentRev?: string | null;
+        issues?: ValidationIssue[];
       };
       throw new StorageError(
         payload.error ?? "storage_error",
         payload.message ?? `HTTP ${res.status}`,
         res.status,
         payload.currentRev,
+        payload.issues,
       );
     }
     return (res.status === 204 ? undefined : await res.json()) as T;

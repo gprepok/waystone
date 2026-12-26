@@ -40,6 +40,19 @@ describe("HttpStorageAdapter", () => {
     expect(err).toMatchObject({ code: "revision_conflict", status: 412, currentRev: "def" });
   });
 
+  it("passes validation issues through", async () => {
+    mockFetch(
+      Response.json(
+        { error: "invalid_document", message: "Invalid world", issues: [{ path: "/id", message: "bad" }] },
+        { status: 422 },
+      ),
+    );
+    await expect(adapter.writeDocument("w.json", npc, null)).rejects.toMatchObject({
+      code: "invalid_document",
+      issues: [{ path: "/id", message: "bad" }],
+    });
+  });
+
   it("reports an unreachable server as network_error", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))));
     await expect(adapter.listDocuments()).rejects.toMatchObject({ code: "network_error" });

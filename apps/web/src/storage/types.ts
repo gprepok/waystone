@@ -1,3 +1,5 @@
+import type { ValidationIssue } from "@waystone/schema";
+
 /**
  * Storage adapter contract. The UI talks to storage only through this interface, so the
  * backend can be swapped (local Python server today; desktop shell or LAN host later).
@@ -106,6 +108,8 @@ export class StorageError extends Error {
     readonly status?: number,
     /** For "revision_conflict": the revision currently on disk (null if it was deleted). */
     readonly currentRev?: string | null,
+    /** For "invalid_document": what is wrong, per field (JSON Pointer paths). */
+    readonly issues: ValidationIssue[] = [],
   ) {
     super(message);
     this.name = "StorageError";

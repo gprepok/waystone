@@ -15,6 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB_DIST = ROOT / "apps" / "web" / "dist"
+SCHEMAS = ROOT / "packages" / "schema" / "schemas"
 OUT = ROOT / "packaging" / "out"
 WORK = OUT / "work"
 
@@ -50,6 +51,8 @@ def main() -> None:
             str(WORK),
             "--add-data",
             f"{WEB_DIST}{os.pathsep}web",
+            "--add-data",
+            f"{SCHEMAS}{os.pathsep}schemas",
             # Dist metadata lets importlib.metadata report the real version inside the bundle.
             "--copy-metadata",
             "waystone",

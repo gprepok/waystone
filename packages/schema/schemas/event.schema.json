@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/event.schema.json",
+  "title": "LoggedEventRecord",
+  "description": "One line of an event log (`<stream>/events/YYYY-MM.jsonl`). Not a document kind.",
+  "type": "object",
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/ulid" },
+    "ts": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "type": {
+      "description": "Dotted event type, e.g. 'dice.roll', 'combat.defeated', 'character.level-up'.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "schemaVersion": { "const": 1 },
+    "data": { "type": "object", "additionalProperties": true }
+  },
+  "required": ["id", "ts", "type", "schemaVersion", "data"],
+  "additionalProperties": false
+}

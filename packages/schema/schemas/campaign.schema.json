@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/campaign.schema.json",
+  "title": "CampaignDocument",
+  "description": "`worlds/<world>/campaigns/<slug>-<id>/campaign.json`: a game run in a world with one ruleset.",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "campaign" },
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "common.schema.json#/$defs/ulid" },
+    "worldId": { "$ref": "common.schema.json#/$defs/ulid" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "system": {
+      "title": "GameSystemRef",
+      "description": "Game system module and ruleset this campaign uses.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "System module id, e.g. 'dnd5e'.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+        },
+        "ruleset": {
+          "description": "Ruleset within the system, e.g. '2024' (SRD 5.2) or '2014' (SRD 5.1).",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        }
+      },
+      "required": ["id", "ruleset"],
+      "additionalProperties": false
+    },
+    "status": {
+      "type": "string",
+      "enum": ["planning", "active", "paused", "completed"]
+    },
+    "summary": { "type": "string", "maxLength": 500 },
+    "description": { "$ref": "common.schema.json#/$defs/richText" },
+    "levelRange": {
+      "title": "LevelRange",
+      "description": "Expected character levels (the system module defines the valid range).",
+      "type": "object",
+      "properties": {
+        "min": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "max": { "type": "integer", "minimum": 0, "maximum": 100 }
+      },
+      "required": ["min", "max"],
+      "additionalProperties": false
+    },
+    "tone": {
+      "description": "Overall tone, e.g. 'grim', 'heroic', 'lighthearted'.",
+      "type": "string",
+      "maxLength": 200
+    },
+    "themes": { "$ref": "common.schema.json#/$defs/tags" },
+    "playerIds": {
+      "description": "Players (real people) taking part.",
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/ulid" },
+      "uniqueItems": true
+    },
+    "startDate": { "$ref": "common.schema.json#/$defs/date" },
+    "inWorldDate": {
+      "description": "Free-text in-world start date until calendars are supported.",
+      "type": "string",
+      "maxLength": 200
+    },
+    "tags": { "$ref": "common.schema.json#/$defs/tags" },
+    "visibility": { "$ref": "common.schema.json#/$defs/visibility" },
+    "dmNotes": { "$ref": "common.schema.json#/$defs/dmNotes" },
+    "links": { "$ref": "common.schema.json#/$defs/links" },
+    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "updatedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": [
+    "kind",
+    "schemaVersion",
+    "id",
+    "worldId",
+    "name",
+    "system",
+    "status",
+    "visibility",
+    "createdAt",
+    "updatedAt"
+  ],
+  "additionalProperties": false
+}

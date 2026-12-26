@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/common.schema.json",
+  "title": "Common",
+  "description": "Shared building blocks for Waystone documents. Not a document kind itself.",
+  "$defs": {
+    "ulid": {
+      "title": "Ulid",
+      "description": "26-character ULID (time-sortable unique id).",
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "timestamp": {
+      "title": "Timestamp",
+      "description": "UTC date-time in ISO 8601, e.g. 2026-12-26T21:00:00Z.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$"
+    },
+    "date": {
+      "title": "CalendarDate",
+      "description": "Real-world calendar date, e.g. 2026-12-26.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "richText": {
+      "title": "RichText",
+      "description": "Markdown text.",
+      "type": "string",
+      "maxLength": 200000
+    },
+    "tags": {
+      "title": "Tags",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 64 },
+      "uniqueItems": true,
+      "maxItems": 100
+    },
+    "visibility": {
+      "title": "Visibility",
+      "description": "Who can see this: only the DM, or also players (included in the published player view).",
+      "type": "string",
+      "enum": ["dm", "players"]
+    },
+    "dmNotes": {
+      "title": "DmNotes",
+      "description": "Markdown notes that are never published to players, regardless of visibility.",
+      "type": "string",
+      "maxLength": 200000
+    },
+    "link": {
+      "title": "Link",
+      "description": "Typed reference to another entity (basis for the relationship map).",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "Relationship, e.g. 'ally', 'member-of', 'located-in'.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "target": { "$ref": "#/$defs/ulid" },
+        "note": { "type": "string", "maxLength": 2000 },
+        "visibility": { "$ref": "#/$defs/visibility" }
+      },
+      "required": ["type", "target"],
+      "additionalProperties": false
+    },
+    "links": {
+      "title": "Links",
+      "type": "array",
+      "items": { "$ref": "#/$defs/link" },
+      "maxItems": 1000
+    },
+    "extensions": {
+      "title": "Extensions",
+      "description": "Free-form data for plug-ins and future features, keyed by namespace. Preserved as-is.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$" },
+      "additionalProperties": true
+    }
+  }
+}

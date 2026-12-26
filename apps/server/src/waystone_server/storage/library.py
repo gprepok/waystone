@@ -8,7 +8,8 @@ from .documents import DocumentStore
 from .errors import InvalidLibrary, StorageError
 from .events import EventLog
 from .ids import new_ulid
-from .migrations import MigrationRegistry, registry
+from .migrations import MigrationRegistry
+from .schemas import SchemaSet, core_migrations, core_schemas
 
 LIBRARY_FILE = "library.json"
 
@@ -30,8 +31,12 @@ def _normalise(path: str | Path) -> Path:
 
 
 def create_library(
-    path: str | Path, name: str, migrations: MigrationRegistry = registry
+    path: str | Path,
+    name: str,
+    migrations: MigrationRegistry | None = None,
+    schemas: SchemaSet | None = None,
 ) -> Library:
+    migrations, schemas = migrations or core_migrations(), schemas or core_schemas()
     root = _normalise(path)
     name = name.strip()
     if not name:
@@ -39,7 +44,7 @@ def create_library(
     if root.exists() and (not root.is_dir() or any(root.iterdir())):
         raise InvalidLibrary(f"Folder is not empty: {root}")
     root.mkdir(parents=True, exist_ok=True)
-    store = DocumentStore(root, migrations)
+    store = DocumentStore(root, migrations, schemas)
     store.write(
         LIBRARY_FILE,
         {
@@ -52,14 +57,19 @@ def create_library(
         },
         expected_rev=None,
     )
-    return open_library(root, migrations)
+    return open_library(root, migrations, schemas)
 
 
-def open_library(path: str | Path, migrations: MigrationRegistry = registry) -> Library:
+def open_library(
+    path: str | Path,
+    migrations: MigrationRegistry | None = None,
+    schemas: SchemaSet | None = None,
+) -> Library:
+    migrations, schemas = migrations or core_migrations(), schemas or core_schemas()
     root = _normalise(path)
     if not (root / LIBRARY_FILE).is_file():
         raise InvalidLibrary(f"Not a Waystone library (no {LIBRARY_FILE}): {root}")
-    store = DocumentStore(root, migrations)
+    store = DocumentStore(root, migrations, schemas)
     try:
         info = store.read(LIBRARY_FILE).data
     except StorageError as e:
