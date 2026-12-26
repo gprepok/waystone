@@ -118,7 +118,7 @@ flowchart LR
 - TypeScript, React, Vite
 - Routing: TanStack Router · Server state/cache: TanStack Query · Client state: Zustand
 - UI: **Radix UI primitives + Tailwind CSS** (shadcn/ui as a starting point we own and customise) — chosen over Mantine because we want a strongly custom, "flashy" visual identity
-- Animation: Motion (Framer Motion), respecting `prefers-reduced-motion`
+- Animation: CSS + Web Animations, plus a small canvas "moments" engine in `packages/ui`. No animation library for now: smaller bundle, enough for current effects. Revisit Motion for complex layout animations. Respects `prefers-reduced-motion`.
 - Lists/tables: TanStack Virtual (virtualisation) · Search: MiniSearch in a Web Worker
 - Forms/validation: React Hook Form + Ajv (compiled JSON Schema validators, see ADR 0003)
 - i18n: i18next + react-i18next, ICU message format, `Intl` for numbers/dates
@@ -288,7 +288,7 @@ Each step validates, can be revisited, and shows a live mini-sheet preview. Draf
 ## 8. UX, design & performance
 
 ### 8.1 Design direction
-- A **distinctive fantasy-flavoured visual identity** — rich, atmospheric, animated — but always readable and fast. Dark theme first, light theme supported.
+- A **distinctive fantasy-flavoured visual identity** — rich, atmospheric, animated — but always readable and fast. **Arcane Night**, dark only for now (a light theme or per-campaign moods can come later through the tokens). See docs/design/README.md.
 - Own **design system** (tokens for colour, type, spacing, motion) in `packages/ui`.
 - Custom components built as we go: character sheet, stat block, ability score dials, spell cards, builder stepper, compendium browser, (later) initiative tracker, dice roller, relationship graph, map viewer.
 - Keyboard-first: command palette (Ctrl/Cmd+K) for search and actions.
@@ -333,7 +333,7 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 - [x] i18n plumbing (i18next, typed keys, pseudo-locale) — 2026-12-26
 - [x] Storage service (library open/create, atomic writes, revisions, watcher + live change stream, conflict-copy detection, schema versioning, event log) + TS storage adapter — 2026-12-26, see ADR 0002
 - [x] JSON Schema package (core kinds: library, world, campaign, player; event record) + generated TS types, Ajv validators, server-side validation — 2026-12-26, see ADR 0003
-- [ ] Design system foundations (visual direction, tokens, Radix-based components) + app shell (navigation, command palette)
+- [x] Design system "Arcane Night" (tokens, bundled fonts, Radix-based components, moments for critical points) + app shell (sidebar, read-only banner, Ctrl+K palette, density, settings, create/open library) — 2026-12-26, see docs/design/README.md
 - [ ] SRD 5.2 content pipeline (official PDF → JSON) → first content pack
 - [x] Library format version + library-wide read-only (§6.5) — 2026-12-26
 - [ ] Data safety, remaining (§6.5): pre-upgrade snapshots + restore, trash, migration fixture corpus + upgrade tests in CI
@@ -386,7 +386,7 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 | R7 | An app update loses or corrupts user data (bad migration, installer, downgrade) | §6.5 rules: snapshots before upgrades, library-wide read-only for newer formats, fixture corpus + upgrade tests in CI, release checklist |
 | Q1 | Name "Waystone": check availability (GitHub, npm, PyPI, domains, existing TTRPG tools) and trademark conflicts | Before the GitHub repo goes public |
 | Q2 | Local port & browser: open default browser vs `--app` mode window (Chromium) | Decide in packaging spike |
-| Q3 | Visual direction (mood boards, colour palette, typography) | Design exploration in Phase 0 |
+| Q3 | ~~Visual direction~~ Decided: **Arcane Night** (dark only for now) | docs/design/README.md |
 | Q4 | Which test locale to ship with first (e.g. Hungarian) | Decide in Phase 0 |
 
 ---
@@ -413,3 +413,4 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 | 2026-12-26 | Stack confirmed: Radix + Tailwind (own design system), i18next, pnpm + uv, JSON Schema as source of truth. |
 | 2026-12-26 | Validation straight from JSON Schema on both sides (Ajv in the UI, `jsonschema` in the server) instead of generating Zod/Pydantic models (ADR 0003). |
 | 2026-12-26 | **User data must never be lost, corrupted or overwritten between app versions.** Release-blocking rules in §6.5 (snapshots before upgrades, library format version, fail-safe migrations, trash, fixture corpus + upgrade tests). |
+| 2026-12-26 | Visual direction **Arcane Night** (chosen from 3 explored directions); dark only for now; rich but purposeful motion with "moments" for critical points; comfortable density with a compact toggle. |

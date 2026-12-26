@@ -1,0 +1,25 @@
+/*
+ * Import after `@import "tailwindcss";` in the app stylesheet, together with
+ * `@source "<path to packages/ui/src>";` so Tailwind sees the classes used by the components.
+ */
+
+/* Fonts are bundled (offline app). Only latin + latin-ext: English and Hungarian (ő, ű...)
+ * and most Western/Central European languages. Add subsets here when adding a locale. */
+@import "@fontsource/marcellus-sc/latin-400.css";
+@import "@fontsource/marcellus-sc/latin-ext-400.css";
+@import "@fontsource/alegreya-sans/latin-400.css";
+@import "@fontsource/alegreya-sans/latin-ext-400.css";
+@import "@fontsource/alegreya-sans/latin-400-italic.css";
+@import "@fontsource/alegreya-sans/latin-ext-400-italic.css";
+@import "@fontsource/alegreya-sans/latin-500.css";
+@import "@fontsource/alegreya-sans/latin-ext-500.css";
+@import "@fontsource/alegreya-sans/latin-700.css";
+@import "@fontsource/alegreya-sans/latin-ext-700.css";
+@import "@fontsource/jetbrains-mono/latin-500.css";
+@import "@fontsource/jetbrains-mono/latin-ext-500.css";
+@import "@fontsource/jetbrains-mono/latin-700.css";
+@import "@fontsource/jetbrains-mono/latin-ext-700.css";
+
+@import "./tokens.css";
+@import "./base.css";
+@import "./moments.css";

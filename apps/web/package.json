@@ -12,8 +12,11 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@tanstack/react-router": "^1.172.1",
     "@waystone/schema": "workspace:*",
+    "@waystone/ui": "workspace:*",
     "i18next": "^27.2.17",
+    "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.5"

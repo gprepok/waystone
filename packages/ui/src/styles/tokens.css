@@ -1,0 +1,76 @@
+/*
+ * Waystone design tokens — "Arcane Night" (dark only for now; see docs/design/README.md).
+ * Tailwind v4 turns every --color-*, --font-*, --radius-*, --shadow-*, --ease-* token into utilities
+ * (bg-surface, text-muted, font-display, rounded-lg, shadow-glow, ease-out-soft...).
+ */
+
+@theme {
+  /* --- Colour: surfaces (darkest → lightest) --- */
+  --color-abyss: #080919; /* behind everything: app background, starfield */
+  --color-night: #0d0f23; /* page background */
+  --color-surface: #151938; /* cards, panels */
+  --color-raised: #1c2147; /* popovers, menus, hovered rows */
+  --color-overlay: rgb(5 6 18 / 0.72); /* dialog backdrop */
+
+  /* --- Colour: lines --- */
+  --color-line: #272b55;
+  --color-line-strong: #3a3f78;
+
+  /* --- Colour: text --- */
+  --color-ink: #ebe8fb; /* primary text (≈15:1 on night) */
+  --color-muted: #a29ec9; /* secondary text (≈7:1) */
+  --color-faint: #8480ad; /* placeholders, captions, disabled (≥4.5:1 on night and surface) */
+
+  /* --- Colour: accents --- */
+  --color-arcane: #a585ff; /* primary accent: focus, links, selection */
+  --color-arcane-strong: #7957ee; /* primary button top (white text ≥4.5:1 across the gradient) */
+  --color-arcane-deep: #6447e0; /* primary button bottom */
+  --color-arcane-ink: #c9b8ff; /* accent-coloured text on dark */
+  --color-ember: #ff9d5c; /* secondary accent: highlights, critical moments */
+  --color-ember-ink: #ffb788;
+
+  /* --- Colour: semantic (separate from the accent) --- */
+  --color-success: #6fdcaa;
+  --color-warning: #ffc966;
+  --color-danger: #ff6b81;
+
+  /* --- Type --- */
+  --font-display: "Marcellus SC", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-sans: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* --- Radius --- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+
+  /* --- Elevation & glow --- */
+  --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -16px rgb(0 0 0 / 0.8);
+  --shadow-glow-sm: 0 0 14px -4px rgb(165 133 255 / 0.6);
+  --shadow-glow: 0 0 24px -4px rgb(141 107 255 / 0.7);
+  --shadow-lift: 0 10px 40px -10px rgb(165 133 255 / 0.45), 0 0 0 1px rgb(165 133 255 / 0.25);
+  --shadow-ember: 0 0 28px -2px rgb(255 157 92 / 0.65);
+
+  /* --- Motion --- */
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1); /* default for UI transitions */
+  --ease-spring: cubic-bezier(0.3, 1.6, 0.5, 1); /* small overshoot: stamps, pops */
+  --ease-in-soft: cubic-bezier(0.6, 0, 0.8, 0.2); /* exits */
+
+  /* --- Density: Tailwind derives every p-/m-/gap-/size- utility from --spacing --- */
+  --spacing: 0.25rem;
+}
+
+:root {
+  color-scheme: dark;
+  /* Durations (plain custom properties; use as duration-(--dur-base) in Tailwind) */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+  --dur-moment: 650ms;
+}
+
+/* Compact density: tighter spacing everywhere, same type sizes. */
+:root[data-density="compact"] {
+  --spacing: 0.2rem;
+}

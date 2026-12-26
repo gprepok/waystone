@@ -3,18 +3,143 @@
     "name": "Waystone",
     "tagline": "Your worlds, kept on your own device."
   },
+  "nav": {
+    "label": "Main",
+    "home": "Home",
+    "campaigns": "Campaigns",
+    "characters": "Characters",
+    "bestiary": "NPCs & monsters",
+    "compendium": "Compendium",
+    "settings": "Settings",
+    "design": "Design system"
+  },
+  "shell": {
+    "search": "Search or jump to…",
+    "noLibrary": "No library open",
+    "libraryLabel": "Library",
+    "readOnly": {
+      "newer_format": {
+        "title": "This library is read-only",
+        "body": "It was saved by a newer version of Waystone. Update Waystone to edit it. Nothing has been changed."
+      },
+      "upgrade_required": {
+        "title": "This library is read-only for now",
+        "body": "It uses an older format. Waystone will back it up before upgrading it; until then nothing is changed."
+      }
+    }
+  },
   "server": {
     "checking": "Contacting the local server…",
     "online": "Local server online · v{{version}}",
     "offline": "Local server unreachable"
   },
-  "language": {
-    "label": "Language",
-    "en": "English",
-    "pseudo": "Pseudo (test)"
+  "palette": {
+    "title": "Command palette",
+    "placeholder": "Type a command or search…",
+    "empty": "Nothing matches.",
+    "groups": {
+      "navigate": "Go to",
+      "actions": "Actions"
+    },
+    "toggleDensity": "Toggle compact density"
   },
-  "phase0": {
-    "title": "Phase 0 — Foundations",
-    "body": "This is the packaging spike. If you can read this from the installed app, the React UI and the Python server are wired together."
+  "home": {
+    "title": "Welcome to Waystone",
+    "noLibraryBody": "A library is a folder that holds your worlds, campaigns and homebrew. Put it anywhere, including OneDrive.",
+    "create": "Create a library",
+    "open": "Open a library",
+    "recent": "Recent libraries",
+    "openedBody": "Campaigns, characters and the compendium arrive in Phase 1. Until then, explore the design system.",
+    "viewDesign": "Open the design system"
+  },
+  "libraryDialog": {
+    "createTitle": "Create a library",
+    "openTitle": "Open a library",
+    "createDescription": "Choose an empty folder, or a new one; Waystone creates it.",
+    "openDescription": "Choose a folder that contains a library.json file.",
+    "path": "Folder path",
+    "pathHint": "Full path, e.g. C:\\Users\\you\\OneDrive\\Waystone",
+    "name": "Library name",
+    "namePlaceholder": "My worlds",
+    "cancel": "Cancel",
+    "submitCreate": "Create library",
+    "submitOpen": "Open library"
+  },
+  "comingSoon": {
+    "title": "{{section}} arrive in Phase 1",
+    "body": "The data model and storage are ready. The screens for this section come next."
+  },
+  "settings": {
+    "title": "Settings",
+    "appearance": "Appearance",
+    "density": "Density",
+    "densityComfortable": "Comfortable",
+    "densityCompact": "Compact",
+    "densityHint": "Compact fits more on screen during sessions.",
+    "effects": "Effects for critical moments",
+    "effectsFull": "Full",
+    "effectsReduced": "Reduced",
+    "effectsOff": "Off",
+    "effectsHint": "Reduced keeps a soft glow and skips particles and shaking. Your system's reduced-motion setting selects Reduced by default.",
+    "language": "Language",
+    "languages": {
+      "en": "English",
+      "pseudo": "Pseudo (translation test)"
+    }
+  },
+  "design": {
+    "title": "Design system",
+    "intro": "Arcane Night: midnight surfaces, violet light, ember for the moments that matter. Every colour, size and animation in the app comes from these tokens.",
+    "colours": "Colours",
+    "type": "Typography",
+    "typeDisplay": "Display · Marcellus SC",
+    "typeBody": "Body · Alegreya Sans",
+    "typeMono": "Numbers · JetBrains Mono",
+    "sample": "The Sunken Crown",
+    "sampleBody": "The tide drew back from the drowned city of Velmarra, and for one night the crown of its last queen lay above the waves.",
+    "buttons": "Buttons",
+    "primary": "Create campaign",
+    "secondary": "Import",
+    "ghost": "Cancel",
+    "danger": "Delete",
+    "small": "Small",
+    "badges": "Badges",
+    "badgeActive": "Active",
+    "badgePlanning": "Planning",
+    "badgeDmOnly": "DM only",
+    "badgePlayers": "Players",
+    "badgeConflict": "Conflict",
+    "badgeDraft": "Draft",
+    "fields": "Fields",
+    "fieldName": "Character name",
+    "fieldNameHint": "As the other players will see it.",
+    "fieldLevel": "Starting level",
+    "fieldLevelError": "Must be between 1 and 20.",
+    "cards": "Cards",
+    "banners": "Banners",
+    "bannerInfo": "Changes from another device were loaded",
+    "bannerWarning": "This file changed on disk since you opened it",
+    "bannerWarningBody": "Saving now will replace the other version. Review the changes first.",
+    "overlays": "Dialogs & tooltips",
+    "openDialog": "Open a dialog",
+    "dialogTitle": "End the session?",
+    "dialogBody": "Rolls, defeated monsters and experience from this session are saved to the campaign log.",
+    "dialogConfirm": "End session",
+    "tooltip": "Hover or focus me",
+    "tooltipText": "Tooltips explain; they never hold the only copy of information.",
+    "moments": "Moments",
+    "momentsIntro": "Effects reserved for critical points in play. They respect the effects setting and your system's reduced-motion preference.",
+    "momentCritical": "Natural 20",
+    "momentFumble": "Natural 1",
+    "momentLevelUp": "Level up",
+    "momentTriumph": "Character complete",
+    "roll": "Roll Grasping Claw",
+    "rollFormula": "1d20 + 5",
+    "rollNat20": "Natural 20 · 20 + 5",
+    "rollNat1": "Natural 1 · 1 + 5",
+    "rollPlain": "{{die}} + 5",
+    "factLevels": "Levels",
+    "factSessions": "Sessions",
+    "factParty": "Party level"
   }
 }

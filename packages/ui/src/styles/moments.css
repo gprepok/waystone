@@ -1,0 +1,80 @@
+/* Element-level effects used by moments (see src/moments). Applied and removed by script. */
+
+/* Glow pulse on the element that caused the moment (all effect levels except "off"). */
+.ws-moment-glow {
+  animation: ws-glow var(--dur-moment) var(--ease-out-soft);
+}
+.ws-moment-glow-ember {
+  animation: ws-glow-ember 900ms var(--ease-out-soft);
+}
+@keyframes ws-glow {
+  0% { box-shadow: 0 0 0 0 rgb(165 133 255 / 0); }
+  35% { box-shadow: 0 0 0 3px rgb(165 133 255 / 0.55), 0 0 36px 6px rgb(165 133 255 / 0.45); }
+  100% { box-shadow: 0 0 0 0 rgb(165 133 255 / 0); }
+}
+@keyframes ws-glow-ember {
+  0% { box-shadow: 0 0 0 0 rgb(255 157 92 / 0); }
+  30% { box-shadow: 0 0 0 3px rgb(255 183 136 / 0.7), 0 0 48px 10px rgb(255 157 92 / 0.55); }
+  100% { box-shadow: 0 0 0 0 rgb(255 157 92 / 0); }
+}
+
+/* Fumble: a short, heavy shake. */
+.ws-moment-shake {
+  animation: ws-shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes ws-shake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(3px); }
+  30%, 50%, 70% { transform: translateX(-5px); }
+  40%, 60% { transform: translateX(5px); }
+}
+
+/* Full-screen washes (fixed overlays created by script). */
+.ws-moment-wash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2147483000;
+  animation: ws-wash 1100ms var(--ease-out-soft) forwards;
+}
+.ws-moment-wash[data-tone="ember"] {
+  background: radial-gradient(ellipse at center, transparent 55%, rgb(255 157 92 / 0.22) 100%);
+}
+.ws-moment-wash[data-tone="arcane"] {
+  background: radial-gradient(ellipse at center, transparent 50%, rgb(141 107 255 / 0.25) 100%);
+}
+.ws-moment-wash[data-tone="dim"] {
+  background: radial-gradient(ellipse at center, rgb(0 0 0 / 0.1) 30%, rgb(0 0 0 / 0.55) 100%);
+  animation-duration: 900ms;
+}
+@keyframes ws-wash {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Level up: a rune circle that draws itself around the element and fades. */
+.ws-moment-runes {
+  position: fixed;
+  pointer-events: none;
+  z-index: 2147483001;
+  translate: -50% -50%;
+  color: var(--color-arcane);
+  filter: drop-shadow(0 0 8px rgb(165 133 255 / 0.8));
+  animation: ws-runes-spin 1600ms var(--ease-out-soft) forwards;
+}
+.ws-moment-runes circle,
+.ws-moment-runes path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ws-runes-draw 900ms var(--ease-out-soft) forwards;
+}
+@keyframes ws-runes-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes ws-runes-spin {
+  0% { opacity: 0; transform: scale(0.7) rotate(-40deg); }
+  25% { opacity: 1; }
+  70% { opacity: 1; transform: scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: scale(1.12) rotate(12deg); }
+}

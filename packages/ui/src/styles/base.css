@@ -1,0 +1,73 @@
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background: var(--color-abyss);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: rgb(165 133 255 / 0.35);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-arcane);
+    outline-offset: 2px;
+  }
+
+  /* Scrollbars that belong to the night sky */
+  * {
+    scrollbar-color: var(--color-line-strong) transparent;
+    scrollbar-width: thin;
+  }
+
+  /* Numbers that line up: stats, dice, tables */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Entrance animations for overlays (dialogs, tooltips, menus). */
+.ws-fade {
+  animation: ws-fade var(--dur-base) var(--ease-out-soft);
+}
+.ws-rise {
+  animation: ws-rise var(--dur-slow) var(--ease-out-soft);
+}
+@keyframes ws-fade {
+  from { opacity: 0; }
+}
+@keyframes ws-rise {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
