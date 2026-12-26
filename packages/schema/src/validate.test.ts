@@ -66,8 +66,12 @@ describe("validateDocument", () => {
       id: ID,
       name: "My Library",
       createdAt: NOW,
+      formatVersion: 1,
+      formatWrittenBy: { appVersion: "0.0.1", at: NOW },
     };
     expect(validateDocument("library", library).ok).toBe(true);
+    const { formatVersion: _f, ...noFormat } = library;
+    expect(validateDocument("library", noFormat).ok).toBe(false);
   });
 });
 

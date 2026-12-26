@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from .errors import InvalidDocument
+from .errors import InvalidDocument, LibraryReadOnly
 from .ids import MonotonicUlids
 from .paths import resolve_in, validate_rel_path
 
@@ -24,11 +24,14 @@ class EventLog:
         self.root = root
         self._lock = threading.Lock()
         self._ids = MonotonicUlids()
+        self.read_only: str | None = None  # see DocumentStore.read_only
 
     def _dir(self, stream: str) -> Path:
         return resolve_in(self.root, validate_rel_path(stream)) / EVENTS_DIR
 
     def append(self, stream: str, type_: str, data: dict[str, Any] | None = None) -> dict[str, Any]:
+        if self.read_only is not None:
+            raise LibraryReadOnly(self.read_only)
         if not type_ or not isinstance(type_, str):
             raise InvalidDocument("An event needs a 'type'")
         folder = self._dir(stream)

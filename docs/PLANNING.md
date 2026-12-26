@@ -243,7 +243,8 @@ Later options: per-player visibility (e.g. "only Alice knows this"), player edit
 
 **Status (2026-12-26)**
 - Already in place: atomic writes, revision checks, schema validation before writes, migrate-on-read, read-only for documents from newer versions (ADR 0002, ADR 0003).
-- To build before the first public release: library format version + library-wide read-only, pre-upgrade snapshots + restore, trash, fixture corpus + upgrade tests, installer that never touches user data.
+- Already in place: **library format version** (`formatVersion` + `formatWrittenBy` in `library.json`). A newer-format library opens fully read-only (`newer_format`). An older-format library also opens fully read-only (`upgrade_required`) until pre-upgrade snapshots exist. Opening a library never writes to it, and the server owns the format fields (ADR 0002).
+- To build before the first public release: pre-upgrade snapshots + restore (then `upgrade_required` becomes "snapshot, then upgrade"), trash, fixture corpus + upgrade tests, installer that never touches user data.
 
 ---
 
@@ -334,7 +335,8 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 - [x] JSON Schema package (core kinds: library, world, campaign, player; event record) + generated TS types, Ajv validators, server-side validation — 2026-12-26, see ADR 0003
 - [ ] Design system foundations (visual direction, tokens, Radix-based components) + app shell (navigation, command palette)
 - [ ] SRD 5.2 content pipeline (official PDF → JSON) → first content pack
-- [ ] Data safety foundations (§6.5): library format version + library-wide read-only, pre-upgrade snapshots + restore, trash, migration fixture corpus + upgrade tests in CI
+- [x] Library format version + library-wide read-only (§6.5) — 2026-12-26
+- [ ] Data safety, remaining (§6.5): pre-upgrade snapshots + restore, trash, migration fixture corpus + upgrade tests in CI
 
 ### Phase 1 — MVP
 - Library / world / campaign creation and management

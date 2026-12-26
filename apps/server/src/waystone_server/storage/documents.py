@@ -2,12 +2,13 @@
 
 import json
 import threading
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from .atomic import atomic_write_bytes, encode_json, is_temp_file, revision
-from .errors import InvalidDocument, NewerSchema, NotFound, RevisionConflict
+from .errors import InvalidDocument, LibraryReadOnly, NewerSchema, NotFound, RevisionConflict
 from .migrations import Document, MigrationRegistry
 from .paths import CACHE_DIR, resolve_in, to_rel, validate_rel_path
 
@@ -15,6 +16,9 @@ if TYPE_CHECKING:
     from .schemas import SchemaSet
 
 MAX_DOCUMENT_BYTES = 5 * 1024 * 1024
+
+# Checks a write to a specific path: (new document, document on disk or None) -> raise to refuse.
+WriteGuard = Callable[[Document, Document | None], None]
 
 # Sentinel for `expected_rev`: overwrite whatever is on disk ("last save wins" after a warning).
 ANY_REV = "*"
@@ -55,6 +59,14 @@ class DocumentStore:
         self.migrations = migrations
         self.schemas = schemas  # validates kinds that have a JSON Schema; others pass through
         self._lock = threading.Lock()  # serialises read-compare-write within this process
+        # Set when the whole library must not be modified (see library.py); refuses every write.
+        self.read_only: str | None = None
+        # Per-path write checks; guarded paths can't be deleted through the store.
+        self.guards: dict[str, WriteGuard] = {}
+
+    def _refuse_if_read_only(self) -> None:
+        if self.read_only is not None:
+            raise LibraryReadOnly(self.read_only)
 
     def _full(self, rel: str) -> Path:
         return resolve_in(self.root, validate_rel_path(rel, suffix=".json"))
@@ -85,6 +97,7 @@ class DocumentStore:
 
         Returns the new revision. Raises RevisionConflict if the file on disk doesn't match.
         """
+        self._refuse_if_read_only()
         doc = validate_document(data)
         current = self.migrations.current_version(doc["kind"])
         if current is not None and doc["schemaVersion"] != current:
@@ -102,10 +115,15 @@ class DocumentStore:
                 raise RevisionConflict(rel, on_disk)
             if on_disk is not None:
                 self._refuse_if_newer(full)
+            if (guard := self.guards.get(rel)) is not None:
+                guard(doc, json.loads(full.read_bytes()) if on_disk is not None else None)
             atomic_write_bytes(full, content)
         return revision(content)
 
     def delete(self, rel: str, expected_rev: str) -> None:
+        self._refuse_if_read_only()
+        if rel in self.guards:
+            raise InvalidDocument(f"{rel} can't be deleted")
         full = self._full(rel)
         with self._lock:
             on_disk = self._current_rev(full)

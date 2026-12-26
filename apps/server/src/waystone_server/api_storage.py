@@ -12,7 +12,8 @@ from pydantic import BaseModel, Field
 from .session import Session
 from .storage import ANY_REV, Library, StorageError
 from .storage.conflicts import find_conflict_copies
-from .storage.errors import InvalidDocument, RevisionConflict
+from .storage.errors import InvalidDocument, LibraryReadOnly, RevisionConflict
+from .storage.library import LIBRARY_FORMAT_VERSION
 
 router = APIRouter(prefix="/api")
 
@@ -40,11 +41,21 @@ def storage_error_response(_: Request, exc: Exception) -> JSONResponse:
         body["currentRev"] = exc.current_rev
     if isinstance(exc, InvalidDocument) and exc.issues:
         body["issues"] = exc.issues
+    if isinstance(exc, LibraryReadOnly):
+        body["reason"] = exc.reason
     return JSONResponse(body, status_code=exc.status)
 
 
-def library_info(library: Library) -> dict[str, str]:
-    return {"id": library.id, "name": library.name, "path": str(library.root)}
+def library_info(library: Library) -> dict[str, Any]:
+    return {
+        "id": library.id,
+        "name": library.name,
+        "path": str(library.root),
+        "formatVersion": library.format_version,
+        "supportedFormatVersion": LIBRARY_FORMAT_VERSION,
+        # null, "newer_format" (update Waystone) or "upgrade_required" (snapshot + upgrade first)
+        "readOnly": library.read_only,
+    }
 
 
 # --- Libraries ---------------------------------------------------------------------------------
@@ -66,12 +77,12 @@ def current_library(session: SessionDep) -> dict[str, Any]:
 
 
 @router.post("/library/open")
-async def open_library(body: OpenLibraryBody, session: SessionDep) -> dict[str, str]:
+async def open_library(body: OpenLibraryBody, session: SessionDep) -> dict[str, Any]:
     return library_info(await session.open(body.path))
 
 
 @router.post("/library/create")
-async def create_library(body: CreateLibraryBody, session: SessionDep) -> dict[str, str]:
+async def create_library(body: CreateLibraryBody, session: SessionDep) -> dict[str, Any]:
     return library_info(await session.create(body.path, body.name))
 
 

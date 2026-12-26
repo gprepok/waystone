@@ -45,6 +45,17 @@ class NewerSchema(StorageError):
     status = 409
 
 
+class LibraryReadOnly(StorageError):
+    """The whole library is read-only (written by a newer app, or awaiting a safe upgrade)."""
+
+    code = "library_read_only"
+    status = 409
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(f"The library is read-only ({reason})")
+        self.reason = reason
+
+
 class NoLibraryOpen(StorageError):
     code = "no_library_open"
     status = 409

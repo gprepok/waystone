@@ -16,7 +16,19 @@ export interface LibraryInfo {
   id: string;
   name: string;
   path: string;
+  /** Library-wide data format (PLANNING.md §6.5). */
+  formatVersion: number;
+  /** The format this app version writes. */
+  supportedFormatVersion: number;
+  /**
+   * Why the whole library can't be modified, or null if it can:
+   * "newer_format" = saved by a newer Waystone, update the app;
+   * "upgrade_required" = older format, must be snapshotted and upgraded first.
+   */
+  readOnly: LibraryReadOnlyReason | null;
 }
+
+export type LibraryReadOnlyReason = "newer_format" | "upgrade_required";
 
 export interface RecentLibrary {
   path: string;
@@ -97,6 +109,7 @@ export type StorageErrorCode =
   | "invalid_document"
   | "newer_schema"
   | "no_library_open"
+  | "library_read_only"
   | "invalid_library"
   | "storage_error"
   | "network_error";

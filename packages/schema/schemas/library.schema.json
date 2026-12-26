@@ -12,8 +12,33 @@
     "name": { "$ref": "common.schema.json#/$defs/name" },
     "description": { "$ref": "common.schema.json#/$defs/richText" },
     "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "formatVersion": {
+      "description": "Library-wide data format, managed by the app. An app only writes to libraries whose format it supports exactly; newer formats open read-only (PLANNING.md §6.5).",
+      "type": "integer",
+      "minimum": 1
+    },
+    "formatWrittenBy": {
+      "title": "FormatWrittenBy",
+      "description": "Which app version set the current formatVersion, and when (on create or upgrade only).",
+      "type": "object",
+      "properties": {
+        "appVersion": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "at": { "$ref": "common.schema.json#/$defs/timestamp" }
+      },
+      "required": ["appVersion", "at"],
+      "additionalProperties": false
+    },
     "ext": { "$ref": "common.schema.json#/$defs/extensions" }
   },
-  "required": ["kind", "schemaVersion", "app", "id", "name", "createdAt"],
+  "required": [
+    "kind",
+    "schemaVersion",
+    "app",
+    "id",
+    "name",
+    "createdAt",
+    "formatVersion",
+    "formatWrittenBy"
+  ],
   "additionalProperties": false
 }

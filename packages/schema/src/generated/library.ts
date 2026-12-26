@@ -26,7 +26,19 @@ export interface LibraryDocument {
   name: Name;
   description?: RichText;
   createdAt: Timestamp;
+  /**
+   * Library-wide data format, managed by the app. An app only writes to libraries whose format it supports exactly; newer formats open read-only (PLANNING.md §6.5).
+   */
+  formatVersion: number;
+  formatWrittenBy: FormatWrittenBy;
   ext?: Extensions;
+}
+/**
+ * Which app version set the current formatVersion, and when (on create or upgrade only).
+ */
+export interface FormatWrittenBy {
+  appVersion: string;
+  at: Timestamp;
 }
 /**
  * Free-form data for plug-ins and future features, keyed by namespace. Preserved as-is.

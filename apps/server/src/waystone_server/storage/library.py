@@ -1,11 +1,19 @@
-"""A library is a folder holding `library.json` plus worlds, packs and assets (PLANNING.md §6.2)."""
+"""A library is a folder holding `library.json` plus worlds, packs and assets (PLANNING.md §6.2).
+
+Data safety across app versions (PLANNING.md §6.5): `library.json` records the library-wide
+`formatVersion`. An app never writes to a library whose format it doesn't match exactly:
+- newer format (written by a newer Waystone): the whole library opens read-only;
+- older format: read-only until it has been snapshotted and upgraded (snapshots: not built yet).
+"""
 
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any, Literal
 
+from .. import __version__
 from .documents import DocumentStore
-from .errors import InvalidLibrary, StorageError
+from .errors import InvalidDocument, InvalidLibrary, StorageError
 from .events import EventLog
 from .ids import new_ulid
 from .migrations import MigrationRegistry
@@ -13,14 +21,29 @@ from .schemas import SchemaSet, core_migrations, core_schemas
 
 LIBRARY_FILE = "library.json"
 
+# Library-wide data format written by this app. Bump it whenever any document schemaVersion or
+# the folder layout changes, and add an upgrade step, a fixture set and an upgrade test (§6.5).
+LIBRARY_FORMAT_VERSION = 1
+
+ReadOnlyReason = Literal["newer_format", "upgrade_required"]
+
+# Owned by the server: the UI may rename a library, but never change these.
+_PROTECTED_FIELDS = ("kind", "app", "id", "createdAt", "formatVersion", "formatWrittenBy")
+
 
 @dataclass
 class Library:
     root: Path
     id: str
     name: str
+    format_version: int
     documents: DocumentStore
     events: EventLog
+    read_only: ReadOnlyReason | None = None
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
 def _normalise(path: str | Path) -> Path:
@@ -28,6 +51,14 @@ def _normalise(path: str | Path) -> Path:
     if not p.is_absolute():
         raise InvalidLibrary(f"Library path must be absolute: {path}")
     return p.resolve()
+
+
+def _guard_library_file(new: dict[str, Any], old: dict[str, Any] | None) -> None:
+    if old is None:
+        return  # creating the library
+    changed = [f for f in _PROTECTED_FIELDS if new.get(f) != old.get(f)]
+    if changed:
+        raise InvalidDocument(f"{LIBRARY_FILE}: {', '.join(changed)} can't be changed")
 
 
 def create_library(
@@ -44,8 +75,8 @@ def create_library(
     if root.exists() and (not root.is_dir() or any(root.iterdir())):
         raise InvalidLibrary(f"Folder is not empty: {root}")
     root.mkdir(parents=True, exist_ok=True)
-    store = DocumentStore(root, migrations, schemas)
-    store.write(
+    now = _now()
+    DocumentStore(root, migrations, schemas).write(
         LIBRARY_FILE,
         {
             "kind": "library",
@@ -53,7 +84,9 @@ def create_library(
             "app": "waystone",
             "id": new_ulid(),
             "name": name,
-            "createdAt": datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z"),
+            "createdAt": now,
+            "formatVersion": LIBRARY_FORMAT_VERSION,
+            "formatWrittenBy": {"appVersion": __version__, "at": now},
         },
         expected_rev=None,
     )
@@ -71,9 +104,25 @@ def open_library(
         raise InvalidLibrary(f"Not a Waystone library (no {LIBRARY_FILE}): {root}")
     store = DocumentStore(root, migrations, schemas)
     try:
-        info = store.read(LIBRARY_FILE).data
+        stored = store.read(LIBRARY_FILE)
     except StorageError as e:
         raise InvalidLibrary(f"Unreadable {LIBRARY_FILE}: {e}") from None
+    info = stored.data
     if info.get("kind") != "library" or info.get("app") != "waystone":
         raise InvalidLibrary(f"{LIBRARY_FILE} is not a Waystone library file")
-    return Library(root, str(info.get("id", "")), str(info.get("name", "")), store, EventLog(root))
+    fmt = info.get("formatVersion")
+    if not isinstance(fmt, int) or isinstance(fmt, bool) or fmt < 1:
+        raise InvalidLibrary(f"{LIBRARY_FILE} has no valid formatVersion")
+
+    read_only: ReadOnlyReason | None = None
+    if fmt > LIBRARY_FORMAT_VERSION or stored.read_only:
+        read_only = "newer_format"
+    elif fmt < LIBRARY_FORMAT_VERSION:
+        read_only = "upgrade_required"
+
+    events = EventLog(root)
+    store.read_only = events.read_only = read_only
+    store.guards[LIBRARY_FILE] = _guard_library_file
+    return Library(
+        root, str(info.get("id", "")), str(info.get("name", "")), fmt, store, events, read_only
+    )
