@@ -1,0 +1,17 @@
+{
+  "name": "waystone",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter @waystone/web dev",
+    "dev:server": "uv run --project apps/server waystone --dev --no-browser",
+    "build": "pnpm --filter @waystone/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "package": "uv run --project apps/server --group packaging python packaging/build.py"
+  }
+}

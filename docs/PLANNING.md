@@ -1,0 +1,384 @@
+# Waystone — Planning Document
+
+> Status: **Draft v0.1** · Created 2026-12-26 · License: AGPL-3.0
+> Living document — update it as decisions are made. Decisions are logged in §12.
+
+---
+
+## 1. Vision
+
+**Waystone is the go-to tool for D&D DMs who want to keep their worlds and campaigns organised on their own device.**
+
+It is a local-first, offline, open-source world and campaign manager. Everything lives in plain files on the DM's machine (or a synced folder such as OneDrive). It is fast, rules-aware (it does the maths), and visually striking.
+
+It starts with D&D 5e (2024 rules), but the core is system-agnostic so other systems (2014 5e, Pathfinder, etc.) can be added as plug-ins.
+
+### Why another tool? (vs. Kanka, World Anvil, LegendKeeper)
+- **Your data, your disk.** No account, no subscription, no server, no lock-in. Human-readable files.
+- **Rules-aware, not just a wiki.** Character building, derived stats, progression, combat — the tool understands the game, not just text pages.
+- **Fast.** Local means instant. Performance is a feature, not an afterthought.
+- **Beautiful.** A "flashy", polished, custom UI — the tool should feel like part of the game.
+
+---
+
+## 2. Guiding principles
+
+1. **Local-first & offline.** The app must work fully without internet. No telemetry.
+2. **Plain, portable data.** JSON files in a documented folder layout. Versioned schemas with migrations. A user must always be able to read/back up/move their data without the app.
+3. **System-agnostic core, system plug-ins.** The core knows about worlds, campaigns, entities, links, visibility. Game rules live in a system module (first: `dnd5e-2024`).
+4. **Performance budget is a requirement** (see §8).
+5. **DM owns visibility.** Every piece of content is DM-only unless the DM makes it player-visible.
+6. **i18n from day one.** No hard-coded UI strings, ever.
+7. **License-clean content.** Only ship open-licensed rules content (SRD under CC-BY-4.0). Everything else is homebrew/user-entered.
+8. **Record events, compute later.** Rolls, combat outcomes, level-ups are stored as an event log from the start so that statistics can be built later without retrofitting.
+
+---
+
+## 3. Scope
+
+### 3.1 MVP (Phase 1) — in scope
+- Create/open a **Library** (a folder) containing **Worlds**; create **Campaigns** in a world.
+- Campaign details: name, world/setting, system & rules version, description, level range, tone/themes, players, start date (+ in-world date, free text for now).
+- **Players** (real people) and their **Player Characters**.
+- **Full step-by-step character builder** for D&D 2024 (SRD 5.2 content), level 1 → initial level chosen by DM.
+- **Character sheet** (our own design) with all derived values auto-calculated.
+- **NPCs and monsters** with a lighter "stat block" sheet; extensible later (e.g. backstory for unique NPCs).
+- **SRD 5.2 compendium** bundled: classes, species, backgrounds, feats, spells, equipment, monsters, conditions, rules glossary — searchable.
+- **Global search** across campaign content and compendium.
+- **DM-only vs player-visible** flag on entities (and on fields/sections where useful).
+- **Player view (read-only)** via a published player folder (see §6.4).
+- UI in English, fully translatable (i18n framework in place, at least one test locale to prove it).
+- Installable as a single executable/installer on **Windows, macOS, Linux**.
+
+### 3.2 Out of scope for MVP (planned later, see roadmap §10)
+- LAN hosting / live multi-user sessions.
+- Player editing.
+- Levelling up / progression (Phase 2).
+- Homebrew editors (Phase 2).
+- Combat tracker, dice, encounter builder (Phase 3).
+- Wiki pages, maps, relationship map, timelines (Phase 4).
+- Statistics (Phase 5).
+- SRD 5.1 (2014) system module (Phase 2+; the design must support it from day one).
+
+---
+
+## 4. Rules content & licensing
+
+| Source | License | Use |
+|---|---|---|
+| **SRD 5.2** (D&D 2024 rules) by Wizards of the Coast | CC-BY-4.0 | Bundled. First supported ruleset. |
+| **SRD 5.1** (D&D 2014 rules) by Wizards of the Coast | CC-BY-4.0 | Bundled later as a second system module. |
+| Official WotC character sheet PDF | Not open | **Not used.** We design our own sheets. |
+| PHB/DMG/MM content outside the SRD | Proprietary | **Not shipped.** Users can enter it themselves as homebrew. |
+
+- Required attribution (in app "About" screen, README and content pack metadata), e.g.:
+  *"This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License."*
+- Don't use WotC trademarks/logos in branding; "compatible with fifth edition" style wording only. (Verify exact guidance before first public release.)
+- **Content as data packs:** rules content is shipped as versioned JSON **content packs** (`srd-5.2`, later `srd-5.1`). User homebrew is also a content pack, so homebrew and SRD content work identically.
+- **Content source:** the **official SRD 5.2 PDF is the single source of truth** (community datasets may differ from it and are not used). We build an extraction pipeline (PDF → JSON) with manual review, and record the source PDF version and page reference per entry for traceability. (See §11 risks.)
+
+---
+
+## 5. Architecture
+
+### 5.1 Overview
+
+```mermaid
+flowchart LR
+  subgraph Installer["Single installer (per OS)"]
+    subgraph Server["Python local server (FastAPI)"]
+      API[REST API + static file host]
+      FS[Storage service<br/>read/write JSON files]
+      W[File watcher<br/>external/OneDrive changes]
+      IDX[Index cache builder]
+    end
+    UI[React SPA<br/>built assets]
+  end
+  Browser[User's browser<br/>http://127.0.0.1:port] <--> API
+  API --> UI
+  FS <--> Disk[(Library folder<br/>local or OneDrive)]
+  W --> Disk
+```
+
+- On launch, the executable starts a local server bound to **127.0.0.1** only, on a free port, and opens the default browser.
+- The **React app does the heavy lifting** (rules engine, calculations, search). The **Python server is thin**: file I/O, watching, schema validation, migrations, packaging content packs, and serving the UI.
+- A small **tray icon / console** to show the app is running and to quit.
+
+### 5.2 Why this split
+- Rules engine and calculations in TypeScript in the browser → instant feedback, no round trips.
+- Keeping the backend thin and behind a **storage adapter interface** in the frontend means we can later:
+  - wrap the app in **Tauri or Electron** for a native window (with the Python server as a "sidecar" process, or by replacing it with a native/Node adapter), and
+  - add a **LAN host mode** (the same server, bound to the network with auth).
+- *Answer to "can Electron bundle it later?"* — Yes. Both Electron and Tauri can ship and launch a bundled Python executable as a sidecar. Tauri gives a much smaller installer; Electron is more familiar. Decide in Phase 5; nothing in the MVP blocks either.
+
+### 5.3 Tech stack
+
+**Frontend**
+- TypeScript, React, Vite
+- Routing: TanStack Router · Server state/cache: TanStack Query · Client state: Zustand
+- UI: **Radix UI primitives + Tailwind CSS** (shadcn/ui as a starting point we own and customise) — chosen over Mantine because we want a strongly custom, "flashy" visual identity
+- Animation: Motion (Framer Motion), respecting `prefers-reduced-motion`
+- Lists/tables: TanStack Virtual (virtualisation) · Search: MiniSearch in a Web Worker
+- Forms/validation: React Hook Form + Zod
+- i18n: i18next + react-i18next, ICU message format, `Intl` for numbers/dates
+- Tests: Vitest + Testing Library; Playwright for end-to-end
+
+**Backend**
+- Python 3.12+, FastAPI, Uvicorn, Pydantic v2, `watchfiles`
+- Tooling: `uv` (deps/venv), Ruff (lint/format), pytest, mypy/pyright
+
+**Shared**
+- **JSON Schema** as the single source of truth for data files → generate Pydantic models and TS types/Zod schemas from it (avoids drift between frontend and backend).
+
+**Packaging & CI**
+- PyInstaller (one-file/one-dir) per OS, bundling the built React assets.
+- Installers: Windows **MSI** (WiX), macOS **.dmg** (+ notarisation later), Linux **AppImage** (+ .deb later).
+- GitHub Actions matrix (windows/macos/ubuntu) — PyInstaller can't cross-compile, so each OS builds itself.
+- Later: `pipx install waystone` / `uvx waystone` for command-line install.
+
+### 5.4 Repository layout (monorepo)
+
+```
+Waystone/
+  apps/
+    web/                  # React SPA
+    server/               # Python FastAPI app + launcher
+  packages/
+    schema/               # JSON Schemas + codegen (TS + Pydantic)
+    core/                 # system-agnostic domain logic (TS)
+    system-dnd5e-2024/    # rules engine, builder steps, sheet definitions (TS)
+    ui/                   # design system / custom components
+  content/
+    srd-5.2/              # content pack (JSON) + LICENSE/attribution
+  locales/
+    en/ ...               # translation files
+  packaging/              # PyInstaller specs, WiX, dmg, AppImage configs
+  docs/
+    PLANNING.md
+    adr/                  # Architecture Decision Records
+  LICENSE                 # AGPL-3.0
+```
+Package manager: **pnpm** workspaces (JS) + **uv** (Python).
+
+---
+
+## 6. Data model & storage
+
+### 6.1 Concepts
+- **Library** — a folder the user opens (e.g. `OneDrive/Waystone`). Contains worlds and shared homebrew packs.
+- **World** — a setting. Holds places, factions, NPCs, lore, etc. Can host several campaigns.
+- **Campaign** — a game run in a world with a system/ruleset, players, PCs, sessions.
+- **Entity** — the universal unit: character, NPC, monster, location, item, faction, note, … Every entity has:
+  - `id` (ULID), `type`, `name`, `tags`, `createdAt`, `updatedAt`, `schemaVersion`
+  - `visibility`: `dm` | `players` (default `dm`), optionally per-section overrides
+  - `links`: typed references to other entities (basis for relationship map later)
+  - `system`: system-specific data (e.g. the 5e character block), validated by the system module
+- **Content pack** — rules content (SRD, homebrew): spells, items, monsters, classes, … referenced by stable keys (`srd-5.2:spell:fireball`).
+- **Event log** — append-only records (rolls, level-ups, combat results) for future statistics.
+
+### 6.2 Folder layout (one file per entity)
+
+```
+MyLibrary/
+  library.json
+  packs/
+    my-homebrew/  pack.json, spells/*.json, items/*.json, monsters/*.json
+  worlds/
+    <world-slug>-<id>/
+      world.json
+      entities/
+        npcs/<id>.json
+        locations/<id>.json
+        ...
+      campaigns/
+        <campaign-slug>-<id>/
+          campaign.json
+          players/<id>.json
+          characters/<id>.json
+          events/2026-12.jsonl        # append-only event log, monthly
+      assets/                          # images, portraits, maps
+  .waystone/                           # regenerable cache (search index etc.)
+```
+
+- **One file per entity** keeps OneDrive conflicts small and diffs readable.
+- **Writes are atomic** (write temp file → rename).
+- **Schema versioning + migrations** on load; never silently drop unknown fields.
+- `.waystone/` cache is disposable and rebuilt if missing or stale.
+
+### 6.3 Sync & conflicts (OneDrive and similar)
+- File watcher picks up external changes and refreshes the UI.
+- **Last save wins**, but: detect when a file changed on disk since it was loaded and warn before overwriting.
+- Detect sync-tool conflict copies (e.g. `file-DESKTOP-ABC.json`) and surface them in a "Conflicts" panel to choose a version.
+
+### 6.4 DM / player permissions
+**Important caveat:** if players get access to the DM's actual folder, they can read the raw JSON, including secrets. A UI-only "hidden" flag is not real protection.
+
+**MVP approach — "Publish player view":**
+- The DM chooses a separate **player share folder** (e.g. a OneDrive folder shared read-only with players).
+- "Publish" exports **only player-visible entities/fields** into that folder (same format, secrets stripped).
+- Players open that folder in Waystone in **read-only player mode**.
+- Re-publishing updates it (manual button first; optional auto-publish later).
+
+Later options: per-player visibility (e.g. "only Alice knows this"), player editing of their own character (with last-save-wins + conflict warning), LAN live mode.
+
+---
+
+## 7. System module: D&D 5e (2024 / SRD 5.2)
+
+### 7.1 System plug-in interface (core ↔ system)
+A system module provides:
+- **Schemas** for its entity data (character, NPC stat block, monster, spell, item…)
+- **Content types** it understands and how to render them
+- **Rules engine**: derived values from base data + modifiers
+- **Builder definition**: the ordered steps for character creation
+- **Sheet definitions**: layouts for full character sheet and light stat block
+- **Localisation keys** for its terms
+
+### 7.2 Rules engine: modifiers pipeline
+- Character = **base choices** (class, species, background, ability scores, level, choices made) + **granted features** from content.
+- Features emit **modifiers/effects** (e.g. `+2 to Dexterity`, `proficiency: Stealth`, `AC formula: 10 + DEX + WIS`, `speed +10`).
+- Derived stats (ability modifiers, proficiency bonus, saves, skills, passive perception, AC, initiative, HP, spell save DC, attack bonus, spell slots, carrying capacity…) are computed by a pure, memoised, unit-tested function.
+- The same engine later powers **level-up/progression**, **combat** (conditions as effects), and **homebrew** (homebrew features declare modifiers in the same format).
+- The sheet always shows **why** a number is what it is (hover → breakdown of contributing modifiers).
+
+### 7.3 Character builder (2024 order)
+1. **Class** (and level if starting above 1; subclass when applicable)
+2. **Origin** — Background (ability score increases, origin feat, skills, tool, equipment), Species, Languages
+3. **Ability scores** — Standard array / Point buy / Roll (with logged rolls) / Manual; then apply background increases (+2/+1 or +1/+1/+1)
+4. **Alignment**
+5. **Equipment** — starting packages or gold
+6. **Spells** (if a spellcaster) — filtered to what is legal for class/level
+7. **Details** — name, portrait, appearance, personality, backstory, player assignment
+8. **Review** — full sheet preview with validation warnings; save
+
+Each step validates, can be revisited, and shows a live mini-sheet preview. Drafts are auto-saved.
+
+### 7.4 NPC & monster sheets
+- **Light stat block:** name, type/size, AC, HP, speed, ability scores, saves/skills, senses, languages, CR/XP, traits, actions, reactions, legendary actions, notes.
+- Can be created from a compendium monster (copy + customise) or from scratch.
+- Optional sections (backstory, relationships, motivations) can be turned on for unique NPCs.
+
+---
+
+## 8. UX, design & performance
+
+### 8.1 Design direction
+- A **distinctive fantasy-flavoured visual identity** — rich, atmospheric, animated — but always readable and fast. Dark theme first, light theme supported.
+- Own **design system** (tokens for colour, type, spacing, motion) in `packages/ui`.
+- Custom components built as we go: character sheet, stat block, ability score dials, spell cards, builder stepper, compendium browser, (later) initiative tracker, dice roller, relationship graph, map viewer.
+- Keyboard-first: command palette (Ctrl/Cmd+K) for search and actions.
+- Accessibility: WCAG 2.2 AA contrast, full keyboard navigation, reduced-motion support.
+
+### 8.2 Performance budget (enforced in CI where possible)
+| Metric | Target |
+|---|---|
+| App launch → usable UI | < 2 s |
+| Route/page navigation | < 100 ms |
+| Search results while typing (10k entities + compendium) | < 50 ms |
+| Sheet recalculation after an edit | < 16 ms (one frame) |
+| Animations | 60 fps, no layout thrash |
+| Initial JS bundle (gzipped) | < 300 KB, rest code-split |
+
+Techniques: lazy loading per route, virtualised lists, search/indexing in a Web Worker, memoised rules engine, in-memory index of entity metadata, load full entities on demand.
+
+### 8.3 Internationalisation
+- All UI strings via i18next keys; ICU plurals/genders; `Intl` date/number formatting.
+- Locale files in `locales/<lang>/`. A pseudo-locale (e.g. stretched/accented text) in dev to catch hard-coded strings and layout issues.
+- **Content** (SRD text) is English in the MVP; content packs support localised variants later (`name: { en, hu, … }` or per-locale pack overlays).
+- Lint rule to block raw strings in JSX.
+
+---
+
+## 9. Quality & engineering practices
+- Monorepo CI on GitHub Actions: lint, type-check, unit tests, e2e smoke test, build installers on all 3 OSes.
+- Rules engine has high unit test coverage with known-good characters as fixtures.
+- Architecture Decision Records in `docs/adr/` for significant choices.
+- Conventional commits; semantic versioning; CHANGELOG.
+- CONTRIBUTING.md, CODE_OF_CONDUCT.md once the repo is public.
+
+---
+
+## 10. Roadmap
+
+### Phase 0 — Foundations
+- [x] Repo scaffold (monorepo, tooling, lint/format, CI) — 2026-12-26
+- [x] **Packaging spike:** React + FastAPI → single `Waystone.exe` on Windows (16 MB, ~1.8 s to first response; see ADR 0001). CI builds macOS/Linux (untested)
+- [ ] Windows installer (MSI, one-dir layout for faster start-up) + quit/tray control
+- [x] i18n plumbing (i18next, typed keys, pseudo-locale) — 2026-12-26
+- [ ] Storage service (library open/create, atomic writes, watcher, schema versioning, event log)
+- [ ] JSON Schema package + TS/Pydantic codegen
+- [ ] Design system foundations (visual direction, tokens, Radix-based components) + app shell (navigation, command palette)
+- [ ] SRD 5.2 content pipeline (official PDF → JSON) → first content pack
+
+### Phase 1 — MVP
+- Library / world / campaign creation and management
+- Players + full 2024 character builder + character sheet with calculations
+- NPC & monster light sheets (from compendium or scratch)
+- Compendium browser + global search
+- DM/player visibility + publish player view + read-only player mode
+- Installers for all 3 OSes
+
+### Phase 2 — Progression & homebrew
+- Level-up wizard (HP, features, subclass, ASI/feats, spells learned/prepared)
+- Spell reference with "when can this be learned/cast" (class, level, slots, preparation)
+- Homebrew editors: spells, equipment/items, monsters, (later) feats/species/backgrounds
+- Monster catalogue for the DM
+- SRD 5.1 (2014) system module
+
+### Phase 3 — Running the game
+- Dice roller (logged to event log)
+- Encounter builder (XP/CR budget)
+- Combat tracker: initiative, HP, conditions, concentration, turn order, damage/heal shortcuts
+- Session notes / session log
+
+### Phase 4 — Worldbuilding
+- Wiki-style pages with `@mentions`/links between entities
+- NPC relationship map (graph view from entity links)
+- Maps with pins, timelines/calendars, factions
+
+### Phase 5 — Insights & platforms
+- Statistics: player rolls, enemies defeated, damage dealt, sessions played, etc. (from the event log)
+- Native desktop shell (Tauri or Electron)
+- CLI install (`pipx`/`uvx`), auto-update
+- LAN host mode; optional player editing
+- Additional systems (e.g. Pathfinder 2e via ORC-licensed content)
+
+---
+
+## 11. Risks & open questions
+
+| # | Risk / question | Mitigation / next step |
+|---|---|---|
+| R1 | Packaging Python + web UI on 3 OSes (code signing, macOS notarisation, antivirus false positives on PyInstaller exes) | Packaging spike in Phase 0. **Manual testing on Windows first**; CI builds macOS/Linux too, but they are untested until later. Plan for code signing before public release |
+| R2 | Getting SRD 5.2 into clean structured JSON from the official PDF is laborious | Extraction script + manual review against the PDF; per-entry page references; ship the classes/species/backgrounds/spells the builder needs first |
+| R3 | 2024 rules complexity (choices, feature interactions) in the rules engine | Modifiers pipeline with strong tests; start with a vertical slice (one class end-to-end) |
+| R4 | OneDrive sync conflicts / partial syncs | One file per entity, atomic writes, conflict detection UI |
+| R5 | Players reading secrets from shared folders | Publish a separate stripped player folder (§6.4) |
+| R6 | "Flashy" UI vs performance | Performance budget in CI; animation guidelines in design system |
+| Q1 | Name "Waystone": check availability (GitHub, npm, PyPI, domains, existing TTRPG tools) and trademark conflicts | Before the GitHub repo goes public |
+| Q2 | Local port & browser: open default browser vs `--app` mode window (Chromium) | Decide in packaging spike |
+| Q3 | Visual direction (mood boards, colour palette, typography) | Design exploration in Phase 0 |
+| Q4 | Which test locale to ship with first (e.g. Hungarian) | Decide in Phase 0 |
+
+---
+
+## 12. Decision log
+
+| Date | Decision |
+|---|---|
+| 2026-12-26 | Project name/folder: **Waystone** (`D:\Work\Waystone`). GitHub (personal account) to be configured later. |
+| 2026-12-26 | License: **AGPL-3.0**. |
+| 2026-12-26 | Rules: **D&D 2024 (SRD 5.2) first**, designed to support 2014 (SRD 5.1) too. Own character sheets; homebrew for non-SRD content. |
+| 2026-12-26 | **System-agnostic core** with system plug-ins; only D&D tested in phase 1. |
+| 2026-12-26 | Architecture: **React SPA + thin Python (FastAPI) local server**, packaged as single installer; Electron/Tauri shell possible later. |
+| 2026-12-26 | Storage: **JSON files, one per entity**, in a library folder (local or OneDrive). |
+| 2026-12-26 | **Multi-platform** (Windows, macOS, Linux) from the start. |
+| 2026-12-26 | Frontend: **TypeScript + Vite + React**; custom, "flashy" UI; performance is a hard requirement. |
+| 2026-12-26 | Sharing: MVP = DM edits, players read-only via OneDrive with DM-controlled visibility; last-save-wins (with warning) if player editing is added. LAN hosting out of scope for now. |
+| 2026-12-26 | MVP characters: **full step-by-step builder**; NPCs/monsters get light sheets, extensible later. |
+| 2026-12-26 | **i18n from day one.** |
+| 2026-12-26 | Player sharing via **"Publish player view"** to a separate, stripped player folder. |
+| 2026-12-26 | Rules content is extracted from the **official SRD 5.2 PDF** only; no community datasets. |
+| 2026-12-26 | Multi-platform builds, but **manual testing on Windows first**. |
+| 2026-12-26 | **Event log from day one** (rolls, level-ups, combat results) to enable statistics later. |
+| 2026-12-26 | Stack confirmed: Radix + Tailwind (own design system), i18next, pnpm + uv, JSON Schema as source of truth. |

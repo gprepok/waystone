@@ -1,0 +1,55 @@
+# Waystone
+
+**A local-first world and campaign manager for D&D 5e (and, later, other tabletop RPGs).**
+
+Your worlds, kept on your own device: no account, no subscription, no server. Everything is stored as plain JSON files in a folder you choose — local disk or a synced folder such as OneDrive.
+
+> **Status:** Phase 0 (foundations). Nothing usable yet. See [docs/PLANNING.md](docs/PLANNING.md) for the vision, architecture and roadmap.
+
+## Development
+
+### Prerequisites
+- [Node.js](https://nodejs.org/) 22+ and [pnpm](https://pnpm.io/) 10 (`npm i -g pnpm`)
+- [Python](https://www.python.org/) 3.12+ and [uv](https://docs.astral.sh/uv/)
+
+### Setup
+```sh
+pnpm install
+uv sync --project apps/server
+```
+
+### Run in development
+Two terminals:
+```sh
+pnpm dev:server   # Python API on http://127.0.0.1:47800
+pnpm dev:web      # Vite dev server on http://localhost:5173 (proxies /api to the Python server)
+```
+
+### Test
+```sh
+pnpm typecheck && pnpm test        # web
+cd apps/server && uv run pytest    # server
+```
+
+### Build the executable
+```sh
+pnpm package      # -> packaging/out/Waystone(.exe)
+```
+Run it and the app opens in your default browser. Close the console window to quit.
+
+## Repository layout
+```
+apps/web        React + TypeScript UI (Vite, Tailwind, i18next)
+apps/server     Python local server (FastAPI) + launcher
+packages/       Shared TS packages (schema, core, system modules, ui) — coming in Phase 0/1
+content/        Rules content packs (SRD 5.2) — coming in Phase 0
+locales/        UI translations
+packaging/      Executable/installer build scripts
+docs/           Planning document and architecture decision records
+```
+
+## License
+
+Waystone is licensed under the [GNU Affero General Public License v3.0](LICENSE).
+
+Rules content will include material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/legalcode). Waystone is not affiliated with or endorsed by Wizards of the Coast.

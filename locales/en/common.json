@@ -1,0 +1,20 @@
+{
+  "app": {
+    "name": "Waystone",
+    "tagline": "Your worlds, kept on your own device."
+  },
+  "server": {
+    "checking": "Contacting the local server…",
+    "online": "Local server online · v{{version}}",
+    "offline": "Local server unreachable"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "pseudo": "Pseudo (test)"
+  },
+  "phase0": {
+    "title": "Phase 0 — Foundations",
+    "body": "This is the packaging spike. If you can read this from the installed app, the React UI and the Python server are wired together."
+  }
+}
