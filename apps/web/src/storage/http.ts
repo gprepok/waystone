@@ -1,0 +1,125 @@
+import {
+  type BaseDocument,
+  type ChangeEvent,
+  type ConflictCopy,
+  type DocumentInfo,
+  type ExpectedRev,
+  type LibraryInfo,
+  type LoggedEvent,
+  type RecentLibrary,
+  type StorageAdapter,
+  StorageError,
+  type StorageErrorCode,
+  type StoredDocument,
+} from "./types";
+
+/** Encode each segment but keep the slashes, matching the server's `{path:path}` routes. */
+const encodePath = (path: string) => path.split("/").map(encodeURIComponent).join("/");
+
+/** Storage adapter backed by the local Waystone (Python) server. */
+export class HttpStorageAdapter implements StorageAdapter {
+  constructor(
+    private readonly baseUrl = "/api",
+    private readonly createEventSource: (url: string) => EventSource = (url) =>
+      new EventSource(url),
+  ) {}
+
+  private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
+    let res: Response;
+    try {
+      res = await fetch(`${this.baseUrl}${path}`, {
+        method,
+        headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+    } catch (err) {
+      throw new StorageError("network_error", `Cannot reach the Waystone server: ${String(err)}`);
+    }
+    if (!res.ok) {
+      const payload = (await res.json().catch(() => ({}))) as {
+        error?: StorageErrorCode;
+        message?: string;
+        currentRev?: string | null;
+      };
+      throw new StorageError(
+        payload.error ?? "storage_error",
+        payload.message ?? `HTTP ${res.status}`,
+        res.status,
+        payload.currentRev,
+      );
+    }
+    return (res.status === 204 ? undefined : await res.json()) as T;
+  }
+
+  async currentLibrary() {
+    const res = await this.request<{ open: boolean; library: LibraryInfo | null }>("GET", "/library");
+    return res.library;
+  }
+
+  recentLibraries() {
+    return this.request<RecentLibrary[]>("GET", "/library/recent");
+  }
+
+  openLibrary(path: string) {
+    return this.request<LibraryInfo>("POST", "/library/open", { path });
+  }
+
+  createLibrary(path: string, name: string) {
+    return this.request<LibraryInfo>("POST", "/library/create", { path, name });
+  }
+
+  closeLibrary() {
+    return this.request<void>("POST", "/library/close");
+  }
+
+  listDocuments(prefix = "") {
+    const query = prefix ? `?${new URLSearchParams({ prefix })}` : "";
+    return this.request<DocumentInfo[]>("GET", `/docs${query}`);
+  }
+
+  readDocument<T extends BaseDocument>(path: string) {
+    return this.request<StoredDocument<T>>("GET", `/docs/${encodePath(path)}`);
+  }
+
+  async writeDocument(path: string, data: BaseDocument, expectedRev: ExpectedRev) {
+    const res = await this.request<{ rev: string }>("PUT", `/docs/${encodePath(path)}`, {
+      data,
+      expectedRev,
+    });
+    return res.rev;
+  }
+
+  deleteDocument(path: string, expectedRev: ExpectedRev = "*") {
+    const query = new URLSearchParams({ expectedRev: expectedRev ?? "*" });
+    return this.request<void>("DELETE", `/docs/${encodePath(path)}?${query}`);
+  }
+
+  listConflicts() {
+    return this.request<ConflictCopy[]>("GET", "/conflicts");
+  }
+
+  appendEvent<D extends Record<string, unknown>>(stream: string, type: string, data?: D) {
+    return this.request<LoggedEvent<D>>("POST", "/events", { stream, type, data: data ?? {} });
+  }
+
+  readEvents(stream: string, options: { after?: string; types?: string[]; limit?: number } = {}) {
+    const query = new URLSearchParams({ stream });
+    if (options.after) query.set("after", options.after);
+    if (options.limit) query.set("limit", String(options.limit));
+    for (const t of options.types ?? []) query.append("type", t);
+    return this.request<LoggedEvent[]>("GET", `/events?${query}`);
+  }
+
+  subscribe(listener: (event: ChangeEvent) => void) {
+    // EventSource reconnects automatically if the server restarts.
+    const source = this.createEventSource(`${this.baseUrl}/changes`);
+    source.onmessage = (msg: MessageEvent<string>) => {
+      try {
+        listener(JSON.parse(msg.data) as ChangeEvent);
+      } catch (err) {
+        console.error("Bad change event", err);
+      }
+    };
+    return () => source.close();
+  }
+}

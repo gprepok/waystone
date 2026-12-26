@@ -305,7 +305,7 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 - [x] **Packaging spike:** React + FastAPI → single `Waystone.exe` on Windows (16 MB, ~1.8 s to first response; see ADR 0001). CI builds macOS/Linux (untested)
 - [ ] Windows installer (MSI, one-dir layout for faster start-up) + quit/tray control
 - [x] i18n plumbing (i18next, typed keys, pseudo-locale) — 2026-12-26
-- [ ] Storage service (library open/create, atomic writes, watcher, schema versioning, event log)
+- [x] Storage service (library open/create, atomic writes, revisions, watcher + live change stream, conflict-copy detection, schema versioning, event log) + TS storage adapter — 2026-12-26, see ADR 0002
 - [ ] JSON Schema package + TS/Pydantic codegen
 - [ ] Design system foundations (visual direction, tokens, Radix-based components) + app shell (navigation, command palette)
 - [ ] SRD 5.2 content pipeline (official PDF → JSON) → first content pack

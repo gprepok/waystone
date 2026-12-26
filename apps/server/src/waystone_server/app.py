@@ -1,10 +1,15 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import APIRouter, FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import __version__
+from . import __version__, api_storage
+from .session import Session
+from .settings import Settings
+from .storage import StorageError
 
 api = APIRouter(prefix="/api")
 
@@ -14,10 +19,26 @@ def health() -> dict[str, str]:
     return {"status": "ok", "app": "waystone", "version": __version__}
 
 
-def create_app(static_dir: Path | None = None) -> FastAPI:
+def create_app(static_dir: Path | None = None, settings: Settings | None = None) -> FastAPI:
     """Build the app. When `static_dir` holds a built web UI, it is served at `/`."""
-    app = FastAPI(title="Waystone", version=__version__, docs_url="/api/docs", redoc_url=None)
+    session = Session(settings or Settings())
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        yield
+        await session.close()
+
+    app = FastAPI(
+        title="Waystone",
+        version=__version__,
+        docs_url="/api/swagger",  # /api/docs is the documents API
+        redoc_url=None,
+        lifespan=lifespan,
+    )
+    app.state.session = session
+    app.add_exception_handler(StorageError, api_storage.storage_error_response)
     app.include_router(api)
+    app.include_router(api_storage.router)
 
     if static_dir is not None and (static_dir / "index.html").is_file():
         index = static_dir / "index.html"

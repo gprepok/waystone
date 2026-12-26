@@ -1,0 +1,179 @@
+"""HTTP API for libraries, documents, events and live change notifications."""
+
+import asyncio
+import json
+from collections.abc import AsyncIterator
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Depends, Query, Request
+from fastapi.responses import JSONResponse, StreamingResponse
+from pydantic import BaseModel, Field
+
+from .session import Session
+from .storage import ANY_REV, Library, StorageError
+from .storage.conflicts import find_conflict_copies
+from .storage.errors import RevisionConflict
+
+router = APIRouter(prefix="/api")
+
+KEEPALIVE_SECONDS = 15
+
+
+def get_session(request: Request) -> Session:
+    return request.app.state.session
+
+
+SessionDep = Annotated[Session, Depends(get_session)]
+
+
+def get_library(session: SessionDep) -> Library:
+    return session.library
+
+
+LibraryDep = Annotated[Library, Depends(get_library)]
+
+
+def storage_error_response(_: Request, exc: Exception) -> JSONResponse:
+    assert isinstance(exc, StorageError)
+    body: dict[str, Any] = {"error": exc.code, "message": str(exc)}
+    if isinstance(exc, RevisionConflict):
+        body["currentRev"] = exc.current_rev
+    return JSONResponse(body, status_code=exc.status)
+
+
+def library_info(library: Library) -> dict[str, str]:
+    return {"id": library.id, "name": library.name, "path": str(library.root)}
+
+
+# --- Libraries ---------------------------------------------------------------------------------
+
+
+class OpenLibraryBody(BaseModel):
+    path: str
+
+
+class CreateLibraryBody(BaseModel):
+    path: str
+    name: str = Field(min_length=1, max_length=200)
+
+
+@router.get("/library")
+def current_library(session: SessionDep) -> dict[str, Any]:
+    library = session.library_or_none
+    return {"open": library is not None, "library": library and library_info(library)}
+
+
+@router.post("/library/open")
+async def open_library(body: OpenLibraryBody, session: SessionDep) -> dict[str, str]:
+    return library_info(await session.open(body.path))
+
+
+@router.post("/library/create")
+async def create_library(body: CreateLibraryBody, session: SessionDep) -> dict[str, str]:
+    return library_info(await session.create(body.path, body.name))
+
+
+@router.post("/library/close", status_code=204)
+async def close_library(session: SessionDep) -> None:
+    await session.close()
+
+
+@router.get("/library/recent")
+def recent_libraries(session: SessionDep) -> list[dict[str, str]]:
+    return session.settings.recent_libraries()
+
+
+# --- Documents ---------------------------------------------------------------------------------
+
+
+class WriteDocumentBody(BaseModel):
+    data: dict[str, Any]
+    # The revision the client last read: null = create (must not exist), "*" = overwrite anyway.
+    expectedRev: str | None
+
+
+@router.get("/docs")
+def list_documents(library: LibraryDep, prefix: str = "") -> list[dict[str, Any]]:
+    return [
+        {"path": d.path, "size": d.size, "modified": d.modified}
+        for d in library.documents.list(prefix)
+    ]
+
+
+@router.get("/docs/{path:path}")
+def read_document(path: str, library: LibraryDep) -> JSONResponse:
+    doc = library.documents.read(path)
+    return JSONResponse(
+        {
+            "path": doc.path,
+            "rev": doc.rev,
+            "data": doc.data,
+            "migrated": doc.migrated,
+            "readOnly": doc.read_only,
+        },
+        headers={"ETag": f'"{doc.rev}"'},
+    )
+
+
+@router.put("/docs/{path:path}")
+def write_document(path: str, body: WriteDocumentBody, library: LibraryDep) -> dict[str, str]:
+    rev = library.documents.write(path, body.data, body.expectedRev)
+    return {"path": path, "rev": rev}
+
+
+@router.delete("/docs/{path:path}", status_code=204)
+def delete_document(
+    path: str, library: LibraryDep, expectedRev: Annotated[str, Query()] = ANY_REV
+) -> None:
+    library.documents.delete(path, expectedRev)
+
+
+@router.get("/conflicts")
+def list_conflicts(library: LibraryDep) -> list[dict[str, str]]:
+    return [{"path": c.path, "original": c.original} for c in find_conflict_copies(library.root)]
+
+
+# --- Events ------------------------------------------------------------------------------------
+
+
+class AppendEventBody(BaseModel):
+    stream: str
+    type: str = Field(min_length=1, max_length=100)
+    data: dict[str, Any] = Field(default_factory=dict)
+
+
+@router.post("/events", status_code=201)
+def append_event(body: AppendEventBody, library: LibraryDep) -> dict[str, Any]:
+    return library.events.append(body.stream, body.type, body.data)
+
+
+@router.get("/events")
+def read_events(
+    library: LibraryDep,
+    stream: str,
+    after: str | None = None,
+    type: Annotated[list[str] | None, Query()] = None,
+    limit: Annotated[int, Query(ge=1, le=10_000)] = 1000,
+) -> list[dict[str, Any]]:
+    return library.events.read(stream, after=after, types=set(type) if type else None, limit=limit)
+
+
+# --- Live changes (Server-Sent Events) -----------------------------------------------------------
+
+
+@router.get("/changes")
+async def changes(request: Request, session: SessionDep) -> StreamingResponse:
+    async def stream() -> AsyncIterator[str]:
+        async with session.hub.subscribe() as queue:
+            yield ": connected\n\n"
+            while not await request.is_disconnected():
+                try:
+                    event = await asyncio.wait_for(queue.get(), timeout=KEEPALIVE_SECONDS)
+                except TimeoutError:
+                    yield ": keepalive\n\n"
+                    continue
+                yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+
+    return StreamingResponse(
+        stream(), media_type="text/event-stream", headers={"Cache-Control": "no-store"}
+    )
