@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from .errors import InvalidDocument
-from .ids import new_ulid
+from .ids import MonotonicUlids
 from .paths import resolve_in, validate_rel_path
 
 EVENT_SCHEMA_VERSION = 1
@@ -23,6 +23,7 @@ class EventLog:
     def __init__(self, root: Path) -> None:
         self.root = root
         self._lock = threading.Lock()
+        self._ids = MonotonicUlids()
 
     def _dir(self, stream: str) -> Path:
         return resolve_in(self.root, validate_rel_path(stream)) / EVENTS_DIR
@@ -30,17 +31,18 @@ class EventLog:
     def append(self, stream: str, type_: str, data: dict[str, Any] | None = None) -> dict[str, Any]:
         if not type_ or not isinstance(type_, str):
             raise InvalidDocument("An event needs a 'type'")
-        now = datetime.now(UTC)
-        event = {
-            "id": new_ulid(int(now.timestamp() * 1000)),
-            "ts": now.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
-            "type": type_,
-            "schemaVersion": EVENT_SCHEMA_VERSION,
-            "data": data or {},
-        }
-        line = json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n"
         folder = self._dir(stream)
+        # Id generation and the append share one lock, so file order always matches id order.
         with self._lock:
+            now = datetime.now(UTC)
+            event = {
+                "id": self._ids(int(now.timestamp() * 1000)),
+                "ts": now.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+                "type": type_,
+                "schemaVersion": EVENT_SCHEMA_VERSION,
+                "data": data or {},
+            }
+            line = json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n"
             folder.mkdir(parents=True, exist_ok=True)
             with open(folder / f"{now:%Y-%m}.jsonl", "a", encoding="utf-8", newline="\n") as f:
                 f.write(line)

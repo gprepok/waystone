@@ -16,7 +16,7 @@ from waystone_server.storage.errors import (
     RevisionConflict,
 )
 from waystone_server.storage.events import EventLog
-from waystone_server.storage.ids import new_ulid
+from waystone_server.storage.ids import MonotonicUlids, new_ulid
 from waystone_server.storage.migrations import MigrationRegistry
 from waystone_server.storage.paths import validate_rel_path
 
@@ -29,6 +29,18 @@ def store(tmp_path: Path) -> DocumentStore:
 
 
 # --- ids & paths -------------------------------------------------------------------------------
+
+
+def test_monotonic_ulids_increase_within_a_millisecond_and_when_clock_steps_back() -> None:
+    gen = MonotonicUlids()
+    ids = [gen(5_000) for _ in range(1000)] + [gen(4_000), gen(5_001)]
+    assert ids == sorted(ids) and len(set(ids)) == len(ids)
+
+
+def test_events_logged_in_the_same_millisecond_keep_their_order(tmp_path: Path) -> None:
+    log = EventLog(tmp_path)
+    written = [log.append("c", "dice.roll", {"i": i})["id"] for i in range(200)]
+    assert [e["id"] for e in log.read("c")] == written
 
 
 def test_ulids_are_unique_sortable_and_filename_safe() -> None:
