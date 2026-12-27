@@ -121,6 +121,8 @@ const at = (value: unknown, ...path: string[]): unknown =>
 
 /** The facets the server's index keeps (packs.py `_FACETS`), for homebrew entries. */
 const FACETS: Record<string, (e: ContentEntry) => Record<string, unknown>> = {
+  classes: (e) => ({ hitDie: at(e, "coreTraits", "hitPointDie", "die") }),
+  subclasses: (e) => ({ class: e.class, tagline: e.tagline }),
   species: (e) => ({ creatureType: e.creatureType }),
   feats: (e) => ({ category: e.category }),
   spells: (e) => ({ level: e.level, school: e.school, classes: e.classes, ritual: at(e, "castingTime", "ritual"), concentration: at(e, "duration", "concentration") }),

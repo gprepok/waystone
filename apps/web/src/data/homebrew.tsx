@@ -1,4 +1,4 @@
-import type { Dnd5eBackground, Dnd5eFeat, Dnd5eItem, Dnd5eMagicItem, Dnd5eMonster, Dnd5eSpecies, Dnd5eSpell } from "@waystone/schema";
+import type { Dnd5eBackground, Dnd5eClass, Dnd5eFeat, Dnd5eItem, Dnd5eMagicItem, Dnd5eMonster, Dnd5eSpecies, Dnd5eSpell, Dnd5eSubclass } from "@waystone/schema";
 import { type ReactNode, createContext, useContext, useMemo } from "react";
 import { type StoredDocument, type TrashItem, storage } from "../storage";
 import { announceWrite, useCollection } from "./collection";
@@ -21,9 +21,13 @@ export type Monster = Open<Dnd5eMonster>;
 export type MagicItem = Open<Dnd5eMagicItem>;
 export type Feat = Open<Dnd5eFeat>;
 export type Background = Open<Dnd5eBackground>;
+export type Class = Open<Dnd5eClass>;
+export type Subclass = Open<Dnd5eSubclass>;
 
 /** Homebrew kinds, by the compendium's kind (the pack file stem, also the folder name). */
 export interface HomebrewEntries {
+  classes: Class;
+  subclasses: Subclass;
   species: Species;
   backgrounds: Background;
   feats: Feat;
@@ -37,10 +41,12 @@ export type HomebrewEntry = HomebrewEntries[HomebrewKind];
 export type StoredEntry<K extends HomebrewKind = HomebrewKind> = StoredDocument<HomebrewEntries[K]>;
 export type StoredSpecies = StoredEntry<"species">;
 
-export const HOMEBREW_KINDS: HomebrewKind[] = ["species", "backgrounds", "feats", "spells", "equipment", "magic-items", "monsters"];
+export const HOMEBREW_KINDS: HomebrewKind[] = ["classes", "subclasses", "species", "backgrounds", "feats", "spells", "equipment", "magic-items", "monsters"];
 
 /** The document kind and the key's middle part of each homebrew kind. */
 export const KIND_INFO: Record<HomebrewKind, { docKind: HomebrewEntry["kind"]; keyType: string }> = {
+  classes: { docKind: "dnd5e.class", keyType: "class" },
+  subclasses: { docKind: "dnd5e.subclass", keyType: "subclass" },
   species: { docKind: "dnd5e.species", keyType: "species" },
   backgrounds: { docKind: "dnd5e.background", keyType: "background" },
   feats: { docKind: "dnd5e.feat", keyType: "feat" },
@@ -54,7 +60,7 @@ const fileOf = (kind: HomebrewKind) => new RegExp(`^packs/homebrew/${kind}/[a-z0
 
 export type Homebrew = { ready: boolean } & { [K in HomebrewKind]: StoredEntry<K>[] };
 
-const EMPTY: Homebrew = { ready: false, species: [], backgrounds: [], feats: [], spells: [], equipment: [], "magic-items": [], monsters: [] };
+const EMPTY: Homebrew = { ready: false, classes: [], subclasses: [], species: [], backgrounds: [], feats: [], spells: [], equipment: [], "magic-items": [], monsters: [] };
 const HomebrewContext = createContext<Homebrew>(EMPTY);
 
 function useKindCollection<K extends HomebrewKind>(kind: K) {
@@ -63,6 +69,8 @@ function useKindCollection<K extends HomebrewKind>(kind: K) {
 
 /** Loads the homebrew once for the whole app; pages read it through `useHomebrew`. */
 export function HomebrewProvider({ children }: { children: ReactNode }) {
+  const classes = useKindCollection("classes");
+  const subclasses = useKindCollection("subclasses");
   const species = useKindCollection("species");
   const backgrounds = useKindCollection("backgrounds");
   const feats = useKindCollection("feats");
@@ -73,9 +81,11 @@ export function HomebrewProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Homebrew>(() => {
     const sorted = <T extends { data: { name: string } }>(state: { status: string; docs?: T[] }) =>
       state.status === "ready" && state.docs ? [...state.docs].sort((a, b) => a.data.name.localeCompare(b.data.name)) : [];
-    const all = [species, backgrounds, feats, spells, equipment, magicItems, monsters];
+    const all = [classes, subclasses, species, backgrounds, feats, spells, equipment, magicItems, monsters];
     return {
       ready: all.every((s) => s.status === "ready"),
+      classes: sorted(classes),
+      subclasses: sorted(subclasses),
       species: sorted(species),
       backgrounds: sorted(backgrounds),
       feats: sorted(feats),
@@ -84,7 +94,7 @@ export function HomebrewProvider({ children }: { children: ReactNode }) {
       "magic-items": sorted(magicItems),
       monsters: sorted(monsters),
     };
-  }, [species, backgrounds, feats, spells, equipment, magicItems, monsters]);
+  }, [classes, subclasses, species, backgrounds, feats, spells, equipment, magicItems, monsters]);
   return <HomebrewContext.Provider value={value}>{children}</HomebrewContext.Provider>;
 }
 
@@ -115,7 +125,7 @@ export function uniqueSlug(name: string, taken: ReadonlySet<string>): string {
 }
 
 /** What every homebrew entry starts with. */
-function common<K extends HomebrewKind>(kind: K, name: string, slug: string) {
+export function common<K extends HomebrewKind>(kind: K, name: string, slug: string) {
   const now = nowTimestamp();
   return {
     kind: KIND_INFO[kind].docKind,
@@ -131,10 +141,14 @@ function common<K extends HomebrewKind>(kind: K, name: string, slug: string) {
 
 const ten = { score: 10, mod: 0, save: 0 };
 
-/** A new entry with sensible defaults, ready for its editor. */
-export function blankEntry<K extends HomebrewKind>(kind: K, name: string, slug: string): HomebrewEntries[K] {
+/**
+ * A new entry with sensible defaults, ready for its editor. (A class is made by the class editor's
+ * own helpers, which need the rules engine: see `blankClass`.)
+ */
+export function blankEntry<K extends Exclude<HomebrewKind, "classes">>(kind: K, name: string, slug: string): HomebrewEntries[K] {
   const base = common(kind, name, slug);
-  const entries: { [P in HomebrewKind]: () => HomebrewEntries[P] } = {
+  const entries: { [P in Exclude<HomebrewKind, "classes">]: () => HomebrewEntries[P] } = {
+    subclasses: () => ({ ...base, kind: "dnd5e.subclass", class: "srd-5.2:class:fighter", features: [] }),
     species: () => ({
       ...base,
       kind: "dnd5e.species",

@@ -1,4 +1,4 @@
-import type { Dnd5eBackground, Dnd5eFeat, Dnd5eItem, Dnd5eMagicItem, Dnd5eSpecies, Dnd5eSpell } from "@waystone/schema";
+import type { Dnd5eBackground, Dnd5eClass, Dnd5eFeat, Dnd5eItem, Dnd5eMagicItem, Dnd5eSpecies, Dnd5eSpell, Dnd5eSubclass } from "@waystone/schema";
 import { RULES_KINDS, type Rules, type RulesContent, makeRules } from "@waystone/system-dnd5e-2024";
 import { useMemo } from "react";
 import { useHomebrew } from "../data/homebrew";
@@ -28,6 +28,8 @@ export function useRules(): Loaded<Rules> {
       status: "ready",
       value: makeRules({
         ...loaded.value,
+        classes: own<Dnd5eClass>(loaded.value.classes, homebrew.classes),
+        subclasses: own<Dnd5eSubclass>(loaded.value.subclasses, homebrew.subclasses),
         species: own<Dnd5eSpecies>(loaded.value.species, homebrew.species),
         backgrounds: own<Dnd5eBackground>(loaded.value.backgrounds, homebrew.backgrounds),
         feats: own<Dnd5eFeat>(loaded.value.feats, homebrew.feats),

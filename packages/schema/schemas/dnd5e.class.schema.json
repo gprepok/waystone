@@ -97,6 +97,35 @@
       "additionalProperties": false
     },
     "featuresIntro": { "type": "string" },
+    "rules": {
+      "title": "ClassRules",
+      "description": "Rules knowledge a homebrew class gives as data. The SRD's classes are described by the engine itself; everything else (slots, cantrips, prepared spells, resources) comes from the level table.",
+      "type": "object",
+      "properties": {
+        "spellcasting": {
+          "description": "The class casts spells from its Spellcasting (or Pact Magic) feature on: its ability, and how its levels count for multiclass spell slots.",
+          "type": "object",
+          "properties": {
+            "ability": { "$ref": "dnd5e.character-build.schema.json#/$defs/ability" },
+            "progression": { "enum": ["full", "half", "pact"] }
+          },
+          "required": ["ability", "progression"],
+          "additionalProperties": false
+        },
+        "unarmoredDefense": {
+          "description": "Without armor, AC is 10 + Dexterity + this ability (Barbarian: Constitution, Shield allowed; Monk: Wisdom, no Shield).",
+          "type": "object",
+          "properties": {
+            "ability": { "$ref": "dnd5e.character-build.schema.json#/$defs/ability" },
+            "allowsShield": { "type": "boolean" }
+          },
+          "required": ["ability", "allowsShield"],
+          "additionalProperties": false
+        },
+        "spellbook": { "description": "Prepares spells from a spellbook (6 spells, +2 per level), like the Wizard.", "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
     "features": { "type": "array", "items": { "$ref": "#/$defs/feature" } },
     "subclasses": {
       "description": "Keys of the subclasses defined for this class in the same pack.",
@@ -136,6 +165,12 @@
       }
     },
     "source": { "$ref": "dnd5e.spell.schema.json#/properties/source" },
+    "visibility": {
+      "description": "Homebrew only: whether the published player view includes it (DM-only by default).",
+      "$ref": "common.schema.json#/$defs/visibility"
+    },
+    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "updatedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
     "ext": { "$ref": "common.schema.json#/$defs/extensions" }
   },
   "required": ["kind", "schemaVersion", "key", "name", "coreTraits", "featuresTable", "features", "subclasses", "source"],

@@ -21,6 +21,9 @@ import { useCanEdit } from "../../library";
 import { StorageError } from "../../storage";
 import { CardGrid, CardGridSkeleton, ConfirmDialog, EmptyState, PageHeader, Section, VisibilityBadge } from "../common";
 import { BackgroundForm } from "./BackgroundForm";
+import { ClassForm } from "./ClassForm";
+import { SubclassForm } from "./SubclassForm";
+import { blankClass } from "./classParts";
 import { FeatForm, FeatSummary } from "./FeatForm";
 import { ItemForm } from "./ItemForm";
 import { MagicItemForm, MagicItemSummary } from "./MagicItemForm";
@@ -32,7 +35,7 @@ const entryRoute = getRouteApi("/homebrew/$kind/$slug");
 
 const isHomebrewKind = (kind: string): kind is HomebrewKind => (HOMEBREW_KINDS as string[]).includes(kind);
 
-/** The library's homebrew (ADR 0008): its own species, backgrounds, feats, spells, equipment, magic items and creatures. */
+/** The library's homebrew (ADR 0008): its own classes, subclasses, species, backgrounds, feats, spells, equipment, magic items and creatures. */
 export function HomebrewPage() {
   const { t } = useTranslation();
   const canEdit = useCanEdit();
@@ -105,7 +108,8 @@ function CreateEntryDialog({ kind, onClose }: { kind: HomebrewKind; onClose: () 
     setError(null);
     try {
       const slug = uniqueSlug(name.trim(), new Set(existing.value.keys()));
-      await createEntry(kind, blankEntry(kind, name.trim(), slug));
+      // A class is made by its editor's helpers (they need the rules engine); the rest are plain defaults.
+      await createEntry(kind, kind === "classes" ? blankClass(name.trim(), slug) : blankEntry(kind, name.trim(), slug));
       onClose();
       void navigate({ to: "/homebrew/$kind/$slug", params: { kind, slug }, search: { edit: "1" } });
     } catch (err) {
@@ -145,6 +149,10 @@ function EntryForm({ kind, entry, onClose }: { kind: HomebrewKind; entry: Stored
   switch (kind) {
     case "species":
       return <SpeciesForm entry={entry as StoredEntry<"species">} onClose={onClose} />;
+    case "classes":
+      return <ClassForm entry={entry as StoredEntry<"classes">} onClose={onClose} />;
+    case "subclasses":
+      return <SubclassForm entry={entry as StoredEntry<"subclasses">} onClose={onClose} />;
     case "backgrounds":
       return <BackgroundForm entry={entry as StoredEntry<"backgrounds">} onClose={onClose} />;
     case "feats":

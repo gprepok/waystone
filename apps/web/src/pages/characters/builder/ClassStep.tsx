@@ -53,7 +53,7 @@ export function ClassStep({ draft, setBuild, rules, sheet }: StepProps) {
         label={t("characters.class")}
         value={first?.key ?? ""}
         onChange={(e) => changeClass(e.target.value)}
-        options={[...rules.classes.values()].sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({ value: c.key, label: c.name }))}
+        options={[...rules.classes.values()].sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({ value: c.key, label: contentLabel(c, t) }))}
       />
       {cls && choices && first && (
         <>

@@ -68,7 +68,7 @@ export function CreateCharacterDialog({ campaigns, onClose }: { campaigns: Store
 
   const classOptions =
     classes.status === "ready"
-      ? [...classes.value.values()].sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({ value: c.key, label: c.name }))
+      ? [...classes.value.values()].sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({ value: c.key, label: contentLabel(c, t) }))
       : [];
   const cls = classes.status === "ready" ? ([...classes.value.values()].find((c) => c.key === classKey) as unknown as Dnd5eClass | undefined) : undefined;
 

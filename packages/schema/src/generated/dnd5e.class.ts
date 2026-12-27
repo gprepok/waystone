@@ -4,6 +4,15 @@
 export type Name = string;
 export type Ability =
   "Strength" | "Dexterity" | "Constitution" | "Intelligence" | "Wisdom" | "Charisma";
+export type AbilityId = "str" | "dex" | "con" | "int" | "wis" | "cha";
+/**
+ * Who can see this: only the DM, or also players (included in the published player view).
+ */
+export type Visibility = "dm" | "players";
+/**
+ * UTC date-time in ISO 8601, e.g. 2026-12-26T21:00:00Z.
+ */
+export type Timestamp = string;
 
 /**
  * A D&D 5e class (2024 rules). Text fields hold the printed wording (Markdown); structured fields beside them are derived for the character builder.
@@ -19,6 +28,7 @@ export interface Dnd5EClass {
   asMulticlassCharacter?: string;
   featuresTable: ClassFeaturesTable;
   featuresIntro?: string;
+  rules?: ClassRules;
   features: ClassFeature[];
   /**
    * Keys of the subclasses defined for this class in the same pack.
@@ -29,6 +39,12 @@ export interface Dnd5EClass {
    */
   optionLists?: ClassOptionList[];
   source: ContentSource;
+  /**
+   * Homebrew only: whether the published player view includes it (DM-only by default).
+   */
+  visibility?: Visibility;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
   ext?: Extensions;
 }
 export interface ClassCoreTraits {
@@ -105,6 +121,29 @@ export interface ClassFeaturesTable {
     string[],
     string[]
   ];
+}
+/**
+ * Rules knowledge a homebrew class gives as data. The SRD's classes are described by the engine itself; everything else (slots, cantrips, prepared spells, resources) comes from the level table.
+ */
+export interface ClassRules {
+  /**
+   * The class casts spells from its Spellcasting (or Pact Magic) feature on: its ability, and how its levels count for multiclass spell slots.
+   */
+  spellcasting?: {
+    ability: AbilityId;
+    progression: "full" | "half" | "pact";
+  };
+  /**
+   * Without armor, AC is 10 + Dexterity + this ability (Barbarian: Constitution, Shield allowed; Monk: Wisdom, no Shield).
+   */
+  unarmoredDefense?: {
+    ability: AbilityId;
+    allowsShield: boolean;
+  };
+  /**
+   * Prepares spells from a spellbook (6 spells, +2 per level), like the Wizard.
+   */
+  spellbook?: boolean;
 }
 export interface ClassFeature {
   level: number;

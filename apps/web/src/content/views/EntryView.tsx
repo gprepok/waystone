@@ -104,13 +104,14 @@ function ClassView({ cls }: { cls: Dnd5eClass }) {
         {cls.featuresIntro && <RulesText text={cls.featuresIntro} />}
         <Features features={cls.features} />
       </ViewSection>
-      {cls.subclasses?.length ? (
+      {links.subclassesOf(cls.key).length ? (
         <ViewSection title={t("compendium.classes.subclasses")}>
           <ul className="grid gap-1">
-            {cls.subclasses.map((key) => {
-              const entry = links.byKey(key);
-              return <li key={key}>{entry ? <EntryLink entry={entry} /> : key}</li>;
-            })}
+            {links.subclassesOf(cls.key).map((entry) => (
+              <li key={entry.key}>
+                <EntryLink entry={entry} />
+              </li>
+            ))}
           </ul>
         </ViewSection>
       ) : null}

@@ -11,6 +11,8 @@ export interface Links {
   /** The entry an in-text name refers to, if any (e.g. "Fireball" -> the spell). */
   byName: (name: string) => IndexEntry | undefined;
   byKey: (key: string) => IndexEntry | undefined;
+  /** A class's subclasses, from every pack (homebrew ones extend SRD classes too). */
+  subclassesOf: (classKey: string) => IndexEntry[];
 }
 
 export function buildLinks(index: IndexEntry[]): Links {
@@ -26,10 +28,15 @@ export function buildLinks(index: IndexEntry[]): Links {
     const existing = names.get(name);
     if (!existing || rank(entry.kind) < rank(existing.kind)) names.set(name, entry);
   }
-  return { byName: (name) => names.get(normalise(name)), byKey: (key) => keys.get(key) };
+  const subclasses = index.filter((e) => e.kind === "subclasses").sort((a, b) => a.name.localeCompare(b.name));
+  return {
+    byName: (name) => names.get(normalise(name)),
+    byKey: (key) => keys.get(key),
+    subclassesOf: (classKey) => subclasses.filter((s) => s.class === classKey),
+  };
 }
 
-const LinksContext = createContext<Links>({ byName: () => undefined, byKey: () => undefined });
+const LinksContext = createContext<Links>({ byName: () => undefined, byKey: () => undefined, subclassesOf: () => [] });
 
 export function LinksProvider({ index, children }: { index: IndexEntry[]; children: ReactNode }) {
   const links = useMemo(() => buildLinks(index), [index]);

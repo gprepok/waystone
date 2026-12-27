@@ -1,4 +1,4 @@
-import type { Dnd5eFeat, Dnd5eMagicItem, SkillId } from "@waystone/schema";
+import type { Dnd5eClass, Dnd5eFeat, Dnd5eMagicItem, SkillId } from "@waystone/schema";
 
 /**
  * Rules knowledge the content doesn't spell out as data: which ability each skill uses, which
@@ -115,6 +115,31 @@ export function featEffect(feat: Dnd5eFeat): FeatEffect {
     return effect;
   }
   return feat.key.startsWith("srd-5.2:feat:") ? (FEAT_EFFECTS[slugOf(feat.key)] ?? {}) : {};
+}
+
+/**
+ * A class's spellcasting, Unarmored Defense and spellbook: a homebrew class gives them in its
+ * `rules`; the SRD's classes are in the tables above, matched by full key.
+ */
+export function classRules(cls: Dnd5eClass): {
+  spellcasting?: { ability: Ability; progression: CasterProgression };
+  unarmoredDefense?: { ability: Ability; allowsShield: boolean };
+  spellbook: boolean;
+} {
+  if (cls.rules) {
+    return {
+      ...(cls.rules.spellcasting ? { spellcasting: cls.rules.spellcasting } : {}),
+      ...(cls.rules.unarmoredDefense ? { unarmoredDefense: cls.rules.unarmoredDefense } : {}),
+      spellbook: cls.rules.spellbook ?? false,
+    };
+  }
+  if (!cls.key.startsWith("srd-5.2:class:")) return { spellbook: false };
+  const slug = slugOf(cls.key);
+  return {
+    ...(SPELLCASTING[slug] ? { spellcasting: SPELLCASTING[slug] } : {}),
+    ...(UNARMORED_DEFENSE[slug] ? { unarmoredDefense: UNARMORED_DEFENSE[slug] } : {}),
+    spellbook: SPELLBOOK_CLASSES.has(slug),
+  };
 }
 
 /** "srd-5.2:class:wizard" -> "wizard". */

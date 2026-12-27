@@ -31,6 +31,7 @@ export type {
   ClassFeaturesTable,
   ClassOption,
   ClassOptionList,
+  ClassRules,
   Dnd5EClass as Dnd5eClass,
   EquipmentChoice,
 } from "./generated/dnd5e.class";

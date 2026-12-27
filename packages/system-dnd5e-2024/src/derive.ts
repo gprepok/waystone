@@ -6,15 +6,13 @@ import {
   CARRY_MULTIPLIER,
   COIN_NAMES,
   EXTRA_CANTRIP_ORDERS,
+  classRules,
   featEffect,
   magicItemEffect,
   ORDER_SKILL_BONUS,
   SPEED_ZERO_CONDITIONS,
-  SPELLBOOK_CLASSES,
   SKILLS,
   SPECIES_EFFECTS,
-  SPELLCASTING,
-  UNARMORED_DEFENSE,
   abilityFromName,
   skillFromName,
   slugOf,
@@ -430,7 +428,7 @@ export function deriveSheet(build: Dnd5eCharacterBuild, rules: Rules, state?: Ch
   } else {
     acCandidates.push([{ source: { type: "base" }, amount: 10 }, modPart("dex")]);
     for (const { build: c, cls } of classes) {
-      const ud = UNARMORED_DEFENSE[slugOf(cls.key)];
+      const ud = classRules(cls).unarmoredDefense;
       if (ud && hasFeature(cls, "Unarmored Defense", c.level) && (ud.allowsShield || !shield)) {
         acCandidates.push([{ source: { type: "base" }, amount: 10 }, modPart("dex"), { source: { type: "feature", key: cls.key, name: "Unarmored Defense" }, amount: mod(ud.ability) }]);
       }
@@ -534,7 +532,7 @@ export function deriveSheet(build: Dnd5eCharacterBuild, rules: Rules, state?: Ch
   const slotClasses: { cls: Dnd5eClass; level: number }[] = [];
   let pactMagic: CharacterSheet["pactMagic"];
   for (const { build: c, cls } of classes) {
-    const casting = SPELLCASTING[slugOf(cls.key)];
+    const { spellcasting: casting, spellbook } = classRules(cls);
     if (!casting || !(hasFeature(cls, "Spellcasting", c.level) || hasFeature(cls, "Pact Magic", c.level))) continue;
     const row = tableRow(cls, c.level);
     spellcasting.push({
@@ -546,7 +544,7 @@ export function deriveSheet(build: Dnd5eCharacterBuild, rules: Rules, state?: Ch
         ? { cantrips: cellNumber(row.Cantrips) + (EXTRA_CANTRIP_ORDERS.has(c.choices?.["divine-order"] ?? c.choices?.["primal-order"] ?? "") ? 1 : 0) }
         : {}),
       ...(row["Prepared Spells"] !== undefined ? { preparedSpells: cellNumber(row["Prepared Spells"]) } : {}),
-      ...(hasFeature(cls, "Spellcasting", c.level) && SPELLBOOK_CLASSES.has(slugOf(cls.key)) ? { spellbook: 6 + 2 * (c.level - 1) } : {}),
+      ...(hasFeature(cls, "Spellcasting", c.level) && spellbook ? { spellbook: 6 + 2 * (c.level - 1) } : {}),
     });
     if (casting.progression === "pact") {
       pactMagic = { slots: cellNumber(row["Spell Slots"]), slotLevel: cellNumber(row["Slot Level"]) };

@@ -179,7 +179,7 @@ function ClassChoice({ original, plan, rules, onChoose }: { original: Dnd5eChara
   const current = original.classes.map((c) => c.key);
   const options = [
     ...original.classes.map((c) => ({ value: c.key, label: t("levelUp.continueClass", { name: KEY_NAMES.get(c.key) ?? c.key, level: c.level + 1 }) })),
-    ...[...rules.classes.values()].filter((c) => !current.includes(c.key)).sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({ value: c.key, label: t("levelUp.multiclass", { name: c.name }) })),
+    ...[...rules.classes.values()].filter((c) => !current.includes(c.key)).sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({ value: c.key, label: t("levelUp.multiclass", { name: contentLabel(c, t) }) })),
   ];
   return (
     <div className="grid gap-5">
