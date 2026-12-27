@@ -29,5 +29,8 @@
   },
   "Young White Dragon:int-save": {
     "note": "kept the Intelligence save '2' as printed (no sign); Int −2 with PB +3 gives −2 or +1"
+  },
+  "Spiked Pit:average-57-13d8": {
+    "note": "kept '57 (13d8)' as printed in the At Higher Levels table; 13d8 averages 58"
   }
 }

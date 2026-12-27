@@ -186,7 +186,7 @@
     "equipment": {
       "file": "equipment.json",
       "kind": "dnd5e.item",
-      "count": 233
+      "count": 247
     },
     "weapon-properties": {
       "file": "weapon-properties.json",
@@ -207,6 +207,21 @@
       "file": "rules.json",
       "kind": "dnd5e.rule",
       "count": 155
+    },
+    "traps": {
+      "file": "traps.json",
+      "kind": "dnd5e.trap",
+      "count": 8
+    },
+    "tables": {
+      "file": "tables.json",
+      "kind": "dnd5e.table",
+      "count": 4
+    },
+    "references": {
+      "file": "references.json",
+      "kind": "dnd5e.reference",
+      "count": 8
     }
   }
 }

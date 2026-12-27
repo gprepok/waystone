@@ -28,7 +28,8 @@ export interface Dnd5EItem {
     | "lifestyle"
     | "food"
     | "lodging"
-    | "service";
+    | "service"
+    | "poison";
   cost: ItemCost;
   weight?: ItemWeight;
   /**
@@ -46,6 +47,9 @@ export interface Dnd5EItem {
     carryingCapacity: ItemWeight;
   };
   vessel?: VesselStats;
+  poison?: {
+    type: "Contact" | "Ingested" | "Inhaled" | "Injury";
+  };
   service?: {
     availability?: string;
   };

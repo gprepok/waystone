@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 import urllib.request
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
@@ -16,13 +17,14 @@ from .equipment import parse_equipment
 from .glossary import check_glossary, parse_glossary
 from .layout import extract_lines, table_of_contents
 from .magic_items import parse_magic_items
-from .monsters import Rules, cr_value, parse_monsters, parse_stat_block
+from .monsters import Rules, cr_value, dice_average, parse_monsters, parse_stat_block
 from .origins import parse_backgrounds, parse_feats, parse_species
 from .outline import Node, build_outline
 from .sections import find_section, lines_between
 from .spell_lists import ListedSpell, parse_spell_list
 from .spells import parse_spells
 from .text import Dehyphenator
+from .toolbox import parse_toolbox
 
 REPO = Path(__file__).resolve().parents[4]
 SCHEMAS = REPO / "packages" / "schema" / "schemas"
@@ -61,6 +63,43 @@ def _validator(schema_file: str) -> Draft202012Validator:
     registry = Registry().with_resources((s["$id"], Resource.from_contents(s)) for s in schemas)
     schema = json.loads((SCHEMAS / schema_file).read_text("utf-8"))
     return Draft202012Validator(schema, registry=registry)
+
+
+DAMAGE_TEXT_RE = re.compile(r"\b(\d+) \(((\d+)d(\d+)(?: [+−-] \d+)?)\)")
+
+LEVEL_LIST_RE = re.compile(r"levels?\s+(?:\d+\s*\([^)]*\),?\s*(?:and\s+|or\s+)?)*$")
+
+
+def _strings(value: Any) -> list[str]:
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, dict):
+        return [s for v in value.values() for s in _strings(v)]
+    if isinstance(value, list):
+        return [s for v in value for s in _strings(v)]
+    return []
+
+
+def check_printed_damage(content: dict[str, list[dict[str, Any]]]) -> list[tuple[str, str]]:
+    """Every printed "11 (2d10)" / "12 (2d6 + 5)" anywhere in the pack has the right average."""
+    out = []
+    for items in content.values():
+        for item in items:
+            for text in _strings({k: v for k, v in item.items() if k != "source"}):
+                for m in DAMAGE_TEXT_RE.finditer(text):
+                    # "when you reach levels 5 (2d10), 11 (3d10)…": levels, not averages
+                    if LEVEL_LIST_RE.search(text[: m.start()]):
+                        continue
+                    expected = dice_average(m.group(2))
+                    if expected is not None and expected != int(m.group(1)):
+                        formula = m.group(2).replace(" ", "")
+                        out.append(
+                            (
+                                f"{item['name']}:average-{m.group(1)}-{formula}",
+                                f"“{m.group(0)}” should average {expected}",
+                            )
+                        )
+    return out
 
 
 def resolve_conflicts(
@@ -270,6 +309,24 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
         {title for _, title, _ in toc},
         {m["meta"]["type"] for m in monsters.monsters if "type" in m["meta"]},
     )
+    # Gameplay Toolbox: reference sections, traps, poisons (as items) and DM tables
+    toolbox_chapter = build_outline(
+        lines_between(
+            lines, find_section(toc, "Gameplay Toolbox"), "Gameplay Toolbox", "Magic Items", 26
+        )
+    ).children[0]
+    toolbox = parse_toolbox(toolbox_chapter, dehyph, pack)
+    report.problems += toolbox.problems
+    equipment.items.extend(toolbox.poisons)
+
+    content_for_check = {
+        "spells": spells, "monsters": monsters.monsters, "magic-items": magic_items.items,
+        "traps": toolbox.traps, "equipment": equipment.items, "rules": glossary.rules,
+        "classes": classes, "subclasses": subclasses, "species": species.items,
+        "references": toolbox.references,
+    }  # fmt: skip
+    for key, message in check_printed_damage(content_for_check):
+        conflicts[key].append(message)
     resolve_conflicts(conflicts, reviewed, report)
     for parsed_part in (backgrounds, species, feats, equipment):
         report.problems += parsed_part.problems
@@ -287,6 +344,9 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
         "monsters": monsters.monsters,
         "magic-items": magic_items.items,
         "rules": glossary.rules,
+        "traps": toolbox.traps,
+        "tables": toolbox.tables,
+        "references": toolbox.references,
     }
     schemas = {
         "spells": "dnd5e.spell",
@@ -300,6 +360,9 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
         "monsters": "dnd5e.monster",
         "magic-items": "dnd5e.magic-item",
         "rules": "dnd5e.rule",
+        "traps": "dnd5e.trap",
+        "tables": "dnd5e.table",
+        "references": "dnd5e.reference",
     }
     for name, items in content.items():
         validator = _validator(f"{schemas[name]}.schema.json")

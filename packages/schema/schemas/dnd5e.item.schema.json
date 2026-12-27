@@ -12,7 +12,7 @@
     "category": {
       "enum": [
         "weapon", "armor", "tool", "gear", "ammunition", "arcane-focus", "druidic-focus",
-        "holy-symbol", "mount", "tack", "vessel", "lifestyle", "food", "lodging", "service"
+        "holy-symbol", "mount", "tack", "vessel", "lifestyle", "food", "lodging", "service", "poison"
       ]
     },
     "cost": {
@@ -151,6 +151,12 @@
         "damageThreshold": { "type": "string" }
       },
       "required": ["speed", "crew", "passengers", "cargoTons", "armorClass", "hitPoints", "damageThreshold"],
+      "additionalProperties": false
+    },
+    "poison": {
+      "type": "object",
+      "properties": { "type": { "enum": ["Contact", "Ingested", "Inhaled", "Injury"] } },
+      "required": ["type"],
       "additionalProperties": false
     },
     "service": {

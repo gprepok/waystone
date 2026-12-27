@@ -50,6 +50,9 @@ def test_core_kinds_and_versions_come_from_the_schemas() -> None:
         "dnd5e.monster": 1,
         "dnd5e.magic-item": 1,
         "dnd5e.rule": 1,
+        "dnd5e.trap": 1,
+        "dnd5e.table": 1,
+        "dnd5e.reference": 1,
     }
     assert core_migrations().current_version("world") == 1
 

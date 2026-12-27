@@ -124,7 +124,15 @@ def read_table(
                 k = _column_for(span, anchors, extents)
                 cells[k] += span.text
         cells = [re.sub(r"\s+", " ", c).strip() for c in cells]
-        if rows and not cells[0]:
+        # Wrapped text continues the previous row: the first cell is empty, or only the first
+        # cell has text and it continues a sentence ("harmless yet terrifying…", "ter’s…").
+        wrapped_first = (
+            rows
+            and cells[0]
+            and not any(cells[1:])
+            and (cells[0][0].islower() or rows[-1][0].endswith("-"))
+        )
+        if rows and (not cells[0] or wrapped_first):
             rows[-1] = [
                 _append(a, b, dehyph) if b else a for a, b in zip(rows[-1], cells, strict=True)
             ]

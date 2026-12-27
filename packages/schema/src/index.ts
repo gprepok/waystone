@@ -37,9 +37,12 @@ export type {
   StatBlockAttack,
   StatBlockEntry,
 } from "./generated/dnd5e.monster";
+export type { Dnd5EReference as Dnd5eReference } from "./generated/dnd5e.reference";
 export type { Dnd5ERule as Dnd5eRule } from "./generated/dnd5e.rule";
 export type { Dnd5ESpecies as Dnd5eSpecies, SpeciesTrait } from "./generated/dnd5e.species";
 export type { Dnd5ESubclass as Dnd5eSubclass } from "./generated/dnd5e.subclass";
+export type { Dnd5ETable as Dnd5eTable } from "./generated/dnd5e.table";
+export type { Dnd5ETrap as Dnd5eTrap } from "./generated/dnd5e.trap";
 export type { Dnd5EWeaponProperty as Dnd5eWeaponProperty } from "./generated/dnd5e.weapon-property";
 export type { LoggedEventRecord } from "./generated/event";
 export type { LibraryDocument } from "./generated/library";

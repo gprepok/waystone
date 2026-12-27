@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/dnd5e.table.schema.json",
+  "title": "Dnd5eTable",
+  "description": "A reference table for DM tools (e.g. XP Budget per Character), cells as printed.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "dnd5e.table"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]*:table:[a-z0-9-]+$"
+    },
+    "name": {
+      "$ref": "common.schema.json#/$defs/name"
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "source": {
+      "$ref": "dnd5e.spell.schema.json#/properties/source"
+    },
+    "ext": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  },
+  "required": [
+    "kind",
+    "schemaVersion",
+    "key",
+    "name",
+    "columns",
+    "rows",
+    "source"
+  ],
+  "additionalProperties": false
+}

@@ -13,16 +13,19 @@ SHA-256: `8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87`
 | species | 9 |
 | backgrounds | 4 |
 | feats | 17 |
-| equipment | 233 |
+| equipment | 247 |
 | weapon-properties | 18 |
 | monsters | 330 |
 | magic-items | 258 |
 | rules | 155 |
+| traps | 8 |
+| tables | 4 |
+| references | 8 |
 | spellsByLevel | {'0': 27, '1': 57, '2': 57, '3': 42, '4': 34, '5': 38, '6': 31, '7': 20, '8': 17, '9': 16} |
 | classListEntries | 875 |
 | classFeatures | 174 |
 | subclassFeatures | 58 |
-| equipmentByCategory | {'ammunition': 5, 'arcane-focus': 5, 'armor': 13, 'druidic-focus': 3, 'food': 11, 'gear': 82, 'holy-symbol': 3, 'lifestyle': 7, 'lodging': 6, 'mount': 8, 'service': 10, 'tack': 10, 'tool': 25, 'vessel': 7, 'weapon': 38} |
+| equipmentByCategory | {'ammunition': 5, 'arcane-focus': 5, 'armor': 13, 'druidic-focus': 3, 'food': 11, 'gear': 82, 'holy-symbol': 3, 'lifestyle': 7, 'lodging': 6, 'mount': 8, 'poison': 14, 'service': 10, 'tack': 10, 'tool': 25, 'vessel': 7, 'weapon': 38} |
 | monstersByCR | {'0': 29, '1/8': 19, '1/4': 32, '1/2': 27, '1': 27, '2': 42, '3': 25, '4': 16, '5': 25, '6': 11, '7': 6, '8': 10, '9': 8, '10': 6, '11': 7, '12': 2, '13': 6, '14': 3, '15': 4, '16': 5, '17': 4, '19': 1, '20': 3, '21': 4, '22': 2, '23': 3, '24': 2, '30': 1} |
 | magicItemsByRarity | {'Rare': 88, 'Uncommon': 77, 'Very Rare': 61, 'Legendary': 34, 'Varies': 7, 'Common': 2, 'Artifact': 1} |
 | rulesByTag | {'(none)': 114, 'Condition': 15, 'Action': 12, 'Area of Effect': 6, 'Hazard': 5, 'Attitude': 3} |
@@ -32,7 +35,7 @@ SHA-256: `8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87`
 
 _None._
 
-## Errata in the source PDF (33)
+## Errata in the source PDF (34)
 
 - Barkskin (p112): label printed as “Component:”
 - Contagion (p119): label printed as “Component:”
@@ -67,6 +70,7 @@ _None._
 - Shambling Mound: Stealth +3 isn't Dex -1 + PB or 2 × PB. Decision: kept 'Stealth +3' as printed; Dex −1 with PB +3 gives +2 or +5
 - Young White Dragon: Int save +2 is neither -2 nor +1. Decision: kept the Intelligence save '2' as printed (no sign); Int −2 with PB +3 gives −2 or +1
 - Giant Frog: Stealth +4 isn't Dex +1 + PB or 2 × PB. Decision: kept 'Stealth +4' as printed; Dex +1 with PB +2 gives +3 or +5
+- Spiked Pit: “57 (13d8)” should average 58. Decision: kept '57 (13d8)' as printed in the At Higher Levels table; 13d8 averages 58
 
 ## Known limitations (0)
 
