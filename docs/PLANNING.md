@@ -347,7 +347,7 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 - [x] Library format version + library-wide read-only (§6.5) — 2026-12-26
 - [ ] Data safety, remaining (§6.5): pre-upgrade snapshots + restore (#1), migration fixture corpus + upgrade tests in CI (#3). Trash (#2) done in 1.2
 
-Outstanding work is tracked as GitHub issues. **Before the first public release** (label `release-blocker`): #1 snapshots + restore, #3 fixture corpus + upgrade tests, #4 release checklist + CHANGELOG + versioning, #5 code signing, #7 name/trademark check, #8 CONTRIBUTING + code of conduct. Also open: #6 macOS/Linux packaging and testing, #9 e2e smoke test, #10 performance budget in CI, #11 lint rule against raw JSX strings, #12 first test locale.
+Outstanding work is tracked as GitHub issues. **Before the first public release** (label `release-blocker`): #1 snapshots + restore, #3 fixture corpus + upgrade tests, #4 release checklist + CHANGELOG + versioning, #5 code signing, #7 name/trademark check, #8 CONTRIBUTING + code of conduct. Also open: #6 macOS/Linux packaging and testing, #9 e2e smoke test, #10 performance budget in CI, #11 lint rule against raw JSX strings, #12 first test locale. Rules and builder gaps (label `rules`): #14 class feature effects, #15 magic items, conditions and encumbrance, #16 spell validation and the Wizard's spellbook. Smaller: #17 move a character to another campaign, #18 reopen the last library on start.
 
 ### Phase 1 — MVP
 Order of work (each step ends green, committed and pushed):
@@ -362,7 +362,7 @@ Order of work (each step ends green, committed and pushed):
 - [ ] **1.9 Installers for macOS and Linux (#6)**
 
 ### Phase 2 — Progression & homebrew
-- Level-up wizard (HP, features, subclass, ASI/feats, spells learned/prepared)
+- Level-up wizard (HP, features, subclass, ASI/feats, spells learned/prepared); the builder creates level 1 characters until then
 - Spell reference with "when can this be learned/cast" (class, level, slots, preparation)
 - Homebrew editors: spells, equipment/items, monsters, (later) feats/species/backgrounds
 - Monster catalogue for the DM
