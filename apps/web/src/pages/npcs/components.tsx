@@ -5,6 +5,7 @@ import { ABILITIES } from "@waystone/system-dnd5e-2024";
 import { type FormEvent, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useKind } from "../../content/api";
+import { useLocations } from "../../data/locations";
 import { diff, parseList } from "../../data/merge";
 import { ATTITUDES, type Attitude, NPC_STATUSES, type Npc, type NpcCategory, type NpcStatus, type StoredNpc, createNpc } from "../../data/npcs";
 import type { StoredWorld } from "../../data/worlds";
@@ -160,6 +161,7 @@ function draftOf(n: Npc) {
     attitude: (n.attitude ?? "") as Attitude | "",
     status: (n.status ?? "") as NpcStatus | "",
     location: n.location ?? "",
+    locationId: n.locationId ?? "",
     faction: n.faction ?? "",
     tags: (n.tags ?? []).join(", "),
     players: n.visibility === "players",
@@ -177,6 +179,7 @@ function cleanStats(stats: LightStatBlock | undefined): LightStatBlock | undefin
 
 export function NpcForm({ npc, onClose }: { npc: StoredNpc; onClose: () => void }) {
   const { t } = useTranslation();
+  const locations = useLocations(npc.data.worldId);
   const [draft, setDraft] = useState(() => draftOf(npc.data));
   const set = <K extends keyof typeof draft>(key: K, value: (typeof draft)[K]) => setDraft((d) => ({ ...d, [key]: value }));
   const setStat = (key: keyof LightStatBlock, value: unknown) =>
@@ -189,6 +192,7 @@ export function NpcForm({ npc, onClose }: { npc: StoredNpc; onClose: () => void 
     attitude: draft.attitude || undefined,
     status: draft.status || undefined,
     location: draft.location.trim(),
+    locationId: draft.locationId || undefined,
     faction: draft.faction.trim(),
     tags: parseList(draft.tags),
     visibility: draft.players ? "players" : "dm",
@@ -223,7 +227,16 @@ export function NpcForm({ npc, onClose }: { npc: StoredNpc; onClose: () => void 
           onChange={(e) => set("status", e.target.value as NpcStatus | "")}
           options={[{ value: "", label: t("npcs.notSet") }, ...NPC_STATUSES.map((s) => ({ value: s, label: t(`npcs.statuses.${s}`) }))]}
         />
-        <TextField label={t("npcs.location")} value={draft.location} onChange={(e) => set("location", e.target.value)} maxLength={200} />
+        <Select
+          label={t("npcs.location")}
+          value={draft.locationId}
+          onChange={(e) => set("locationId", e.target.value)}
+          options={[
+            { value: "", label: t("npcs.notSet") },
+            ...(locations.status === "ready" ? locations.docs.map((l) => ({ value: l.data.id, label: l.data.name })) : []),
+          ]}
+        />
+        <TextField label={t("npcs.locationText")} hint={t("npcs.locationTextHint")} value={draft.location} onChange={(e) => set("location", e.target.value)} maxLength={200} />
         <TextField label={t("npcs.faction")} value={draft.faction} onChange={(e) => set("faction", e.target.value)} maxLength={200} />
       </div>
       <TextArea label={t("fields.description")} hint={t("fields.descriptionHint")} value={draft.description} onChange={(e) => set("description", e.target.value)} rows={6} />

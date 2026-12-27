@@ -46,7 +46,7 @@
     "groups": {
       "navigate": "Go to",
       "actions": "Actions",
-      "library": "Worlds & campaigns",
+      "library": "Worlds, campaigns & places",
       "compendium": "Compendium"
     },
     "toggleDensity": "Toggle compact density",
@@ -218,7 +218,13 @@
     "deleteTitle": "Delete “{{name}}”?",
     "deleteBody_zero": "The world moves to the trash, with everything in its folder. You can restore it from there.",
     "deleteBody_one": "The world and its campaign move to the trash, with everything in its folder. You can restore them from there.",
-    "deleteBody_other": "The world and its {{count}} campaigns move to the trash, with everything in its folder. You can restore them from there."
+    "deleteBody_other": "The world and its {{count}} campaigns move to the trash, with everything in its folder. You can restore them from there.",
+    "sections": "World sections",
+    "tabs": {
+      "overview": "Overview",
+      "locations": "Locations",
+      "npcs": "NPCs & monsters"
+    }
   },
   "campaigns": {
     "title": "Campaigns",
@@ -257,7 +263,37 @@
     "unknownWorld": "Unknown world",
     "back": "All campaigns",
     "deleteTitle": "Delete “{{name}}”?",
-    "deleteBody": "The campaign moves to the trash, with its characters, notes and session log. You can restore it from there."
+    "deleteBody": "The campaign moves to the trash, with its characters, notes and session log. You can restore it from there.",
+    "sections": "Campaign sections",
+    "tabs": {
+      "overview": "Overview",
+      "locations": "Locations",
+      "npcs": "NPCs",
+      "party": "Players & characters"
+    },
+    "involves": {
+      "locations": "Locations in this campaign",
+      "npcs": "NPCs in this campaign",
+      "hint": {
+        "locations": "The world’s places this campaign visits. Add new places on the world’s Locations tab.",
+        "npcs": "The world’s NPCs and creatures who appear in this campaign."
+      },
+      "add": {
+        "locations": "Add locations",
+        "npcs": "Add NPCs"
+      },
+      "addChosen_one": "Add {{count}}",
+      "addChosen_other": "Add {{count}}",
+      "none": {
+        "locations": "No locations added to this campaign yet.",
+        "npcs": "No NPCs added to this campaign yet."
+      },
+      "emptyWorld": {
+        "locations": "This world has no locations yet. Add them on the world’s Locations tab.",
+        "npcs": "This world has no NPCs yet. Add them on the world’s NPCs & monsters tab."
+      },
+      "remove": "Remove {{name}} from this campaign"
+    }
   },
   "trash": {
     "title": "Trash",
@@ -275,7 +311,8 @@
       "other": "Document",
       "player": "Player",
       "character": "Character",
-      "npc": "NPC or creature"
+      "npc": "NPC or creature",
+      "location": "Location"
     },
     "unnamed": "Untitled",
     "restore": "Restore",
@@ -848,7 +885,9 @@
     "copiedFrom": "Stat block copied from",
     "notFound": "This NPC or creature doesn’t exist, or it was deleted.",
     "deleteTitle": "Delete “{{name}}”?",
-    "deleteBody": "It moves to the trash. You can restore it from there."
+    "deleteBody": "It moves to the trash. You can restore it from there.",
+    "locationText": "Other place",
+    "locationTextHint": "For places that aren’t recorded as locations."
   },
   "publish": {
     "button": "Publish player view",
@@ -870,5 +909,41 @@
     "failed": "Couldn’t publish",
     "done": "Published on {{when}}",
     "counts": "{{published}} shared, {{hidden}} kept DM-only, {{removed}} taken out since last time."
+  },
+  "locations": {
+    "title": "Locations",
+    "new": "New location",
+    "newHere": "New place here",
+    "create": "Add location",
+    "createTitle": "Add a location",
+    "createDescription": "A region, a city, a tavern… Places can sit inside other places.",
+    "namePlaceholder": "Gull’s Rest",
+    "type": "Type",
+    "types": {
+      "region": "Region",
+      "city": "City",
+      "town": "Town",
+      "village": "Village",
+      "dungeon": "Dungeon",
+      "building": "Building",
+      "landmark": "Landmark",
+      "other": "Other"
+    },
+    "parent": "Inside",
+    "topLevel": "Nowhere (top level)",
+    "breadcrumb": "Where it is",
+    "placesHere": "Places here",
+    "noPlacesHere": "No places inside this one yet.",
+    "npcsHere": "NPCs here",
+    "noNpcsHere": "No NPCs are placed here yet. Set an NPC’s location when editing them.",
+    "inCampaigns": "In campaigns",
+    "empty": {
+      "title": "No locations yet",
+      "body": "Add the regions, cities and places of this world. Places can sit inside other places."
+    },
+    "notFound": "This location doesn’t exist, or it was deleted.",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBody": "It moves to the trash. You can restore it from there.",
+    "deleteBodyChildren": "It moves to the trash; the places inside it move up to the top level until you restore it."
   }
 }

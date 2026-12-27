@@ -382,7 +382,7 @@ World-level items are shared by every campaign in that world; quests belong to o
 **Screens.** Campaign page tabs: Overview · Quests · Locations · NPCs · Factions · Lore · Players & characters. The world page gets the same tabs except Quests. Ctrl+K finds every item.
 
 **Order of work** (each step ends green, committed and pushed; the player view covers each kind as it lands):
-- [ ] **1b.1 Locations** with their hierarchy; NPCs linked to a location; a campaign's involved locations and NPCs
+- [x] **1b.1 Locations** with their hierarchy (region → city → building; a deleted parent puts its places at the top level, a place can't move inside itself); NPCs linked to a location; a campaign's involved locations and NPCs; world and campaign pages in tabs; the player view drops references to anything hidden — 2026-12-27
 - [ ] **1b.2 Quests** with objectives (checklist, DM-only steps) and possible rewards
 - [ ] **1b.3 Factions and lore**; NPCs linked to factions
 - [ ] **1b.4 `@mentions` and backlinks** across all Markdown texts

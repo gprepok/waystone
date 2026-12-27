@@ -1,10 +1,11 @@
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
-import { Badge, Button, Card } from "@waystone/ui";
+import { Badge, Button, Card, TabPanel, Tabs } from "@waystone/ui";
 import { Map as MapIcon, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { deleteErrorText } from "../../data/deleteErrors";
 import { trashFolderOf } from "../../data/trash";
+import { useLocations } from "../../data/locations";
 import { useCampaigns, useWorlds } from "../../data/worlds";
 import { useCanEdit } from "../../library";
 import { CampaignCard, CreateCampaignDialog } from "../campaigns/components";
@@ -22,6 +23,7 @@ import {
   VisibilityBadge,
 } from "../common";
 import { WorldForm } from "./components";
+import { LocationsSection } from "./locations";
 import { NpcsSection } from "./npcs";
 
 const route = getRouteApi("/worlds/$worldId");
@@ -29,13 +31,17 @@ const route = getRouteApi("/worlds/$worldId");
 export function WorldPage() {
   const { t } = useTranslation();
   const { worldId } = route.useParams();
+  const navigate = useNavigate();
+  const { tab: tabParam } = route.useSearch();
+  const tab = (["overview", "locations", "npcs"] as const).find((x) => x === tabParam) ?? "overview";
+  const setTab = (next: string) => void navigate({ to: "/worlds/$worldId", params: { worldId }, search: next === "overview" ? {} : { tab: next }, replace: true });
+  const locations = useLocations(worldId);
   const canEdit = useCanEdit();
   const worlds = useWorlds();
   const campaigns = useCampaigns(worldId);
   const [editing, setEditing] = useState(false);
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const navigate = useNavigate();
   const back = <BackLink to="/worlds">{t("worlds.back")}</BackLink>;
 
   if (worlds.status === "loading") return <CardGridSkeleton count={1} />;
@@ -89,6 +95,21 @@ export function WorldPage() {
         <Tags tags={w.tags} />
       </div>
 
+      <Tabs
+        label={t("worlds.sections")}
+        idPrefix="world"
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { id: "overview", label: t("worlds.tabs.overview") },
+          { id: "locations", label: t("worlds.tabs.locations"), ...(locations.status === "ready" ? { count: locations.docs.length } : {}) },
+          { id: "npcs", label: t("worlds.tabs.npcs") },
+        ]}
+      />
+      <TabPanel idPrefix="world" tabId={tab}>
+      {tab === "locations" && <LocationsSection world={world} editable={editable} />}
+      {tab === "npcs" && <NpcsSection world={world} editable={editable} />}
+      {tab === "overview" && (<>
       {w.description ? <Prose text={w.description} /> : <p className="text-faint">{t("worlds.noDescription")}</p>}
 
       {w.dmNotes && (
@@ -123,8 +144,8 @@ export function WorldPage() {
             </CardGrid>
           ))}
       </Section>
-
-      <NpcsSection world={world} editable={editable} />
+      </>)}
+      </TabPanel>
 
       {creating && <CreateCampaignDialog worlds={[world]} onClose={() => setCreating(false)} />}
       {deleting && (

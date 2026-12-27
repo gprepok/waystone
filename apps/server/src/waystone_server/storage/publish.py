@@ -80,6 +80,21 @@ def player_copy(doc: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def drop_hidden_refs(doc: dict[str, Any], shared_ids: set[str]) -> dict[str, Any]:
+    """Remove references to documents that aren't in the player view, so they leak nothing."""
+    out = dict(doc)
+    for field in ("parentId", "locationId"):
+        if field in out and out[field] not in shared_ids:
+            del out[field]
+    involves = out.get("involves")
+    if isinstance(involves, dict):
+        out["involves"] = {
+            k: [i for i in v if i in shared_ids] if isinstance(v, list) else v
+            for k, v in involves.items()
+        }
+    return out
+
+
 def _check_target(source: Library, target: Path) -> Path:
     target = target.expanduser()
     if not target.is_absolute():
@@ -147,6 +162,8 @@ def publish_player_view(source: Library, folder: str | Path) -> PublishResult:
         return False
 
     published = {p: player_copy(d) for p, d in docs.items() if shared(p, d)}
+    shared_ids = {str(d["id"]) for d in published.values() if "id" in d}
+    published = {p: drop_hidden_refs(d, shared_ids) for p, d in published.items()}
 
     # Pass 2: write what changed (unchanged files are left alone, so sync tools stay quiet).
     for path, doc in published.items():

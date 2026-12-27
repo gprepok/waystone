@@ -1,5 +1,5 @@
 import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
-import { Badge, Button, Card } from "@waystone/ui";
+import { Badge, Button, Card, TabPanel, Tabs } from "@waystone/ui";
 import { Map as MapIcon, Pencil, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -22,6 +22,7 @@ import {
 } from "../common";
 import { CampaignForm } from "./components";
 import { CharactersSection } from "./characters";
+import { InvolvedSection } from "./involves";
 import { PlayersSection } from "./players";
 
 const route = getRouteApi("/campaigns/$campaignId");
@@ -38,12 +39,16 @@ function Fact({ label, children }: { label: ReactNode; children: ReactNode }) {
 export function CampaignPage() {
   const { t, i18n } = useTranslation();
   const { campaignId } = route.useParams();
+  const { tab: tabParam } = route.useSearch();
+  const tab = (["overview", "locations", "npcs", "party"] as const).find((x) => x === tabParam) ?? "overview";
   const canEdit = useCanEdit();
   const campaigns = useCampaigns();
   const worlds = useWorlds();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const navigate = useNavigate();
+  const setTab = (next: string) =>
+    void navigate({ to: "/campaigns/$campaignId", params: { campaignId }, search: next === "overview" ? {} : { tab: next }, replace: true });
   const back = <BackLink to="/campaigns">{t("campaigns.back")}</BackLink>;
 
   if (campaigns.status === "loading") return <CardGridSkeleton count={1} />;
@@ -99,6 +104,27 @@ export function CampaignPage() {
         <Tags tags={c.tags} />
       </div>
 
+      <Tabs
+        label={t("campaigns.sections")}
+        idPrefix="campaign"
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { id: "overview", label: t("campaigns.tabs.overview") },
+          { id: "locations", label: t("campaigns.tabs.locations"), count: c.involves?.locations?.length ?? 0 },
+          { id: "npcs", label: t("campaigns.tabs.npcs"), count: c.involves?.npcs?.length ?? 0 },
+          { id: "party", label: t("campaigns.tabs.party") },
+        ]}
+      />
+      <TabPanel idPrefix="campaign" tabId={tab}>
+      {tab === "locations" && <InvolvedSection campaign={campaign} kind="locations" editable={editable} />}
+      {tab === "npcs" && <InvolvedSection campaign={campaign} kind="npcs" editable={editable} />}
+      {tab === "party" && (<>
+        <PlayersSection campaign={campaign} editable={editable} />
+        <CharactersSection campaign={campaign} editable={editable} />
+      </>)}
+      {tab === "overview" && (<>
+
       <Card>
         <dl className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <Fact label={t("campaigns.world")}>
@@ -135,9 +161,6 @@ export function CampaignPage() {
 
       {c.description && <Prose text={c.description} />}
 
-      <PlayersSection campaign={campaign} editable={editable} />
-      <CharactersSection campaign={campaign} editable={editable} />
-
       {c.dmNotes && (
         <Section title={t("fields.dmNotes")} badge={<Badge>{t("common.dmOnly")}</Badge>}>
           <Card className="border-dashed">
@@ -145,6 +168,8 @@ export function CampaignPage() {
           </Card>
         </Section>
       )}
+      </>)}
+      </TabPanel>
 
       {deleting && (
         <ConfirmDialog

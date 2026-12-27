@@ -9,6 +9,7 @@ import { CampaignsPage } from "./pages/campaigns/CampaignsPage";
 import { CharactersPage } from "./pages/characters/CharactersPage";
 import { HomePage } from "./pages/Home";
 import { SettingsPage } from "./pages/Settings";
+import { LocationPage } from "./pages/locations/LocationPage";
 import { NpcPage } from "./pages/npcs/NpcPage";
 import { NpcsPage } from "./pages/npcs/NpcsPage";
 import { TrashPage } from "./pages/TrashPage";
@@ -42,9 +43,10 @@ const getParentRoute = () => rootRoute;
 const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute, path: "/", component: HomePage }),
   createRoute({ getParentRoute, path: "/worlds", component: gated(WorldsPage) }),
-  createRoute({ getParentRoute, path: "/worlds/$worldId", component: gated(WorldPage) }),
+  createRoute({ getParentRoute, path: "/worlds/$worldId", validateSearch: stringParams, component: gated(WorldPage) }),
   createRoute({ getParentRoute, path: "/campaigns", component: gated(CampaignsPage) }),
-  createRoute({ getParentRoute, path: "/campaigns/$campaignId", component: gated(CampaignPage) }),
+  createRoute({ getParentRoute, path: "/campaigns/$campaignId", validateSearch: stringParams, component: gated(CampaignPage) }),
+  createRoute({ getParentRoute, path: "/locations/$locationId", component: gated(LocationPage) }),
   createRoute({ getParentRoute, path: "/characters", component: gated(CharactersPage) }),
   // Code-split: the sheet, the builder and the rules engine load with the first character.
   createRoute({

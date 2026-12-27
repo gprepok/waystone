@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { entrySlug } from "../../content/api";
 import { LightStatBlockView } from "../../content/views/LightStatBlockView";
 import { deleteErrorText } from "../../data/deleteErrors";
+import { useLocations } from "../../data/locations";
 import { BLANK_STATS, monsterToStats, trashNpc, useNpcs } from "../../data/npcs";
 import { saveChanges } from "../../data/save";
 import { useWorlds } from "../../data/worlds";
@@ -23,6 +24,7 @@ export function NpcPage() {
   const npcs = useNpcs();
   const worlds = useWorlds();
   const monsters = useMonsters();
+  const locations = useLocations();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [copyFrom, setCopyFrom] = useState("");
@@ -42,6 +44,7 @@ export function NpcPage() {
   const n = npc.data;
   const world = worlds.status === "ready" ? worlds.docs.find((w) => w.data.id === n.worldId) : undefined;
   const editable = canEdit && !npc.readOnly;
+  const place = locations.status === "ready" ? locations.docs.find((l) => l.data.id === n.locationId) : undefined;
 
   if (editing) {
     return (
@@ -88,12 +91,17 @@ export function NpcPage() {
         <VisibilityBadge visibility={n.visibility} />
         <Tags tags={n.tags} />
       </div>
-      {(world || n.location || n.faction) && (
+      {(world || place || n.location || n.faction) && (
         <p className="text-muted">
           {[
             world && (
               <Link key="w" to="/worlds/$worldId" params={{ worldId: world.data.id }} className="text-arcane-ink underline-offset-4 hover:underline">
                 {world.data.name}
+              </Link>
+            ),
+            place && (
+              <Link key="p" to="/locations/$locationId" params={{ locationId: place.data.id }} className="text-arcane-ink underline-offset-4 hover:underline">
+                {t("npcs.at", { location: place.data.name })}
               </Link>
             ),
             n.location && <span key="l">{t("npcs.at", { location: n.location })}</span>,

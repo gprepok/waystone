@@ -53,6 +53,16 @@
       "maxLength": 200
     },
     "themes": { "$ref": "common.schema.json#/$defs/tags" },
+    "involves": {
+      "title": "CampaignInvolves",
+      "description": "Which of the world's locations and NPCs appear in this campaign (ids).",
+      "type": "object",
+      "properties": {
+        "locations": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/ulid" }, "uniqueItems": true },
+        "npcs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/ulid" }, "uniqueItems": true }
+      },
+      "additionalProperties": false
+    },
     "playerIds": {
       "description": "Players (real people) taking part.",
       "type": "array",

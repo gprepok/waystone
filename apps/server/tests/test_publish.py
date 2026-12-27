@@ -217,3 +217,52 @@ def test_api_publish_remembers_the_folder(tmp_path: Path, dm: Library) -> None:
         # Players open it: read-only, marked as a player view.
         info = client.post("/api/library/open", json={"path": str(tmp_path / "players")}).json()
         assert info["readOnly"] == "player_view" and info["playerView"]["sourceId"] == dm.id
+
+
+def location(id_: str, name: str, visibility: str, parent: str | None = None) -> dict[str, object]:
+    return {
+        "kind": "location",
+        "schemaVersion": 1,
+        "id": id_,
+        "worldId": W_SHOWN,
+        "name": name,
+        "type": "city",
+        **({"parentId": parent} if parent else {}),
+        "visibility": visibility,
+        "createdAt": TS,
+        "updatedAt": TS,
+    }
+
+
+def test_references_to_hidden_things_are_left_out(dm: Library, tmp_path: Path) -> None:
+    secret_region, port, hideout = new_ulid(), new_ulid(), new_ulid()
+    d = dm.documents
+    d.write(
+        f"{SHOWN}/entities/locations/region.json",
+        location(secret_region, "Secret Region", "dm"),
+        None,
+    )
+    d.write(
+        f"{SHOWN}/entities/locations/port.json",
+        location(port, "Port", "players", secret_region),
+        None,
+    )
+    d.write(
+        f"{SHOWN}/entities/locations/hideout.json", location(hideout, "Hideout", "dm", port), None
+    )
+    vex = d.read(f"{SHOWN}/entities/npcs/vex.json")
+    d.write(vex.path, {**vex.data, "locationId": hideout}, vex.rev)
+    camp = d.read(f"{CAMPAIGN}/campaign.json")
+    involves = {"locations": [port, hideout], "npcs": [vex.data["id"]]}
+    d.write(camp.path, {**camp.data, "involves": involves}, camp.rev)
+
+    target = tmp_path / "players"
+    publish_player_view(dm, target)
+    read = lambda p: json.loads((target / p).read_text("utf-8"))  # noqa: E731
+    assert not (target / f"{SHOWN}/entities/locations/region.json").exists()
+    assert "parentId" not in read(f"{SHOWN}/entities/locations/port.json")  # parent is hidden
+    assert "locationId" not in read(f"{SHOWN}/entities/npcs/vex.json")  # hideout is hidden
+    assert read(f"{CAMPAIGN}/campaign.json")["involves"] == {
+        "locations": [port],
+        "npcs": [vex.data["id"]],
+    }

@@ -15,6 +15,7 @@ export { Kbd } from "./components/Kbd";
 export { Markdown, type MarkdownProps, parseMarkdown } from "./components/Markdown";
 export { Select, type SelectOption, type SelectProps } from "./components/Select";
 export { Starfield, type StarfieldProps } from "./components/Starfield";
+export { TabPanel, type TabItem, Tabs, type TabsProps } from "./components/Tabs";
 export { TextArea, type TextAreaProps } from "./components/TextArea";
 export { TextField, type TextFieldProps } from "./components/TextField";
 export { Tooltip, TooltipProvider, type TooltipProps } from "./components/Tooltip";

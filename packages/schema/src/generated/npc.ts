@@ -54,7 +54,14 @@ export interface NpcDocument {
    */
   attitude?: "friendly" | "indifferent" | "hostile";
   status?: "alive" | "dead" | "missing" | "unknown";
+  /**
+   * Free-text place, for places not recorded as locations.
+   */
   location?: string;
+  /**
+   * The world location where they are usually found.
+   */
+  locationId?: Ulid;
   faction?: string;
   /**
    * The compendium monster the stat block was copied from, e.g. 'srd-5.2:monster:bandit-captain'.

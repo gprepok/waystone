@@ -1,5 +1,5 @@
 export type * from "./generated/common";
-export type { CampaignDocument, GameSystemRef, LevelRange } from "./generated/campaign";
+export type { CampaignDocument, CampaignInvolves, GameSystemRef, LevelRange } from "./generated/campaign";
 export type { CharacterDetails, CharacterDocument, CharacterState } from "./generated/character";
 export type {
   AbilityIncreases,
@@ -62,6 +62,7 @@ export type { Dnd5ETrap as Dnd5eTrap } from "./generated/dnd5e.trap";
 export type { Dnd5EWeaponProperty as Dnd5eWeaponProperty } from "./generated/dnd5e.weapon-property";
 export type { LoggedEventRecord } from "./generated/event";
 export type { LibraryDocument } from "./generated/library";
+export type { LocationDocument } from "./generated/location";
 export type { LightStatBlock, NpcDocument } from "./generated/npc";
 export type { PlayerDocument } from "./generated/player";
 export type { WorldDocument } from "./generated/world";

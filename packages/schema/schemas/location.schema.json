@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/location.schema.json",
+  "title": "LocationDocument",
+  "description": "`worlds/<world>/entities/locations/<id>.json`: a place in a world. Places nest through `parentId` (a tavern in a city in a region).",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "location" },
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "common.schema.json#/$defs/ulid" },
+    "worldId": { "$ref": "common.schema.json#/$defs/ulid" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "type": {
+      "type": "string",
+      "enum": ["region", "city", "town", "village", "dungeon", "building", "landmark", "other"]
+    },
+    "parentId": {
+      "description": "The location this one is in. A missing parent (e.g. deleted) puts it at the top level.",
+      "$ref": "common.schema.json#/$defs/ulid"
+    },
+    "summary": { "type": "string", "maxLength": 500 },
+    "description": { "$ref": "common.schema.json#/$defs/richText" },
+    "tags": { "$ref": "common.schema.json#/$defs/tags" },
+    "visibility": { "$ref": "common.schema.json#/$defs/visibility" },
+    "dmNotes": { "$ref": "common.schema.json#/$defs/dmNotes" },
+    "links": { "$ref": "common.schema.json#/$defs/links" },
+    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "updatedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": ["kind", "schemaVersion", "id", "worldId", "name", "type", "visibility", "createdAt", "updatedAt"],
+  "additionalProperties": false
+}

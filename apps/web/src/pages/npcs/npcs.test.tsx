@@ -117,7 +117,7 @@ describe("NPCs & monsters", () => {
       kind: "npc", schemaVersion: 1, id, worldId: WORLD_ID, name: "Old Maren", category: "npc", summary: "Keeps the lighthouse.",
       visibility: "dm", createdAt: TS, updatedAt: TS,
     }); // prettier-ignore
-    const router = renderApp(`/worlds/${WORLD_ID}`);
+    const router = renderApp(`/worlds/${WORLD_ID}?tab=npcs`);
     fireEvent.click(await screen.findByRole("link", { name: /Old Maren/ }));
     expect(await screen.findByText(/No stat block yet/)).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(`/bestiary/${id}`);

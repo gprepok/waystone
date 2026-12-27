@@ -54,6 +54,7 @@ export interface CampaignDocument {
    */
   tone?: string;
   themes?: Tags;
+  involves?: CampaignInvolves;
   /**
    * Players (real people) taking part.
    */
@@ -90,6 +91,13 @@ export interface GameSystemRef {
 export interface LevelRange {
   min: number;
   max: number;
+}
+/**
+ * Which of the world's locations and NPCs appear in this campaign (ids).
+ */
+export interface CampaignInvolves {
+  locations?: Ulid[];
+  npcs?: Ulid[];
 }
 /**
  * Typed reference to another entity (basis for the relationship map).

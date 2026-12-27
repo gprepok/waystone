@@ -1,0 +1,165 @@
+import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
+import { Badge, Button, Card } from "@waystone/ui";
+import { ChevronRight, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { deleteErrorText } from "../../data/deleteErrors";
+import { ancestors, locationTree, trashLocation, useLocations } from "../../data/locations";
+import { useNpcs } from "../../data/npcs";
+import { useCampaigns, useWorlds } from "../../data/worlds";
+import { useCanEdit } from "../../library";
+import { CardGrid, CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, PageHeader, Prose, Section, Tags, VisibilityBadge } from "../common";
+import { NpcCard } from "../npcs/components";
+import { CreateLocationDialog, LocationForm, LocationTree, LocationTypeBadge } from "./components";
+
+const route = getRouteApi("/locations/$locationId");
+
+export function LocationPage() {
+  const { t } = useTranslation();
+  const { locationId } = route.useParams();
+  const navigate = useNavigate();
+  const canEdit = useCanEdit();
+  const locations = useLocations();
+  const worlds = useWorlds();
+  const npcs = useNpcs();
+  const campaigns = useCampaigns();
+  const [editing, setEditing] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  if (locations.status === "loading") return <CardGridSkeleton count={1} />;
+  if (locations.status === "error") return <LoadError error={locations.error} />;
+  const location = locations.docs.find((l) => l.data.id === locationId);
+  if (!location) return <EmptyState icon={<MapPin />} title={t("locations.title")} body={t("locations.notFound")} />;
+  const l = location.data;
+  const world = worlds.status === "ready" ? worlds.docs.find((w) => w.data.id === l.worldId) : undefined;
+  const inWorld = locations.docs.filter((x) => x.data.worldId === l.worldId);
+  const children = locationTree(inWorld).flatMap(function find(n): typeof n.children {
+    return n.location.data.id === l.id ? n.children : n.children.flatMap(find);
+  });
+  const here = npcs.status === "ready" ? npcs.docs.filter((n) => n.data.locationId === l.id) : [];
+  const involvedIn = campaigns.status === "ready" ? campaigns.docs.filter((c) => c.data.involves?.locations?.includes(l.id)) : [];
+  const editable = canEdit && !location.readOnly;
+
+  const breadcrumb = (
+    <nav aria-label={t("locations.breadcrumb")} className="flex flex-wrap items-center gap-1 text-sm text-muted">
+      {world && (
+        <Link to="/worlds/$worldId" params={{ worldId: world.data.id }} search={{ tab: "locations" }} className="hover:text-arcane-ink">
+          {world.data.name}
+        </Link>
+      )}
+      {ancestors(location, inWorld).map((a) => (
+        <span key={a.path} className="inline-flex items-center gap-1">
+          <ChevronRight className="size-3.5" aria-hidden />
+          <Link to="/locations/$locationId" params={{ locationId: a.data.id }} className="hover:text-arcane-ink">
+            {a.data.name}
+          </Link>
+        </span>
+      ))}
+    </nav>
+  );
+
+  if (editing) {
+    return (
+      <section className="grid gap-6">
+        <PageHeader title={l.name} back={breadcrumb} />
+        <Card>
+          <LocationForm location={location} locations={inWorld} onClose={() => setEditing(false)} />
+        </Card>
+      </section>
+    );
+  }
+
+  return (
+    <article className="grid gap-8">
+      <PageHeader
+        back={breadcrumb}
+        title={l.name}
+        subtitle={l.summary}
+        actions={
+          editable && (
+            <>
+              <Button variant="ghost" onClick={() => setDeleting(true)}>
+                <Trash2 />
+                {t("common.delete")}
+              </Button>
+              <Button onClick={() => setEditing(true)}>
+                <Pencil />
+                {t("common.edit")}
+              </Button>
+            </>
+          )
+        }
+      />
+      <div className="flex flex-wrap items-center gap-2">
+        <LocationTypeBadge type={l.type} />
+        <VisibilityBadge visibility={l.visibility} />
+        <Tags tags={l.tags} />
+      </div>
+      {l.description && <Prose text={l.description} />}
+
+      <Section
+        title={t("locations.placesHere")}
+        actions={
+          editable &&
+          world && (
+            <Button size="sm" onClick={() => setAdding(true)}>
+              <Plus />
+              {t("locations.newHere")}
+            </Button>
+          )
+        }
+      >
+        {children.length ? <LocationTree nodes={children} /> : <p className="text-faint">{t("locations.noPlacesHere")}</p>}
+      </Section>
+
+      <Section title={t("locations.npcsHere")}>
+        {here.length ? (
+          <CardGrid>
+            {here.map((n) => (
+              <NpcCard key={n.path} npc={n} />
+            ))}
+          </CardGrid>
+        ) : (
+          <p className="text-faint">{t("locations.noNpcsHere")}</p>
+        )}
+      </Section>
+
+      {involvedIn.length > 0 && (
+        <Section title={t("locations.inCampaigns")}>
+          <p className="flex flex-wrap gap-x-3 gap-y-1">
+            {involvedIn.map((c) => (
+              <Link key={c.path} to="/campaigns/$campaignId" params={{ campaignId: c.data.id }} className="text-arcane-ink underline-offset-4 hover:underline">
+                {c.data.name}
+              </Link>
+            ))}
+          </p>
+        </Section>
+      )}
+
+      {l.dmNotes && (
+        <Section title={t("fields.dmNotes")} badge={<Badge>{t("common.dmOnly")}</Badge>}>
+          <Card className="border-dashed">
+            <Prose text={l.dmNotes} />
+          </Card>
+        </Section>
+      )}
+
+      {adding && world && <CreateLocationDialog world={world} locations={inWorld} parentId={l.id} onClose={() => setAdding(false)} />}
+      {deleting && (
+        <ConfirmDialog
+          title={t("locations.deleteTitle", { name: l.name })}
+          body={children.length ? t("locations.deleteBodyChildren") : t("locations.deleteBody")}
+          confirmLabel={t("common.delete")}
+          busyLabel={t("common.deleting")}
+          onConfirm={async () => {
+            await trashLocation(location);
+            void navigate(world ? { to: "/worlds/$worldId", params: { worldId: world.data.id }, search: { tab: "locations" } } : { to: "/worlds" });
+          }}
+          onClose={() => setDeleting(false)}
+          errorText={(err) => deleteErrorText(err, t)}
+        />
+      )}
+    </article>
+  );
+}

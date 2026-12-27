@@ -66,7 +66,7 @@ afterEach(() => {
 describe("characters", () => {
   it("builds a level 1 Fighter step by step and shows the sheet", async () => {
     const server = seed();
-    const router = renderApp(`/campaigns/${CAMPAIGN_ID}`);
+    const router = renderApp(`/campaigns/${CAMPAIGN_ID}?tab=party`);
 
     // Create from the campaign page.
     fireEvent.click(await screen.findByRole("button", { name: "New character" }));

@@ -8,11 +8,12 @@ import {
   TooltipProvider,
   useCommandPaletteShortcut,
 } from "@waystone/ui";
-import { Eye, FolderOpen, Globe, Map as MapIcon, Rows3, Search, Send, ShieldAlert } from "lucide-react";
+import { Eye, FolderOpen, Globe, Map as MapIcon, MapPin, Rows3, Search, Send, ShieldAlert } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type HealthResponse, fetchHealth } from "../api";
 import { usePaletteContent } from "../content/palette";
+import { useLocations } from "../data/locations";
 import { useCampaigns, useWorlds } from "../data/worlds";
 import { LibraryProvider, useLibrary } from "../library";
 import { updatePreferences, usePreferences } from "../preferences";
@@ -46,6 +47,7 @@ function Shell() {
   const canPublish = libraryOpen && library.library.readOnly === null;
   const worlds = useWorlds();
   const campaigns = useCampaigns();
+  const locations = useLocations();
   const libraryItems = useMemo<CommandItem[]>(() => {
     const group = t("palette.groups.library");
     return [
@@ -65,8 +67,16 @@ function Shell() {
         icon: <MapIcon />,
         onSelect: () => void navigate({ to: "/campaigns/$campaignId", params: { campaignId: c.data.id } }),
       })),
+      ...(locations.status === "ready" ? locations.docs : []).map((l) => ({
+        id: `location:${l.data.id}`,
+        label: l.data.name,
+        description: t(`locations.types.${l.data.type}`),
+        group,
+        icon: <MapPin />,
+        onSelect: () => void navigate({ to: "/locations/$locationId", params: { locationId: l.data.id } }),
+      })),
     ];
-  }, [worlds, campaigns, t, navigate]);
+  }, [worlds, campaigns, locations, t, navigate]);
 
   const commands = useMemo<CommandItem[]>(
     () => [

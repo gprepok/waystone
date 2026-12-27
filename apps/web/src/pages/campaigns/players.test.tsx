@@ -30,7 +30,7 @@ beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   const router = createRouter({
     routeTree: appRouter.routeTree,
-    history: createMemoryHistory({ initialEntries: [`/campaigns/${CAMPAIGN_ID}`] }),
+    history: createMemoryHistory({ initialEntries: [`/campaigns/${CAMPAIGN_ID}?tab=party`] }),
   });
   // Rendered in each test after the server is seeded.
   renderApp = () => render(<RouterProvider router={router} />);
