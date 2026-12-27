@@ -1,35 +1,84 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { Banner, Button, Card, Dialog, TextField, playMoment } from "@waystone/ui";
-import { FolderOpen, FolderPlus, Palette, PlugZap } from "lucide-react";
+import { FolderOpen, FolderPlus, Globe, Plus, PlugZap } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useLibrary } from "../library";
+import { useCampaigns, useWorlds } from "../data/worlds";
+import { useCanEdit, useLibrary } from "../library";
 import { type RecentLibrary, StorageError, storage } from "../storage";
+import { CampaignCard } from "./campaigns/components";
+import { CardGrid, CardGridSkeleton, EmptyState, LoadError, PageHeader, Section } from "./common";
+import { CreateWorldDialog, WorldCard } from "./worlds/components";
 
 export function HomePage() {
   const { t } = useTranslation();
   const { state } = useLibrary();
-  const navigate = useNavigate();
 
   if (state.status === "loading") return null;
   if (state.status === "offline") {
     return <Banner tone="danger" icon={<PlugZap />} title={t("server.offline")} />;
   }
-  if (state.status === "open") {
-    return (
-      <section className="grid gap-4">
-        <h1 className="text-4xl text-ink">{state.library.name}</h1>
-        <p className="max-w-[65ch] text-lg text-muted">{t("home.openedBody")}</p>
-        <div>
-          <Button variant="primary" onClick={() => void navigate({ to: "/design" })}>
-            <Palette />
-            {t("home.viewDesign")}
-          </Button>
-        </div>
-      </section>
-    );
-  }
+  if (state.status === "open") return <LibraryHome name={state.library.name} />;
   return <NoLibrary />;
+}
+
+const HOME_WORLDS = 6;
+
+function LibraryHome({ name }: { name: string }) {
+  const { t } = useTranslation();
+  const canEdit = useCanEdit();
+  const worlds = useWorlds();
+  const campaigns = useCampaigns();
+  const [creating, setCreating] = useState(false);
+  const worldNames = new Map(worlds.status === "ready" ? worlds.docs.map((w) => [w.data.id, w.data.name]) : []);
+  const active = campaigns.status === "ready" ? campaigns.docs.filter((c) => c.data.status === "active") : [];
+  const seeAll = (to: "/worlds" | "/campaigns") => (
+    <Link to={to} className="text-sm text-arcane-ink underline-offset-4 hover:underline">
+      {t("home.seeAll")}
+    </Link>
+  );
+
+  return (
+    <section className="grid gap-8">
+      <PageHeader title={name} subtitle={t("home.openedBody")} />
+      {worlds.status === "loading" && <CardGridSkeleton />}
+      {worlds.status === "error" && <LoadError error={worlds.error} />}
+      {worlds.status === "ready" && worlds.docs.length === 0 && (
+        <EmptyState
+          icon={<Globe />}
+          title={t("worlds.empty.title")}
+          body={t("worlds.empty.body")}
+          action={
+            canEdit && (
+              <Button variant="primary" onClick={() => setCreating(true)}>
+                <Plus />
+                {t("worlds.new")}
+              </Button>
+            )
+          }
+        />
+      )}
+      {active.length > 0 && (
+        <Section title={t("home.activeCampaigns")} actions={seeAll("/campaigns")}>
+          <CardGrid>
+            {active.map((c) => (
+              <CampaignCard key={c.path} campaign={c} worldName={worldNames.get(c.data.worldId)} />
+            ))}
+          </CardGrid>
+        </Section>
+      )}
+      {worlds.status === "ready" && worlds.docs.length > 0 && (
+        <Section title={t("home.worlds")} actions={seeAll("/worlds")}>
+          <CardGrid>
+            {worlds.docs.slice(0, HOME_WORLDS).map((w) => (
+              <WorldCard key={w.path} world={w} />
+            ))}
+          </CardGrid>
+        </Section>
+      )}
+      {creating && <CreateWorldDialog onClose={() => setCreating(false)} />}
+    </section>
+  );
 }
 
 function NoLibrary() {

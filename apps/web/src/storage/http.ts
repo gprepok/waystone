@@ -113,16 +113,32 @@ export class HttpStorageAdapter implements StorageAdapter {
     return this.request<LoggedEvent[]>("GET", `/events?${query}`);
   }
 
+  private source: EventSource | null = null;
+  private readonly listeners = new Set<(event: ChangeEvent) => void>();
+
   subscribe(listener: (event: ChangeEvent) => void) {
-    // EventSource reconnects automatically if the server restarts.
-    const source = this.createEventSource(`${this.baseUrl}/changes`);
-    source.onmessage = (msg: MessageEvent<string>) => {
-      try {
-        listener(JSON.parse(msg.data) as ChangeEvent);
-      } catch (err) {
-        console.error("Bad change event", err);
+    // One shared stream for all subscribers: browsers allow only ~6 connections per origin.
+    this.listeners.add(listener);
+    if (!this.source) {
+      // EventSource reconnects automatically if the server restarts.
+      this.source = this.createEventSource(`${this.baseUrl}/changes`);
+      this.source.onmessage = (msg: MessageEvent<string>) => {
+        let event: ChangeEvent;
+        try {
+          event = JSON.parse(msg.data) as ChangeEvent;
+        } catch (err) {
+          console.error("Bad change event", err);
+          return;
+        }
+        for (const l of [...this.listeners]) l(event);
+      };
+    }
+    return () => {
+      this.listeners.delete(listener);
+      if (this.listeners.size === 0 && this.source) {
+        this.source.close();
+        this.source = null;
       }
     };
-    return () => source.close();
   }
 }

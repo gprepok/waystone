@@ -5,6 +5,7 @@ import "./i18n";
 
 // jsdom lacks a few layout APIs that UI libraries call (cmdk, Radix).
 Element.prototype.scrollIntoView ??= () => {};
+window.scrollTo = () => {}; // the router restores scroll on navigation
 
 // Unmount between tests (automatic only when vitest globals are enabled).
 afterEach(cleanup);

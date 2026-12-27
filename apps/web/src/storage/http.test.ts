@@ -85,4 +85,24 @@ describe("HttpStorageAdapter", () => {
     expect(received).toEqual([{ type: "deleted", path: "a.json" }]);
     expect(source.close).toHaveBeenCalled();
   });
+
+  it("shares one stream between subscribers and closes it after the last one leaves", () => {
+    const source = { onmessage: null as ((m: MessageEvent) => void) | null, close: vi.fn() };
+    const create = vi.fn(() => source as unknown as EventSource);
+    const sse = new HttpStorageAdapter("/api", create);
+    const a: ChangeEvent[] = [];
+    const b: ChangeEvent[] = [];
+
+    const offA = sse.subscribe((e) => a.push(e));
+    const offB = sse.subscribe((e) => b.push(e));
+    source.onmessage?.(new MessageEvent("message", { data: '{"type":"library-closed"}' }));
+    offA();
+    expect(source.close).not.toHaveBeenCalled();
+    offB();
+
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(a).toEqual([{ type: "library-closed" }]);
+    expect(b).toEqual([{ type: "library-closed" }]);
+    expect(source.close).toHaveBeenCalledTimes(1);
+  });
 });

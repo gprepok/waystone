@@ -1,0 +1,134 @@
+import { Link, getRouteApi } from "@tanstack/react-router";
+import { Badge, Button, Card } from "@waystone/ui";
+import { Map as MapIcon, Pencil } from "lucide-react";
+import { type ReactNode, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useCampaigns, useWorlds } from "../../data/worlds";
+import { useCanEdit } from "../../library";
+import {
+  BackLink,
+  CardGridSkeleton,
+  EmptyState,
+  LoadError,
+  PageHeader,
+  Prose,
+  Section,
+  StatusBadge,
+  Tags,
+  VisibilityBadge,
+} from "../common";
+import { CampaignForm } from "./components";
+
+const route = getRouteApi("/campaigns/$campaignId");
+
+function Fact({ label, children }: { label: ReactNode; children: ReactNode }) {
+  return (
+    <div className="grid gap-0.5">
+      <dt className="text-xs font-bold tracking-[0.08em] text-faint uppercase">{label}</dt>
+      <dd className="text-ink">{children}</dd>
+    </div>
+  );
+}
+
+export function CampaignPage() {
+  const { t, i18n } = useTranslation();
+  const { campaignId } = route.useParams();
+  const canEdit = useCanEdit();
+  const campaigns = useCampaigns();
+  const worlds = useWorlds();
+  const [editing, setEditing] = useState(false);
+  const back = <BackLink to="/campaigns">{t("campaigns.back")}</BackLink>;
+
+  if (campaigns.status === "loading") return <CardGridSkeleton count={1} />;
+  if (campaigns.status === "error") return <LoadError error={campaigns.error} />;
+  const campaign = campaigns.docs.find((c) => c.data.id === campaignId);
+  if (!campaign) {
+    return (
+      <section className="grid gap-6">
+        {back}
+        <EmptyState icon={<MapIcon />} title={t("campaigns.title")} body={t("campaigns.notFound")} />
+      </section>
+    );
+  }
+  const c = campaign.data;
+  const world = worlds.status === "ready" ? worlds.docs.find((w) => w.data.id === c.worldId) : undefined;
+  const editable = canEdit && !campaign.readOnly;
+
+  if (editing) {
+    return (
+      <section className="grid gap-6">
+        <PageHeader title={c.name} back={back} />
+        <Card>
+          <CampaignForm campaign={campaign} onClose={() => setEditing(false)} />
+        </Card>
+      </section>
+    );
+  }
+
+  return (
+    <section className="grid gap-8">
+      <PageHeader
+        back={back}
+        title={c.name}
+        subtitle={c.summary}
+        actions={
+          editable && (
+            <Button onClick={() => setEditing(true)}>
+              <Pencil />
+              {t("common.edit")}
+            </Button>
+          )
+        }
+      />
+      <div className="flex flex-wrap items-center gap-3">
+        <StatusBadge status={c.status} />
+        <VisibilityBadge visibility={c.visibility} />
+        <Tags tags={c.tags} />
+      </div>
+
+      <Card>
+        <dl className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <Fact label={t("campaigns.world")}>
+            {world ? (
+              <Link
+                to="/worlds/$worldId"
+                params={{ worldId: world.data.id }}
+                className="text-arcane-ink underline-offset-4 hover:underline"
+              >
+                {world.data.name}
+              </Link>
+            ) : (
+              <span className="text-faint">{t("campaigns.unknownWorld")}</span>
+            )}
+          </Fact>
+          <Fact label={t("campaigns.system")}>{t("campaigns.systemValue")}</Fact>
+          {c.levelRange && (
+            <Fact label={t("campaigns.levelRange")}>
+              {c.levelRange.min === c.levelRange.max
+                ? c.levelRange.min
+                : t("campaigns.levelValue", { min: c.levelRange.min, max: c.levelRange.max })}
+            </Fact>
+          )}
+          {c.tone && <Fact label={t("campaigns.tone")}>{c.tone}</Fact>}
+          {c.themes?.length ? <Fact label={t("campaigns.themes")}>{c.themes.join(", ")}</Fact> : null}
+          {c.startDate && (
+            <Fact label={t("campaigns.startDate")}>
+              {new Date(`${c.startDate}T00:00:00`).toLocaleDateString(i18n.language, { dateStyle: "long" })}
+            </Fact>
+          )}
+          {c.inWorldDate && <Fact label={t("campaigns.inWorldDate")}>{c.inWorldDate}</Fact>}
+        </dl>
+      </Card>
+
+      {c.description && <Prose text={c.description} />}
+
+      {c.dmNotes && (
+        <Section title={t("fields.dmNotes")} badge={<Badge>{t("common.dmOnly")}</Badge>}>
+          <Card className="border-dashed">
+            <Prose text={c.dmNotes} />
+          </Card>
+        </Section>
+      )}
+    </section>
+  );
+}

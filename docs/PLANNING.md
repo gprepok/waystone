@@ -350,7 +350,7 @@ Outstanding work is tracked as GitHub issues. **Before the first public release*
 
 ### Phase 1 — MVP
 Order of work (each step ends green, committed and pushed):
-- [ ] **1.1 Worlds & campaigns:** create, browse and edit worlds and campaigns in the open library. Saves merge into the loaded document (§6.5 rule 6), name the revision they replace and offer reload/overwrite on conflict (rule 7); views refresh live from the change stream
+- [x] **1.1 Worlds & campaigns:** create, browse and edit worlds and campaigns in the open library (home dashboard, Worlds and Campaigns pages, detail pages with in-place editing). A save writes only the changed fields on top of the version editing started from (§6.5 rule 6) and names the revision it replaces. If the file changed meanwhile, changes to other fields are kept automatically; if the same fields changed, the user chooses whose version wins (rule 7). Views refresh live from the change stream — 2026-12-27
 - [ ] **1.2 Trash (#2):** delete worlds/campaigns (and later any document) into a library-level trash; restore and empty from the UI
 - [ ] **1.3 Compendium:** serve the bundled SRD 5.2.1 pack read-only, search index in a Web Worker, browsers for spells, monsters, equipment, magic items, classes, species, backgrounds, feats and rules; compendium search in Ctrl+K
 - [ ] **1.4 Players:** the real people in a campaign (name, contact note, characters)

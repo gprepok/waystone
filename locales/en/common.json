@@ -6,6 +6,7 @@
   "nav": {
     "label": "Main",
     "home": "Home",
+    "worlds": "Worlds",
     "campaigns": "Campaigns",
     "characters": "Characters",
     "bestiary": "NPCs & monsters",
@@ -49,8 +50,10 @@
     "create": "Create a library",
     "open": "Open a library",
     "recent": "Recent libraries",
-    "openedBody": "Campaigns, characters and the compendium arrive in Phase 1. Until then, explore the design system.",
-    "viewDesign": "Open the design system"
+    "openedBody": "Your worlds and the campaigns you run in them.",
+    "activeCampaigns": "Active campaigns",
+    "worlds": "Worlds",
+    "seeAll": "See all"
   },
   "libraryDialog": {
     "createTitle": "Create a library",
@@ -141,5 +144,101 @@
     "factLevels": "Levels",
     "factSessions": "Sessions",
     "factParty": "Party level"
+  },
+  "common": {
+    "edit": "Edit",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "create": "Create",
+    "dmOnly": "DM only",
+    "players": "Players",
+    "loadFailed": "Couldn't load: {{message}}"
+  },
+  "fields": {
+    "name": "Name",
+    "summary": "Summary",
+    "summaryHint": "A sentence or two, shown on cards.",
+    "description": "Description",
+    "descriptionHint": "Markdown formatting is kept; rich display comes later.",
+    "tags": "Tags",
+    "tagsHint": "Separate with commas.",
+    "visibility": "Players can see this",
+    "visibilityHint": "Included when you publish the player view. DM notes are never published.",
+    "dmNotes": "DM notes",
+    "dmNotesHint": "Only ever visible to you."
+  },
+  "editor": {
+    "changedElsewhere": {
+      "title": "Changed elsewhere",
+      "body": "This was saved somewhere else (another window or device) after you started editing. Saving keeps those changes and adds yours."
+    },
+    "conflict": {
+      "title": "Edited in two places",
+      "body": "Since you started editing, these fields were also changed somewhere else: {{fields}}. Which version should they keep?",
+      "keepMine": "Keep my version",
+      "keepTheirs": "Discard my edits"
+    },
+    "deleted": {
+      "title": "Deleted elsewhere",
+      "body": "This was deleted while you were editing it, so your edits weren't saved."
+    },
+    "saveFailed": "Couldn't save"
+  },
+  "worlds": {
+    "title": "Worlds",
+    "intro": "A world is a setting: its places, people and lore. A world can host several campaigns.",
+    "new": "New world",
+    "empty": {
+      "title": "No worlds yet",
+      "body": "Create your first world, then start a campaign in it."
+    },
+    "createTitle": "Create a world",
+    "createDescription": "Just a name for now; fill in the rest whenever you like.",
+    "namePlaceholder": "The Sunken Realms",
+    "notFound": "This world doesn't exist, or it was deleted.",
+    "campaigns": "Campaigns in this world",
+    "noCampaigns": "No campaigns in this world yet.",
+    "campaignCount_one": "{{count}} campaign",
+    "campaignCount_other": "{{count}} campaigns",
+    "back": "All worlds",
+    "noDescription": "No description yet."
+  },
+  "campaigns": {
+    "title": "Campaigns",
+    "intro": "A campaign is a game you run in one of your worlds, with its own players, characters and sessions.",
+    "new": "New campaign",
+    "empty": {
+      "title": "No campaigns yet",
+      "body": "Start a campaign in one of your worlds."
+    },
+    "needWorld": "Campaigns are run in a world. Create a world first.",
+    "createTitle": "Create a campaign",
+    "createDescription": "Pick its world now; everything else can wait.",
+    "namePlaceholder": "The Drowned Crown",
+    "world": "World",
+    "status": "Status",
+    "statuses": {
+      "active": "Active",
+      "planning": "Planning",
+      "paused": "Paused",
+      "completed": "Completed"
+    },
+    "system": "Rules",
+    "systemValue": "D&D 5e · 2024 rules (SRD 5.2.1)",
+    "levelMin": "From level",
+    "levelMax": "To level",
+    "levelRange": "Character levels",
+    "levelValue": "{{min}}–{{max}}",
+    "levelError": "“From” can't be higher than “to”.",
+    "tone": "Tone",
+    "tonePlaceholder": "Heroic, grim, lighthearted…",
+    "themes": "Themes",
+    "startDate": "Start date",
+    "inWorldDate": "In-world start date",
+    "inWorldDatePlaceholder": "First day of Flamerule, 1492 DR",
+    "notFound": "This campaign doesn't exist, or it was deleted.",
+    "unknownWorld": "Unknown world",
+    "back": "All campaigns"
   }
 }

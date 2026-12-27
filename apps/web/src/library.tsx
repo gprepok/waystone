@@ -55,3 +55,9 @@ export function useLibrary(): LibraryContextValue {
   if (!ctx) throw new Error("useLibrary must be used inside <LibraryProvider>");
   return ctx;
 }
+
+/** Whether documents in the open library may be changed (not when it is read-only, §6.5). */
+export function useCanEdit(): boolean {
+  const { state } = useLibrary();
+  return state.status === "open" && state.library.readOnly === null;
+}

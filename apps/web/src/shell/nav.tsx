@@ -1,10 +1,11 @@
-import { BookOpen, Home, Map as MapIcon, Palette, Settings, Skull, Users } from "lucide-react";
+import { BookOpen, Globe, Home, Map as MapIcon, Palette, Settings, Skull, Users } from "lucide-react";
 import type { ReactNode } from "react";
 
 export interface NavItem {
-  to: "/" | "/campaigns" | "/characters" | "/bestiary" | "/compendium" | "/settings" | "/design";
+  to: "/" | "/worlds" | "/campaigns" | "/characters" | "/bestiary" | "/compendium" | "/settings" | "/design";
   labelKey:
     | "nav.home"
+    | "nav.worlds"
     | "nav.campaigns"
     | "nav.characters"
     | "nav.bestiary"
@@ -16,6 +17,7 @@ export interface NavItem {
 
 export const MAIN_NAV: NavItem[] = [
   { to: "/", labelKey: "nav.home", icon: <Home /> },
+  { to: "/worlds", labelKey: "nav.worlds", icon: <Globe /> },
   { to: "/campaigns", labelKey: "nav.campaigns", icon: <MapIcon /> },
   { to: "/characters", labelKey: "nav.characters", icon: <Users /> },
   { to: "/bestiary", labelKey: "nav.bestiary", icon: <Skull /> },

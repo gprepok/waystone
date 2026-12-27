@@ -5,8 +5,12 @@ import {
   lazyRouteComponent,
 } from "@tanstack/react-router";
 import { ComingSoonPage } from "./pages/ComingSoon";
+import { CampaignPage } from "./pages/campaigns/CampaignPage";
+import { CampaignsPage } from "./pages/campaigns/CampaignsPage";
 import { HomePage } from "./pages/Home";
 import { SettingsPage } from "./pages/Settings";
+import { WorldPage } from "./pages/worlds/WorldPage";
+import { WorldsPage } from "./pages/worlds/WorldsPage";
 import { AppShell } from "./shell/AppShell";
 
 const rootRoute = createRootRoute({ component: AppShell });
@@ -14,11 +18,10 @@ const getParentRoute = () => rootRoute;
 
 const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute, path: "/", component: HomePage }),
-  createRoute({
-    getParentRoute,
-    path: "/campaigns",
-    component: () => <ComingSoonPage section="nav.campaigns" />,
-  }),
+  createRoute({ getParentRoute, path: "/worlds", component: WorldsPage }),
+  createRoute({ getParentRoute, path: "/worlds/$worldId", component: WorldPage }),
+  createRoute({ getParentRoute, path: "/campaigns", component: CampaignsPage }),
+  createRoute({ getParentRoute, path: "/campaigns/$campaignId", component: CampaignPage }),
   createRoute({
     getParentRoute,
     path: "/characters",
