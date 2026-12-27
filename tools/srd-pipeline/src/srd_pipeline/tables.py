@@ -22,6 +22,10 @@ class Table:
     rows: list[list[str]]
     page: int
     italic_rows: list[bool] = field(default_factory=list)  # category rows ("Simple Melee Weapons")
+    row_parts: list[int] = field(
+        default_factory=list
+    )  # 0, 1… when continued under a repeated header
+    row_x: list[float] = field(default_factory=list)  # first cell position (indented sub-rows)
 
     def markdown(self) -> str:
         header = [
@@ -100,17 +104,25 @@ def read_table(
 
     rows: list[list[str]] = []
     italic: list[bool] = []
+    parts: list[int] = []
+    row_x: list[float] = []
+    part = 0
     for line in data:
         if is_table_header(line) and [s.text.strip() for s in _visible(line)] == columns:
             # The table continues in the next column or page under a repeated header.
             anchors = [s.x for s in _visible(line)]
             extents = [(s.x, s.x1) for s in _visible(line)]
+            part += 1
             continue
         cells = [""] * len(anchors)
-        for span in line.spans:
-            # Runs on one line join as printed (their own spaces); "Blur" + ", " + "Fog Cloud".
-            k = _column_for(span, anchors, extents)
-            cells[k] += span.text
+        visible = _visible(line)
+        if len(visible) == 1 and visible[0].italic:
+            cells[0] = visible[0].text  # a category row ("Medium Armor (…)") spans the table
+        else:
+            for span in line.spans:
+                # Runs on one line join as printed (their own spaces): "Blur" + ", " + "Fog Cloud".
+                k = _column_for(span, anchors, extents)
+                cells[k] += span.text
         cells = [re.sub(r"\s+", " ", c).strip() for c in cells]
         if rows and not cells[0]:
             rows[-1] = [
@@ -119,8 +131,10 @@ def read_table(
         else:
             rows.append(cells)
             italic.append(all(s.italic for s in _visible(line)))
+            parts.append(part)
+            row_x.append(line.x)
     page = (headers or data)[0].page if (headers or data) else 0
-    return Table(title, columns, groups, rows, page, italic)
+    return Table(title, columns, groups, rows, page, italic, parts, row_x)
 
 
 def _column_for(span: Span, anchors: list[float], extents: list[tuple[float, float]] | None) -> int:

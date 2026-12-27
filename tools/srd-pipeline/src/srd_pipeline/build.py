@@ -3,7 +3,7 @@
 import hashlib
 import json
 import urllib.request
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -12,6 +12,7 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 from .classes import check_class, parse_class
+from .equipment import parse_equipment
 from .layout import extract_lines, table_of_contents
 from .origins import parse_backgrounds, parse_feats, parse_species
 from .outline import Node, build_outline
@@ -182,7 +183,11 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
     backgrounds = parse_backgrounds(_find(origins, "Background Descriptions"), dehyph, pack)
     species = parse_species(_find(origins, "Species Descriptions"), dehyph, pack)
     feats = parse_feats(_find(feat_chapter, "Feat Descriptions"), dehyph, pack)
-    for parsed_part in (backgrounds, species, feats):
+    equipment_chapter = build_outline(
+        lines_between(lines, find_section(toc, "Equipment"), "Equipment", "Spells", 26)
+    ).children[0]
+    equipment = parse_equipment(equipment_chapter, dehyph, pack)
+    for parsed_part in (backgrounds, species, feats, equipment):
         report.problems += parsed_part.problems
     cross_check_origins(backgrounds.items, feats.items, classes, spells, report)
 
@@ -193,6 +198,8 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
         "species": species.items,
         "backgrounds": backgrounds.items,
         "feats": feats.items,
+        "equipment": equipment.items,
+        "weapon-properties": equipment.properties,
     }
     schemas = {
         "spells": "dnd5e.spell",
@@ -201,6 +208,8 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
         "species": "dnd5e.species",
         "backgrounds": "dnd5e.background",
         "feats": "dnd5e.feat",
+        "equipment": "dnd5e.item",
+        "weapon-properties": "dnd5e.weapon-property",
     }
     for name, items in content.items():
         validator = _validator(f"{schemas[name]}.schema.json")
@@ -221,6 +230,9 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
         "classListEntries": len(listed),
         "classFeatures": sum(len(c["features"]) for c in classes),
         "subclassFeatures": sum(len(s["features"]) for s in subclasses),
+        "equipmentByCategory": dict(
+            sorted(Counter(i["category"] for i in equipment.items).items())
+        ),
         "featsByCategory": {
             cat: sum(f["category"] == cat for f in feats.items)
             for cat in ("Origin", "General", "Fighting Style", "Epic Boon")

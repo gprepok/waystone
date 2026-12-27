@@ -20,8 +20,18 @@ export type {
 } from "./generated/dnd5e.class";
 export type { Dnd5EBackground as Dnd5eBackground } from "./generated/dnd5e.background";
 export type { Dnd5EFeat as Dnd5eFeat } from "./generated/dnd5e.feat";
+export type {
+  ArmorStats,
+  Dnd5EItem as Dnd5eItem,
+  ItemCost,
+  ItemWeight,
+  ToolDetails,
+  VesselStats,
+  WeaponStats,
+} from "./generated/dnd5e.item";
 export type { Dnd5ESpecies as Dnd5eSpecies, SpeciesTrait } from "./generated/dnd5e.species";
 export type { Dnd5ESubclass as Dnd5eSubclass } from "./generated/dnd5e.subclass";
+export type { Dnd5EWeaponProperty as Dnd5eWeaponProperty } from "./generated/dnd5e.weapon-property";
 export type { LoggedEventRecord } from "./generated/event";
 export type { LibraryDocument } from "./generated/library";
 export type { PlayerDocument } from "./generated/player";

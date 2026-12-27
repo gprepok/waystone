@@ -336,7 +336,8 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 - [x] Design system "Arcane Night" (tokens, bundled fonts, Radix-based components, moments for critical points) + app shell (sidebar, read-only banner, Ctrl+K palette, density, settings, create/open library) — 2026-12-26, see docs/design/README.md
 - [x] SRD 5.2.1 content pipeline (ADR 0004) + **spells** (339, cross-checked against all class spell lists) — 2026-12-27
 - [x] **Classes** (12, with level tables, 174 features, option lists), **subclasses** (12, 58 features), **species** (9), **backgrounds** (4), **feats** (17). Level tables cross-checked against feature descriptions; backgrounds against feats — 2026-12-27
-- [ ] SRD content, remaining: equipment, monsters (incl. stat blocks embedded in spells), magic items, conditions & rules glossary
+- [x] **Equipment** (233 items: 38 weapons, 13 armor, 25 tools, 82 gear, ammunition, focuses, mounts, tack, vessels, lifestyles, food, lodging, services) + 18 weapon property/mastery definitions. Gear table cross-checked against gear descriptions, coin values against the Coin Values table — 2026-12-27
+- [ ] SRD content, remaining: monsters (incl. stat blocks embedded in spells), magic items, conditions & rules glossary (incl. the equipment chapter's rules sections)
 - [x] Library format version + library-wide read-only (§6.5) — 2026-12-26
 - [ ] Data safety, remaining (§6.5): pre-upgrade snapshots + restore, trash, migration fixture corpus + upgrade tests in CI
 
@@ -380,7 +381,7 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 | # | Risk / question | Mitigation / next step |
 |---|---|---|
 | R1 | Packaging Python + web UI on 3 OSes (code signing, macOS notarisation, antivirus false positives on PyInstaller exes) | Packaging spike in Phase 0. **Manual testing on Windows first**; CI builds macOS/Linux too, but they are untested until later. Plan for code signing before public release |
-| R2 | Getting SRD 5.2 into clean structured JSON from the official PDF is laborious | Pipeline driven by the PDF's own structure, with automatic cross-checks and a review report (ADR 0004). Spells, classes, subclasses, species, backgrounds and feats done (everything the character builder needs); next equipment and monsters |
+| R2 | Getting SRD 5.2 into clean structured JSON from the official PDF is laborious | Pipeline driven by the PDF's own structure, with automatic cross-checks and a review report (ADR 0004). Spells, classes, subclasses, species, backgrounds and feats done (everything the character builder needs); equipment done; next monsters and magic items |
 | R3 | 2024 rules complexity (choices, feature interactions) in the rules engine | Modifiers pipeline with strong tests; start with a vertical slice (one class end-to-end) |
 | R4 | OneDrive sync conflicts / partial syncs | One file per entity, atomic writes, conflict detection UI |
 | R5 | Players reading secrets from shared folders | Publish a separate stripped player folder (§6.4) |

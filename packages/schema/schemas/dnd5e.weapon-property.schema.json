@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/dnd5e.weapon-property.schema.json",
+  "title": "Dnd5eWeaponProperty",
+  "description": "Definition of a weapon property (Finesse, Thrown…) or mastery property (Cleave, Vex…).",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "dnd5e.weapon-property" },
+    "schemaVersion": { "const": 1 },
+    "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*:weapon-(property|mastery):[a-z0-9-]+$" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "type": { "enum": ["property", "mastery"] },
+    "description": { "type": "string", "minLength": 1 },
+    "source": { "$ref": "dnd5e.spell.schema.json#/properties/source" },
+    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": ["kind", "schemaVersion", "key", "name", "type", "description", "source"],
+  "additionalProperties": false
+}

@@ -1,0 +1,5695 @@
+[
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:club",
+    "name": "Club",
+    "category": "weapon",
+    "cost": {
+      "text": "1 SP",
+      "cp": 10
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "weapon": {
+      "category": "Simple",
+      "type": "Melee",
+      "damage": {
+        "text": "1d4 Bludgeoning",
+        "dice": "1d4",
+        "type": "Bludgeoning"
+      },
+      "propertiesText": "Light",
+      "properties": [
+        {
+          "name": "Light"
+        }
+      ],
+      "mastery": "Slow"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:dagger",
+    "name": "Dagger",
+    "category": "weapon",
+    "cost": {
+      "text": "2 GP",
+      "cp": 200
+    },
+    "weight": {
+      "text": "1 lb.",
+      "lb": 1
+    },
+    "weapon": {
+      "category": "Simple",
+      "type": "Melee",
+      "damage": {
+        "text": "1d4 Piercing",
+        "dice": "1d4",
+        "type": "Piercing"
+      },
+      "propertiesText": "Finesse, Light, Thrown (Range 20/60)",
+      "properties": [
+        {
+          "name": "Finesse"
+        },
+        {
+          "name": "Light"
+        },
+        {
+          "name": "Thrown",
+          "range": {
+            "normal": 20,
+            "long": 60
+          }
+        }
+      ],
+      "mastery": "Nick"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:greatclub",
+    "name": "Greatclub",
+    "category": "weapon",
+    "cost": {
+      "text": "2 SP",
+      "cp": 20
+    },
+    "weight": {
+      "text": "10 lb.",
+      "lb": 10
+    },
+    "weapon": {
+      "category": "Simple",
+      "type": "Melee",
+      "damage": {
+        "text": "1d8 Bludgeoning",
+        "dice": "1d8",
+        "type": "Bludgeoning"
+      },
+      "propertiesText": "Two-Handed",
+      "properties": [
+        {
+          "name": "Two-Handed"
+        }
+      ],
+      "mastery": "Push"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:handaxe",
+    "name": "Handaxe",
+    "category": "weapon",
+    "cost": {
+      "text": "5 GP",
+      "cp": 500
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "weapon": {
+      "category": "Simple",
+      "type": "Melee",
+      "damage": {
+        "text": "1d6 Slashing",
+        "dice": "1d6",
+        "type": "Slashing"
+      },
+      "propertiesText": "Light, Thrown (Range 20/60)",
+      "properties": [
+        {
+          "name": "Light"
+        },
+        {
+          "name": "Thrown",
+          "range": {
+            "normal": 20,
+            "long": 60
+          }
+        }
+      ],
+      "mastery": "Vex"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:javelin",
+    "name": "Javelin",
+    "category": "weapon",
+    "cost": {
+      "text": "5 SP",
+      "cp": 50
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "weapon": {
+      "category": "Simple",
+      "type": "Melee",
+      "damage": {
+        "text": "1d6 Piercing",
+        "dice": "1d6",
+        "type": "Piercing"
+      },
+      "propertiesText": "Thrown (Range 30/120)",
+      "properties": [
+        {
+          "name": "Thrown",
+          "range": {
+            "normal": 30,
+            "long": 120
+          }
+        }
+      ],
+      "mastery": "Slow"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:light-hammer",
+    "name": "Light Hammer",
+    "category": "weapon",
+    "cost": {
+      "text": "2 GP",
+      "cp": 200
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "weapon": {
+      "category": "Simple",
+      "type": "Melee",
+      "damage": {
+        "text": "1d4 Bludgeoning",
+        "dice": "1d4",
+        "type": "Bludgeoning"
+      },
+      "propertiesText": "Light, Thrown (Range 20/60)",
+      "properties": [
+        {
+          "name": "Light"
+        },
+        {
+          "name": "Thrown",
+          "range": {
+            "normal": 20,
+            "long": 60
+          }
+        }
+      ],
+      "mastery": "Nick"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:mace",
+    "name": "Mace",
+    "category": "weapon",
+    "cost": {
+      "text": "5 GP",
+      "cp": 500
+    },
+    "weight": {
+      "text": "4 lb.",
+      "lb": 4
+    },
+    "weapon": {
+      "category": "Simple",
+      "type": "Melee",
+      "damage": {
+        "text": "1d6 Bludgeoning",
+        "dice": "1d6",
+        "type": "Bludgeoning"
+      },
+      "propertiesText": "—",
+      "properties": [],
+      "mastery": "Sap"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:quarterstaff",
+    "name": "Quarterstaff",
+    "category": "weapon",
+    "cost": {
+      "text": "2 SP",
+      "cp": 20
+    },
+    "weight": {
+      "text": "4 lb.",
+      "lb": 4
+    },
+    "weapon": {
+      "category": "Simple",
+      "type": "Melee",
+      "damage": {
+        "text": "1d6 Bludgeoning",
+        "dice": "1d6",
+        "type": "Bludgeoning"
+      },
+      "propertiesText": "Versatile (1d8)",
+      "properties": [
+        {
+          "name": "Versatile",
+          "damage": "1d8"
+        }
+      ],
+      "mastery": "Topple"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:sickle",
+    "name": "Sickle",
+    "category": "weapon",
+    "cost": {
+      "text": "1 GP",
+      "cp": 100
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "weapon": {
+      "category": "Simple",
+      "type": "Melee",
+      "damage": {
+        "text": "1d4 Slashing",
+        "dice": "1d4",
+        "type": "Slashing"
+      },
+      "propertiesText": "Light",
+      "properties": [
+        {
+          "name": "Light"
+        }
+      ],
+      "mastery": "Nick"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:spear",
+    "name": "Spear",
+    "category": "weapon",
+    "cost": {
+      "text": "1 GP",
+      "cp": 100
+    },
+    "weight": {
+      "text": "3 lb.",
+      "lb": 3
+    },
+    "weapon": {
+      "category": "Simple",
+      "type": "Melee",
+      "damage": {
+        "text": "1d6 Piercing",
+        "dice": "1d6",
+        "type": "Piercing"
+      },
+      "propertiesText": "Thrown (Range 20/60), Versatile (1d8)",
+      "properties": [
+        {
+          "name": "Thrown",
+          "range": {
+            "normal": 20,
+            "long": 60
+          }
+        },
+        {
+          "name": "Versatile",
+          "damage": "1d8"
+        }
+      ],
+      "mastery": "Sap"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:dart",
+    "name": "Dart",
+    "category": "weapon",
+    "cost": {
+      "text": "5 CP",
+      "cp": 5
+    },
+    "weight": {
+      "text": "1/4 lb.",
+      "lb": 0.25
+    },
+    "weapon": {
+      "category": "Simple",
+      "type": "Ranged",
+      "damage": {
+        "text": "1d4 Piercing",
+        "dice": "1d4",
+        "type": "Piercing"
+      },
+      "propertiesText": "Finesse, Thrown (Range 20/60)",
+      "properties": [
+        {
+          "name": "Finesse"
+        },
+        {
+          "name": "Thrown",
+          "range": {
+            "normal": 20,
+            "long": 60
+          }
+        }
+      ],
+      "mastery": "Vex"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:light-crossbow",
+    "name": "Light Crossbow",
+    "category": "weapon",
+    "cost": {
+      "text": "25 GP",
+      "cp": 2500
+    },
+    "weight": {
+      "text": "5 lb.",
+      "lb": 5
+    },
+    "weapon": {
+      "category": "Simple",
+      "type": "Ranged",
+      "damage": {
+        "text": "1d8 Piercing",
+        "dice": "1d8",
+        "type": "Piercing"
+      },
+      "propertiesText": "Ammunition (Range 80/320; Bolt), Loading, Two-Handed",
+      "properties": [
+        {
+          "name": "Ammunition",
+          "range": {
+            "normal": 80,
+            "long": 320
+          },
+          "ammunition": "Bolt"
+        },
+        {
+          "name": "Loading"
+        },
+        {
+          "name": "Two-Handed"
+        }
+      ],
+      "mastery": "Slow"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:shortbow",
+    "name": "Shortbow",
+    "category": "weapon",
+    "cost": {
+      "text": "25 GP",
+      "cp": 2500
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "weapon": {
+      "category": "Simple",
+      "type": "Ranged",
+      "damage": {
+        "text": "1d6 Piercing",
+        "dice": "1d6",
+        "type": "Piercing"
+      },
+      "propertiesText": "Ammunition (Range 80/320; Arrow), Two-Handed",
+      "properties": [
+        {
+          "name": "Ammunition",
+          "range": {
+            "normal": 80,
+            "long": 320
+          },
+          "ammunition": "Arrow"
+        },
+        {
+          "name": "Two-Handed"
+        }
+      ],
+      "mastery": "Vex"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:sling",
+    "name": "Sling",
+    "category": "weapon",
+    "cost": {
+      "text": "1 SP",
+      "cp": 10
+    },
+    "weight": {
+      "text": "—",
+      "lb": 0
+    },
+    "weapon": {
+      "category": "Simple",
+      "type": "Ranged",
+      "damage": {
+        "text": "1d4 Bludgeoning",
+        "dice": "1d4",
+        "type": "Bludgeoning"
+      },
+      "propertiesText": "Ammunition (Range 30/120; Bullet)",
+      "properties": [
+        {
+          "name": "Ammunition",
+          "range": {
+            "normal": 30,
+            "long": 120
+          },
+          "ammunition": "Bullet"
+        }
+      ],
+      "mastery": "Slow"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:battleaxe",
+    "name": "Battleaxe",
+    "category": "weapon",
+    "cost": {
+      "text": "10 GP",
+      "cp": 1000
+    },
+    "weight": {
+      "text": "4 lb.",
+      "lb": 4
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Melee",
+      "damage": {
+        "text": "1d8 Slashing",
+        "dice": "1d8",
+        "type": "Slashing"
+      },
+      "propertiesText": "Versatile (1d10)",
+      "properties": [
+        {
+          "name": "Versatile",
+          "damage": "1d10"
+        }
+      ],
+      "mastery": "Topple"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:flail",
+    "name": "Flail",
+    "category": "weapon",
+    "cost": {
+      "text": "10 GP",
+      "cp": 1000
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Melee",
+      "damage": {
+        "text": "1d8 Bludgeoning",
+        "dice": "1d8",
+        "type": "Bludgeoning"
+      },
+      "propertiesText": "—",
+      "properties": [],
+      "mastery": "Sap"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:glaive",
+    "name": "Glaive",
+    "category": "weapon",
+    "cost": {
+      "text": "20 GP",
+      "cp": 2000
+    },
+    "weight": {
+      "text": "6 lb.",
+      "lb": 6
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Melee",
+      "damage": {
+        "text": "1d10 Slashing",
+        "dice": "1d10",
+        "type": "Slashing"
+      },
+      "propertiesText": "Heavy, Reach, Two-Handed",
+      "properties": [
+        {
+          "name": "Heavy"
+        },
+        {
+          "name": "Reach"
+        },
+        {
+          "name": "Two-Handed"
+        }
+      ],
+      "mastery": "Graze"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:greataxe",
+    "name": "Greataxe",
+    "category": "weapon",
+    "cost": {
+      "text": "30 GP",
+      "cp": 3000
+    },
+    "weight": {
+      "text": "7 lb.",
+      "lb": 7
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Melee",
+      "damage": {
+        "text": "1d12 Slashing",
+        "dice": "1d12",
+        "type": "Slashing"
+      },
+      "propertiesText": "Heavy, Two-Handed",
+      "properties": [
+        {
+          "name": "Heavy"
+        },
+        {
+          "name": "Two-Handed"
+        }
+      ],
+      "mastery": "Cleave"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:greatsword",
+    "name": "Greatsword",
+    "category": "weapon",
+    "cost": {
+      "text": "50 GP",
+      "cp": 5000
+    },
+    "weight": {
+      "text": "6 lb.",
+      "lb": 6
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Melee",
+      "damage": {
+        "text": "2d6 Slashing",
+        "dice": "2d6",
+        "type": "Slashing"
+      },
+      "propertiesText": "Heavy, Two-Handed",
+      "properties": [
+        {
+          "name": "Heavy"
+        },
+        {
+          "name": "Two-Handed"
+        }
+      ],
+      "mastery": "Graze"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:halberd",
+    "name": "Halberd",
+    "category": "weapon",
+    "cost": {
+      "text": "20 GP",
+      "cp": 2000
+    },
+    "weight": {
+      "text": "6 lb.",
+      "lb": 6
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Melee",
+      "damage": {
+        "text": "1d10 Slashing",
+        "dice": "1d10",
+        "type": "Slashing"
+      },
+      "propertiesText": "Heavy, Reach, Two-Handed",
+      "properties": [
+        {
+          "name": "Heavy"
+        },
+        {
+          "name": "Reach"
+        },
+        {
+          "name": "Two-Handed"
+        }
+      ],
+      "mastery": "Cleave"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:lance",
+    "name": "Lance",
+    "category": "weapon",
+    "cost": {
+      "text": "10 GP",
+      "cp": 1000
+    },
+    "weight": {
+      "text": "6 lb.",
+      "lb": 6
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Melee",
+      "damage": {
+        "text": "1d10 Piercing",
+        "dice": "1d10",
+        "type": "Piercing"
+      },
+      "propertiesText": "Heavy, Reach, Two-Handed (unless mounted)",
+      "properties": [
+        {
+          "name": "Heavy"
+        },
+        {
+          "name": "Reach"
+        },
+        {
+          "name": "Two-Handed"
+        }
+      ],
+      "mastery": "Topple"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:longsword",
+    "name": "Longsword",
+    "category": "weapon",
+    "cost": {
+      "text": "15 GP",
+      "cp": 1500
+    },
+    "weight": {
+      "text": "3 lb.",
+      "lb": 3
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Melee",
+      "damage": {
+        "text": "1d8 Slashing",
+        "dice": "1d8",
+        "type": "Slashing"
+      },
+      "propertiesText": "Versatile (1d10)",
+      "properties": [
+        {
+          "name": "Versatile",
+          "damage": "1d10"
+        }
+      ],
+      "mastery": "Sap"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:maul",
+    "name": "Maul",
+    "category": "weapon",
+    "cost": {
+      "text": "10 GP",
+      "cp": 1000
+    },
+    "weight": {
+      "text": "10 lb.",
+      "lb": 10
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Melee",
+      "damage": {
+        "text": "2d6 Bludgeoning",
+        "dice": "2d6",
+        "type": "Bludgeoning"
+      },
+      "propertiesText": "Heavy, Two-Handed",
+      "properties": [
+        {
+          "name": "Heavy"
+        },
+        {
+          "name": "Two-Handed"
+        }
+      ],
+      "mastery": "Topple"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:morningstar",
+    "name": "Morningstar",
+    "category": "weapon",
+    "cost": {
+      "text": "15 GP",
+      "cp": 1500
+    },
+    "weight": {
+      "text": "4 lb.",
+      "lb": 4
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Melee",
+      "damage": {
+        "text": "1d8 Piercing",
+        "dice": "1d8",
+        "type": "Piercing"
+      },
+      "propertiesText": "—",
+      "properties": [],
+      "mastery": "Sap"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:pike",
+    "name": "Pike",
+    "category": "weapon",
+    "cost": {
+      "text": "5 GP",
+      "cp": 500
+    },
+    "weight": {
+      "text": "18 lb.",
+      "lb": 18
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Melee",
+      "damage": {
+        "text": "1d10 Piercing",
+        "dice": "1d10",
+        "type": "Piercing"
+      },
+      "propertiesText": "Heavy, Reach, Two-Handed",
+      "properties": [
+        {
+          "name": "Heavy"
+        },
+        {
+          "name": "Reach"
+        },
+        {
+          "name": "Two-Handed"
+        }
+      ],
+      "mastery": "Push"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:rapier",
+    "name": "Rapier",
+    "category": "weapon",
+    "cost": {
+      "text": "25 GP",
+      "cp": 2500
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Melee",
+      "damage": {
+        "text": "1d8 Piercing",
+        "dice": "1d8",
+        "type": "Piercing"
+      },
+      "propertiesText": "Finesse",
+      "properties": [
+        {
+          "name": "Finesse"
+        }
+      ],
+      "mastery": "Vex"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:scimitar",
+    "name": "Scimitar",
+    "category": "weapon",
+    "cost": {
+      "text": "25 GP",
+      "cp": 2500
+    },
+    "weight": {
+      "text": "3 lb.",
+      "lb": 3
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Melee",
+      "damage": {
+        "text": "1d6 Slashing",
+        "dice": "1d6",
+        "type": "Slashing"
+      },
+      "propertiesText": "Finesse, Light",
+      "properties": [
+        {
+          "name": "Finesse"
+        },
+        {
+          "name": "Light"
+        }
+      ],
+      "mastery": "Nick"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:shortsword",
+    "name": "Shortsword",
+    "category": "weapon",
+    "cost": {
+      "text": "10 GP",
+      "cp": 1000
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Melee",
+      "damage": {
+        "text": "1d6 Piercing",
+        "dice": "1d6",
+        "type": "Piercing"
+      },
+      "propertiesText": "Finesse, Light",
+      "properties": [
+        {
+          "name": "Finesse"
+        },
+        {
+          "name": "Light"
+        }
+      ],
+      "mastery": "Vex"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:trident",
+    "name": "Trident",
+    "category": "weapon",
+    "cost": {
+      "text": "5 GP",
+      "cp": 500
+    },
+    "weight": {
+      "text": "4 lb.",
+      "lb": 4
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Melee",
+      "damage": {
+        "text": "1d8 Piercing",
+        "dice": "1d8",
+        "type": "Piercing"
+      },
+      "propertiesText": "Thrown (Range 20/60), Versatile (1d10)",
+      "properties": [
+        {
+          "name": "Thrown",
+          "range": {
+            "normal": 20,
+            "long": 60
+          }
+        },
+        {
+          "name": "Versatile",
+          "damage": "1d10"
+        }
+      ],
+      "mastery": "Topple"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:warhammer",
+    "name": "Warhammer",
+    "category": "weapon",
+    "cost": {
+      "text": "15 GP",
+      "cp": 1500
+    },
+    "weight": {
+      "text": "5 lb.",
+      "lb": 5
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Melee",
+      "damage": {
+        "text": "1d8 Bludgeoning",
+        "dice": "1d8",
+        "type": "Bludgeoning"
+      },
+      "propertiesText": "Versatile (1d10)",
+      "properties": [
+        {
+          "name": "Versatile",
+          "damage": "1d10"
+        }
+      ],
+      "mastery": "Push"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:war-pick",
+    "name": "War Pick",
+    "category": "weapon",
+    "cost": {
+      "text": "5 GP",
+      "cp": 500
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Melee",
+      "damage": {
+        "text": "1d8 Piercing",
+        "dice": "1d8",
+        "type": "Piercing"
+      },
+      "propertiesText": "Versatile (1d10)",
+      "properties": [
+        {
+          "name": "Versatile",
+          "damage": "1d10"
+        }
+      ],
+      "mastery": "Sap"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:whip",
+    "name": "Whip",
+    "category": "weapon",
+    "cost": {
+      "text": "2 GP",
+      "cp": 200
+    },
+    "weight": {
+      "text": "3 lb.",
+      "lb": 3
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Melee",
+      "damage": {
+        "text": "1d4 Slashing",
+        "dice": "1d4",
+        "type": "Slashing"
+      },
+      "propertiesText": "Finesse, Reach",
+      "properties": [
+        {
+          "name": "Finesse"
+        },
+        {
+          "name": "Reach"
+        }
+      ],
+      "mastery": "Slow"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:blowgun",
+    "name": "Blowgun",
+    "category": "weapon",
+    "cost": {
+      "text": "10 GP",
+      "cp": 1000
+    },
+    "weight": {
+      "text": "1 lb.",
+      "lb": 1
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Ranged",
+      "damage": {
+        "text": "1 Piercing",
+        "dice": "1",
+        "type": "Piercing"
+      },
+      "propertiesText": "Ammunition (Range 25/100; Needle), Loading",
+      "properties": [
+        {
+          "name": "Ammunition",
+          "range": {
+            "normal": 25,
+            "long": 100
+          },
+          "ammunition": "Needle"
+        },
+        {
+          "name": "Loading"
+        }
+      ],
+      "mastery": "Vex"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:hand-crossbow",
+    "name": "Hand Crossbow",
+    "category": "weapon",
+    "cost": {
+      "text": "75 GP",
+      "cp": 7500
+    },
+    "weight": {
+      "text": "3 lb.",
+      "lb": 3
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Ranged",
+      "damage": {
+        "text": "1d6 Piercing",
+        "dice": "1d6",
+        "type": "Piercing"
+      },
+      "propertiesText": "Ammunition (Range 30/120; Bolt), Light, Loading",
+      "properties": [
+        {
+          "name": "Ammunition",
+          "range": {
+            "normal": 30,
+            "long": 120
+          },
+          "ammunition": "Bolt"
+        },
+        {
+          "name": "Light"
+        },
+        {
+          "name": "Loading"
+        }
+      ],
+      "mastery": "Vex"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:heavy-crossbow",
+    "name": "Heavy Crossbow",
+    "category": "weapon",
+    "cost": {
+      "text": "50 GP",
+      "cp": 5000
+    },
+    "weight": {
+      "text": "18 lb.",
+      "lb": 18
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Ranged",
+      "damage": {
+        "text": "1d10 Piercing",
+        "dice": "1d10",
+        "type": "Piercing"
+      },
+      "propertiesText": "Ammunition (Range 100/400; Bolt), Heavy, Loading, Two-Handed",
+      "properties": [
+        {
+          "name": "Ammunition",
+          "range": {
+            "normal": 100,
+            "long": 400
+          },
+          "ammunition": "Bolt"
+        },
+        {
+          "name": "Heavy"
+        },
+        {
+          "name": "Loading"
+        },
+        {
+          "name": "Two-Handed"
+        }
+      ],
+      "mastery": "Push"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:longbow",
+    "name": "Longbow",
+    "category": "weapon",
+    "cost": {
+      "text": "50 GP",
+      "cp": 5000
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Ranged",
+      "damage": {
+        "text": "1d8 Piercing",
+        "dice": "1d8",
+        "type": "Piercing"
+      },
+      "propertiesText": "Ammunition (Range 150/600; Arrow), Heavy, Two-Handed",
+      "properties": [
+        {
+          "name": "Ammunition",
+          "range": {
+            "normal": 150,
+            "long": 600
+          },
+          "ammunition": "Arrow"
+        },
+        {
+          "name": "Heavy"
+        },
+        {
+          "name": "Two-Handed"
+        }
+      ],
+      "mastery": "Slow"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:musket",
+    "name": "Musket",
+    "category": "weapon",
+    "cost": {
+      "text": "500 GP",
+      "cp": 50000
+    },
+    "weight": {
+      "text": "10 lb.",
+      "lb": 10
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Ranged",
+      "damage": {
+        "text": "1d12 Piercing",
+        "dice": "1d12",
+        "type": "Piercing"
+      },
+      "propertiesText": "Ammunition (Range 40/120; Bullet), Loading, Two-Handed",
+      "properties": [
+        {
+          "name": "Ammunition",
+          "range": {
+            "normal": 40,
+            "long": 120
+          },
+          "ammunition": "Bullet"
+        },
+        {
+          "name": "Loading"
+        },
+        {
+          "name": "Two-Handed"
+        }
+      ],
+      "mastery": "Slow"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:pistol",
+    "name": "Pistol",
+    "category": "weapon",
+    "cost": {
+      "text": "250 GP",
+      "cp": 25000
+    },
+    "weight": {
+      "text": "3 lb.",
+      "lb": 3
+    },
+    "weapon": {
+      "category": "Martial",
+      "type": "Ranged",
+      "damage": {
+        "text": "1d10 Piercing",
+        "dice": "1d10",
+        "type": "Piercing"
+      },
+      "propertiesText": "Ammunition (Range 30/90; Bullet), Loading",
+      "properties": [
+        {
+          "name": "Ammunition",
+          "range": {
+            "normal": 30,
+            "long": 90
+          },
+          "ammunition": "Bullet"
+        },
+        {
+          "name": "Loading"
+        }
+      ],
+      "mastery": "Vex"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 91
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:padded-armor",
+    "name": "Padded Armor",
+    "category": "armor",
+    "cost": {
+      "text": "5 GP",
+      "cp": 500
+    },
+    "weight": {
+      "text": "8 lb.",
+      "lb": 8
+    },
+    "armor": {
+      "category": "Light",
+      "donDoff": "1 Minute to Don or Doff",
+      "armorClass": {
+        "text": "11 + Dex modifier",
+        "base": 11,
+        "addDex": true
+      },
+      "strength": {
+        "text": "—"
+      },
+      "stealthDisadvantage": true
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 92
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:leather-armor",
+    "name": "Leather Armor",
+    "category": "armor",
+    "cost": {
+      "text": "10 GP",
+      "cp": 1000
+    },
+    "weight": {
+      "text": "10 lb.",
+      "lb": 10
+    },
+    "armor": {
+      "category": "Light",
+      "donDoff": "1 Minute to Don or Doff",
+      "armorClass": {
+        "text": "11 + Dex modifier",
+        "base": 11,
+        "addDex": true
+      },
+      "strength": {
+        "text": "—"
+      },
+      "stealthDisadvantage": false
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 92
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:studded-leather-armor",
+    "name": "Studded Leather Armor",
+    "category": "armor",
+    "cost": {
+      "text": "45 GP",
+      "cp": 4500
+    },
+    "weight": {
+      "text": "13 lb.",
+      "lb": 13
+    },
+    "armor": {
+      "category": "Light",
+      "donDoff": "1 Minute to Don or Doff",
+      "armorClass": {
+        "text": "12 + Dex modifier",
+        "base": 12,
+        "addDex": true
+      },
+      "strength": {
+        "text": "—"
+      },
+      "stealthDisadvantage": false
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 92
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:hide-armor",
+    "name": "Hide Armor",
+    "category": "armor",
+    "cost": {
+      "text": "10 GP",
+      "cp": 1000
+    },
+    "weight": {
+      "text": "12 lb.",
+      "lb": 12
+    },
+    "armor": {
+      "category": "Medium",
+      "donDoff": "5 Minutes to Don and 1 Minute to Doff",
+      "armorClass": {
+        "text": "12 + Dex modifier (max 2)",
+        "base": 12,
+        "addDex": true,
+        "maxDex": 2
+      },
+      "strength": {
+        "text": "—"
+      },
+      "stealthDisadvantage": false
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 92
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:chain-shirt",
+    "name": "Chain Shirt",
+    "category": "armor",
+    "cost": {
+      "text": "50 GP",
+      "cp": 5000
+    },
+    "weight": {
+      "text": "20 lb.",
+      "lb": 20
+    },
+    "armor": {
+      "category": "Medium",
+      "donDoff": "5 Minutes to Don and 1 Minute to Doff",
+      "armorClass": {
+        "text": "13 + Dex modifier (max 2)",
+        "base": 13,
+        "addDex": true,
+        "maxDex": 2
+      },
+      "strength": {
+        "text": "—"
+      },
+      "stealthDisadvantage": false
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 92
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:scale-mail",
+    "name": "Scale Mail",
+    "category": "armor",
+    "cost": {
+      "text": "50 GP",
+      "cp": 5000
+    },
+    "weight": {
+      "text": "45 lb.",
+      "lb": 45
+    },
+    "armor": {
+      "category": "Medium",
+      "donDoff": "5 Minutes to Don and 1 Minute to Doff",
+      "armorClass": {
+        "text": "14 + Dex modifier (max 2)",
+        "base": 14,
+        "addDex": true,
+        "maxDex": 2
+      },
+      "strength": {
+        "text": "—"
+      },
+      "stealthDisadvantage": true
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 92
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:breastplate",
+    "name": "Breastplate",
+    "category": "armor",
+    "cost": {
+      "text": "400 GP",
+      "cp": 40000
+    },
+    "weight": {
+      "text": "20 lb.",
+      "lb": 20
+    },
+    "armor": {
+      "category": "Medium",
+      "donDoff": "5 Minutes to Don and 1 Minute to Doff",
+      "armorClass": {
+        "text": "14 + Dex modifier (max 2)",
+        "base": 14,
+        "addDex": true,
+        "maxDex": 2
+      },
+      "strength": {
+        "text": "—"
+      },
+      "stealthDisadvantage": false
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 92
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:half-plate-armor",
+    "name": "Half Plate Armor",
+    "category": "armor",
+    "cost": {
+      "text": "750 GP",
+      "cp": 75000
+    },
+    "weight": {
+      "text": "40 lb.",
+      "lb": 40
+    },
+    "armor": {
+      "category": "Medium",
+      "donDoff": "5 Minutes to Don and 1 Minute to Doff",
+      "armorClass": {
+        "text": "15 + Dex modifier (max 2)",
+        "base": 15,
+        "addDex": true,
+        "maxDex": 2
+      },
+      "strength": {
+        "text": "—"
+      },
+      "stealthDisadvantage": true
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 92
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:ring-mail",
+    "name": "Ring Mail",
+    "category": "armor",
+    "cost": {
+      "text": "30 GP",
+      "cp": 3000
+    },
+    "weight": {
+      "text": "40 lb.",
+      "lb": 40
+    },
+    "armor": {
+      "category": "Heavy",
+      "donDoff": "10 Minutes to Don and 5 Minutes to Doff",
+      "armorClass": {
+        "text": "14",
+        "base": 14,
+        "addDex": false
+      },
+      "strength": {
+        "text": "—"
+      },
+      "stealthDisadvantage": true
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 92
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:chain-mail",
+    "name": "Chain Mail",
+    "category": "armor",
+    "cost": {
+      "text": "75 GP",
+      "cp": 7500
+    },
+    "weight": {
+      "text": "55 lb.",
+      "lb": 55
+    },
+    "armor": {
+      "category": "Heavy",
+      "donDoff": "10 Minutes to Don and 5 Minutes to Doff",
+      "armorClass": {
+        "text": "16",
+        "base": 16,
+        "addDex": false
+      },
+      "strength": {
+        "text": "Str 13",
+        "minimum": 13
+      },
+      "stealthDisadvantage": true
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 92
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:splint-armor",
+    "name": "Splint Armor",
+    "category": "armor",
+    "cost": {
+      "text": "200 GP",
+      "cp": 20000
+    },
+    "weight": {
+      "text": "60 lb.",
+      "lb": 60
+    },
+    "armor": {
+      "category": "Heavy",
+      "donDoff": "10 Minutes to Don and 5 Minutes to Doff",
+      "armorClass": {
+        "text": "17",
+        "base": 17,
+        "addDex": false
+      },
+      "strength": {
+        "text": "Str 15",
+        "minimum": 15
+      },
+      "stealthDisadvantage": true
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 92
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:plate-armor",
+    "name": "Plate Armor",
+    "category": "armor",
+    "cost": {
+      "text": "1,500 GP",
+      "cp": 150000
+    },
+    "weight": {
+      "text": "65 lb.",
+      "lb": 65
+    },
+    "armor": {
+      "category": "Heavy",
+      "donDoff": "10 Minutes to Don and 5 Minutes to Doff",
+      "armorClass": {
+        "text": "18",
+        "base": 18,
+        "addDex": false
+      },
+      "strength": {
+        "text": "Str 15",
+        "minimum": 15
+      },
+      "stealthDisadvantage": true
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 92
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:shield",
+    "name": "Shield",
+    "category": "armor",
+    "cost": {
+      "text": "10 GP",
+      "cp": 1000
+    },
+    "weight": {
+      "text": "6 lb.",
+      "lb": 6
+    },
+    "armor": {
+      "category": "Shield",
+      "donDoff": "Utilize Action to Don or Doff",
+      "armorClass": {
+        "text": "+2",
+        "bonus": 2
+      },
+      "strength": {
+        "text": "—"
+      },
+      "stealthDisadvantage": false
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 92
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:alchemists-supplies",
+    "name": "Alchemist’s Supplies",
+    "category": "tool",
+    "cost": {
+      "text": "50 GP",
+      "cp": 5000
+    },
+    "weight": {
+      "text": "8 lb.",
+      "lb": 8
+    },
+    "tool": {
+      "type": "artisan",
+      "ability": "Intelligence",
+      "utilize": "Identify a substance (DC 15), or start a fire (DC 15)",
+      "craft": [
+        "Acid",
+        "Alchemist’s Fire",
+        "Component Pouch",
+        "Oil",
+        "Paper",
+        "Perfume"
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 93
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:brewers-supplies",
+    "name": "Brewer’s Supplies",
+    "category": "tool",
+    "cost": {
+      "text": "20 GP",
+      "cp": 2000
+    },
+    "weight": {
+      "text": "9 lb.",
+      "lb": 9
+    },
+    "tool": {
+      "type": "artisan",
+      "ability": "Intelligence",
+      "utilize": "Detect poisoned drink (DC 15), or identify alco- hol (DC 10)",
+      "craft": [
+        "Antitoxin"
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 93
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:calligraphers-supplies",
+    "name": "Calligrapher’s Supplies",
+    "category": "tool",
+    "cost": {
+      "text": "10 GP",
+      "cp": 1000
+    },
+    "weight": {
+      "text": "5 lb.",
+      "lb": 5
+    },
+    "tool": {
+      "type": "artisan",
+      "ability": "Dexterity",
+      "utilize": "Write text with impressive flourishes that guard against forgery (DC 15)",
+      "craft": [
+        "Ink",
+        "Spell Scroll"
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 93
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:carpenters-tools",
+    "name": "Carpenter’s Tools",
+    "category": "tool",
+    "cost": {
+      "text": "8 GP",
+      "cp": 800
+    },
+    "weight": {
+      "text": "6 lb.",
+      "lb": 6
+    },
+    "tool": {
+      "type": "artisan",
+      "ability": "Strength",
+      "utilize": "Seal or pry open a door or container (DC 20)",
+      "craft": [
+        "Club",
+        "Greatclub",
+        "Quarterstaff",
+        "Barrel",
+        "Chest",
+        "Lad- der",
+        "Pole",
+        "Portable Ram",
+        "Torch"
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 93
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:cartographers-tools",
+    "name": "Cartographer’s Tools",
+    "category": "tool",
+    "cost": {
+      "text": "15 GP",
+      "cp": 1500
+    },
+    "weight": {
+      "text": "6 lb.",
+      "lb": 6
+    },
+    "tool": {
+      "type": "artisan",
+      "ability": "Wisdom",
+      "utilize": "Draft a map of a small area (DC 15)",
+      "craft": [
+        "Map"
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 93
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:cobblers-tools",
+    "name": "Cobbler’s Tools",
+    "category": "tool",
+    "cost": {
+      "text": "5 GP",
+      "cp": 500
+    },
+    "weight": {
+      "text": "5 lb.",
+      "lb": 5
+    },
+    "tool": {
+      "type": "artisan",
+      "ability": "Dexterity",
+      "utilize": "Modify footwear to give Advantage on the wear- er’s next Dexterity (Acrobatics) check (DC 10)",
+      "craft": [
+        "Climber’s Kit"
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 93
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:cooks-utensils",
+    "name": "Cook’s Utensils",
+    "category": "tool",
+    "cost": {
+      "text": "1 GP",
+      "cp": 100
+    },
+    "weight": {
+      "text": "8 lb.",
+      "lb": 8
+    },
+    "tool": {
+      "type": "artisan",
+      "ability": "Wisdom",
+      "utilize": "Improve food’s flavor (DC 10), or detect spoiled or poisoned food (DC 15)",
+      "craft": [
+        "Rations"
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 93
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:glassblowers-tools",
+    "name": "Glassblower’s Tools",
+    "category": "tool",
+    "cost": {
+      "text": "30 GP",
+      "cp": 3000
+    },
+    "weight": {
+      "text": "5 lb.",
+      "lb": 5
+    },
+    "tool": {
+      "type": "artisan",
+      "ability": "Intelligence",
+      "utilize": "Discern what a glass object held in the past 24 hours (DC 15)",
+      "craft": [
+        "Glass Bottle",
+        "Magnifying Glass",
+        "Spyglass",
+        "Vial"
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 93
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:jewelers-tools",
+    "name": "Jeweler’s Tools",
+    "category": "tool",
+    "cost": {
+      "text": "25 GP",
+      "cp": 2500
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "tool": {
+      "type": "artisan",
+      "ability": "Intelligence",
+      "utilize": "Discern a gem’s value (DC 15)",
+      "craft": [
+        "Arcane Focus",
+        "Holy Symbol"
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 93
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:leatherworkers-tools",
+    "name": "Leatherworker’s Tools",
+    "category": "tool",
+    "cost": {
+      "text": "5 GP",
+      "cp": 500
+    },
+    "weight": {
+      "text": "5 lb.",
+      "lb": 5
+    },
+    "tool": {
+      "type": "artisan",
+      "ability": "Dexterity",
+      "utilize": "Add a design to a leather item (DC 10)",
+      "craft": [
+        "Sling",
+        "Whip",
+        "Hide Armor",
+        "Leather Armor",
+        "Studded Leather Armor",
+        "Backpack",
+        "Crossbow Bolt Case",
+        "Map or Scroll Case",
+        "Parchment",
+        "Pouch",
+        "Quiver",
+        "Waterskin"
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 93
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:masons-tools",
+    "name": "Mason’s Tools",
+    "category": "tool",
+    "cost": {
+      "text": "10 GP",
+      "cp": 1000
+    },
+    "weight": {
+      "text": "8 lb.",
+      "lb": 8
+    },
+    "tool": {
+      "type": "artisan",
+      "ability": "Strength",
+      "utilize": "Chisel a symbol or hole in stone (DC 10)",
+      "craft": [
+        "Block and Tackle"
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 93
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:painters-supplies",
+    "name": "Painter’s Supplies",
+    "category": "tool",
+    "cost": {
+      "text": "10 GP",
+      "cp": 1000
+    },
+    "weight": {
+      "text": "5 lb.",
+      "lb": 5
+    },
+    "tool": {
+      "type": "artisan",
+      "ability": "Wisdom",
+      "utilize": "Paint a recognizable image of something you’ve seen (DC 10)",
+      "craft": [
+        "Druidic Focus",
+        "Holy Symbol"
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 93
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:potters-tools",
+    "name": "Potter’s Tools",
+    "category": "tool",
+    "cost": {
+      "text": "10 GP",
+      "cp": 1000
+    },
+    "weight": {
+      "text": "3 lb.",
+      "lb": 3
+    },
+    "tool": {
+      "type": "artisan",
+      "ability": "Intelligence",
+      "utilize": "Discern what a ceramic object held in the past 24 hours (DC 15)",
+      "craft": [
+        "Jug",
+        "Lamp"
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 93
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:smiths-tools",
+    "name": "Smith’s Tools",
+    "category": "tool",
+    "cost": {
+      "text": "20 GP",
+      "cp": 2000
+    },
+    "weight": {
+      "text": "8 lb.",
+      "lb": 8
+    },
+    "tool": {
+      "type": "artisan",
+      "ability": "Strength",
+      "utilize": "Pry open a door or container (DC 20)",
+      "craft": [
+        "Any Melee weapon (except Club, Greatclub, Quarterstaff, and Whip)",
+        "Medium armor (except Hide)",
+        "Heavy armor",
+        "Ball Bearings",
+        "Bucket",
+        "Caltrops",
+        "Chain",
+        "Crowbar",
+        "Firearm Bullets",
+        "Grappling Hook",
+        "Iron Pot",
+        "Iron Spikes",
+        "Sling Bullets"
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 93
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:tinkers-tools",
+    "name": "Tinker’s Tools",
+    "category": "tool",
+    "cost": {
+      "text": "50 GP",
+      "cp": 5000
+    },
+    "weight": {
+      "text": "10 lb.",
+      "lb": 10
+    },
+    "tool": {
+      "type": "artisan",
+      "ability": "Dexterity",
+      "utilize": "Assemble a Tiny item composed of scrap, which falls apart in 1 minute (DC 20)",
+      "craft": [
+        "Musket",
+        "Pistol",
+        "Bell",
+        "Bullseye Lantern",
+        "Flask",
+        "Hooded Lantern",
+        "Hunting Trap",
+        "Lock",
+        "Manacles",
+        "Mir- ror",
+        "Shovel",
+        "Signal Whistle",
+        "Tinderbox"
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 94
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:weavers-tools",
+    "name": "Weaver’s Tools",
+    "category": "tool",
+    "cost": {
+      "text": "1 GP",
+      "cp": 100
+    },
+    "weight": {
+      "text": "5 lb.",
+      "lb": 5
+    },
+    "tool": {
+      "type": "artisan",
+      "ability": "Dexterity",
+      "utilize": "Mend a tear in clothing (DC 10), or sew a Tiny design (DC 10)",
+      "craft": [
+        "Padded Armor",
+        "Basket",
+        "Bedroll",
+        "Blanket",
+        "Fine Clothes",
+        "Net",
+        "Robe",
+        "Rope",
+        "Sack",
+        "String",
+        "Tent",
+        "Traveler’s Clothes"
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 94
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:woodcarvers-tools",
+    "name": "Woodcarver’s Tools",
+    "category": "tool",
+    "cost": {
+      "text": "1 GP",
+      "cp": 100
+    },
+    "weight": {
+      "text": "5 lb.",
+      "lb": 5
+    },
+    "tool": {
+      "type": "artisan",
+      "ability": "Dexterity",
+      "utilize": "Carve a pattern in wood (DC 10)",
+      "craft": [
+        "Club",
+        "Greatclub",
+        "Quarterstaff",
+        "Ranged weapons (except Pistol, Musket, and Sling)",
+        "Arcane Focus",
+        "Ar- rows",
+        "Bolts",
+        "Druidic Focus",
+        "Ink Pen",
+        "Needles"
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 94
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:disguise-kit",
+    "name": "Disguise Kit",
+    "category": "tool",
+    "cost": {
+      "text": "25 GP",
+      "cp": 2500
+    },
+    "weight": {
+      "text": "3 lb.",
+      "lb": 3
+    },
+    "tool": {
+      "type": "other",
+      "ability": "Charisma",
+      "utilize": "Apply makeup (DC 10)",
+      "craft": [
+        "Costume"
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 94
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:forgery-kit",
+    "name": "Forgery Kit",
+    "category": "tool",
+    "cost": {
+      "text": "15 GP",
+      "cp": 1500
+    },
+    "weight": {
+      "text": "5 lb.",
+      "lb": 5
+    },
+    "tool": {
+      "type": "other",
+      "ability": "Dexterity",
+      "utilize": "Mimic 10 or fewer words of someone else’s handwriting (DC 15), or duplicate a wax seal (DC 20)"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 94
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:gaming-set",
+    "name": "Gaming Set",
+    "category": "tool",
+    "cost": {
+      "text": "Varies"
+    },
+    "weight": {
+      "text": "—",
+      "lb": 0
+    },
+    "tool": {
+      "type": "other",
+      "ability": "Wisdom",
+      "utilize": "Discern whether someone is cheating (DC 10), or win the game (DC 20)",
+      "variants": "Dice (1 SP), dragonchess (1 GP), playing cards (5 SP), three-dragon ante (1 GP)"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 94
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:herbalism-kit",
+    "name": "Herbalism Kit",
+    "category": "tool",
+    "cost": {
+      "text": "5 GP",
+      "cp": 500
+    },
+    "weight": {
+      "text": "3 lb.",
+      "lb": 3
+    },
+    "tool": {
+      "type": "other",
+      "ability": "Intelligence",
+      "utilize": "Identify a plant (DC 10)",
+      "craft": [
+        "Antitoxin",
+        "Candle",
+        "Healer’s Kit",
+        "Potion of Healing"
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 94
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:musical-instrument",
+    "name": "Musical Instrument",
+    "category": "tool",
+    "cost": {
+      "text": "Varies"
+    },
+    "weight": {
+      "text": "Varies"
+    },
+    "tool": {
+      "type": "other",
+      "ability": "Charisma",
+      "utilize": "Play a known tune (DC 10), or improvise a song (DC 15)",
+      "variants": "Bagpipes (30 GP, 6 lb.), drum (6 GP, 3 lb.), dul- cimer (25 GP, 10 lb.), flute (2 GP, 1 lb.), horn (3 GP, 2 lb.), lute (35 GP, 2 lb.), lyre (30 GP, 2 lb.), pan flute (12 GP, 2 lb.), shawm (2 GP, 1 lb.), viol (30 GP, 1 lb.)"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 94
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:navigators-tools",
+    "name": "Navigator’s Tools",
+    "category": "tool",
+    "cost": {
+      "text": "25 GP",
+      "cp": 2500
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "tool": {
+      "type": "other",
+      "ability": "Wisdom",
+      "utilize": "Plot a course (DC 10), or determine position by stargazing (DC 15)"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 94
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:poisoners-kit",
+    "name": "Poisoner’s Kit",
+    "category": "tool",
+    "cost": {
+      "text": "50 GP",
+      "cp": 5000
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "tool": {
+      "type": "other",
+      "ability": "Intelligence",
+      "utilize": "Detect a poisoned object (DC 10)",
+      "craft": [
+        "Basic Poison"
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 94
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:thieves-tools",
+    "name": "Thieves’ Tools",
+    "category": "tool",
+    "cost": {
+      "text": "25 GP",
+      "cp": 2500
+    },
+    "weight": {
+      "text": "1 lb.",
+      "lb": 1
+    },
+    "tool": {
+      "type": "other",
+      "ability": "Dexterity",
+      "utilize": "Pick a lock (DC 15), or disarm a trap (DC 15)"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 94
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:acid",
+    "name": "Acid",
+    "category": "gear",
+    "cost": {
+      "text": "25 GP",
+      "cp": 2500
+    },
+    "weight": {
+      "text": "1 lb.",
+      "lb": 1
+    },
+    "description": "When you take the Attack action, you can replace one of your attacks with throwing a vial of Acid. Target one creature or object you can see within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or take 2d6 Acid damage.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 94
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:alchemists-fire",
+    "name": "Alchemist’s Fire",
+    "category": "gear",
+    "cost": {
+      "text": "50 GP",
+      "cp": 5000
+    },
+    "weight": {
+      "text": "1 lb.",
+      "lb": 1
+    },
+    "description": "When you take the Attack action, you can replace one of your attacks with throwing a flask of Alchemist’s Fire. Target one creature or object you can see within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or take 1d4 Fire damage and start burning (see “Rules Glossary”).",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 94
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:ammunition",
+    "name": "Ammunition",
+    "category": "gear",
+    "cost": {
+      "text": "Varies"
+    },
+    "weight": {
+      "text": "Varies"
+    },
+    "description": "Ammunition is required by a weapon that has the Ammunition property. A weapon’s description specifies the type of ammunition used by the weapon. The Ammunition table lists the different types and the amount you get when you buy them. The table also lists the item that is typically used to store each type; storage must be bought separately.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 94
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:antitoxin",
+    "name": "Antitoxin",
+    "category": "gear",
+    "cost": {
+      "text": "50 GP",
+      "cp": 5000
+    },
+    "weight": {
+      "text": "—",
+      "lb": 0
+    },
+    "description": "As a Bonus Action, you can drink a vial of Antitoxin to gain Advantage on saving throws to avoid or end the Poisoned condition for 1 hour.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:arcane-focus",
+    "name": "Arcane Focus",
+    "category": "gear",
+    "cost": {
+      "text": "Varies"
+    },
+    "weight": {
+      "text": "Varies"
+    },
+    "description": "An Arcane Focus takes one of the forms in the Arcane Focuses table and is bejeweled or carved to channel arcane magic. A Sorcerer, Warlock, or Wizard can use such an item as a Spellcasting Focus.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:backpack",
+    "name": "Backpack",
+    "category": "gear",
+    "cost": {
+      "text": "2 GP",
+      "cp": 200
+    },
+    "weight": {
+      "text": "5 lb.",
+      "lb": 5
+    },
+    "description": "A Backpack holds up to 30 pounds within 1 cubic foot. It can also serve as a saddlebag.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:ball-bearings",
+    "name": "Ball Bearings",
+    "category": "gear",
+    "cost": {
+      "text": "1 GP",
+      "cp": 100
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "description": "As a Utilize action, you can spill Ball Bearings from their pouch. They spread to cover a level, 10-foot-square area within 10 feet of yourself. A creature that enters this area for the first time on a turn must succeed on a DC 10 Dexterity saving throw or have the Prone condition. It takes 10 minutes to recover the Ball Bearings.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:barrel",
+    "name": "Barrel",
+    "category": "gear",
+    "cost": {
+      "text": "2 GP",
+      "cp": 200
+    },
+    "weight": {
+      "text": "70 lb.",
+      "lb": 70
+    },
+    "description": "A Barrel holds up to 40 gallons of liquid or up to 4 cubic feet of dry goods.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:basket",
+    "name": "Basket",
+    "category": "gear",
+    "cost": {
+      "text": "4 SP",
+      "cp": 40
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "description": "A Basket holds up to 40 pounds within 2 cubic feet.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:bedroll",
+    "name": "Bedroll",
+    "category": "gear",
+    "cost": {
+      "text": "1 GP",
+      "cp": 100
+    },
+    "weight": {
+      "text": "7 lb.",
+      "lb": 7
+    },
+    "description": "A Bedroll sleeps one Small or Medium creature. While in a Bedroll, you automatically succeed on saving throws against extreme cold (see “Gameplay Toolbox”).",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:bell",
+    "name": "Bell",
+    "category": "gear",
+    "cost": {
+      "text": "1 GP",
+      "cp": 100
+    },
+    "weight": {
+      "text": "—",
+      "lb": 0
+    },
+    "description": "When rung as a Utilize action, a Bell produces a sound that can be heard up to 60 feet away.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:blanket",
+    "name": "Blanket",
+    "category": "gear",
+    "cost": {
+      "text": "5 SP",
+      "cp": 50
+    },
+    "weight": {
+      "text": "3 lb.",
+      "lb": 3
+    },
+    "description": "While wrapped in a blanket, you have Advantage on saving throws against extreme cold (see “Gameplay Toolbox”).",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:block-and-tackle",
+    "name": "Block and Tackle",
+    "category": "gear",
+    "cost": {
+      "text": "1 GP",
+      "cp": 100
+    },
+    "weight": {
+      "text": "5 lb.",
+      "lb": 5
+    },
+    "description": "A Block and Tackle allows you to hoist up to four times the weight you can normally lift.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:book",
+    "name": "Book",
+    "category": "gear",
+    "cost": {
+      "text": "25 GP",
+      "cp": 2500
+    },
+    "weight": {
+      "text": "5 lb.",
+      "lb": 5
+    },
+    "description": "A Book contains fiction or nonfiction. If you consult an accurate nonfiction Book about its topic, you gain a +5 bonus to Intelligence (Arcana, History, Nature, or Religion) checks you make about that topic.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:bottle-glass",
+    "name": "Bottle, Glass",
+    "category": "gear",
+    "cost": {
+      "text": "2 GP",
+      "cp": 200
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "description": "A Glass Bottle holds up to 11/2 pints.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:bucket",
+    "name": "Bucket",
+    "category": "gear",
+    "cost": {
+      "text": "5 CP",
+      "cp": 5
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "description": "A Bucket holds up to half a cubic foot of contents.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:burglars-pack",
+    "name": "Burglar’s Pack",
+    "category": "gear",
+    "cost": {
+      "text": "16 GP",
+      "cp": 1600
+    },
+    "weight": {
+      "text": "42 lb.",
+      "lb": 42
+    },
+    "description": "A Burglar’s Pack contains the following items: Backpack, Ball Bearings, Bell, 10 Candles, Crowbar, Hooded Lantern, 7 flasks of Oil, 5 days of Rations, Rope, Tinderbox, and Waterskin.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:caltrops",
+    "name": "Caltrops",
+    "category": "gear",
+    "cost": {
+      "text": "1 GP",
+      "cp": 100
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "description": "As a Utilize action, you can spread Caltrops from their bag to cover a 5-foot-square area within 5 feet of yourself. A creature that enters this area for the first time on a turn must succeed on a DC 15 Dexterity saving throw or take 1 Piercing damage and have its Speed reduced to 0 until the start of its next turn. It takes 10 minutes to recover the Caltrops.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:candle",
+    "name": "Candle",
+    "category": "gear",
+    "cost": {
+      "text": "1 CP",
+      "cp": 1
+    },
+    "weight": {
+      "text": "—",
+      "lb": 0
+    },
+    "description": "For 1 hour, a lit Candle sheds Bright Light in a 5-foot radius and Dim Light for an additional 5 feet.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:case-crossbow-bolt",
+    "name": "Case, Crossbow Bolt",
+    "category": "gear",
+    "cost": {
+      "text": "1 GP",
+      "cp": 100
+    },
+    "weight": {
+      "text": "1 lb.",
+      "lb": 1
+    },
+    "description": "A Crossbow Bolt Case holds up to 20 Bolts.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:case-map-or-scroll",
+    "name": "Case, Map or Scroll",
+    "category": "gear",
+    "cost": {
+      "text": "1 GP",
+      "cp": 100
+    },
+    "weight": {
+      "text": "1 lb.",
+      "lb": 1
+    },
+    "description": "A Map or Scroll Case holds up to 10 sheets of paper or 5 sheets of parchment.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:chain",
+    "name": "Chain",
+    "category": "gear",
+    "cost": {
+      "text": "5 GP",
+      "cp": 500
+    },
+    "weight": {
+      "text": "10 lb.",
+      "lb": 10
+    },
+    "description": "As a Utilize action, you can wrap a Chain around an unwilling creature within 5 feet of yourself that has the Grappled, Incapacitated, or Restrained condition if you succeed on a DC 13 Strength (Athletics) check. If the creature’s legs are bound, the creature has the Restrained condition until it escapes. Escaping the Chain requires the creature to make a successful DC 18 Dexterity (Acrobatics) check as an action. Bursting the Chain requires a successful DC 20 Strength (Athletics) check as an action.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:chest",
+    "name": "Chest",
+    "category": "gear",
+    "cost": {
+      "text": "5 GP",
+      "cp": 500
+    },
+    "weight": {
+      "text": "25 lb.",
+      "lb": 25
+    },
+    "description": "A Chest holds up to 12 cubic feet of contents.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:climbers-kit",
+    "name": "Climber’s Kit",
+    "category": "gear",
+    "cost": {
+      "text": "25 GP",
+      "cp": 2500
+    },
+    "weight": {
+      "text": "12 lb.",
+      "lb": 12
+    },
+    "description": "A Climber’s Kit includes boot tips, gloves, pitons, and a harness. As a Utilize action, you can use the Climber’s Kit to anchor yourself; when you do, you can’t fall more than 25 feet from the anchor point, and you can’t move more than 25 feet from there without undoing the anchor as a Bonus Action.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:clothes-fine",
+    "name": "Clothes, Fine",
+    "category": "gear",
+    "cost": {
+      "text": "15 GP",
+      "cp": 1500
+    },
+    "weight": {
+      "text": "6 lb.",
+      "lb": 6
+    },
+    "description": "Fine Clothes are made of expensive fabrics and adorned with expertly crafted details. Some events and locations admit only people wearing these clothes.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:clothes-travelers",
+    "name": "Clothes, Traveler’s",
+    "category": "gear",
+    "cost": {
+      "text": "2 GP",
+      "cp": 200
+    },
+    "weight": {
+      "text": "4 lb.",
+      "lb": 4
+    },
+    "description": "Traveler’s Clothes are resilient garments designed for travel in various environments.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:component-pouch",
+    "name": "Component Pouch",
+    "category": "gear",
+    "cost": {
+      "text": "25 GP",
+      "cp": 2500
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "description": "A Component Pouch is watertight and filled with compartments that hold all the free Material components of your spells.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:costume",
+    "name": "Costume",
+    "category": "gear",
+    "cost": {
+      "text": "5 GP",
+      "cp": 500
+    },
+    "weight": {
+      "text": "4 lb.",
+      "lb": 4
+    },
+    "description": "While wearing a Costume, you have Advantage on any ability check you make to impersonate the person or type of person it represents.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:crowbar",
+    "name": "Crowbar",
+    "category": "gear",
+    "cost": {
+      "text": "2 GP",
+      "cp": 200
+    },
+    "weight": {
+      "text": "5 lb.",
+      "lb": 5
+    },
+    "description": "Using a Crowbar gives you Advantage on Strength checks where the Crowbar’s leverage can be applied.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:diplomats-pack",
+    "name": "Diplomat’s Pack",
+    "category": "gear",
+    "cost": {
+      "text": "39 GP",
+      "cp": 3900
+    },
+    "weight": {
+      "text": "39 lb.",
+      "lb": 39
+    },
+    "description": "A Diplomat’s Pack contains the following items: Chest, Fine Clothes, Ink, 5 Ink Pens, Lamp, 2 Map or Scroll Cases, 4 flasks of Oil, 5 sheets of Paper, 5 sheets of Parchment, Perfume, and Tinderbox.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:druidic-focus",
+    "name": "Druidic Focus",
+    "category": "gear",
+    "cost": {
+      "text": "Varies"
+    },
+    "weight": {
+      "text": "Varies"
+    },
+    "description": "A Druidic Focus takes one of the forms in the Druidic Focuses table and is carved, tied with ribbon, or painted to channel primal magic. A Druid or Ranger can use such an object as a Spellcasting Focus.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:dungeoneers-pack",
+    "name": "Dungeoneer’s Pack",
+    "category": "gear",
+    "cost": {
+      "text": "12 GP",
+      "cp": 1200
+    },
+    "weight": {
+      "text": "55 lb.",
+      "lb": 55
+    },
+    "description": "A Dungeoneer’s Pack contains the following items: Backpack, Caltrops, Crowbar, 2 flasks of Oil, 10 days of Rations, Rope, Tinderbox, 10 Torches, and Waterskin.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:entertainers-pack",
+    "name": "Entertainer’s Pack",
+    "category": "gear",
+    "cost": {
+      "text": "40 GP",
+      "cp": 4000
+    },
+    "weight": {
+      "text": "58½ lb.",
+      "lb": 58.5
+    },
+    "description": "An Entertainer’s Pack contains the following items: Backpack, Bedroll, Bell, Bullseye Lantern, 3 Costumes, Mirror, 8 flasks of Oil, 9 days of Rations, Tinderbox, and Waterskin.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:explorers-pack",
+    "name": "Explorer’s Pack",
+    "category": "gear",
+    "cost": {
+      "text": "10 GP",
+      "cp": 1000
+    },
+    "weight": {
+      "text": "55 lb.",
+      "lb": 55
+    },
+    "description": "An Explorer’s Pack contains the following items: Backpack, Bedroll, 2 flasks of Oil, 10 days of Rations, Rope, Tinderbox, 10 Torches, and Waterskin.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:flask",
+    "name": "Flask",
+    "category": "gear",
+    "cost": {
+      "text": "2 CP",
+      "cp": 2
+    },
+    "weight": {
+      "text": "1 lb.",
+      "lb": 1
+    },
+    "description": "A Flask holds up to 1 pint.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:grappling-hook",
+    "name": "Grappling Hook",
+    "category": "gear",
+    "cost": {
+      "text": "2 GP",
+      "cp": 200
+    },
+    "weight": {
+      "text": "4 lb.",
+      "lb": 4
+    },
+    "description": "As a Utilize action, you can throw the Grappling Hook at a railing, a ledge, or another catch within 50 feet of yourself, and the hook catches on if you succeed on a DC 13 Dexterity (Acrobatics) check. If you tied a Rope to the hook, you can then climb it.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:healers-kit",
+    "name": "Healer’s Kit",
+    "category": "gear",
+    "cost": {
+      "text": "5 GP",
+      "cp": 500
+    },
+    "weight": {
+      "text": "3 lb.",
+      "lb": 3
+    },
+    "description": "A Healer’s Kit has ten uses. As a Utilize action, you can expend one of its uses to stabilize an Unconscious creature that has 0 Hit Points without needing to make a Wisdom (Medicine) check.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:holy-symbol",
+    "name": "Holy Symbol",
+    "category": "gear",
+    "cost": {
+      "text": "Varies"
+    },
+    "weight": {
+      "text": "Varies"
+    },
+    "description": "A Holy Symbol takes one of the forms in the Holy Symbol table and is bejeweled or painted to channel divine magic. A Cleric or Paladin can use a Holy Symbol as a Spellcasting Focus.\n\nThe table indicates whether a Holy Symbol needs to be held, worn, or borne on fabric (such as a tabard or banner) or a Shield.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:holy-water",
+    "name": "Holy Water",
+    "category": "gear",
+    "cost": {
+      "text": "25 GP",
+      "cp": 2500
+    },
+    "weight": {
+      "text": "1 lb.",
+      "lb": 1
+    },
+    "description": "When you take the Attack action, you can replace one of your attacks with throwing a flask of Holy Water. Target one creature you can see within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or take 2d8 Radiant damage if it is a Fiend or an Undead.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:hunting-trap",
+    "name": "Hunting Trap",
+    "category": "gear",
+    "cost": {
+      "text": "5 GP",
+      "cp": 500
+    },
+    "weight": {
+      "text": "25 lb.",
+      "lb": 25
+    },
+    "description": "As a Utilize action, you can set a Hunting Trap, which is a sawtooth steel ring that snaps shut when a creature steps on a pressure plate in the center. The trap is affixed by a heavy chain to an immobile object, such as a tree or a spike driven into the ground. A creature that steps on the plate must succeed on a DC 13 Dexterity saving throw or take 1d4 Piercing damage and have its Speed reduced to 0 until the start of its next turn. Thereafter, until the creature breaks free of the trap, its movement is limited by the length of the chain (typically 3 feet). A creature can use its action to make a DC 13 Strength (Athletics) check, freeing itself or another creature within its reach on a success. Each failed check deals 1 Piercing damage to the trapped creature.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:ink",
+    "name": "Ink",
+    "category": "gear",
+    "cost": {
+      "text": "10 GP",
+      "cp": 1000
+    },
+    "weight": {
+      "text": "—",
+      "lb": 0
+    },
+    "description": "Ink comes in a 1-ounce bottle, which provides enough ink to write about 500 pages.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 98
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:ink-pen",
+    "name": "Ink Pen",
+    "category": "gear",
+    "cost": {
+      "text": "2 CP",
+      "cp": 2
+    },
+    "weight": {
+      "text": "—",
+      "lb": 0
+    },
+    "description": "Using Ink, an Ink Pen is used to write or draw.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 98
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:jug",
+    "name": "Jug",
+    "category": "gear",
+    "cost": {
+      "text": "2 CP",
+      "cp": 2
+    },
+    "weight": {
+      "text": "4 lb.",
+      "lb": 4
+    },
+    "description": "A Jug holds up to 1 gallon.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 98
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:ladder",
+    "name": "Ladder",
+    "category": "gear",
+    "cost": {
+      "text": "1 SP",
+      "cp": 10
+    },
+    "weight": {
+      "text": "25 lb.",
+      "lb": 25
+    },
+    "description": "A Ladder is 10 feet tall. You must climb to move up or down it.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 98
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:lamp",
+    "name": "Lamp",
+    "category": "gear",
+    "cost": {
+      "text": "5 SP",
+      "cp": 50
+    },
+    "weight": {
+      "text": "1 lb.",
+      "lb": 1
+    },
+    "description": "A Lamp burns Oil as fuel to cast Bright Light in a 15-foot radius and Dim Light for an additional 30 feet.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 98
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:lantern-bullseye",
+    "name": "Lantern, Bullseye",
+    "category": "gear",
+    "cost": {
+      "text": "10 GP",
+      "cp": 1000
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "description": "A Bullseye Lantern burns Oil as fuel to cast Bright Light in a 60-foot Cone and Dim Light for an additional 60 feet.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 98
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:lantern-hooded",
+    "name": "Lantern, Hooded",
+    "category": "gear",
+    "cost": {
+      "text": "5 GP",
+      "cp": 500
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "description": "A Hooded Lantern burns Oil as fuel to cast Bright Light in a 30-foot radius and Dim Light for an additional 30 feet. As a Bonus Action, you can lower the hood, reducing the light to Dim Light in a 5-foot radius, or raise it again.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 98
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:lock",
+    "name": "Lock",
+    "category": "gear",
+    "cost": {
+      "text": "10 GP",
+      "cp": 1000
+    },
+    "weight": {
+      "text": "1 lb.",
+      "lb": 1
+    },
+    "description": "A Lock comes with a key. Without the key, a creature can use Thieves’ Tools to pick this Lock with a successful DC 15 Dexterity (Sleight of Hand) check.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 98
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:magnifying-glass",
+    "name": "Magnifying Glass",
+    "category": "gear",
+    "cost": {
+      "text": "100 GP",
+      "cp": 10000
+    },
+    "weight": {
+      "text": "—",
+      "lb": 0
+    },
+    "description": "A Magnifying Glass grants Advantage on any ability check made to appraise or inspect a highly detailed item. Lighting a fire with a Magnifying Glass requires light as bright as sunlight to focus, tinder to ignite, and about 5 minutes for the fire to ignite.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 98
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:manacles",
+    "name": "Manacles",
+    "category": "gear",
+    "cost": {
+      "text": "2 GP",
+      "cp": 200
+    },
+    "weight": {
+      "text": "6 lb.",
+      "lb": 6
+    },
+    "description": "As a Utilize action, you can use Manacles to bind an unwilling Small or Medium creature within 5 feet of yourself that has the Grappled, Incapacitated, or Restrained condition if you succeed on a DC 13 Dexterity (Sleight of Hand) check. While bound, a creature has Disadvantage on attack rolls, and the creature is Restrained if the Manacles are attached to a chain or hook that is fixed in place. Escaping the Manacles requires a successful DC 20 Dexterity (Sleight of Hand) check as an action. Bursting them requires a successful DC 25 Strength (Athletics) check as an action.\n\nEach set of Manacles comes with a key. Without the key, a creature can use Thieves’ Tools to pick the Manacles’ lock with a successful DC 15 Dexterity (Sleight of Hand) check.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 98
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:map",
+    "name": "Map",
+    "category": "gear",
+    "cost": {
+      "text": "1 GP",
+      "cp": 100
+    },
+    "weight": {
+      "text": "—",
+      "lb": 0
+    },
+    "description": "If you consult an accurate Map, you gain a +5 bonus to Wisdom (Survival) checks you make to find your way in the place represented on it.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 98
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:mirror",
+    "name": "Mirror",
+    "category": "gear",
+    "cost": {
+      "text": "5 GP",
+      "cp": 500
+    },
+    "weight": {
+      "text": "1/2 lb.",
+      "lb": 0.5
+    },
+    "description": "A handheld steel Mirror is useful for personal cosmetics but also for peeking around corners and reflecting light as a signal.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 98
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:net",
+    "name": "Net",
+    "category": "gear",
+    "cost": {
+      "text": "1 GP",
+      "cp": 100
+    },
+    "weight": {
+      "text": "3 lb.",
+      "lb": 3
+    },
+    "description": "When you take the Attack action, you can replace one of your attacks with throwing a Net. Target a creature you can see within 15 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or have the Restrained condition until it escapes. The target succeeds automatically if it is Huge or larger.\n\nTo escape, the target or a creature within 5 feet of it must take an action to make a DC 10 Strength (Athletics) check, freeing the Restrained creature on a success. Destroying the Net (AC 10; 5 HP; Immunity to Bludgeoning, Poison, and Psychic damage) also frees the target, ending the effect.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 98
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:oil",
+    "name": "Oil",
+    "category": "gear",
+    "cost": {
+      "text": "1 SP",
+      "cp": 10
+    },
+    "weight": {
+      "text": "1 lb.",
+      "lb": 1
+    },
+    "description": "You can douse a creature, object, or space with Oil or use it as fuel, as detailed below.\n\n***Dousing a Creature or an Object.*** When you take the Attack action, you can replace one of your attacks with throwing an Oil flask. Target one creature or object within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or be covered in oil. If the target takes Fire damage before the oil dries (after 1 minute), the target takes an extra 5 Fire damage from burning oil.\n\n***Dousing a Space.*** You can take the Utilize action to pour an Oil flask on level ground to cover a 5-foot-square area within 5 feet of yourself. If lit, the oil burns until the end of the turn 2 rounds from when the oil was lit (or 12 seconds) and deals 5 Fire damage to any creature that enters the area or ends its turn there. A creature can take this damage only once per turn.\n\n***Fuel.*** Oil serves as fuel for Lamps and Lanterns. Once lit, a flask of Oil burns for 6 hours in a Lamp or Lantern. That duration doesn’t need to be consecutive; you can extinguish the burning Oil (as a Utilize action) and rekindle it again until it has burned for a total of 6 hours.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 98
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:paper",
+    "name": "Paper",
+    "category": "gear",
+    "cost": {
+      "text": "2 SP",
+      "cp": 20
+    },
+    "weight": {
+      "text": "—",
+      "lb": 0
+    },
+    "description": "One sheet of Paper can hold about 250 handwritten words.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 99
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:parchment",
+    "name": "Parchment",
+    "category": "gear",
+    "cost": {
+      "text": "1 SP",
+      "cp": 10
+    },
+    "weight": {
+      "text": "—",
+      "lb": 0
+    },
+    "description": "One sheet of Parchment can hold about 250 handwritten words.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 99
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:perfume",
+    "name": "Perfume",
+    "category": "gear",
+    "cost": {
+      "text": "5 GP",
+      "cp": 500
+    },
+    "weight": {
+      "text": "—",
+      "lb": 0
+    },
+    "description": "Perfume comes in a 4-ounce vial. For 1 hour after applying Perfume to yourself, you have Advantage on Charisma (Persuasion) checks made to influence an Indifferent Humanoid within 5 feet of yourself.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 99
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:poison-basic",
+    "name": "Poison, Basic",
+    "category": "gear",
+    "cost": {
+      "text": "100 GP",
+      "cp": 10000
+    },
+    "weight": {
+      "text": "—",
+      "lb": 0
+    },
+    "description": "As a Bonus Action, you can use a vial of Basic Poison to coat one weapon or up to three pieces of ammunition. A creature that takes Piercing or Slashing damage from the poisoned weapon or ammunition takes an extra 1d4 Poison damage. Once applied, the poison retains potency for 1 minute or until its damage is dealt, whichever comes first.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 99
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:pole",
+    "name": "Pole",
+    "category": "gear",
+    "cost": {
+      "text": "5 CP",
+      "cp": 5
+    },
+    "weight": {
+      "text": "7 lb.",
+      "lb": 7
+    },
+    "description": "A Pole is 10 feet long. You can use it to touch something up to 10 feet away. If you must make a Strength (Athletics) check as part of a High or Long Jump, you can use the Pole to vault, giving yourself Advantage on the check.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 99
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:pot-iron",
+    "name": "Pot, Iron",
+    "category": "gear",
+    "cost": {
+      "text": "2 GP",
+      "cp": 200
+    },
+    "weight": {
+      "text": "10 lb.",
+      "lb": 10
+    },
+    "description": "An Iron Pot holds up to 1 gallon.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 99
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:potion-of-healing",
+    "name": "Potion of Healing",
+    "category": "gear",
+    "cost": {
+      "text": "50 GP",
+      "cp": 5000
+    },
+    "weight": {
+      "text": "1/2 lb.",
+      "lb": 0.5
+    },
+    "description": "This potion is a magic item. As a Bonus Action, you can drink it or administer it to another creature within 5 feet of yourself. The creature that drinks the magical red fluid in this vial regains 2d4 + 2 Hit Points.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 99
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:pouch",
+    "name": "Pouch",
+    "category": "gear",
+    "cost": {
+      "text": "5 SP",
+      "cp": 50
+    },
+    "weight": {
+      "text": "1 lb.",
+      "lb": 1
+    },
+    "description": "A Pouch holds up to 6 pounds within one-fifth of a cubic foot.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 99
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:priests-pack",
+    "name": "Priest’s Pack",
+    "category": "gear",
+    "cost": {
+      "text": "33 GP",
+      "cp": 3300
+    },
+    "weight": {
+      "text": "29 lb.",
+      "lb": 29
+    },
+    "description": "A Priest’s Pack contains the following items: Backpack, Blanket, Holy Water, Lamp, 7 days of Rations, Robe, and Tinderbox.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 99
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:quiver",
+    "name": "Quiver",
+    "category": "gear",
+    "cost": {
+      "text": "1 GP",
+      "cp": 100
+    },
+    "weight": {
+      "text": "1 lb.",
+      "lb": 1
+    },
+    "description": "A Quiver holds up to 20 Arrows.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 99
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:ram-portable",
+    "name": "Ram, Portable",
+    "category": "gear",
+    "cost": {
+      "text": "4 GP",
+      "cp": 400
+    },
+    "weight": {
+      "text": "35 lb.",
+      "lb": 35
+    },
+    "description": "You can use a Portable Ram to break down doors. When doing so, you gain a +4 bonus to the Strength check. One other character can help you use the ram, giving you Advantage on this check.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 99
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:rations",
+    "name": "Rations",
+    "category": "gear",
+    "cost": {
+      "text": "5 SP",
+      "cp": 50
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "description": "Rations consist of travel-ready food, including jerky, dried fruit, hardtack, and nuts. See “Malnutrition” in “Rules Glossary” for the risks of not eating.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 99
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:robe",
+    "name": "Robe",
+    "category": "gear",
+    "cost": {
+      "text": "1 GP",
+      "cp": 100
+    },
+    "weight": {
+      "text": "4 lb.",
+      "lb": 4
+    },
+    "description": "A Robe has vocational or ceremonial significance. Some events and locations admit only people wearing a Robe bearing certain colors or symbols.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 99
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:rope",
+    "name": "Rope",
+    "category": "gear",
+    "cost": {
+      "text": "1 GP",
+      "cp": 100
+    },
+    "weight": {
+      "text": "5 lb.",
+      "lb": 5
+    },
+    "description": "As a Utilize action, you can tie a knot with Rope if you succeed on a DC 10 Dexterity (Sleight of Hand) check. The Rope can be burst with a successful DC 20 Strength (Athletics) check.\n\nYou can bind an unwilling creature with the Rope only if the creature has the Grappled, Incapacitated, or Restrained condition. If the creature’s legs are bound, the creature has the Restrained condition until it escapes. Escaping the Rope requires the creature to make a successful DC 15 Dexterity (Acrobatics) check as an action.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 99
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:sack",
+    "name": "Sack",
+    "category": "gear",
+    "cost": {
+      "text": "1 CP",
+      "cp": 1
+    },
+    "weight": {
+      "text": "1/2 lb.",
+      "lb": 0.5
+    },
+    "description": "A Sack holds up to 30 pounds within 1 cubic foot.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 99
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:scholars-pack",
+    "name": "Scholar’s Pack",
+    "category": "gear",
+    "cost": {
+      "text": "40 GP",
+      "cp": 4000
+    },
+    "weight": {
+      "text": "22 lb.",
+      "lb": 22
+    },
+    "description": "A Scholar’s Pack contains the following items: Backpack, Book, Ink, Ink Pen, Lamp, 10 flasks of Oil, 10 sheets of Parchment, and Tinderbox.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 99
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:shovel",
+    "name": "Shovel",
+    "category": "gear",
+    "cost": {
+      "text": "2 GP",
+      "cp": 200
+    },
+    "weight": {
+      "text": "5 lb.",
+      "lb": 5
+    },
+    "description": "Working for 1 hour, you can use a Shovel to dig a hole that is 5 feet on each side in soil or similar material.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 99
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:signal-whistle",
+    "name": "Signal Whistle",
+    "category": "gear",
+    "cost": {
+      "text": "5 CP",
+      "cp": 5
+    },
+    "weight": {
+      "text": "—",
+      "lb": 0
+    },
+    "description": "When blown as a Utilize action, a Signal Whistle produces a sound that can be heard up to 600 feet away.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 99
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:spell-scroll-cantrip",
+    "name": "Spell Scroll (Cantrip)",
+    "category": "gear",
+    "cost": {
+      "text": "30 GP",
+      "cp": 3000
+    },
+    "weight": {
+      "text": "—",
+      "lb": 0
+    },
+    "description": "A *Spell Scroll* (Cantrip) or *Spell Scroll* (Level 1) is a magic item that bears the words of a cantrip or level 1 spell, respectively, determined by the scroll’s creator. If the spell is on your class’s spell list, you can read the scroll and cast the spell using its normal casting time and without providing any Material components.\n\nIf the spell requires a saving throw or an attack roll, the spell save DC is 13, and the attack bonus is +5. The scroll disintegrates when the casting is completed.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 99
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:spell-scroll-level-1",
+    "name": "Spell Scroll (Level 1)",
+    "category": "gear",
+    "cost": {
+      "text": "50 GP",
+      "cp": 5000
+    },
+    "weight": {
+      "text": "—",
+      "lb": 0
+    },
+    "description": "A *Spell Scroll* (Cantrip) or *Spell Scroll* (Level 1) is a magic item that bears the words of a cantrip or level 1 spell, respectively, determined by the scroll’s creator. If the spell is on your class’s spell list, you can read the scroll and cast the spell using its normal casting time and without providing any Material components.\n\nIf the spell requires a saving throw or an attack roll, the spell save DC is 13, and the attack bonus is +5. The scroll disintegrates when the casting is completed.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 99
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:spikes-iron",
+    "name": "Spikes, Iron",
+    "category": "gear",
+    "cost": {
+      "text": "1 GP",
+      "cp": 100
+    },
+    "weight": {
+      "text": "5 lb.",
+      "lb": 5
+    },
+    "description": "Iron Spikes come in bundles of ten. As a Utilize action, you can use a blunt object, such as a Light Hammer, to hammer a spike into wood, earth, or a similar material. You can do so to jam a door shut or to then tie a Rope or Chain to the Spike.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:spyglass",
+    "name": "Spyglass",
+    "category": "gear",
+    "cost": {
+      "text": "1,000 GP",
+      "cp": 100000
+    },
+    "weight": {
+      "text": "1 lb.",
+      "lb": 1
+    },
+    "description": "Objects viewed through a Spyglass are magnified to twice their size.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:string",
+    "name": "String",
+    "category": "gear",
+    "cost": {
+      "text": "1 SP",
+      "cp": 10
+    },
+    "weight": {
+      "text": "—",
+      "lb": 0
+    },
+    "description": "String is 10 feet long. You can tie a knot in it as a Utilize action.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:tent",
+    "name": "Tent",
+    "category": "gear",
+    "cost": {
+      "text": "2 GP",
+      "cp": 200
+    },
+    "weight": {
+      "text": "20 lb.",
+      "lb": 20
+    },
+    "description": "A Tent sleeps up to two Small or Medium creatures.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:tinderbox",
+    "name": "Tinderbox",
+    "category": "gear",
+    "cost": {
+      "text": "5 SP",
+      "cp": 50
+    },
+    "weight": {
+      "text": "1 lb.",
+      "lb": 1
+    },
+    "description": "A Tinderbox is a small container holding flint, fire steel, and tinder (usually dry cloth soaked in light oil) used to kindle a fire. Using it to light a Candle, Lamp, Lantern, or Torch—or anything else with exposed fuel—takes a Bonus Action. Lighting any other fire takes 1 minute.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:torch",
+    "name": "Torch",
+    "category": "gear",
+    "cost": {
+      "text": "1 CP",
+      "cp": 1
+    },
+    "weight": {
+      "text": "1 lb.",
+      "lb": 1
+    },
+    "description": "A Torch burns for 1 hour, casting Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. When you take the Attack action, you can attack with the Torch, using it as a Simple Melee weapon. On a hit, the target takes 1 Fire damage.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:vial",
+    "name": "Vial",
+    "category": "gear",
+    "cost": {
+      "text": "1 GP",
+      "cp": 100
+    },
+    "weight": {
+      "text": "—",
+      "lb": 0
+    },
+    "description": "A Vial holds up to 4 ounces.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:waterskin",
+    "name": "Waterskin",
+    "category": "gear",
+    "cost": {
+      "text": "2 SP",
+      "cp": 20
+    },
+    "weight": {
+      "text": "5 lb. (full)",
+      "lb": 5,
+      "note": "full"
+    },
+    "description": "A Waterskin holds up to 4 pints. If you don’t drink sufficient water, you risk dehydration (see “Rules Glossary”).",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:arrows",
+    "name": "Arrows",
+    "category": "ammunition",
+    "cost": {
+      "text": "1 GP",
+      "cp": 100
+    },
+    "weight": {
+      "text": "1 lb.",
+      "lb": 1
+    },
+    "ammunition": {
+      "amount": 20,
+      "storage": "Quiver"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:bolts",
+    "name": "Bolts",
+    "category": "ammunition",
+    "cost": {
+      "text": "1 GP",
+      "cp": 100
+    },
+    "weight": {
+      "text": "1½ lb.",
+      "lb": 1.5
+    },
+    "ammunition": {
+      "amount": 20,
+      "storage": "Case"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:bullets-firearm",
+    "name": "Bullets, Firearm",
+    "category": "ammunition",
+    "cost": {
+      "text": "3 GP",
+      "cp": 300
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "ammunition": {
+      "amount": 10,
+      "storage": "Pouch"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:bullets-sling",
+    "name": "Bullets, Sling",
+    "category": "ammunition",
+    "cost": {
+      "text": "4 CP",
+      "cp": 4
+    },
+    "weight": {
+      "text": "1½ lb.",
+      "lb": 1.5
+    },
+    "ammunition": {
+      "amount": 20,
+      "storage": "Pouch"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:needles",
+    "name": "Needles",
+    "category": "ammunition",
+    "cost": {
+      "text": "1 GP",
+      "cp": 100
+    },
+    "weight": {
+      "text": "1 lb.",
+      "lb": 1
+    },
+    "ammunition": {
+      "amount": 50,
+      "storage": "Pouch"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:crystal",
+    "name": "Crystal",
+    "category": "arcane-focus",
+    "cost": {
+      "text": "10 GP",
+      "cp": 1000
+    },
+    "weight": {
+      "text": "1 lb.",
+      "lb": 1
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:orb",
+    "name": "Orb",
+    "category": "arcane-focus",
+    "cost": {
+      "text": "20 GP",
+      "cp": 2000
+    },
+    "weight": {
+      "text": "3 lb.",
+      "lb": 3
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:rod",
+    "name": "Rod",
+    "category": "arcane-focus",
+    "cost": {
+      "text": "10 GP",
+      "cp": 1000
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:staff-also-a-quarterstaff",
+    "name": "Staff (also a Quarterstaff)",
+    "category": "arcane-focus",
+    "cost": {
+      "text": "5 GP",
+      "cp": 500
+    },
+    "weight": {
+      "text": "4 lb.",
+      "lb": 4
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:wand",
+    "name": "Wand",
+    "category": "arcane-focus",
+    "cost": {
+      "text": "10 GP",
+      "cp": 1000
+    },
+    "weight": {
+      "text": "1 lb.",
+      "lb": 1
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 96
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:sprig-of-mistletoe",
+    "name": "Sprig of mistletoe",
+    "category": "druidic-focus",
+    "cost": {
+      "text": "1 GP",
+      "cp": 100
+    },
+    "weight": {
+      "text": "—",
+      "lb": 0
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:wooden-staff-also-a-quarterstaff",
+    "name": "Wooden staff (also a Quarterstaff)",
+    "category": "druidic-focus",
+    "cost": {
+      "text": "5 GP",
+      "cp": 500
+    },
+    "weight": {
+      "text": "4 lb.",
+      "lb": 4
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:yew-wand",
+    "name": "Yew wand",
+    "category": "druidic-focus",
+    "cost": {
+      "text": "10 GP",
+      "cp": 1000
+    },
+    "weight": {
+      "text": "1 lb.",
+      "lb": 1
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:amulet-worn-or-held",
+    "name": "Amulet (worn or held)",
+    "category": "holy-symbol",
+    "cost": {
+      "text": "5 GP",
+      "cp": 500
+    },
+    "weight": {
+      "text": "1 lb.",
+      "lb": 1
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:emblem-borne-on-fabric-or-a-shield",
+    "name": "Emblem (borne on fabric or a Shield)",
+    "category": "holy-symbol",
+    "cost": {
+      "text": "5 GP",
+      "cp": 500
+    },
+    "weight": {
+      "text": "—",
+      "lb": 0
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:reliquary-held",
+    "name": "Reliquary (held)",
+    "category": "holy-symbol",
+    "cost": {
+      "text": "5 GP",
+      "cp": 500
+    },
+    "weight": {
+      "text": "2 lb.",
+      "lb": 2
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 97
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:camel",
+    "name": "Camel",
+    "category": "mount",
+    "cost": {
+      "text": "50 GP",
+      "cp": 5000
+    },
+    "mount": {
+      "carryingCapacity": {
+        "text": "450 lb.",
+        "lb": 450
+      }
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:elephant",
+    "name": "Elephant",
+    "category": "mount",
+    "cost": {
+      "text": "200 GP",
+      "cp": 20000
+    },
+    "mount": {
+      "carryingCapacity": {
+        "text": "1,320 lb.",
+        "lb": 1320
+      }
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:horse-draft",
+    "name": "Horse, Draft",
+    "category": "mount",
+    "cost": {
+      "text": "50 GP",
+      "cp": 5000
+    },
+    "mount": {
+      "carryingCapacity": {
+        "text": "540 lb.",
+        "lb": 540
+      }
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:horse-riding",
+    "name": "Horse, Riding",
+    "category": "mount",
+    "cost": {
+      "text": "75 GP",
+      "cp": 7500
+    },
+    "mount": {
+      "carryingCapacity": {
+        "text": "480 lb.",
+        "lb": 480
+      }
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:mastiff",
+    "name": "Mastiff",
+    "category": "mount",
+    "cost": {
+      "text": "25 GP",
+      "cp": 2500
+    },
+    "mount": {
+      "carryingCapacity": {
+        "text": "195 lb.",
+        "lb": 195
+      }
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:mule",
+    "name": "Mule",
+    "category": "mount",
+    "cost": {
+      "text": "8 GP",
+      "cp": 800
+    },
+    "mount": {
+      "carryingCapacity": {
+        "text": "420 lb.",
+        "lb": 420
+      }
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:pony",
+    "name": "Pony",
+    "category": "mount",
+    "cost": {
+      "text": "30 GP",
+      "cp": 3000
+    },
+    "mount": {
+      "carryingCapacity": {
+        "text": "225 lb.",
+        "lb": 225
+      }
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:warhorse",
+    "name": "Warhorse",
+    "category": "mount",
+    "cost": {
+      "text": "400 GP",
+      "cp": 40000
+    },
+    "mount": {
+      "carryingCapacity": {
+        "text": "540 lb.",
+        "lb": 540
+      }
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:carriage",
+    "name": "Carriage",
+    "category": "tack",
+    "cost": {
+      "text": "100 GP",
+      "cp": 10000
+    },
+    "weight": {
+      "text": "600 lb.",
+      "lb": 600
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:cart",
+    "name": "Cart",
+    "category": "tack",
+    "cost": {
+      "text": "15 GP",
+      "cp": 1500
+    },
+    "weight": {
+      "text": "200 lb.",
+      "lb": 200
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:chariot",
+    "name": "Chariot",
+    "category": "tack",
+    "cost": {
+      "text": "250 GP",
+      "cp": 25000
+    },
+    "weight": {
+      "text": "100 lb.",
+      "lb": 100
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:feed-per-day",
+    "name": "Feed per day",
+    "category": "tack",
+    "cost": {
+      "text": "5 CP",
+      "cp": 5
+    },
+    "weight": {
+      "text": "10 lb.",
+      "lb": 10
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:saddle-exotic",
+    "name": "Saddle, Exotic",
+    "category": "tack",
+    "cost": {
+      "text": "60 GP",
+      "cp": 6000
+    },
+    "weight": {
+      "text": "40 lb.",
+      "lb": 40
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:saddle-military",
+    "name": "Saddle, Military",
+    "category": "tack",
+    "cost": {
+      "text": "20 GP",
+      "cp": 2000
+    },
+    "weight": {
+      "text": "30 lb.",
+      "lb": 30
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:saddle-riding",
+    "name": "Saddle, Riding",
+    "category": "tack",
+    "cost": {
+      "text": "10 GP",
+      "cp": 1000
+    },
+    "weight": {
+      "text": "25 lb.",
+      "lb": 25
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:sled",
+    "name": "Sled",
+    "category": "tack",
+    "cost": {
+      "text": "20 GP",
+      "cp": 2000
+    },
+    "weight": {
+      "text": "300 lb.",
+      "lb": 300
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:stabling-per-day",
+    "name": "Stabling per day",
+    "category": "tack",
+    "cost": {
+      "text": "5 SP",
+      "cp": 50
+    },
+    "weight": {
+      "text": "—",
+      "lb": 0
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:wagon",
+    "name": "Wagon",
+    "category": "tack",
+    "cost": {
+      "text": "35 GP",
+      "cp": 3500
+    },
+    "weight": {
+      "text": "400 lb.",
+      "lb": 400
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 100
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:airship",
+    "name": "Airship",
+    "category": "vessel",
+    "cost": {
+      "text": "40,000 GP",
+      "cp": 4000000
+    },
+    "vessel": {
+      "speed": "8 mph",
+      "crew": "10",
+      "passengers": "20",
+      "cargoTons": "1",
+      "armorClass": "13",
+      "hitPoints": "300",
+      "damageThreshold": "—"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:galley",
+    "name": "Galley",
+    "category": "vessel",
+    "cost": {
+      "text": "30,000 GP",
+      "cp": 3000000
+    },
+    "vessel": {
+      "speed": "4 mph",
+      "crew": "80",
+      "passengers": "—",
+      "cargoTons": "150",
+      "armorClass": "15",
+      "hitPoints": "500",
+      "damageThreshold": "20"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:keelboat",
+    "name": "Keelboat",
+    "category": "vessel",
+    "cost": {
+      "text": "3,000 GP",
+      "cp": 300000
+    },
+    "vessel": {
+      "speed": "1 mph",
+      "crew": "1",
+      "passengers": "6",
+      "cargoTons": "1/2",
+      "armorClass": "15",
+      "hitPoints": "100",
+      "damageThreshold": "10"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:longship",
+    "name": "Longship",
+    "category": "vessel",
+    "cost": {
+      "text": "10,000 GP",
+      "cp": 1000000
+    },
+    "vessel": {
+      "speed": "3 mph",
+      "crew": "40",
+      "passengers": "150",
+      "cargoTons": "10",
+      "armorClass": "15",
+      "hitPoints": "300",
+      "damageThreshold": "15"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:rowboat",
+    "name": "Rowboat",
+    "category": "vessel",
+    "cost": {
+      "text": "50 GP",
+      "cp": 5000
+    },
+    "vessel": {
+      "speed": "1½ mph",
+      "crew": "1",
+      "passengers": "3",
+      "cargoTons": "—",
+      "armorClass": "11",
+      "hitPoints": "50",
+      "damageThreshold": "—"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:sailing-ship",
+    "name": "Sailing Ship",
+    "category": "vessel",
+    "cost": {
+      "text": "10,000 GP",
+      "cp": 1000000
+    },
+    "vessel": {
+      "speed": "2 mph",
+      "crew": "20",
+      "passengers": "20",
+      "cargoTons": "100",
+      "armorClass": "15",
+      "hitPoints": "300",
+      "damageThreshold": "15"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:warship",
+    "name": "Warship",
+    "category": "vessel",
+    "cost": {
+      "text": "25,000 GP",
+      "cp": 2500000
+    },
+    "vessel": {
+      "speed": "2½ mph",
+      "crew": "60",
+      "passengers": "60",
+      "cargoTons": "200",
+      "armorClass": "15",
+      "hitPoints": "500",
+      "damageThreshold": "20"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:lifestyle-wretched",
+    "name": "Lifestyle (Wretched)",
+    "category": "lifestyle",
+    "cost": {
+      "text": "Free",
+      "cp": 0
+    },
+    "description": "You survive via chance and charity. You’re often exposed to natural dangers as a result of sleeping outside.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:lifestyle-squalid",
+    "name": "Lifestyle (Squalid)",
+    "category": "lifestyle",
+    "cost": {
+      "text": "1 SP per day",
+      "cp": 10,
+      "per": "day"
+    },
+    "description": "You spend the bare minimum for your necessities. You might be exposed to unhealthy conditions and opportunistic criminals.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:lifestyle-poor",
+    "name": "Lifestyle (Poor)",
+    "category": "lifestyle",
+    "cost": {
+      "text": "2 SP per day",
+      "cp": 20,
+      "per": "day"
+    },
+    "description": "You spend frugally for your necessities.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:lifestyle-modest",
+    "name": "Lifestyle (Modest)",
+    "category": "lifestyle",
+    "cost": {
+      "text": "1 GP per day",
+      "cp": 100,
+      "per": "day"
+    },
+    "description": "You support yourself at an average level.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:lifestyle-comfortable",
+    "name": "Lifestyle (Comfortable)",
+    "category": "lifestyle",
+    "cost": {
+      "text": "2 GP per day",
+      "cp": 200,
+      "per": "day"
+    },
+    "description": "You spend modestly for your necessities and enjoy a few luxuries.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:lifestyle-wealthy",
+    "name": "Lifestyle (Wealthy)",
+    "category": "lifestyle",
+    "cost": {
+      "text": "4 GP per day",
+      "cp": 400,
+      "per": "day"
+    },
+    "description": "You’re accustomed to the finer things in life and might have servants.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:lifestyle-aristocratic",
+    "name": "Lifestyle (Aristocratic)",
+    "category": "lifestyle",
+    "cost": {
+      "text": "10 GP per day",
+      "cp": 1000,
+      "per": "day"
+    },
+    "description": "You pay for the best and might have a staff that supports your lifestyle. Others notice your wealth and might encourage you to share it, either legally or otherwise.",
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:ale-mug",
+    "name": "Ale (mug)",
+    "category": "food",
+    "cost": {
+      "text": "4 CP",
+      "cp": 4
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:bread-loaf",
+    "name": "Bread (loaf)",
+    "category": "food",
+    "cost": {
+      "text": "2 CP",
+      "cp": 2
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:cheese-wedge",
+    "name": "Cheese (wedge)",
+    "category": "food",
+    "cost": {
+      "text": "1 SP",
+      "cp": 10
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:inn-stay-squalid",
+    "name": "Inn Stay (Squalid)",
+    "category": "lodging",
+    "cost": {
+      "text": "7 CP",
+      "cp": 7
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:inn-stay-poor",
+    "name": "Inn Stay (Poor)",
+    "category": "lodging",
+    "cost": {
+      "text": "1 SP",
+      "cp": 10
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:inn-stay-modest",
+    "name": "Inn Stay (Modest)",
+    "category": "lodging",
+    "cost": {
+      "text": "5 SP",
+      "cp": 50
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:inn-stay-comfortable",
+    "name": "Inn Stay (Comfortable)",
+    "category": "lodging",
+    "cost": {
+      "text": "8 SP",
+      "cp": 80
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:inn-stay-wealthy",
+    "name": "Inn Stay (Wealthy)",
+    "category": "lodging",
+    "cost": {
+      "text": "2 GP",
+      "cp": 200
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:inn-stay-aristocratic",
+    "name": "Inn Stay (Aristocratic)",
+    "category": "lodging",
+    "cost": {
+      "text": "4 GP",
+      "cp": 400
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:meal-squalid",
+    "name": "Meal (Squalid)",
+    "category": "food",
+    "cost": {
+      "text": "1 CP",
+      "cp": 1
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:meal-poor",
+    "name": "Meal (Poor)",
+    "category": "food",
+    "cost": {
+      "text": "2 CP",
+      "cp": 2
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:meal-modest",
+    "name": "Meal (Modest)",
+    "category": "food",
+    "cost": {
+      "text": "1 SP",
+      "cp": 10
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:meal-comfortable",
+    "name": "Meal (Comfortable)",
+    "category": "food",
+    "cost": {
+      "text": "2 SP",
+      "cp": 20
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:meal-wealthy",
+    "name": "Meal (Wealthy)",
+    "category": "food",
+    "cost": {
+      "text": "3 SP",
+      "cp": 30
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:meal-aristocratic",
+    "name": "Meal (Aristocratic)",
+    "category": "food",
+    "cost": {
+      "text": "6 SP",
+      "cp": 60
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:wine-bottle-common",
+    "name": "Wine (bottle) (Common)",
+    "category": "food",
+    "cost": {
+      "text": "2 SP",
+      "cp": 20
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:wine-bottle-fine",
+    "name": "Wine (bottle) (Fine)",
+    "category": "food",
+    "cost": {
+      "text": "10 GP",
+      "cp": 1000
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 101
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:skilled-hireling",
+    "name": "Skilled hireling",
+    "category": "service",
+    "cost": {
+      "text": "2 GP per day",
+      "cp": 200,
+      "per": "day"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 102
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:untrained-hireling",
+    "name": "Untrained hireling",
+    "category": "service",
+    "cost": {
+      "text": "2 SP per day",
+      "cp": 20,
+      "per": "day"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 102
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:messenger",
+    "name": "Messenger",
+    "category": "service",
+    "cost": {
+      "text": "2 CP per mile",
+      "cp": 2,
+      "per": "mile"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 102
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:spellcasting-service-cantrip",
+    "name": "Spellcasting Service (Cantrip)",
+    "category": "service",
+    "cost": {
+      "text": "30 GP",
+      "cp": 3000
+    },
+    "service": {
+      "availability": "Village, town, or city"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 102
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:spellcasting-service-level-1-spell",
+    "name": "Spellcasting Service (Level 1 Spell)",
+    "category": "service",
+    "cost": {
+      "text": "50 GP",
+      "cp": 5000
+    },
+    "service": {
+      "availability": "Village, town, or city"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 102
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:spellcasting-service-level-2-spell",
+    "name": "Spellcasting Service (Level 2 Spell)",
+    "category": "service",
+    "cost": {
+      "text": "200 GP",
+      "cp": 20000
+    },
+    "service": {
+      "availability": "Village, town, or city"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 102
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:spellcasting-service-level-3-spell",
+    "name": "Spellcasting Service (Level 3 Spell)",
+    "category": "service",
+    "cost": {
+      "text": "300 GP",
+      "cp": 30000
+    },
+    "service": {
+      "availability": "Town or city only"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 102
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:spellcasting-service-level-4-5-spell",
+    "name": "Spellcasting Service (Level 4–5 Spell)",
+    "category": "service",
+    "cost": {
+      "text": "2,000 GP",
+      "cp": 200000
+    },
+    "service": {
+      "availability": "Town or city only"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 102
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:spellcasting-service-level-6-8-spell",
+    "name": "Spellcasting Service (Level 6–8 Spell)",
+    "category": "service",
+    "cost": {
+      "text": "20,000 GP",
+      "cp": 2000000
+    },
+    "service": {
+      "availability": "City only"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 102
+    }
+  },
+  {
+    "kind": "dnd5e.item",
+    "schemaVersion": 1,
+    "key": "srd-5.2:item:spellcasting-service-level-9-spell",
+    "name": "Spellcasting Service (Level 9 Spell)",
+    "category": "service",
+    "cost": {
+      "text": "100,000 GP",
+      "cp": 10000000
+    },
+    "service": {
+      "availability": "City only"
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 102
+    }
+  }
+]

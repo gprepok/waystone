@@ -48,6 +48,16 @@
       "file": "feats.json",
       "kind": "dnd5e.feat",
       "count": 17
+    },
+    "equipment": {
+      "file": "equipment.json",
+      "kind": "dnd5e.item",
+      "count": 233
+    },
+    "weapon-properties": {
+      "file": "weapon-properties.json",
+      "kind": "dnd5e.weapon-property",
+      "count": 18
     }
   }
 }

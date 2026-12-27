@@ -2,6 +2,7 @@
   "_comment": "Reviewed decisions for line-end hyphens whose joined and hyphenated forms both never appear elsewhere in the SRD. 'keep' = the hyphen is part of the word, 'join' = typesetting hyphen. The pipeline reports any new unresolved cases for review.",
   "foot-by": "keep",
   "foot-high": "keep",
+  "foot-square": "keep",
   "long-dead": "keep",
   "nine-course": "keep",
   "abid-ing": "join",
@@ -11,6 +12,8 @@
   "brav-ery": "join",
   "com-petence": "join",
   "con-denses": "join",
+  "cos-metics": "join",
+  "cos-tumes": "join",
   "cul-minated": "join",
   "de-mand": "join",
   "deep-est": "join",
@@ -35,9 +38,11 @@
   "pen-itence": "join",
   "perform-ing": "join",
   "re-calls": "join",
+  "re-flecting": "join",
   "re-liably": "join",
   "si-phon": "join",
   "smoth-ered": "join",
   "stip-ulate": "join",
+  "tab-ard": "join",
   "trom-bone": "join"
 }

@@ -45,6 +45,8 @@ def test_core_kinds_and_versions_come_from_the_schemas() -> None:
         "dnd5e.species": 1,
         "dnd5e.background": 1,
         "dnd5e.feat": 1,
+        "dnd5e.item": 1,
+        "dnd5e.weapon-property": 1,
     }
     assert core_migrations().current_version("world") == 1
 

@@ -13,10 +13,13 @@ SHA-256: `8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87`
 | species | 9 |
 | backgrounds | 4 |
 | feats | 17 |
+| equipment | 233 |
+| weapon-properties | 18 |
 | spellsByLevel | {'0': 27, '1': 57, '2': 57, '3': 42, '4': 34, '5': 38, '6': 31, '7': 20, '8': 17, '9': 16} |
 | classListEntries | 875 |
 | classFeatures | 174 |
 | subclassFeatures | 58 |
+| equipmentByCategory | {'ammunition': 5, 'arcane-focus': 5, 'armor': 13, 'druidic-focus': 3, 'food': 11, 'gear': 82, 'holy-symbol': 3, 'lifestyle': 7, 'lodging': 6, 'mount': 8, 'service': 10, 'tack': 10, 'tool': 25, 'vessel': 7, 'weapon': 38} |
 | featsByCategory | {'Origin': 4, 'General': 2, 'Fighting Style': 4, 'Epic Boon': 7} |
 
 ## Problems (must be empty) (0)
