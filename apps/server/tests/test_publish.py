@@ -313,3 +313,54 @@ def test_quests_keep_their_secrets(dm: Library, tmp_path: Path) -> None:
     assert shared["locationIds"] == [port]
     assert "giverId" not in shared and "dmNotes" not in shared
     assert not (target / f"{SECRET_CAMPAIGN}/quests/other.json").exists()  # its campaign is hidden
+
+
+def test_factions_and_lore_keep_hidden_links_out(dm: Library, tmp_path: Path) -> None:
+    d = dm.documents
+    guild, cult, history, secret_lore = new_ulid(), new_ulid(), new_ulid(), new_ulid()
+    hideout = new_ulid()
+    spy = d.read(f"{SHOWN}/entities/npcs/spy.json")  # DM-only
+    vex = d.read(f"{SHOWN}/entities/npcs/vex.json")  # shared
+    d.write(f"{SHOWN}/entities/locations/hideout.json", location(hideout, "Hideout", "dm"), None)
+    common = {"schemaVersion": 1, "worldId": W_SHOWN, "createdAt": TS, "updatedAt": TS}
+    d.write(
+        f"{SHOWN}/entities/factions/guild.json",
+        {**common, "kind": "faction", "id": guild, "name": "Guild", "visibility": "players",
+         "leaderId": spy.data["id"], "headquartersId": hideout, "dmNotes": "they fund the cult"},
+        None,
+    )  # fmt: skip
+    d.write(
+        f"{SHOWN}/entities/factions/cult.json",
+        {**common, "kind": "faction", "id": cult, "name": "Cult", "visibility": "dm"},
+        None,
+    )
+    for id_, name, visibility in (
+        (history, "The Flood", "players"),
+        (secret_lore, "The Pact", "dm"),
+    ):
+        d.write(
+            f"{SHOWN}/entities/lore/{name}.json",
+            {
+                **common,
+                "kind": "lore",
+                "id": id_,
+                "name": name,
+                "category": "history",
+                "visibility": visibility,
+            },
+            None,
+        )
+    d.write(vex.path, {**vex.data, "factionId": cult}, vex.rev)
+    camp = d.read(f"{CAMPAIGN}/campaign.json")
+    involves = {"factions": [guild, cult], "lore": [history, secret_lore]}
+    d.write(camp.path, {**camp.data, "involves": involves}, camp.rev)
+
+    target = tmp_path / "players"
+    publish_player_view(dm, target)
+    read = lambda p: json.loads((target / p).read_text("utf-8"))  # noqa: E731
+    shared = read(f"{SHOWN}/entities/factions/guild.json")
+    assert "leaderId" not in shared and "headquartersId" not in shared and "dmNotes" not in shared
+    assert not (target / f"{SHOWN}/entities/factions/cult.json").exists()
+    assert not (target / f"{SHOWN}/entities/lore/The Pact.json").exists()
+    assert "factionId" not in read(f"{SHOWN}/entities/npcs/vex.json")
+    assert read(f"{CAMPAIGN}/campaign.json")["involves"] == {"factions": [guild], "lore": [history]}

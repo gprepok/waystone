@@ -8,11 +8,12 @@ import {
   TooltipProvider,
   useCommandPaletteShortcut,
 } from "@waystone/ui";
-import { Eye, FolderOpen, Globe, Map as MapIcon, MapPin, Rows3, ScrollText, Search, Send, ShieldAlert } from "lucide-react";
+import { BookOpenText, Eye, Flag, FolderOpen, Globe, Map as MapIcon, MapPin, Rows3, ScrollText, Search, Send, ShieldAlert } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type HealthResponse, fetchHealth } from "../api";
 import { usePaletteContent } from "../content/palette";
+import { useFactions, useLore } from "../data/factions";
 import { useLocations } from "../data/locations";
 import { useQuests } from "../data/quests";
 import { useCampaigns, useWorlds } from "../data/worlds";
@@ -50,6 +51,8 @@ function Shell() {
   const campaigns = useCampaigns();
   const locations = useLocations();
   const quests = useQuests();
+  const factions = useFactions();
+  const lore = useLore();
   const libraryItems = useMemo<CommandItem[]>(() => {
     const group = t("palette.groups.library");
     return [
@@ -85,8 +88,24 @@ function Shell() {
         icon: <ScrollText />,
         onSelect: () => void navigate({ to: "/quests/$questId", params: { questId: q.data.id } }),
       })),
+      ...(factions.status === "ready" ? factions.docs : []).map((f) => ({
+        id: `faction:${f.data.id}`,
+        label: f.data.name,
+        description: t("palette.faction"),
+        group,
+        icon: <Flag />,
+        onSelect: () => void navigate({ to: "/factions/$factionId", params: { factionId: f.data.id } }),
+      })),
+      ...(lore.status === "ready" ? lore.docs : []).map((l) => ({
+        id: `lore:${l.data.id}`,
+        label: l.data.name,
+        description: t("palette.lore", { category: t(`lore.categories.${l.data.category}`) }),
+        group,
+        icon: <BookOpenText />,
+        onSelect: () => void navigate({ to: "/lore/$loreId", params: { loreId: l.data.id } }),
+      })),
     ];
-  }, [worlds, campaigns, locations, quests, t, navigate]);
+  }, [worlds, campaigns, locations, quests, factions, lore, t, navigate]);
 
   const commands = useMemo<CommandItem[]>(
     () => [

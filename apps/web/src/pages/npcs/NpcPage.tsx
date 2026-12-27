@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { entrySlug } from "../../content/api";
 import { LightStatBlockView } from "../../content/views/LightStatBlockView";
 import { deleteErrorText } from "../../data/deleteErrors";
+import { useFactions } from "../../data/factions";
 import { useLocations } from "../../data/locations";
 import { BLANK_STATS, monsterToStats, trashNpc, useNpcs } from "../../data/npcs";
 import { saveChanges } from "../../data/save";
@@ -26,6 +27,7 @@ export function NpcPage() {
   const worlds = useWorlds();
   const monsters = useMonsters();
   const locations = useLocations();
+  const factions = useFactions();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [copyFrom, setCopyFrom] = useState("");
@@ -46,6 +48,7 @@ export function NpcPage() {
   const world = worlds.status === "ready" ? worlds.docs.find((w) => w.data.id === n.worldId) : undefined;
   const editable = canEdit && !npc.readOnly;
   const place = locations.status === "ready" ? locations.docs.find((l) => l.data.id === n.locationId) : undefined;
+  const group = factions.status === "ready" ? factions.docs.find((f) => f.data.id === n.factionId) : undefined;
 
   if (editing) {
     return (
@@ -92,7 +95,7 @@ export function NpcPage() {
         <VisibilityBadge visibility={n.visibility} />
         <Tags tags={n.tags} />
       </div>
-      {(world || place || n.location || n.faction) && (
+      {(world || place || group || n.location || n.faction) && (
         <p className="text-muted">
           {[
             world && (
@@ -106,6 +109,11 @@ export function NpcPage() {
               </Link>
             ),
             n.location && <span key="l">{t("npcs.at", { location: n.location })}</span>,
+            group && (
+              <Link key="g" to="/factions/$factionId" params={{ factionId: group.data.id }} className="text-arcane-ink underline-offset-4 hover:underline">
+                {t("npcs.of", { faction: group.data.name })}
+              </Link>
+            ),
             n.faction && <span key="f">{t("npcs.of", { faction: n.faction })}</span>,
           ]
             .filter(Boolean)

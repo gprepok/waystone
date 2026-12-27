@@ -30,7 +30,8 @@
     "status": { "type": "string", "enum": ["alive", "dead", "missing", "unknown"] },
     "location": { "description": "Free-text place, for places not recorded as locations.", "type": "string", "maxLength": 200 },
     "locationId": { "description": "The world location where they are usually found.", "$ref": "common.schema.json#/$defs/ulid" },
-    "faction": { "type": "string", "maxLength": 200 },
+    "faction": { "description": "Free-text group, for groups not recorded as factions.", "type": "string", "maxLength": 200 },
+    "factionId": { "description": "The world faction they belong to.", "$ref": "common.schema.json#/$defs/ulid" },
     "source": {
       "description": "The compendium monster the stat block was copied from, e.g. 'srd-5.2:monster:bandit-captain'.",
       "type": "string",

@@ -4,12 +4,14 @@ import { ChevronRight, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { deleteErrorText } from "../../data/deleteErrors";
+import { useFactions } from "../../data/factions";
 import { ancestors, locationTree, trashLocation, useLocations } from "../../data/locations";
 import { useNpcs } from "../../data/npcs";
 import { useCampaigns, useWorlds } from "../../data/worlds";
 import { useCanEdit } from "../../library";
 import { CardGrid, CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, PageHeader, Prose, Section, Tags, VisibilityBadge } from "../common";
 import { NpcCard } from "../npcs/components";
+import { FactionCard } from "../factions/components";
 import { LinkedQuests } from "../quests/components";
 import { CreateLocationDialog, LocationForm, LocationTree, LocationTypeBadge } from "./components";
 
@@ -23,6 +25,7 @@ export function LocationPage() {
   const locations = useLocations();
   const worlds = useWorlds();
   const npcs = useNpcs();
+  const factions = useFactions();
   const campaigns = useCampaigns();
   const [editing, setEditing] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -125,6 +128,18 @@ export function LocationPage() {
           <p className="text-faint">{t("locations.noNpcsHere")}</p>
         )}
       </Section>
+
+      {factions.status === "ready" && factions.docs.some((f) => f.data.headquartersId === l.id) && (
+        <Section title={t("factions.basedHere")}>
+          <CardGrid>
+            {factions.docs
+              .filter((f) => f.data.headquartersId === l.id)
+              .map((f) => (
+                <FactionCard key={f.path} faction={f} />
+              ))}
+          </CardGrid>
+        </Section>
+      )}
 
       <LinkedQuests title={t("quests.questsHere")} filter={(q) => q.data.locationIds?.includes(l.id) ?? false} />
 

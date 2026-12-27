@@ -20,7 +20,7 @@ export function TrashPage() {
 
   const nameOf = (item: TrashItem) => item.name || t("trash.unnamed");
   const kindOf = (item: TrashItem) =>
-    item.documentKind === "world" || item.documentKind === "campaign" || item.documentKind === "player" || item.documentKind === "character" || item.documentKind === "npc" || item.documentKind === "location" || item.documentKind === "quest"
+    item.documentKind === "world" || item.documentKind === "campaign" || item.documentKind === "player" || item.documentKind === "character" || item.documentKind === "npc" || item.documentKind === "location" || item.documentKind === "quest" || item.documentKind === "faction" || item.documentKind === "lore"
       ? t(`trash.kinds.${item.documentKind}`)
       : t("trash.kinds.other");
 

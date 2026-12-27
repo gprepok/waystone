@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/faction.schema.json",
+  "title": "FactionDocument",
+  "description": "`worlds/<world>/entities/factions/<id>.json`: a group in a world (guild, cult, house, army...). Its members are the NPCs whose `factionId` points here.",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "faction" },
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "common.schema.json#/$defs/ulid" },
+    "worldId": { "$ref": "common.schema.json#/$defs/ulid" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "summary": { "type": "string", "maxLength": 500 },
+    "goals": { "description": "What the faction wants (Markdown).", "$ref": "common.schema.json#/$defs/richText" },
+    "description": { "$ref": "common.schema.json#/$defs/richText" },
+    "attitude": {
+      "description": "Toward the party, as in the 2024 rules' Influence action.",
+      "type": "string",
+      "enum": ["friendly", "indifferent", "hostile"]
+    },
+    "leaderId": { "description": "The NPC who leads it.", "$ref": "common.schema.json#/$defs/ulid" },
+    "headquartersId": { "description": "The location it is based in.", "$ref": "common.schema.json#/$defs/ulid" },
+    "tags": { "$ref": "common.schema.json#/$defs/tags" },
+    "visibility": { "$ref": "common.schema.json#/$defs/visibility" },
+    "dmNotes": { "$ref": "common.schema.json#/$defs/dmNotes" },
+    "links": { "$ref": "common.schema.json#/$defs/links" },
+    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "updatedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": ["kind", "schemaVersion", "id", "worldId", "name", "visibility", "createdAt", "updatedAt"],
+  "additionalProperties": false
+}

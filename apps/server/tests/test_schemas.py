@@ -42,6 +42,8 @@ def test_core_kinds_and_versions_come_from_the_schemas() -> None:
         "npc": 1,
         "location": 1,
         "quest": 1,
+        "faction": 1,
+        "lore": 1,
         "player": 1,
         "dnd5e.spell": 1,
         "dnd5e.class": 1,

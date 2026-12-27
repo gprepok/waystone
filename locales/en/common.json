@@ -46,13 +46,15 @@
     "groups": {
       "navigate": "Go to",
       "actions": "Actions",
-      "library": "Worlds, campaigns, places & quests",
+      "library": "Your library",
       "compendium": "Compendium"
     },
     "toggleDensity": "Toggle compact density",
     "world": "World",
     "campaign": "Campaign",
-    "quest": "Quest · {{status}}"
+    "quest": "Quest · {{status}}",
+    "faction": "Faction",
+    "lore": "Lore · {{category}}"
   },
   "home": {
     "title": "Welcome to Waystone",
@@ -224,7 +226,9 @@
     "tabs": {
       "overview": "Overview",
       "locations": "Locations",
-      "npcs": "NPCs & monsters"
+      "npcs": "NPCs & monsters",
+      "factions": "Factions",
+      "lore": "Lore"
     }
   },
   "campaigns": {
@@ -271,30 +275,42 @@
       "locations": "Locations",
       "npcs": "NPCs",
       "party": "Players & characters",
-      "quests": "Quests"
+      "quests": "Quests",
+      "factions": "Factions",
+      "lore": "Lore"
     },
     "involves": {
       "locations": "Locations in this campaign",
       "npcs": "NPCs in this campaign",
       "hint": {
         "locations": "The world’s places this campaign visits. Add new places on the world’s Locations tab.",
-        "npcs": "The world’s NPCs and creatures who appear in this campaign."
+        "npcs": "The world’s NPCs and creatures who appear in this campaign.",
+        "factions": "The world’s factions that matter in this campaign.",
+        "lore": "The world’s lore this campaign draws on."
       },
       "add": {
         "locations": "Add locations",
-        "npcs": "Add NPCs"
+        "npcs": "Add NPCs",
+        "factions": "Add factions",
+        "lore": "Add lore"
       },
       "addChosen_one": "Add {{count}}",
       "addChosen_other": "Add {{count}}",
       "none": {
         "locations": "No locations added to this campaign yet.",
-        "npcs": "No NPCs added to this campaign yet."
+        "npcs": "No NPCs added to this campaign yet.",
+        "factions": "No factions added to this campaign yet.",
+        "lore": "No lore added to this campaign yet."
       },
       "emptyWorld": {
         "locations": "This world has no locations yet. Add them on the world’s Locations tab.",
-        "npcs": "This world has no NPCs yet. Add them on the world’s NPCs & monsters tab."
+        "npcs": "This world has no NPCs yet. Add them on the world’s NPCs & monsters tab.",
+        "factions": "This world has no factions yet. Add them on the world’s Factions tab.",
+        "lore": "This world has no lore yet. Add it on the world’s Lore tab."
       },
-      "remove": "Remove {{name}} from this campaign"
+      "remove": "Remove {{name}} from this campaign",
+      "factions": "Factions in this campaign",
+      "lore": "Lore for this campaign"
     }
   },
   "trash": {
@@ -315,7 +331,9 @@
       "character": "Character",
       "npc": "NPC or creature",
       "location": "Location",
-      "quest": "Quest"
+      "quest": "Quest",
+      "faction": "Faction",
+      "lore": "Lore"
     },
     "unnamed": "Untitled",
     "restore": "Restore",
@@ -890,7 +908,9 @@
     "deleteTitle": "Delete “{{name}}”?",
     "deleteBody": "It moves to the trash. You can restore it from there.",
     "locationText": "Other place",
-    "locationTextHint": "For places that aren’t recorded as locations."
+    "locationTextHint": "For places that aren’t recorded as locations.",
+    "factionText": "Other group",
+    "factionTextHint": "For groups that aren’t recorded as factions."
   },
   "publish": {
     "button": "Publish player view",
@@ -1015,5 +1035,52 @@
     "questsHere": "Quests here",
     "deleteTitle": "Delete “{{name}}”?",
     "deleteBody": "The quest moves to the trash. You can restore it from there."
+  },
+  "factions": {
+    "title": "Factions",
+    "new": "New faction",
+    "create": "Add faction",
+    "createTitle": "Add a faction",
+    "createDescription": "A guild, a cult, a noble house, an army… Add its goals, leader and members on its page.",
+    "namePlaceholder": "The Saltwater Brotherhood",
+    "empty": {
+      "title": "No factions yet",
+      "body": "Record the groups that pull this world’s strings. NPCs join a faction when you edit them."
+    },
+    "notFound": "This faction doesn’t exist, or it was deleted.",
+    "goals": "Goals",
+    "goalsHint": "What they want, and what they’ll do for it.",
+    "leader": "Leader",
+    "headquarters": "Based in",
+    "members": "Members",
+    "noMembers": "No members yet. Set an NPC’s faction when editing them.",
+    "memberCount_one": "{{count}} member",
+    "memberCount_other": "{{count}} members",
+    "basedHere": "Factions based here",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBody": "It moves to the trash. You can restore it from there."
+  },
+  "lore": {
+    "title": "Lore",
+    "new": "New lore",
+    "create": "Add lore",
+    "createTitle": "Add lore",
+    "createDescription": "A piece of the world’s history, faith, legend or culture.",
+    "namePlaceholder": "The Night Velmarra Drowned",
+    "empty": {
+      "title": "No lore yet",
+      "body": "Write down the world’s history, religions, legends and cultures."
+    },
+    "notFound": "This lore entry doesn’t exist, or it was deleted.",
+    "category": "Category",
+    "categories": {
+      "history": "History",
+      "religion": "Religion",
+      "legend": "Legend",
+      "culture": "Culture",
+      "magic": "Magic",
+      "geography": "Geography",
+      "other": "Other"
+    }
   }
 }

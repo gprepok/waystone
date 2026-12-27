@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/lore.schema.json",
+  "title": "LoreDocument",
+  "description": "`worlds/<world>/entities/lore/<id>.json`: an entry of a world's lore: its history, religions, legends, cultures...",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "lore" },
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "common.schema.json#/$defs/ulid" },
+    "worldId": { "$ref": "common.schema.json#/$defs/ulid" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "category": {
+      "type": "string",
+      "enum": ["history", "religion", "legend", "culture", "magic", "geography", "other"]
+    },
+    "summary": { "type": "string", "maxLength": 500 },
+    "description": { "$ref": "common.schema.json#/$defs/richText" },
+    "tags": { "$ref": "common.schema.json#/$defs/tags" },
+    "visibility": { "$ref": "common.schema.json#/$defs/visibility" },
+    "dmNotes": { "$ref": "common.schema.json#/$defs/dmNotes" },
+    "links": { "$ref": "common.schema.json#/$defs/links" },
+    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "updatedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": ["kind", "schemaVersion", "id", "worldId", "name", "category", "visibility", "createdAt", "updatedAt"],
+  "additionalProperties": false
+}

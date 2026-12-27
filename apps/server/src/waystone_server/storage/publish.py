@@ -85,7 +85,7 @@ def player_copy(doc: dict[str, Any]) -> dict[str, Any]:
 def drop_hidden_refs(doc: dict[str, Any], shared_ids: set[str]) -> dict[str, Any]:
     """Remove references to documents that aren't in the player view, so they leak nothing."""
     out = dict(doc)
-    for field in ("parentId", "locationId", "giverId"):
+    for field in ("parentId", "locationId", "giverId", "factionId", "leaderId", "headquartersId"):
         if field in out and out[field] not in shared_ids:
             del out[field]
     if isinstance(out.get("locationIds"), list):

@@ -2,20 +2,22 @@ import { Link } from "@tanstack/react-router";
 import type { CampaignInvolves } from "@waystone/schema";
 import { Banner, Button, Checkbox, Dialog } from "@waystone/ui";
 import { CircleAlert, MapPin, Plus, X } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useFactions, useLore } from "../../data/factions";
 import { useLocations } from "../../data/locations";
 import { useNpcs } from "../../data/npcs";
 import { saveChanges } from "../../data/save";
 import type { StoredCampaign } from "../../data/worlds";
 import { StorageError } from "../../storage";
 import { CardGrid, Section } from "../common";
+import { FactionCard, LoreRow } from "../factions/components";
 import { LocationTypeBadge } from "../locations/components";
 import { NpcCard } from "../npcs/components";
 
-type Kind = "locations" | "npcs";
+type Kind = "locations" | "npcs" | "factions" | "lore";
 
-/** Set which of the world's locations or NPCs this campaign involves (merged with edits elsewhere). */
+/** Set which of the world's locations, NPCs, factions or lore this campaign involves (merged with edits elsewhere). */
 async function saveInvolves(campaign: StoredCampaign, kind: Kind, ids: string[]) {
   const make = (base: StoredCampaign) => {
     const involves: CampaignInvolves = { ...base.data.involves, [kind]: ids };
@@ -27,22 +29,52 @@ async function saveInvolves(campaign: StoredCampaign, kind: Kind, ids: string[])
   if (result.status === "conflict") await saveChanges(result.latest as StoredCampaign, make(result.latest as StoredCampaign));
 }
 
-/** The world's locations or NPCs that appear in this campaign. */
+interface Option {
+  id: string;
+  name: string;
+  /** How it shows in the list (a card or a row). */
+  view: ReactNode;
+  card: boolean;
+}
+
+/** The world's locations, NPCs, factions or lore that this campaign involves. */
 export function InvolvedSection({ campaign, kind, editable }: { campaign: StoredCampaign; kind: Kind; editable: boolean }) {
   const { t } = useTranslation();
-  const locations = useLocations(campaign.data.worldId);
-  const npcs = useNpcs(campaign.data.worldId);
+  const worldId = campaign.data.worldId;
+  const locations = useLocations(worldId);
+  const npcs = useNpcs(worldId);
+  const factions = useFactions(worldId);
+  const lore = useLore(worldId);
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const ids = campaign.data.involves?.[kind] ?? [];
 
-  const all = kind === "locations"
-    ? (locations.status === "ready" ? locations.docs : []).map((l) => ({ id: l.data.id, name: l.data.name, location: l }))
-    : (npcs.status === "ready" ? npcs.docs : []).map((n) => ({ id: n.data.id, name: n.data.name, npc: n }));
+  const source = { locations, npcs, factions, lore }[kind];
+  const loaded = source.status === "ready";
+  const all: Option[] = !loaded
+    ? []
+    : kind === "locations"
+      ? (locations.status === "ready" ? locations.docs : []).map((l) => ({
+          id: l.data.id,
+          name: l.data.name,
+          card: false,
+          view: (
+            <Link to="/locations/$locationId" params={{ locationId: l.data.id }} className="group flex flex-1 items-center gap-2 rounded-md px-2 py-1.5 hover:bg-raised/70">
+              <MapPin className="size-4 text-arcane" aria-hidden />
+              <span className="text-ink group-hover:text-arcane-ink">{l.data.name}</span>
+              <LocationTypeBadge type={l.data.type} />
+            </Link>
+          ),
+        }))
+      : kind === "npcs"
+        ? (npcs.status === "ready" ? npcs.docs : []).map((n) => ({ id: n.data.id, name: n.data.name, card: true, view: <NpcCard npc={n} /> }))
+        : kind === "factions"
+          ? (factions.status === "ready" ? factions.docs : []).map((f) => ({ id: f.data.id, name: f.data.name, card: true, view: <FactionCard faction={f} /> }))
+          : (lore.status === "ready" ? lore.docs : []).map((l) => ({ id: l.data.id, name: l.data.name, card: false, view: <div className="flex-1"><LoreRow lore={l} /></div> }));
   const involved = all.filter((x) => ids.includes(x.id));
-  const loaded = (kind === "locations" ? locations : npcs).status === "ready";
   const save = (next: string[]) =>
     saveInvolves(campaign, kind, next).catch((err: unknown) => setError(err instanceof StorageError ? err.message : String(err)));
+  const remove = (id: string) => void save(ids.filter((i) => i !== id));
 
   return (
     <Section
@@ -60,12 +92,12 @@ export function InvolvedSection({ campaign, kind, editable }: { campaign: Stored
       {error && <Banner tone="danger" icon={<CircleAlert />} title={t("editor.saveFailed")}>{error}</Banner>}
       {involved.length === 0 ? (
         <p className="text-faint">{all.length ? t(`campaigns.involves.none.${kind}`) : t(`campaigns.involves.emptyWorld.${kind}`)}</p>
-      ) : kind === "npcs" ? (
+      ) : involved[0]?.card ? (
         <CardGrid>
           {involved.map((x) => (
             <div key={x.id} className="relative">
-              {"npc" in x && x.npc && <NpcCard npc={x.npc} />}
-              {editable && <RemoveButton name={x.name} onClick={() => void save(ids.filter((i) => i !== x.id))} />}
+              {x.view}
+              {editable && <RemoveButton name={x.name} onClick={() => remove(x.id)} />}
             </div>
           ))}
         </CardGrid>
@@ -73,12 +105,8 @@ export function InvolvedSection({ campaign, kind, editable }: { campaign: Stored
         <ul className="grid gap-1">
           {involved.map((x) => (
             <li key={x.id} className="flex items-center gap-2">
-              <Link to="/locations/$locationId" params={{ locationId: x.id }} className="group flex flex-1 items-center gap-2 rounded-md px-2 py-1.5 hover:bg-raised/70">
-                <MapPin className="size-4 text-arcane" aria-hidden />
-                <span className="text-ink group-hover:text-arcane-ink">{x.name}</span>
-                {"location" in x && x.location && <LocationTypeBadge type={x.location.data.type} />}
-              </Link>
-              {editable && <RemoveButton name={x.name} onClick={() => void save(ids.filter((i) => i !== x.id))} inline />}
+              {x.view}
+              {editable && <RemoveButton name={x.name} onClick={() => remove(x.id)} inline />}
             </li>
           ))}
         </ul>

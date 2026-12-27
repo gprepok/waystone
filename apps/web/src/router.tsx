@@ -9,6 +9,7 @@ import { CampaignsPage } from "./pages/campaigns/CampaignsPage";
 import { CharactersPage } from "./pages/characters/CharactersPage";
 import { HomePage } from "./pages/Home";
 import { SettingsPage } from "./pages/Settings";
+import { FactionPage, LorePage } from "./pages/factions/pages";
 import { LocationPage } from "./pages/locations/LocationPage";
 import { NpcPage } from "./pages/npcs/NpcPage";
 import { NpcsPage } from "./pages/npcs/NpcsPage";
@@ -49,6 +50,8 @@ const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute, path: "/campaigns/$campaignId", validateSearch: stringParams, component: gated(CampaignPage) }),
   createRoute({ getParentRoute, path: "/locations/$locationId", component: gated(LocationPage) }),
   createRoute({ getParentRoute, path: "/quests/$questId", component: gated(QuestPage) }),
+  createRoute({ getParentRoute, path: "/factions/$factionId", component: gated(FactionPage) }),
+  createRoute({ getParentRoute, path: "/lore/$loreId", component: gated(LorePage) }),
   createRoute({ getParentRoute, path: "/characters", component: gated(CharactersPage) }),
   // Code-split: the sheet, the builder and the rules engine load with the first character.
   createRoute({

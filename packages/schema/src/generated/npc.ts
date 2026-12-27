@@ -62,7 +62,14 @@ export interface NpcDocument {
    * The world location where they are usually found.
    */
   locationId?: Ulid;
+  /**
+   * Free-text group, for groups not recorded as factions.
+   */
   faction?: string;
+  /**
+   * The world faction they belong to.
+   */
+  factionId?: Ulid;
   /**
    * The compendium monster the stat block was copied from, e.g. 'srd-5.2:monster:bandit-captain'.
    */

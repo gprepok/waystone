@@ -55,11 +55,13 @@
     "themes": { "$ref": "common.schema.json#/$defs/tags" },
     "involves": {
       "title": "CampaignInvolves",
-      "description": "Which of the world's locations and NPCs appear in this campaign (ids).",
+      "description": "Which of the world's locations, NPCs, factions and lore this campaign involves (ids).",
       "type": "object",
       "properties": {
         "locations": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/ulid" }, "uniqueItems": true },
-        "npcs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/ulid" }, "uniqueItems": true }
+        "npcs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/ulid" }, "uniqueItems": true },
+        "factions": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/ulid" }, "uniqueItems": true },
+        "lore": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/ulid" }, "uniqueItems": true }
       },
       "additionalProperties": false
     },

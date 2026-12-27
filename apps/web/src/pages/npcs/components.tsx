@@ -5,6 +5,7 @@ import { ABILITIES } from "@waystone/system-dnd5e-2024";
 import { type FormEvent, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useKind } from "../../content/api";
+import { useFactions } from "../../data/factions";
 import { useLocations } from "../../data/locations";
 import { diff, parseList } from "../../data/merge";
 import { ATTITUDES, type Attitude, NPC_STATUSES, type Npc, type NpcCategory, type NpcStatus, type StoredNpc, createNpc } from "../../data/npcs";
@@ -163,6 +164,7 @@ function draftOf(n: Npc) {
     location: n.location ?? "",
     locationId: n.locationId ?? "",
     faction: n.faction ?? "",
+    factionId: n.factionId ?? "",
     tags: (n.tags ?? []).join(", "),
     players: n.visibility === "players",
     description: n.description ?? "",
@@ -180,6 +182,7 @@ function cleanStats(stats: LightStatBlock | undefined): LightStatBlock | undefin
 export function NpcForm({ npc, onClose }: { npc: StoredNpc; onClose: () => void }) {
   const { t } = useTranslation();
   const locations = useLocations(npc.data.worldId);
+  const factions = useFactions(npc.data.worldId);
   const [draft, setDraft] = useState(() => draftOf(npc.data));
   const set = <K extends keyof typeof draft>(key: K, value: (typeof draft)[K]) => setDraft((d) => ({ ...d, [key]: value }));
   const setStat = (key: keyof LightStatBlock, value: unknown) =>
@@ -194,6 +197,7 @@ export function NpcForm({ npc, onClose }: { npc: StoredNpc; onClose: () => void 
     location: draft.location.trim(),
     locationId: draft.locationId || undefined,
     faction: draft.faction.trim(),
+    factionId: draft.factionId || undefined,
     tags: parseList(draft.tags),
     visibility: draft.players ? "players" : "dm",
     description: draft.description,
@@ -237,7 +241,16 @@ export function NpcForm({ npc, onClose }: { npc: StoredNpc; onClose: () => void 
           ]}
         />
         <TextField label={t("npcs.locationText")} hint={t("npcs.locationTextHint")} value={draft.location} onChange={(e) => set("location", e.target.value)} maxLength={200} />
-        <TextField label={t("npcs.faction")} value={draft.faction} onChange={(e) => set("faction", e.target.value)} maxLength={200} />
+        <Select
+          label={t("npcs.faction")}
+          value={draft.factionId}
+          onChange={(e) => set("factionId", e.target.value)}
+          options={[
+            { value: "", label: t("npcs.notSet") },
+            ...(factions.status === "ready" ? factions.docs.map((x) => ({ value: x.data.id, label: x.data.name })) : []),
+          ]}
+        />
+        <TextField label={t("npcs.factionText")} hint={t("npcs.factionTextHint")} value={draft.faction} onChange={(e) => set("faction", e.target.value)} maxLength={200} />
       </div>
       <TextArea label={t("fields.description")} hint={t("fields.descriptionHint")} value={draft.description} onChange={(e) => set("description", e.target.value)} rows={6} />
       <TextField label={t("fields.tags")} hint={t("fields.tagsHint")} value={draft.tags} onChange={(e) => set("tags", e.target.value)} />

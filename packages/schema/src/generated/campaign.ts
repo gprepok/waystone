@@ -93,11 +93,13 @@ export interface LevelRange {
   max: number;
 }
 /**
- * Which of the world's locations and NPCs appear in this campaign (ids).
+ * Which of the world's locations, NPCs, factions and lore this campaign involves (ids).
  */
 export interface CampaignInvolves {
   locations?: Ulid[];
   npcs?: Ulid[];
+  factions?: Ulid[];
+  lore?: Ulid[];
 }
 /**
  * Typed reference to another entity (basis for the relationship map).

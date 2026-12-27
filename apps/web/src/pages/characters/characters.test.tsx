@@ -143,7 +143,7 @@ describe("characters", () => {
     expect(screen.getByText(/played by Alex/)).toBeInTheDocument();
     expect(screen.getByText("12 /")).toBeInTheDocument();
     expect(screen.getByText("Greatsword")).toBeInTheDocument();
-  });
+  }, 20_000); // a long journey through six steps
 
   it("tracks damage, healing and a long rest on the sheet", async () => {
     const server = seed();

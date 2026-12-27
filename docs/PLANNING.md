@@ -384,7 +384,7 @@ World-level items are shared by every campaign in that world; quests belong to o
 **Order of work** (each step ends green, committed and pushed; the player view covers each kind as it lands):
 - [x] **1b.1 Locations** with their hierarchy (region → city → building; a deleted parent puts its places at the top level, a place can't move inside itself); NPCs linked to a location; a campaign's involved locations and NPCs; world and campaign pages in tabs; the player view drops references to anything hidden — 2026-12-27
 - [x] **1b.2 Quests** (`<campaign>/quests/`) with status, quest giver, locations, a checklist of objectives (ticked off in play, reorderable, each can be secret) and possible rewards (compendium items, coins, XP or free text; new rewards start secret). Shown on the campaign's Quests tab by status, and on the giver's and the places' pages; the player view leaves out secret objectives and rewards — 2026-12-27
-- [ ] **1b.3 Factions and lore**; NPCs linked to factions
+- [x] **1b.3 Factions and lore**: factions (goals, attitude, leader, base location; members are the NPCs linked to them) and lore entries by category, on the world's Factions and Lore tabs; NPCs linked to a faction; campaigns record the factions and lore they involve; a location lists the factions based there; the player view drops links to a hidden leader, base or faction — 2026-12-27
 - [ ] **1b.4 `@mentions` and backlinks** across all Markdown texts
 
 ### Phase 2 — Progression & homebrew

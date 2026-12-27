@@ -23,6 +23,7 @@ import {
   VisibilityBadge,
 } from "../common";
 import { WorldForm } from "./components";
+import { FactionsSection, LoreSection } from "../factions/pages";
 import { LocationsSection } from "./locations";
 import { NpcsSection } from "./npcs";
 
@@ -33,7 +34,7 @@ export function WorldPage() {
   const { worldId } = route.useParams();
   const navigate = useNavigate();
   const { tab: tabParam } = route.useSearch();
-  const tab = (["overview", "locations", "npcs"] as const).find((x) => x === tabParam) ?? "overview";
+  const tab = (["overview", "locations", "npcs", "factions", "lore"] as const).find((x) => x === tabParam) ?? "overview";
   const setTab = (next: string) => void navigate({ to: "/worlds/$worldId", params: { worldId }, search: next === "overview" ? {} : { tab: next }, replace: true });
   const locations = useLocations(worldId);
   const canEdit = useCanEdit();
@@ -104,11 +105,15 @@ export function WorldPage() {
           { id: "overview", label: t("worlds.tabs.overview") },
           { id: "locations", label: t("worlds.tabs.locations"), ...(locations.status === "ready" ? { count: locations.docs.length } : {}) },
           { id: "npcs", label: t("worlds.tabs.npcs") },
+          { id: "factions", label: t("worlds.tabs.factions") },
+          { id: "lore", label: t("worlds.tabs.lore") },
         ]}
       />
       <TabPanel idPrefix="world" tabId={tab}>
       {tab === "locations" && <LocationsSection world={world} editable={editable} />}
       {tab === "npcs" && <NpcsSection world={world} editable={editable} />}
+      {tab === "factions" && <FactionsSection world={world} editable={editable} />}
+      {tab === "lore" && <LoreSection world={world} editable={editable} />}
       {tab === "overview" && (<>
       {w.description ? <Prose text={w.description} /> : <p className="text-faint">{t("worlds.noDescription")}</p>}
 
