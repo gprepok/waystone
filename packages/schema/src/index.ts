@@ -1,5 +1,21 @@
 export type * from "./generated/common";
 export type { CampaignDocument, GameSystemRef, LevelRange } from "./generated/campaign";
+export type { CharacterDetails, CharacterDocument, CharacterState } from "./generated/character";
+export type {
+  AbilityIncreases,
+  AbilityScores,
+  BuildAbilityScores,
+  BuildBackground,
+  BuildChoices,
+  BuildClass,
+  BuildFeat,
+  BuildItem,
+  BuildSpecies,
+  BuildSpell,
+  ContentKey,
+  Dnd5ECharacterBuild as Dnd5eCharacterBuild,
+  SkillId,
+} from "./generated/dnd5e.character-build";
 export type {
   ContentSource,
   Dnd5ESpell as Dnd5eSpell,

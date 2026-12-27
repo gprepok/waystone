@@ -1,0 +1,89 @@
+import type { SkillId } from "@waystone/schema";
+
+/**
+ * Rules knowledge the content doesn't spell out as data: which ability each skill uses, which
+ * classes cast spells (and how), and the few features and feats that change the sheet's numbers.
+ * Everything else (proficiency bonus, spell slots, saving throws, armor...) is read from the pack.
+ */
+
+export type Ability = "str" | "dex" | "con" | "int" | "wis" | "cha";
+
+export const ABILITIES: Ability[] = ["str", "dex", "con", "int", "wis", "cha"];
+
+const ABILITY_BY_NAME: Record<string, Ability> = {
+  strength: "str",
+  dexterity: "dex",
+  constitution: "con",
+  intelligence: "int",
+  wisdom: "wis",
+  charisma: "cha",
+};
+
+/** "Intelligence" -> "int". */
+export function abilityFromName(name: string): Ability | undefined {
+  return ABILITY_BY_NAME[name.trim().toLowerCase()];
+}
+
+export const SKILLS: { id: SkillId; name: string; ability: Ability }[] = [
+  { id: "acrobatics", name: "Acrobatics", ability: "dex" },
+  { id: "animal-handling", name: "Animal Handling", ability: "wis" },
+  { id: "arcana", name: "Arcana", ability: "int" },
+  { id: "athletics", name: "Athletics", ability: "str" },
+  { id: "deception", name: "Deception", ability: "cha" },
+  { id: "history", name: "History", ability: "int" },
+  { id: "insight", name: "Insight", ability: "wis" },
+  { id: "intimidation", name: "Intimidation", ability: "cha" },
+  { id: "investigation", name: "Investigation", ability: "int" },
+  { id: "medicine", name: "Medicine", ability: "wis" },
+  { id: "nature", name: "Nature", ability: "int" },
+  { id: "perception", name: "Perception", ability: "wis" },
+  { id: "performance", name: "Performance", ability: "cha" },
+  { id: "persuasion", name: "Persuasion", ability: "cha" },
+  { id: "religion", name: "Religion", ability: "int" },
+  { id: "sleight-of-hand", name: "Sleight of Hand", ability: "dex" },
+  { id: "stealth", name: "Stealth", ability: "dex" },
+  { id: "survival", name: "Survival", ability: "wis" },
+];
+
+/** "Sleight of Hand" -> "sleight-of-hand". */
+export function skillFromName(name: string): SkillId | undefined {
+  const id = name.trim().toLowerCase().replace(/\s+/g, "-");
+  return SKILLS.find((s) => s.id === id)?.id;
+}
+
+export type CasterProgression = "full" | "half" | "pact";
+
+/** Spellcasting classes, by the last part of their key ("srd-5.2:class:wizard" -> "wizard"). */
+export const SPELLCASTING: Record<string, { ability: Ability; progression: CasterProgression }> = {
+  bard: { ability: "cha", progression: "full" },
+  cleric: { ability: "wis", progression: "full" },
+  druid: { ability: "wis", progression: "full" },
+  sorcerer: { ability: "cha", progression: "full" },
+  wizard: { ability: "int", progression: "full" },
+  paladin: { ability: "cha", progression: "half" },
+  ranger: { ability: "wis", progression: "half" },
+  warlock: { ability: "cha", progression: "pact" },
+};
+
+/** Unarmored Defense: 10 + Dex + this ability while wearing no armor. */
+export const UNARMORED_DEFENSE: Record<string, { ability: Ability; allowsShield: boolean }> = {
+  barbarian: { ability: "con", allowsShield: true },
+  monk: { ability: "wis", allowsShield: false },
+};
+
+/** Species traits that change numbers, by species slug. */
+export const SPECIES_EFFECTS: Record<string, { hitPointsPerLevel?: number }> = {
+  dwarf: { hitPointsPerLevel: 1 }, // Dwarven Toughness
+};
+
+/** Feats that change numbers, by feat slug. Ability increases come from the build itself. */
+export const FEAT_EFFECTS: Record<string, { initiativeAddsProficiency?: boolean; armoredAcBonus?: number; rangedAttackBonus?: number }> = {
+  alert: { initiativeAddsProficiency: true },
+  defense: { armoredAcBonus: 1 },
+  archery: { rangedAttackBonus: 2 },
+};
+
+/** "srd-5.2:class:wizard" -> "wizard". */
+export function slugOf(key: string): string {
+  return key.slice(key.lastIndexOf(":") + 1);
+}

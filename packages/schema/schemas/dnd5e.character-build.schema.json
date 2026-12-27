@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/dnd5e.character-build.schema.json",
+  "title": "Dnd5eCharacterBuild",
+  "description": "The choices that make a D&D 2024 character: everything on the sheet is calculated from these and the rules content (packages/system-dnd5e-2024). Derived numbers are never stored, so a rules fix can't leave stale values behind.",
+  "type": "object",
+  "$defs": {
+    "ability": {
+      "title": "AbilityId",
+      "type": "string",
+      "enum": ["str", "dex", "con", "int", "wis", "cha"]
+    },
+    "skill": {
+      "title": "SkillId",
+      "type": "string",
+      "enum": [
+        "acrobatics", "animal-handling", "arcana", "athletics", "deception", "history", "insight",
+        "intimidation", "investigation", "medicine", "nature", "perception", "performance",
+        "persuasion", "religion", "sleight-of-hand", "stealth", "survival"
+      ]
+    },
+    "contentKey": {
+      "title": "ContentKey",
+      "description": "Key of a content pack entry, e.g. 'srd-5.2:class:wizard'.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]*:[a-z0-9-]+:[a-z0-9-]+$"
+    },
+    "abilityIncreases": {
+      "title": "AbilityIncreases",
+      "description": "Increases to ability scores, e.g. { \"str\": 2, \"con\": 1 }.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/ability" },
+      "additionalProperties": { "type": "integer", "minimum": 1, "maximum": 3 }
+    },
+    "abilityScores": {
+      "title": "AbilityScores",
+      "type": "object",
+      "properties": {
+        "str": { "type": "integer", "minimum": 1, "maximum": 30 },
+        "dex": { "type": "integer", "minimum": 1, "maximum": 30 },
+        "con": { "type": "integer", "minimum": 1, "maximum": 30 },
+        "int": { "type": "integer", "minimum": 1, "maximum": 30 },
+        "wis": { "type": "integer", "minimum": 1, "maximum": 30 },
+        "cha": { "type": "integer", "minimum": 1, "maximum": 30 }
+      },
+      "required": ["str", "dex", "con", "int", "wis", "cha"],
+      "additionalProperties": false
+    },
+    "choices": {
+      "title": "BuildChoices",
+      "description": "Other named choices (e.g. { \"elven-lineage\": \"high-elf\" }); kept for the sheet and future rules.",
+      "type": "object",
+      "additionalProperties": { "type": "string", "maxLength": 200 }
+    }
+  },
+  "properties": {
+    "abilityScores": {
+      "title": "BuildAbilityScores",
+      "type": "object",
+      "properties": {
+        "method": { "type": "string", "enum": ["standard-array", "point-buy", "rolled", "manual"] },
+        "base": { "$ref": "#/$defs/abilityScores" }
+      },
+      "required": ["method", "base"],
+      "additionalProperties": false
+    },
+    "species": {
+      "title": "BuildSpecies",
+      "type": "object",
+      "properties": {
+        "key": { "$ref": "#/$defs/contentKey" },
+        "size": { "type": "string", "enum": ["Tiny", "Small", "Medium", "Large"] },
+        "skills": {
+          "description": "Skills granted by species traits (e.g. Human Skillful, Elf Keen Senses).",
+          "type": "array",
+          "items": { "$ref": "#/$defs/skill" },
+          "uniqueItems": true
+        },
+        "choices": { "$ref": "#/$defs/choices" }
+      },
+      "required": ["key"],
+      "additionalProperties": false
+    },
+    "background": {
+      "title": "BuildBackground",
+      "type": "object",
+      "properties": {
+        "key": { "$ref": "#/$defs/contentKey" },
+        "abilityIncreases": { "$ref": "#/$defs/abilityIncreases" },
+        "equipment": { "description": "Starting equipment option, e.g. 'A'.", "type": "string", "maxLength": 8 }
+      },
+      "required": ["key"],
+      "additionalProperties": false
+    },
+    "classes": {
+      "description": "Classes in the order they were taken; the first is the starting class.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "title": "BuildClass",
+        "type": "object",
+        "properties": {
+          "key": { "$ref": "#/$defs/contentKey" },
+          "level": { "type": "integer", "minimum": 1, "maximum": 20 },
+          "subclass": { "$ref": "#/$defs/contentKey" },
+          "skills": {
+            "description": "Skill proficiencies chosen from this class's list.",
+            "type": "array",
+            "items": { "$ref": "#/$defs/skill" },
+            "uniqueItems": true
+          },
+          "expertise": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/skill" },
+            "uniqueItems": true
+          },
+          "hitPointRolls": {
+            "description": "Rolled Hit Points for the levels of this class in order, leaving out the character's very first level (it always takes the maximum). Missing rolls use the fixed value.",
+            "type": "array",
+            "items": { "type": "integer", "minimum": 1, "maximum": 12 },
+            "maxItems": 20
+          },
+          "weaponMasteries": {
+            "description": "Weapons (item keys) whose mastery property this class's Weapon Mastery feature unlocks.",
+            "type": "array",
+            "items": { "$ref": "#/$defs/contentKey" },
+            "uniqueItems": true
+          },
+          "choices": { "$ref": "#/$defs/choices" }
+        },
+        "required": ["key", "level"],
+        "additionalProperties": false
+      }
+    },
+    "feats": {
+      "type": "array",
+      "items": {
+        "title": "BuildFeat",
+        "type": "object",
+        "properties": {
+          "key": { "$ref": "#/$defs/contentKey" },
+          "source": {
+            "description": "What granted it: the background, a species trait (Human Versatile), or a class feature (Fighting Style, Ability Score Improvement...).",
+            "type": "string",
+            "enum": ["background", "species", "class"]
+          },
+          "class": { "$ref": "#/$defs/contentKey" },
+          "level": { "description": "Class level it was gained at.", "type": "integer", "minimum": 1, "maximum": 20 },
+          "abilityIncreases": { "$ref": "#/$defs/abilityIncreases" },
+          "skills": {
+            "description": "Skills chosen through the feat (e.g. Skilled).",
+            "type": "array",
+            "items": { "$ref": "#/$defs/skill" },
+            "uniqueItems": true
+          },
+          "choices": { "$ref": "#/$defs/choices" }
+        },
+        "required": ["key", "source"],
+        "additionalProperties": false
+      }
+    },
+    "equipment": {
+      "type": "array",
+      "items": {
+        "title": "BuildItem",
+        "type": "object",
+        "properties": {
+          "item": { "$ref": "#/$defs/contentKey" },
+          "name": { "description": "For items that aren't in a content pack.", "type": "string", "minLength": 1, "maxLength": 200 },
+          "quantity": { "type": "integer", "minimum": 0, "maximum": 100000 },
+          "equipped": { "type": "boolean" },
+          "attuned": { "type": "boolean" }
+        },
+        "required": ["quantity"],
+        "anyOf": [{ "required": ["item"] }, { "required": ["name"] }],
+        "additionalProperties": false
+      }
+    },
+    "spells": {
+      "type": "array",
+      "items": {
+        "title": "BuildSpell",
+        "type": "object",
+        "properties": {
+          "key": { "$ref": "#/$defs/contentKey" },
+          "class": { "description": "The class it is prepared or known for (absent: e.g. from a feat).", "$ref": "#/$defs/contentKey" },
+          "prepared": { "type": "boolean" }
+        },
+        "required": ["key"],
+        "additionalProperties": false
+      }
+    },
+    "languages": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 64 },
+      "uniqueItems": true
+    },
+    "tools": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 100 },
+      "uniqueItems": true
+    }
+  },
+  "required": ["abilityScores", "classes"],
+  "additionalProperties": false
+}

@@ -1,0 +1,248 @@
+import type { Dnd5eCharacterBuild } from "@waystone/schema";
+import { describe, expect, it } from "vitest";
+import { createCalculator, deriveSheet, proficiencyBonus } from "./derive";
+import { type RulesContent, makeRules } from "./rules";
+
+// The real SRD 5.2.1 pack.
+const files = import.meta.glob<{ default: unknown }>("../../../content/srd-5.2/*.json", { eager: true });
+const kind = (name: string) => Object.entries(files).find(([p]) => p.endsWith(`/${name}.json`))?.[1].default;
+const rules = makeRules(
+  Object.fromEntries(
+    ["classes", "subclasses", "species", "backgrounds", "feats", "equipment", "spells", "tables"].map((k) => [k, kind(k)]),
+  ) as RulesContent,
+);
+
+const K = (type: string, slug: string) => `srd-5.2:${type}:${slug}`;
+const item = (slug: string, equipped = true) => ({ item: K("item", slug), quantity: 1, equipped });
+const sheet = (build: Dnd5eCharacterBuild) => deriveSheet(build, rules);
+
+/** Hand-worked examples: every expected number below was calculated from the SRD rules by hand. */
+const fighter: Dnd5eCharacterBuild = {
+  abilityScores: { method: "standard-array", base: { str: 15, dex: 13, con: 14, int: 8, wis: 12, cha: 10 } },
+  species: { key: K("species", "human"), size: "Medium", skills: ["perception"] },
+  background: { key: K("background", "soldier"), abilityIncreases: { str: 2, con: 1 } },
+  classes: [{ key: K("class", "fighter"), level: 1, skills: ["history", "survival"], weaponMasteries: [K("item", "longsword")] }],
+  feats: [
+    { key: K("feat", "savage-attacker"), source: "background" },
+    { key: K("feat", "alert"), source: "species" }, // Human Versatile
+    { key: K("feat", "defense"), source: "class", class: K("class", "fighter"), level: 1 },
+  ],
+  equipment: [item("chain-mail"), item("shield"), item("longsword"), item("shortbow")],
+};
+
+describe("level 1 Human Fighter (Soldier)", () => {
+  const s = sheet(fighter);
+
+  it("has the right scores, saves and skills", () => {
+    expect(s.issues).toEqual([]);
+    expect(s.level).toBe(1);
+    expect(s.proficiencyBonus).toBe(2);
+    expect(Object.fromEntries(Object.entries(s.abilities).map(([a, l]) => [a, l.score.total]))).toEqual({
+      str: 17, dex: 13, con: 15, int: 8, wis: 12, cha: 10,
+    }); // prettier-ignore
+    expect(Object.fromEntries(Object.entries(s.abilities).map(([a, l]) => [a, l.save.total]))).toEqual({
+      str: 5, dex: 1, con: 4, int: -1, wis: 1, cha: 0,
+    }); // prettier-ignore
+    const bonus = (k: keyof typeof s.skills) => s.skills[k].bonus.total;
+    expect([bonus("athletics"), bonus("intimidation"), bonus("perception"), bonus("history"), bonus("survival")]).toEqual([5, 2, 3, 1, 3]);
+    expect(bonus("stealth")).toBe(1);
+    expect(s.passivePerception.total).toBe(13);
+  });
+
+  it("adds Alert to Initiative and Defense to an armored AC", () => {
+    expect(s.initiative.total).toBe(3);
+    expect(s.armorClass.total).toBe(19); // Chain Mail 16 + Shield 2 + Defense 1
+    expect(s.armorClass.parts.map((p) => p.source)).toEqual([
+      { type: "item", key: K("item", "chain-mail") },
+      { type: "item", key: K("item", "shield") },
+      { type: "feat", key: K("feat", "defense") },
+    ]);
+  });
+
+  it("starts with maximum Hit Points", () => {
+    expect(s.hitPoints.total).toBe(12); // d10 + Con 2
+    expect(s.hitDice).toEqual([{ die: 10, count: 1 }]);
+    expect(s.speed.total).toBe(30);
+    expect(s.size).toBe("Medium");
+  });
+
+  it("lists weapon attacks with mastery only where chosen", () => {
+    const [longsword, shortbow, unarmed] = s.attacks;
+    expect(longsword).toMatchObject({ name: "Longsword", toHit: { total: 5 }, damage: "1d8 + 3 Slashing", versatileDamage: "1d10 + 3 Slashing", mastery: "Sap" });
+    expect(shortbow).toMatchObject({ kind: "ranged", ability: "dex", toHit: { total: 3 }, damage: "1d6 + 1 Piercing" });
+    expect(shortbow?.mastery).toBeUndefined();
+    expect(unarmed).toMatchObject({ name: "Unarmed Strike", toHit: { total: 5 }, damage: "4 Bludgeoning" });
+    expect(s.spellcasting).toEqual([]);
+    expect(s.proficiencies.armor).toEqual(["Light armor", "Medium armor", "Heavy armor", "Shields"]);
+  });
+
+  it("lists level 1 features only", () => {
+    const names = s.features.filter((f) => f.source.type === "class").map((f) => f.name);
+    expect(names).toEqual(expect.arrayContaining(["Fighting Style", "Second Wind", "Weapon Mastery"]));
+    expect(names).not.toContain("Action Surge");
+  });
+});
+
+describe("level 5 Elf Wizard (Sage)", () => {
+  const s = sheet({
+    abilityScores: { method: "standard-array", base: { str: 8, dex: 14, con: 13, int: 15, wis: 12, cha: 10 } },
+    species: { key: K("species", "elf"), skills: ["perception"], choices: { "elven-lineage": "high-elf" } },
+    background: { key: K("background", "sage"), abilityIncreases: { int: 2, con: 1 } },
+    classes: [{ key: K("class", "wizard"), level: 5, skills: ["investigation", "medicine"] }],
+    feats: [
+      { key: K("feat", "magic-initiate"), source: "background" },
+      { key: K("feat", "ability-score-improvement"), source: "class", class: K("class", "wizard"), level: 4, abilityIncreases: { int: 2 } },
+    ],
+    equipment: [item("quarterstaff")],
+  });
+
+  it("calculates the numbers of a spellcaster", () => {
+    expect(s.issues).toEqual([]);
+    expect(s.proficiencyBonus).toBe(3);
+    expect(s.abilities.int.score.total).toBe(19);
+    expect([s.abilities.int.save.total, s.abilities.wis.save.total, s.abilities.str.save.total]).toEqual([7, 4, -1]);
+    expect([s.skills.arcana, s.skills.history, s.skills.investigation, s.skills.medicine, s.skills.perception].map((l) => l.bonus.total)).toEqual([7, 7, 7, 4, 4]);
+    expect(s.passivePerception.total).toBe(14);
+    expect(s.hitPoints.total).toBe(32); // 6 + 4 × 4 fixed, + Con 2 × 5
+    expect(s.armorClass.total).toBe(12);
+    expect(s.spellcasting).toEqual([
+      expect.objectContaining({ class: K("class", "wizard"), ability: "int", saveDc: expect.objectContaining({ total: 15 }), attack: expect.objectContaining({ total: 7 }), cantrips: 4, preparedSpells: 9 }),
+    ]);
+    expect(s.spellSlots).toEqual([4, 3, 2, 0, 0, 0, 0, 0, 0]);
+    expect(s.attacks[0]).toMatchObject({ name: "Quarterstaff", toHit: { total: 2 }, damage: "1d6 − 1 Bludgeoning" });
+  });
+});
+
+describe("level 3 Dwarf Barbarian with rolled Hit Points", () => {
+  const build: Dnd5eCharacterBuild = {
+    abilityScores: { method: "standard-array", base: { str: 15, dex: 13, con: 14, int: 8, wis: 12, cha: 10 } },
+    species: { key: K("species", "dwarf") },
+    background: { key: K("background", "soldier"), abilityIncreases: { str: 2, con: 1 } },
+    classes: [{ key: K("class", "barbarian"), level: 3, skills: ["perception", "survival"], hitPointRolls: [5, 12] }],
+    equipment: [item("greataxe"), item("shield")],
+  };
+  const s = sheet(build);
+
+  it("uses rolls, Constitution and Dwarven Toughness", () => {
+    expect(s.issues).toEqual([]);
+    expect(s.hitPoints.total).toBe(38); // 12 + 5 + 12, + Con 2 × 3, + Dwarven Toughness 3
+    expect(s.hitPoints.parts.map((p) => [p.source.type, p.amount])).toEqual([["class", 29], ["ability", 6], ["species", 3]]);
+  });
+
+  it("uses Unarmored Defense with a Shield", () => {
+    expect(s.armorClass.total).toBe(15); // 10 + Dex 1 + Con 2 + Shield 2
+    const withArmor = sheet({ ...build, equipment: [item("scale-mail")] });
+    expect(withArmor.armorClass.total).toBe(15); // Scale Mail 14 + Dex 1 (max 2)
+  });
+});
+
+describe("level 1 Human Monk (Criminal)", () => {
+  const build: Dnd5eCharacterBuild = {
+    abilityScores: { method: "standard-array", base: { str: 12, dex: 15, con: 13, int: 10, wis: 14, cha: 8 } },
+    species: { key: K("species", "human"), size: "Small", skills: ["perception"] },
+    background: { key: K("background", "criminal"), abilityIncreases: { dex: 2, con: 1 } },
+    classes: [{ key: K("class", "monk"), level: 1, skills: ["acrobatics", "insight"] }],
+    feats: [{ key: K("feat", "alert"), source: "background" }],
+    equipment: [item("shortsword")],
+  };
+
+  it("adds Wisdom to an unarmored AC and is trained with Light martial weapons", () => {
+    const s = sheet(build);
+    expect(s.issues).toEqual([]);
+    expect(s.armorClass.total).toBe(15); // 10 + Dex 3 + Wis 2
+    expect(s.initiative.total).toBe(5); // Dex 3 + Alert 2
+    expect(s.attacks[0]).toMatchObject({ name: "Shortsword", ability: "dex", proficient: true, toHit: { total: 5 }, damage: "1d6 + 3 Piercing" });
+    expect(s.size).toBe("Small");
+  });
+
+  it("loses Unarmored Defense with a Shield, and flags the missing training", () => {
+    const s = sheet({ ...build, equipment: [item("shield")] });
+    expect(s.armorClass.total).toBe(15); // 10 + Dex 3 + Shield 2
+    expect(s.issues).toEqual([{ code: "untrained-armor", path: "/equipment/0", params: { item: K("item", "shield") } }]);
+  });
+});
+
+describe("multiclassing", () => {
+  const base = { str: 10, dex: 14, con: 14, int: 10, wis: 10, cha: 16 };
+
+  it("combines spell slots on the Multiclass Spellcaster table", () => {
+    const s = sheet({
+      abilityScores: { method: "manual", base },
+      classes: [
+        { key: K("class", "paladin"), level: 2, skills: ["athletics", "persuasion"] },
+        { key: K("class", "sorcerer"), level: 3 },
+      ],
+    });
+    // Paladin 2 counts as 1 (half, rounded up) + Sorcerer 3 = caster level 4.
+    expect(s.spellSlots).toEqual([4, 3, 0, 0, 0, 0, 0, 0, 0]);
+    expect(s.spellcasting.map((c) => [c.class, c.saveDc.total])).toEqual([[K("class", "paladin"), 14], [K("class", "sorcerer"), 14]]);
+    expect([s.abilities.wis.saveProficient, s.abilities.cha.saveProficient, s.abilities.con.saveProficient]).toEqual([true, true, false]);
+  });
+
+  it("keeps Pact Magic separate", () => {
+    const s = sheet({ abilityScores: { method: "manual", base }, classes: [{ key: K("class", "warlock"), level: 3, skills: ["arcana", "deception"] }] });
+    expect(s.pactMagic).toEqual({ slots: 2, slotLevel: 2 });
+    expect(s.spellSlots.every((n) => n === 0)).toBe(true);
+  });
+
+  it("gives maximum Hit Points only for the very first level", () => {
+    const s = sheet({
+      abilityScores: { method: "manual", base },
+      classes: [
+        { key: K("class", "fighter"), level: 1, skills: ["athletics", "history"] },
+        { key: K("class", "wizard"), level: 1 },
+      ],
+    });
+    expect(s.hitPoints.total).toBe(10 + 4 + 2 * 2);
+    expect(s.hitDice).toEqual([{ die: 10, count: 1 }, { die: 6, count: 1 }]);
+    expect(s.issues).toEqual([]);
+  });
+});
+
+describe("rule checks", () => {
+  it("flags broken choices and unknown content", () => {
+    const s = sheet({
+      ...fighter,
+      background: { key: K("background", "soldier"), abilityIncreases: { int: 2, str: 1 } },
+      classes: [{ key: K("class", "fighter"), level: 1, skills: ["arcana"] }],
+      equipment: [{ item: K("item", "vorpal-spoon"), quantity: 1, equipped: true }],
+    });
+    expect(s.issues.map((i) => i.code).sort()).toEqual(
+      ["background-increases", "class-skill-count", "class-skill-not-offered", "unknown-content"].sort(),
+    );
+  });
+});
+
+describe("every class at every level", () => {
+  const scores = { str: 13, dex: 13, con: 13, int: 13, wis: 13, cha: 13 };
+
+  it.each([...rules.classes.values()].map((c) => [c.name, c] as const))("%s 1–20 matches its class table", (_name, cls) => {
+    for (let level = 1; level <= 20; level++) {
+      const s = sheet({ abilityScores: { method: "manual", base: scores }, classes: [{ key: cls.key, level }] });
+      expect(s.proficiencyBonus).toBe(proficiencyBonus(level));
+      const row = cls.featuresTable.rows.find((r) => Number(r[0]) === level);
+      expect(row?.[1]).toBe(`+${s.proficiencyBonus}`); // the table's own Proficiency Bonus column
+      cls.featuresTable.columns.forEach((c, i) => {
+        if (c.group === "Spell Slots per Spell Level") {
+          const expected = Number.parseInt(row?.[i] ?? "", 10) || 0;
+          expect(s.spellSlots[Number(c.name) - 1], `${cls.name} ${level} slot ${c.name}`).toBe(expected);
+        }
+      });
+      expect(s.hitPoints.total).toBe(cls.coreTraits.hitPointDie.die + (level - 1) * (cls.coreTraits.hitPointDie.die / 2 + 1) + level);
+    }
+  });
+});
+
+describe("createCalculator", () => {
+  it("returns the same sheet for the same build object", () => {
+    const calc = createCalculator(rules);
+    expect(calc(fighter)).toBe(calc(fighter));
+    expect(calc({ ...fighter })).not.toBe(calc(fighter));
+  });
+
+  it("is fast enough to run on every edit", () => {
+    const start = Date.now();
+    for (let i = 0; i < 200; i++) deriveSheet(fighter, rules);
+    expect((Date.now() - start) / 200).toBeLessThan(16); // one frame (PLANNING.md §8.2)
+  });
+});

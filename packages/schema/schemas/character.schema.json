@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/character.schema.json",
+  "title": "CharacterDocument",
+  "description": "`worlds/<world>/campaigns/<campaign>/characters/<id>.json`: a player character. The sheet is calculated from `build` by the campaign's game system; `state` is what changes in play.",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "character" },
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "common.schema.json#/$defs/ulid" },
+    "campaignId": { "$ref": "common.schema.json#/$defs/ulid" },
+    "playerId": {
+      "description": "The player (real person) who plays this character, if assigned.",
+      "$ref": "common.schema.json#/$defs/ulid"
+    },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "system": { "$ref": "campaign.schema.json#/properties/system" },
+    "build": { "$ref": "dnd5e.character-build.schema.json" },
+    "state": {
+      "title": "CharacterState",
+      "description": "What changes during play. Absent values mean 'fresh': full Hit Points, no slots spent.",
+      "type": "object",
+      "properties": {
+        "hitPoints": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "tempHitPoints": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "hitDiceSpent": {
+          "description": "Hit Point Dice spent, by die size, e.g. { \"10\": 2 }.",
+          "type": "object",
+          "propertyNames": { "enum": ["6", "8", "10", "12"] },
+          "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 20 }
+        },
+        "spellSlotsSpent": {
+          "description": "Spell slots spent, by slot level ('pact' for Pact Magic).",
+          "type": "object",
+          "propertyNames": { "enum": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "pact"] },
+          "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 20 }
+        },
+        "conditions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "uniqueItems": true
+        },
+        "exhaustion": { "type": "integer", "minimum": 0, "maximum": 6 },
+        "heroicInspiration": { "type": "boolean" },
+        "deathSaves": {
+          "type": "object",
+          "properties": {
+            "successes": { "type": "integer", "minimum": 0, "maximum": 3 },
+            "failures": { "type": "integer", "minimum": 0, "maximum": 3 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "details": {
+      "title": "CharacterDetails",
+      "type": "object",
+      "properties": {
+        "alignment": { "type": "string", "maxLength": 64 },
+        "appearance": { "$ref": "common.schema.json#/$defs/richText" },
+        "personality": { "$ref": "common.schema.json#/$defs/richText" },
+        "backstory": { "$ref": "common.schema.json#/$defs/richText" },
+        "notes": { "$ref": "common.schema.json#/$defs/richText" }
+      },
+      "additionalProperties": false
+    },
+    "tags": { "$ref": "common.schema.json#/$defs/tags" },
+    "visibility": { "$ref": "common.schema.json#/$defs/visibility" },
+    "dmNotes": { "$ref": "common.schema.json#/$defs/dmNotes" },
+    "links": { "$ref": "common.schema.json#/$defs/links" },
+    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "updatedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": ["kind", "schemaVersion", "id", "campaignId", "name", "system", "build", "visibility", "createdAt", "updatedAt"],
+  "additionalProperties": false
+}

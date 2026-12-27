@@ -1,0 +1,23 @@
+{
+  "name": "@waystone/system-dnd5e-2024",
+  "private": true,
+  "version": "0.0.1",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "description": "D&D 2024 (SRD 5.2.1) rules engine: calculates a character sheet from a build and the rules content.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@waystone/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

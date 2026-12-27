@@ -85,6 +85,22 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(jsdom@31.3.0)(vite@8.4.6(jiti@2.7.0))
 
+  packages/system-dnd5e-2024:
+    dependencies:
+      '@waystone/schema':
+        specifier: workspace:*
+        version: link:../schema
+    devDependencies:
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vite:
+        specifier: ^8.4.6
+        version: 8.4.6(jiti@2.7.0)
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(jsdom@31.3.0)(vite@8.4.6(jiti@2.7.0))
+
   packages/ui:
     dependencies:
       '@fontsource/alegreya-sans':
