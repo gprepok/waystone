@@ -68,11 +68,29 @@ export interface LoggedEvent<D = Record<string, unknown>> {
   data: D;
 }
 
+/** Something deleted: a document, or a folder (a world or campaign with everything in it). */
+export interface TrashItem {
+  id: string;
+  /** ISO timestamp. */
+  deletedAt: string;
+  /** Where it was: the document, or the folder for `isFolder` items. */
+  path: string;
+  isFolder: boolean;
+  /** The document the user deleted (e.g. the world.json of a deleted world). */
+  document: string;
+  documentKind: string | null;
+  name: string | null;
+  /** Documents inside, including `document`. */
+  documentCount: number;
+}
+
 export type ChangeEvent =
   | { type: "added" | "modified"; path: string; rev: string; conflictWith?: string }
   | { type: "deleted"; path: string }
   | { type: "library-opened"; id: string }
-  | { type: "library-closed" };
+  | { type: "library-closed" }
+  /** Something was deleted, restored or purged (here or on another device). */
+  | { type: "trash-changed" };
 
 export interface StorageAdapter {
   currentLibrary(): Promise<LibraryInfo | null>;
@@ -87,6 +105,19 @@ export interface StorageAdapter {
   writeDocument(path: string, data: BaseDocument, expectedRev: ExpectedRev): Promise<string>;
   deleteDocument(path: string, expectedRev?: ExpectedRev): Promise<void>;
   listConflicts(): Promise<ConflictCopy[]>;
+
+  /**
+   * Move a document to the trash; with `folder`, the folder that contains it (a world or
+   * campaign with everything in it). `expectedRev` guards against deleting unseen changes.
+   */
+  trashDocument(path: string, expectedRev: ExpectedRev, options?: { folder?: boolean }): Promise<TrashItem>;
+  listTrash(): Promise<TrashItem[]>;
+  /** Rejects with "restore_conflict" if something new now exists at the original place. */
+  restoreTrashItem(id: string): Promise<TrashItem>;
+  /** Delete one trashed item for good. */
+  purgeTrashItem(id: string): Promise<void>;
+  /** Delete everything in the trash for good. */
+  emptyTrash(): Promise<void>;
 
   appendEvent<D extends Record<string, unknown>>(
     stream: string,
@@ -111,6 +142,7 @@ export type StorageErrorCode =
   | "no_library_open"
   | "library_read_only"
   | "invalid_library"
+  | "restore_conflict"
   | "storage_error"
   | "network_error";
 

@@ -9,6 +9,7 @@ import { CampaignPage } from "./pages/campaigns/CampaignPage";
 import { CampaignsPage } from "./pages/campaigns/CampaignsPage";
 import { HomePage } from "./pages/Home";
 import { SettingsPage } from "./pages/Settings";
+import { TrashPage } from "./pages/TrashPage";
 import { WorldPage } from "./pages/worlds/WorldPage";
 import { WorldsPage } from "./pages/worlds/WorldsPage";
 import { AppShell } from "./shell/AppShell";
@@ -37,6 +38,7 @@ const routeTree = rootRoute.addChildren([
     path: "/compendium",
     component: () => <ComingSoonPage section="nav.compendium" />,
   }),
+  createRoute({ getParentRoute, path: "/trash", component: TrashPage }),
   createRoute({ getParentRoute, path: "/settings", component: SettingsPage }),
   // Code-split: the gallery isn't needed for normal use.
   createRoute({

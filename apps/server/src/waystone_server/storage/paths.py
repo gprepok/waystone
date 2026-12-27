@@ -11,6 +11,9 @@ from pathlib import Path, PurePosixPath
 from .errors import InvalidPath
 
 CACHE_DIR = ".waystone"  # regenerable per-library cache; never exposed through the API
+TRASH_DIR = ".trash"  # deleted documents (storage/trash.py); not reachable as documents
+# Top-level folders that hold no documents (both start with ".", which paths can't, see _SEGMENT).
+NON_DOCUMENT_DIRS = frozenset({CACHE_DIR, TRASH_DIR})
 
 # `()'+,` appear in sync tools' conflict-copy names, which the UI must be able to open.
 _SEGMENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_\-. ()'+,]{0,127}$")

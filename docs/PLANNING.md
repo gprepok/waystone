@@ -243,9 +243,10 @@ Later options: per-player visibility (e.g. "only Alice knows this"), player edit
 
 **Status (2026-12-26)**
 - Already in place: atomic writes, revision checks, schema validation before writes, migrate-on-read, read-only for documents from newer versions (ADR 0002, ADR 0003).
+- Already in place: **trash** (rule 8). Deletes move documents or whole world/campaign folders to `.trash/` inside the library (so it syncs), with the revision check of rule 7; only the DM empties it (ADR 0002).
 - Already in place: the Windows installer only writes and removes files in the program folder; upgrade and uninstall were verified to leave settings and logs untouched.
 - Already in place: **library format version** (`formatVersion` + `formatWrittenBy` in `library.json`). A newer-format library opens fully read-only (`newer_format`). An older-format library also opens fully read-only (`upgrade_required`) until pre-upgrade snapshots exist. Opening a library never writes to it, and the server owns the format fields (ADR 0002).
-- To build before the first public release: pre-upgrade snapshots + restore (then `upgrade_required` becomes "snapshot, then upgrade"), trash, fixture corpus + upgrade tests.
+- To build before the first public release: pre-upgrade snapshots + restore (then `upgrade_required` becomes "snapshot, then upgrade"), fixture corpus + upgrade tests.
 
 ---
 
@@ -344,14 +345,14 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 - [x] **Gameplay Toolbox**: 8 reference sections (travel, creating a background, curses and contagions, environmental effects, fear and stress, poison, traps, combat encounters), 8 traps, 14 poisons (as items), 4 DM tables incl. XP Budget per Character. Plus a pack-wide check of all 1,112 printed damage averages — 2026-12-27
 - [x] **Rules chapters as reference text**: 45 sections (Legal Information, Playing the Game, Character Creation, the rules parts of Character Origins, Feats, Equipment, Spells, Magic Items and Monsters) + the Multiclass Spellcaster spell-slot table (checked against the Wizard's). Attribution checked word for word against the Legal Information page. **The SRD 5.2.1 is now fully extracted.** — 2026-12-27
 - [x] Library format version + library-wide read-only (§6.5) — 2026-12-26
-- [ ] Data safety, remaining (§6.5): pre-upgrade snapshots + restore (#1), trash (#2), migration fixture corpus + upgrade tests in CI (#3)
+- [ ] Data safety, remaining (§6.5): pre-upgrade snapshots + restore (#1), migration fixture corpus + upgrade tests in CI (#3). Trash (#2) done in 1.2
 
-Outstanding work is tracked as GitHub issues. **Before the first public release** (label `release-blocker`): #1 snapshots + restore, #2 trash, #3 fixture corpus + upgrade tests, #4 release checklist + CHANGELOG + versioning, #5 code signing, #7 name/trademark check, #8 CONTRIBUTING + code of conduct. Also open: #6 macOS/Linux packaging and testing, #9 e2e smoke test, #10 performance budget in CI, #11 lint rule against raw JSX strings, #12 first test locale.
+Outstanding work is tracked as GitHub issues. **Before the first public release** (label `release-blocker`): #1 snapshots + restore, #3 fixture corpus + upgrade tests, #4 release checklist + CHANGELOG + versioning, #5 code signing, #7 name/trademark check, #8 CONTRIBUTING + code of conduct. Also open: #6 macOS/Linux packaging and testing, #9 e2e smoke test, #10 performance budget in CI, #11 lint rule against raw JSX strings, #12 first test locale.
 
 ### Phase 1 — MVP
 Order of work (each step ends green, committed and pushed):
 - [x] **1.1 Worlds & campaigns:** create, browse and edit worlds and campaigns in the open library (home dashboard, Worlds and Campaigns pages, detail pages with in-place editing). A save writes only the changed fields on top of the version editing started from (§6.5 rule 6) and names the revision it replaces. If the file changed meanwhile, changes to other fields are kept automatically; if the same fields changed, the user chooses whose version wins (rule 7). Views refresh live from the change stream — 2026-12-27
-- [ ] **1.2 Trash (#2):** delete worlds/campaigns (and later any document) into a library-level trash; restore and empty from the UI
+- [x] **1.2 Trash (#2):** deleting a world or campaign moves its whole folder (campaigns, notes, event log) into the library's `.trash/`; every document delete through the API goes there too. The Trash page restores items (never over something new) or deletes them forever after confirming — 2026-12-27
 - [ ] **1.3 Compendium:** serve the bundled SRD 5.2.1 pack read-only, search index in a Web Worker, browsers for spells, monsters, equipment, magic items, classes, species, backgrounds, feats and rules; compendium search in Ctrl+K
 - [ ] **1.4 Players:** the real people in a campaign (name, contact note, characters)
 - [ ] **1.5 Rules engine** (`packages/system-dnd5e-2024`): character document schema and a memoised modifiers pipeline (abilities, proficiency, saves, skills, AC, HP, attacks, spellcasting). Vertical slice first: one class end to end (R3)

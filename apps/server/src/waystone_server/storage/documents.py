@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any
 from .atomic import atomic_write_bytes, encode_json, is_temp_file, revision
 from .errors import InvalidDocument, LibraryReadOnly, NewerSchema, NotFound, RevisionConflict
 from .migrations import Document, MigrationRegistry
-from .paths import CACHE_DIR, long_path, resolve_in, to_rel, validate_rel_path
+from .paths import NON_DOCUMENT_DIRS, long_path, resolve_in, to_rel, validate_rel_path
 
 if TYPE_CHECKING:
     from .schemas import SchemaSet
@@ -58,7 +58,7 @@ class DocumentStore:
         self.root = root
         self.migrations = migrations
         self.schemas = schemas  # validates kinds that have a JSON Schema; others pass through
-        self._lock = threading.Lock()  # serialises read-compare-write within this process
+        self.lock = threading.Lock()  # serialises read-compare-write within this process
         # Set when the whole library must not be modified (see library.py); refuses every write.
         self.read_only: str | None = None
         # Per-path write checks; guarded paths can't be deleted through the store.
@@ -109,7 +109,7 @@ class DocumentStore:
             raise InvalidDocument("Document is too large")
 
         full = self._full(rel)
-        with self._lock:
+        with self.lock:
             on_disk = self._current_rev(full)
             if expected_rev != ANY_REV and expected_rev != on_disk:
                 raise RevisionConflict(rel, on_disk)
@@ -125,7 +125,7 @@ class DocumentStore:
         if rel in self.guards:
             raise InvalidDocument(f"{rel} can't be deleted")
         full = self._full(rel)
-        with self._lock:
+        with self.lock:
             on_disk = self._current_rev(full)
             if on_disk is None:
                 raise NotFound(f"{rel} not found")
@@ -142,7 +142,7 @@ class DocumentStore:
         out = []
         for full in base.rglob("*.json"):
             rel_parts = full.relative_to(root).parts
-            if rel_parts[0] == CACHE_DIR or is_temp_file(full):
+            if rel_parts[0] in NON_DOCUMENT_DIRS or is_temp_file(full):
                 continue
             try:
                 stat = full.stat()

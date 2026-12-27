@@ -1,13 +1,16 @@
-import { Link, getRouteApi } from "@tanstack/react-router";
+import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
 import { Badge, Button, Card } from "@waystone/ui";
-import { Map as MapIcon, Pencil } from "lucide-react";
+import { Map as MapIcon, Pencil, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { deleteErrorText } from "../../data/deleteErrors";
+import { trashFolderOf } from "../../data/trash";
 import { useCampaigns, useWorlds } from "../../data/worlds";
 import { useCanEdit } from "../../library";
 import {
   BackLink,
   CardGridSkeleton,
+  ConfirmDialog,
   EmptyState,
   LoadError,
   PageHeader,
@@ -37,6 +40,8 @@ export function CampaignPage() {
   const campaigns = useCampaigns();
   const worlds = useWorlds();
   const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const navigate = useNavigate();
   const back = <BackLink to="/campaigns">{t("campaigns.back")}</BackLink>;
 
   if (campaigns.status === "loading") return <CardGridSkeleton count={1} />;
@@ -73,10 +78,16 @@ export function CampaignPage() {
         subtitle={c.summary}
         actions={
           editable && (
-            <Button onClick={() => setEditing(true)}>
-              <Pencil />
-              {t("common.edit")}
-            </Button>
+            <>
+              <Button variant="ghost" onClick={() => setDeleting(true)}>
+                <Trash2 />
+                {t("common.delete")}
+              </Button>
+              <Button onClick={() => setEditing(true)}>
+                <Pencil />
+                {t("common.edit")}
+              </Button>
+            </>
           )
         }
       />
@@ -128,6 +139,21 @@ export function CampaignPage() {
             <Prose text={c.dmNotes} />
           </Card>
         </Section>
+      )}
+
+      {deleting && (
+        <ConfirmDialog
+          title={t("campaigns.deleteTitle", { name: c.name })}
+          body={t("campaigns.deleteBody")}
+          confirmLabel={t("common.delete")}
+          busyLabel={t("common.deleting")}
+          onConfirm={async () => {
+            await trashFolderOf(campaign);
+            void navigate(world ? { to: "/worlds/$worldId", params: { worldId: world.data.id } } : { to: "/campaigns" });
+          }}
+          onClose={() => setDeleting(false)}
+          errorText={(err) => deleteErrorText(err, t)}
+        />
       )}
     </section>
   );

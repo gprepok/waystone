@@ -23,6 +23,16 @@ Libraries live in plain folders, often synced by OneDrive or similar tools. Edit
 - `kind`, `app`, `id`, `createdAt`, `formatVersion` and `formatWrittenBy` are owned by the server. UI writes to `library.json` can rename it but not change them, and `library.json` can't be deleted through the API.
 - Bump `LIBRARY_FORMAT_VERSION` whenever any document `schemaVersion` or the folder layout changes.
 
+## Addendum (2026-12-27): trash
+
+Deleting never removes data (PLANNING.md §6.5 rule 8). `POST /api/trash` (and `DELETE /api/docs/...`) moves a document, or with `folder` the folder that contains it, into `.trash/<item id>/files/`, next to an `item.json` that records where it came from, its name and kind, and when. Deleting a world therefore takes its campaigns, notes and event logs along, as one item.
+
+- The delete names the revision it removes, like a save, so nothing the user hasn't seen is deleted.
+- `item.json` is written before the move. An interrupted delete leaves an item without content, which is hidden; it never leaves content without a description.
+- Restore puts the item back only if nothing new exists at the original place (`restore_conflict` otherwise).
+- Items are deleted for good only by an explicit request (`DELETE /api/trash/<id>`, `DELETE /api/trash`).
+- `.trash/` is inside the library, so it syncs: a delete on one device can be undone on another. Like `.waystone/`, it is never listed or watched as documents. A folder move is one rename, which file watchers report only for the folder, so the server announces every moved document on the change stream itself, plus a `trash-changed` event.
+
 ## Consequences
 - Listing documents does not hash files, so it stays fast. Revisions come from reads.
 - Deleting uses the same revision check, so a delete can't remove a version the user hasn't seen.

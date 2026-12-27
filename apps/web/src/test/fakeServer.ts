@@ -18,6 +18,11 @@ export function fakeServer(library: LibraryInfo | null = TEST_LIBRARY) {
   const files = new Map<string, { rev: string; data: Record<string, unknown> }>();
   let revs = 0;
   const sources: { onmessage: ((m: MessageEvent) => void) | null }[] = [];
+  const trash = new Map<string, { item: Record<string, unknown>; files: Map<string, { rev: string; data: Record<string, unknown> }> }>();
+  let trashIds = 0;
+  const emit = (event: Record<string, unknown>) => {
+    for (const s of sources) s.onmessage?.(new MessageEvent("message", { data: JSON.stringify(event) }));
+  };
 
   const put = (path: string, data: Record<string, unknown>) => {
     const rev = `rev${++revs}`;
@@ -42,6 +47,55 @@ export function fakeServer(library: LibraryInfo | null = TEST_LIBRARY) {
             .sort()
             .map((p) => ({ path: p, size: 1, modified: 0 })),
         );
+      }
+      if (url.pathname === "/api/trash" && method === "GET") {
+        return Response.json([...trash.values()].map((t) => t.item).reverse());
+      }
+      if (url.pathname === "/api/trash" && method === "DELETE") {
+        trash.clear();
+        emit({ type: "trash-changed" });
+        return new Response(null, { status: 204 });
+      }
+      if (url.pathname === "/api/trash" && method === "POST") {
+        const body = JSON.parse(String(init?.body)) as { document: string; expectedRev: string; folder: boolean };
+        const doc = files.get(body.document);
+        if (!doc) return Response.json({ error: "not_found", message: "not found" }, { status: 404 });
+        if (body.expectedRev !== "*" && body.expectedRev !== doc.rev) {
+          return Response.json({ error: "revision_conflict", message: "changed", currentRev: doc.rev }, { status: 412 });
+        }
+        const target = body.folder ? body.document.slice(0, body.document.lastIndexOf("/")) : body.document;
+        const moved = new Map([...files].filter(([p]) => p === target || p.startsWith(`${target}/`)));
+        const item = {
+          id: `T${++trashIds}`,
+          deletedAt: "2026-12-27T12:00:00.000Z",
+          path: target,
+          isFolder: body.folder,
+          document: body.document,
+          documentKind: doc.data.kind,
+          name: doc.data.name,
+          documentCount: moved.size,
+        };
+        trash.set(item.id, { item, files: moved });
+        for (const p of moved.keys()) {
+          files.delete(p);
+          emit({ type: "deleted", path: p });
+        }
+        emit({ type: "trash-changed" });
+        return Response.json(item, { status: 201 });
+      }
+      const trashMatch = /^\/api\/trash\/([^/]+)(\/restore)?$/.exec(url.pathname);
+      if (trashMatch) {
+        const entry = trash.get(trashMatch[1] ?? "");
+        if (!entry) return Response.json({ error: "not_found", message: "not found" }, { status: 404 });
+        trash.delete(entry.item.id as string);
+        if (trashMatch[2]) {
+          for (const [p, file] of entry.files) {
+            files.set(p, file);
+            emit({ type: "added", path: p, rev: file.rev });
+          }
+        }
+        emit({ type: "trash-changed" });
+        return trashMatch[2] ? Response.json(entry.item) : new Response(null, { status: 204 });
       }
       if (url.pathname.startsWith("/api/docs/")) {
         const file = files.get(path);
@@ -76,12 +130,12 @@ export function fakeServer(library: LibraryInfo | null = TEST_LIBRARY) {
 
   return {
     files,
+    trash,
     /** Write a file as if another device did it (and the watcher reported it). */
     externalWrite(path: string, data: Record<string, unknown>) {
       const existed = files.has(path);
       const rev = put(path, data);
-      const event = { type: existed ? "modified" : "added", path, rev };
-      for (const s of sources) s.onmessage?.(new MessageEvent("message", { data: JSON.stringify(event) }));
+      emit({ type: existed ? "modified" : "added", path, rev });
     },
     put,
   };

@@ -12,6 +12,7 @@
     "bestiary": "NPCs & monsters",
     "compendium": "Compendium",
     "settings": "Settings",
+    "trash": "Trash",
     "design": "Design system"
   },
   "shell": {
@@ -153,7 +154,9 @@
     "create": "Create",
     "dmOnly": "DM only",
     "players": "Players",
-    "loadFailed": "Couldn't load: {{message}}"
+    "loadFailed": "Couldn't load: {{message}}",
+    "delete": "Delete",
+    "deleting": "Deleting…"
   },
   "fields": {
     "name": "Name",
@@ -183,7 +186,8 @@
       "title": "Deleted elsewhere",
       "body": "This was deleted while you were editing it, so your edits weren't saved."
     },
-    "saveFailed": "Couldn't save"
+    "saveFailed": "Couldn't save",
+    "changedBeforeDelete": "It was changed somewhere else in the meantime, so it wasn't deleted. Have a look at the changes first."
   },
   "worlds": {
     "title": "Worlds",
@@ -202,7 +206,11 @@
     "campaignCount_one": "{{count}} campaign",
     "campaignCount_other": "{{count}} campaigns",
     "back": "All worlds",
-    "noDescription": "No description yet."
+    "noDescription": "No description yet.",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBody_zero": "The world moves to the trash, with everything in its folder. You can restore it from there.",
+    "deleteBody_one": "The world and its campaign move to the trash, with everything in its folder. You can restore them from there.",
+    "deleteBody_other": "The world and its {{count}} campaigns move to the trash, with everything in its folder. You can restore them from there."
   },
   "campaigns": {
     "title": "Campaigns",
@@ -239,6 +247,36 @@
     "inWorldDatePlaceholder": "First day of Flamerule, 1492 DR",
     "notFound": "This campaign doesn't exist, or it was deleted.",
     "unknownWorld": "Unknown world",
-    "back": "All campaigns"
+    "back": "All campaigns",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBody": "The campaign moves to the trash, with its characters, notes and session log. You can restore it from there."
+  },
+  "trash": {
+    "title": "Trash",
+    "intro": "Deleted worlds and campaigns wait here, with everything that was in them. Nothing is removed for good unless you ask.",
+    "empty": {
+      "title": "The trash is empty",
+      "body": "When you delete a world or a campaign, it comes here first."
+    },
+    "deletedAt": "Deleted {{date}}",
+    "documentCount_one": "{{count}} document",
+    "documentCount_other": "{{count}} documents",
+    "kinds": {
+      "world": "World",
+      "campaign": "Campaign",
+      "other": "Document"
+    },
+    "unnamed": "Untitled",
+    "restore": "Restore",
+    "restored": "“{{name}}” is back where it was.",
+    "restoreConflict": "Couldn't restore “{{name}}”: something new is in its place. Move that away first.",
+    "purge": "Delete forever",
+    "purgeTitle": "Delete “{{name}}” forever?",
+    "purgeBody": "It will be removed from the library, along with everything inside it. This can't be undone.",
+    "emptyAll": "Empty trash",
+    "emptyTitle": "Empty the trash?",
+    "emptyBody_one": "{{count}} item will be deleted forever. This can't be undone.",
+    "emptyBody_other": "{{count}} items will be deleted forever. This can't be undone.",
+    "failed": "Couldn't change the trash"
   }
 }

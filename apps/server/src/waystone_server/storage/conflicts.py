@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .atomic import is_temp_file
-from .paths import CACHE_DIR, long_path, to_rel
+from .paths import NON_DOCUMENT_DIRS, long_path, to_rel
 
 _ULID = re.compile(r"^[0-9A-HJKMNP-TV-Z]{26}$")
 _FIXED_NAMES = {"library", "world", "campaign", "pack"}
@@ -50,7 +50,7 @@ def find_conflict_copies(root: Path) -> list[ConflictCopy]:
     found = []
     root = long_path(root)
     for full in root.rglob("*.json"):
-        if full.relative_to(root).parts[0] == CACHE_DIR or is_temp_file(full):
+        if full.relative_to(root).parts[0] in NON_DOCUMENT_DIRS or is_temp_file(full):
             continue
         original = conflict_original(full)
         if original is not None:

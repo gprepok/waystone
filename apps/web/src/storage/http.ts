@@ -12,6 +12,7 @@ import {
   StorageError,
   type StorageErrorCode,
   type StoredDocument,
+  type TrashItem,
 } from "./types";
 
 /** Encode each segment but keep the slashes, matching the server's `{path:path}` routes. */
@@ -99,6 +100,30 @@ export class HttpStorageAdapter implements StorageAdapter {
 
   listConflicts() {
     return this.request<ConflictCopy[]>("GET", "/conflicts");
+  }
+
+  trashDocument(path: string, expectedRev: ExpectedRev, options: { folder?: boolean } = {}) {
+    return this.request<TrashItem>("POST", "/trash", {
+      document: path,
+      expectedRev: expectedRev ?? "*",
+      folder: options.folder ?? false,
+    });
+  }
+
+  listTrash() {
+    return this.request<TrashItem[]>("GET", "/trash");
+  }
+
+  restoreTrashItem(id: string) {
+    return this.request<TrashItem>("POST", `/trash/${encodeURIComponent(id)}/restore`);
+  }
+
+  purgeTrashItem(id: string) {
+    return this.request<void>("DELETE", `/trash/${encodeURIComponent(id)}`);
+  }
+
+  emptyTrash() {
+    return this.request<void>("DELETE", "/trash");
   }
 
   appendEvent<D extends Record<string, unknown>>(stream: string, type: string, data?: D) {

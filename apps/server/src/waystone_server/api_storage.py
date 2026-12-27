@@ -15,6 +15,7 @@ from .storage import ANY_REV, Library, StorageError
 from .storage.conflicts import find_conflict_copies
 from .storage.errors import InvalidDocument, LibraryReadOnly, RevisionConflict
 from .storage.library import LIBRARY_FORMAT_VERSION
+from .storage.trash import TrashResult
 
 router = APIRouter(prefix="/api")
 log = logging.getLogger(__name__)
@@ -151,15 +152,71 @@ def write_document(path: str, body: WriteDocumentBody, library: LibraryDep) -> d
 
 
 @router.delete("/docs/{path:path}", status_code=204)
-def delete_document(
-    path: str, library: LibraryDep, expectedRev: Annotated[str, Query()] = ANY_REV
+async def delete_document(
+    path: str, session: SessionDep, expectedRev: Annotated[str, Query()] = ANY_REV
 ) -> None:
-    library.documents.delete(path, expectedRev)
+    """Deleting moves the document to the trash (PLANNING.md §6.5 rule 8)."""
+    result = await asyncio.to_thread(session.library.trash.put, path, expectedRev)
+    publish_trash_result(session, result, "deleted")
 
 
 @router.get("/conflicts")
 def list_conflicts(library: LibraryDep) -> list[dict[str, str]]:
     return [{"path": c.path, "original": c.original} for c in find_conflict_copies(library.root)]
+
+
+# --- Trash -------------------------------------------------------------------------------------
+
+
+def publish_trash_result(session: Session, result: TrashResult, change: str) -> None:
+    # Moving a whole folder is a single rename, which file watchers report only for the folder,
+    # so tell the UI about every document that disappeared or came back.
+    for path in result.documents:
+        event: dict[str, Any] = {"type": change, "path": path}
+        if path in result.revs:
+            event["rev"] = result.revs[path]
+        session.hub.publish(event)
+    session.hub.publish({"type": "trash-changed"})
+
+
+class TrashBody(BaseModel):
+    document: str
+    # Checked against `document`, so nothing the user hasn't seen is deleted.
+    expectedRev: str = ANY_REV
+    # Delete the folder that contains `document` (a world or campaign with everything in it).
+    folder: bool = False
+
+
+@router.post("/trash", status_code=201)
+async def trash_document(body: TrashBody, session: SessionDep) -> dict[str, Any]:
+    trash = session.library.trash
+    result = await asyncio.to_thread(trash.put, body.document, body.expectedRev, folder=body.folder)
+    publish_trash_result(session, result, "deleted")
+    return result.item
+
+
+@router.get("/trash")
+def list_trash(library: LibraryDep) -> list[dict[str, Any]]:
+    return library.trash.list()
+
+
+@router.post("/trash/{item_id}/restore")
+async def restore_trash_item(item_id: str, session: SessionDep) -> dict[str, Any]:
+    result = await asyncio.to_thread(session.library.trash.restore, item_id)
+    publish_trash_result(session, result, "added")
+    return result.item
+
+
+@router.delete("/trash/{item_id}", status_code=204)
+async def purge_trash_item(item_id: str, session: SessionDep) -> None:
+    await asyncio.to_thread(session.library.trash.purge, item_id)
+    session.hub.publish({"type": "trash-changed"})
+
+
+@router.delete("/trash", status_code=204)
+async def empty_trash(session: SessionDep) -> None:
+    await asyncio.to_thread(session.library.trash.empty)
+    session.hub.publish({"type": "trash-changed"})
 
 
 # --- Events ------------------------------------------------------------------------------------

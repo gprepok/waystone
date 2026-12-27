@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { Badge, type BadgeTone, Banner, Card } from "@waystone/ui";
+import { Badge, type BadgeTone, Banner, Button, Card, Dialog } from "@waystone/ui";
 import { ChevronLeft, CircleAlert, Eye, EyeOff } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { CampaignStatus } from "../data/worlds";
-import type { StorageError } from "../storage";
+import { StorageError } from "../storage";
 
 /** Page title row: heading, optional subtitle and actions on the right. */
 export function PageHeader({
@@ -159,5 +159,64 @@ export function Tags({ tags }: { tags?: string[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * Asks before doing something; stays open showing the error if it fails. `errorText` turns an
+ * error into a message (return undefined for the default).
+ */
+export function ConfirmDialog({
+  title,
+  body,
+  confirmLabel,
+  busyLabel,
+  onConfirm,
+  onClose,
+  errorText,
+}: {
+  title: ReactNode;
+  body: ReactNode;
+  confirmLabel: ReactNode;
+  busyLabel?: ReactNode;
+  onConfirm: () => Promise<unknown>;
+  onClose: () => void;
+  errorText?: (err: unknown) => string | undefined;
+}) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const confirm = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await onConfirm();
+      onClose();
+    } catch (err) {
+      setError(errorText?.(err) ?? (err instanceof StorageError ? err.message : String(err)));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={title}
+      description={body}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+          <Button variant="danger" onClick={() => void confirm()} disabled={busy}>
+            {busy ? (busyLabel ?? confirmLabel) : confirmLabel}
+          </Button>
+        </>
+      }
+    >
+      {error && <Banner tone="danger" icon={<CircleAlert />} title={error} />}
+    </Dialog>
   );
 }

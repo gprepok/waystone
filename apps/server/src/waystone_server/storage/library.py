@@ -18,6 +18,7 @@ from .events import EventLog
 from .ids import new_ulid
 from .migrations import MigrationRegistry
 from .schemas import SchemaSet, core_migrations, core_schemas
+from .trash import Trash
 
 LIBRARY_FILE = "library.json"
 
@@ -39,6 +40,7 @@ class Library:
     format_version: int
     documents: DocumentStore
     events: EventLog
+    trash: Trash
     read_only: ReadOnlyReason | None = None
 
 
@@ -124,5 +126,12 @@ def open_library(
     store.read_only = events.read_only = read_only
     store.guards[LIBRARY_FILE] = _guard_library_file
     return Library(
-        root, str(info.get("id", "")), str(info.get("name", "")), fmt, store, events, read_only
+        root,
+        str(info.get("id", "")),
+        str(info.get("name", "")),
+        fmt,
+        store,
+        events,
+        Trash(root, store),
+        read_only,
     )
