@@ -276,7 +276,8 @@ describe("characters", () => {
     expect(within(prepared).getByText("4 of 4 chosen")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await vi.waitFor(() => {
-      const spells = server.files.get(path)?.data.build.spells as { key: string; prepared?: boolean }[] | undefined;
+      const build = server.files.get(path)?.data.build as { spells?: { key: string; prepared?: boolean }[] } | undefined;
+      const spells = build?.spells;
       expect(spells?.filter((x) => x.prepared).map((x) => x.key.split(":")[2]).sort()).toEqual(["mage-armor", "magic-missile", "shield", "sleep"]);
       expect(spells).toHaveLength(6);
     });
