@@ -85,6 +85,15 @@ export interface Spellcasting {
   preparedSpells?: number;
 }
 
+/** A number from the class table that the sheet tracks or shows, e.g. Rages "3", Sneak Attack "2d6". */
+export interface ClassResource {
+  class: string;
+  /** The column's name, e.g. "Rage Damage". */
+  name: string;
+  /** As printed for the character's level, e.g. "+2", "1d6", "+10 ft.". */
+  value: string;
+}
+
 export interface Feature {
   source: Source;
   name: string;
@@ -115,6 +124,8 @@ export interface CharacterSheet {
     tools: string[];
     languages: string[];
   };
+  /** Class resources from the class tables, per class. */
+  resources: ClassResource[];
   features: Feature[];
   issues: Issue[];
 }

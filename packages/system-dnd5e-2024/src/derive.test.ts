@@ -260,3 +260,82 @@ describe("level 1 orders", () => {
     expect(s.attacks[0]?.proficient).toBe(true);
   });
 });
+
+describe("class features that change numbers", () => {
+  const scores = (o: Partial<Record<"str" | "dex" | "con" | "int" | "wis" | "cha", number>>) => ({
+    method: "manual" as const,
+    base: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10, ...o },
+  });
+
+  it("shows class resources from the class table", () => {
+    const s = sheet({ abilityScores: scores({}), classes: [{ key: K("class", "barbarian"), level: 3 }] });
+    expect(s.resources.map((r) => [r.name, r.value])).toEqual([["Rages", "3"], ["Rage Damage", "+2"], ["Weapon Mastery", "2"]]);
+    const rogue = sheet({ abilityScores: scores({}), classes: [{ key: K("class", "rogue"), level: 5 }] });
+    expect(rogue.resources.find((r) => r.name === "Sneak Attack")?.value).toBe("3d6");
+  });
+
+  it("Martial Arts: Dexterity and the Martial Arts die for Unarmed Strikes and Monk weapons", () => {
+    const build: Dnd5eCharacterBuild = {
+      abilityScores: scores({ str: 12, dex: 16 }),
+      classes: [{ key: K("class", "monk"), level: 1 }],
+      equipment: [item("quarterstaff"), item("dagger")],
+    };
+    const s = sheet(build);
+    const byName = Object.fromEntries(s.attacks.map((a) => [a.name, a]));
+    // Unarmed: Dex 3 + PB 2 to hit; 1d6 Martial Arts die + Dex 3.
+    expect(byName["Unarmed Strike"]).toMatchObject({ ability: "dex", toHit: { total: 5 }, damage: "1d6 + 3 Bludgeoning" });
+    // Quarterstaff is a Monk weapon: Dex, and its own 1d6 (the die is no better).
+    expect(byName.Quarterstaff).toMatchObject({ ability: "dex", toHit: { total: 5 }, damage: "1d6 + 3 Bludgeoning" });
+    // Dagger (1d4): the Martial Arts die is better.
+    expect(byName.Dagger).toMatchObject({ damage: "1d6 + 3 Piercing" });
+    expect(s.speed.total).toBe(30); // Unarmored Movement starts at level 2
+
+    const level2 = sheet({ ...build, classes: [{ key: K("class", "monk"), level: 2 }] });
+    expect(level2.speed.total).toBe(40);
+    // Armor turns both off.
+    const armored = sheet({ ...build, classes: [{ key: K("class", "monk"), level: 2 }], equipment: [item("leather-armor")] });
+    expect(armored.speed.total).toBe(30);
+    expect(armored.attacks.find((a) => a.name === "Unarmed Strike")).toMatchObject({ ability: "str", damage: "2 Bludgeoning" });
+  });
+
+  it("Jack of All Trades adds half the Proficiency Bonus to skills the Bard lacks", () => {
+    const build = (level: number): Dnd5eCharacterBuild => ({
+      abilityScores: scores({ cha: 16 }),
+      classes: [{ key: K("class", "bard"), level, skills: ["performance", "persuasion", "deception"] }],
+    });
+    const s = sheet(build(2));
+    expect(s.skills.athletics.bonus.total).toBe(1); // Str 0 + half of PB 2
+    expect(s.skills.persuasion.bonus.total).toBe(5); // Cha 3 + PB 2 (no half on top)
+    expect(s.initiative.total).toBe(0); // Initiative isn't a skill check
+    expect(sheet(build(1)).skills.athletics.bonus.total).toBe(0); // the feature comes at level 2
+    expect(sheet(build(5)).skills.athletics.bonus.total).toBe(1); // PB 3 -> 1
+  });
+
+  it("Thaumaturge: an extra cantrip and Wisdom on Arcana and Religion", () => {
+    const s = sheet({
+      abilityScores: scores({ int: 8, wis: 16 }),
+      classes: [{ key: K("class", "cleric"), level: 1, skills: ["insight", "religion"], choices: { "divine-order": "Thaumaturge" } }],
+    });
+    expect(s.spellcasting[0]?.cantrips).toBe(4); // 3 + 1
+    expect(s.skills.arcana.bonus.total).toBe(2); // Int −1 + Wis 3
+    expect(s.skills.religion.bonus.total).toBe(4); // Int −1 + PB 2 + Wis 3
+    expect(s.skills.nature.bonus.total).toBe(-1);
+    // Minimum +1 even with a low Wisdom.
+    const druid = sheet({
+      abilityScores: scores({ wis: 8 }),
+      classes: [{ key: K("class", "druid"), level: 1, skills: ["insight", "survival"], choices: { "primal-order": "Magician" } }],
+    });
+    expect(druid.skills.nature.bonus.total).toBe(1);
+    expect(druid.spellcasting[0]?.cantrips).toBe(3); // 2 + 1
+  });
+
+  it("Draconic Resilience: +1 HP per Sorcerer level, and 10 + Dex + Cha unarmored", () => {
+    const s = sheet({
+      abilityScores: scores({ dex: 14, con: 14, cha: 16 }),
+      classes: [{ key: K("class", "sorcerer"), level: 3, subclass: K("subclass", "draconic-sorcery") }],
+    });
+    expect(s.issues).toEqual([{ code: "class-skill-count", path: "/classes/0/skills", params: { expected: 2, chosen: 0 } }]);
+    expect(s.hitPoints.total).toBe(6 + 4 + 4 + 2 * 3 + 3); // d6 max + 2 × 4 fixed + Con 2 × 3 + Resilience 3
+    expect(s.armorClass.total).toBe(10 + 2 + 3);
+  });
+});

@@ -143,6 +143,10 @@ describe("characters", () => {
     expect(screen.getByText(/played by Alex/)).toBeInTheDocument();
     expect(screen.getByText("12 /")).toBeInTheDocument();
     expect(screen.getByText("Greatsword")).toBeInTheDocument();
+    // Class resources from the Fighter table at level 1.
+    const resources = screen.getByRole("heading", { name: "Class resources" }).parentElement?.parentElement as HTMLElement;
+    expect(resources).toHaveTextContent("Second Wind2");
+    expect(resources).toHaveTextContent("Weapon Mastery3");
   }, 20_000); // a long journey through six steps
 
   it("tracks damage, healing and a long rest on the sheet", async () => {

@@ -2,7 +2,9 @@ import type { Dnd5eCharacterBuild, Dnd5eClass, Dnd5eItem, SkillId } from "@wayst
 import {
   ABILITIES,
   type Ability,
+  EXTRA_CANTRIP_ORDERS,
   FEAT_EFFECTS,
+  ORDER_SKILL_BONUS,
   SKILLS,
   SPECIES_EFFECTS,
   SPELLCASTING,
@@ -16,6 +18,7 @@ import type {
   AbilityLine,
   Attack,
   CharacterSheet,
+  ClassResource,
   Feature,
   Issue,
   Part,
@@ -57,6 +60,15 @@ function tableRow(cls: Dnd5eClass, level: number): Record<string, string> {
 
 const hasFeature = (cls: Dnd5eClass, name: string, level: number) =>
   cls.features.some((f) => f.name === name && f.level <= level);
+
+/** "1d8" -> 4.5 (the average roll), for picking the better of two dice. */
+const average = (dice: string) => {
+  const m = /^(\d+)d(\d+)$/.exec(dice.trim());
+  return m ? (Number(m[1]) * (Number(m[2]) + 1)) / 2 : 0;
+};
+
+/** Class table columns that aren't level, proficiency, features or spellcasting: class resources. */
+const NOT_RESOURCES = new Set(["Level", "Proficiency Bonus", "Class Features", "Cantrips", "Prepared Spells", "Spell Slots", "Slot Level"]);
 
 interface Training {
   armor: Set<"light" | "medium" | "heavy" | "shields">;
@@ -243,11 +255,27 @@ export function deriveSheet(build: Dnd5eCharacterBuild, rules: Rules): Character
   feats.forEach((f, i) => (f.build.skills ?? []).forEach((s, j) => addSkill(s, `/feats/${i}/skills/${j}`)));
   const expertise = new Set(build.classes.flatMap((c) => c.expertise ?? []));
 
+  // Bard Jack of All Trades: half the Proficiency Bonus (rounded down) on skills you lack.
+  const jack = classes.find(({ build: c, cls }) => hasFeature(cls, "Jack of All Trades", c.level));
+  // Cleric Thaumaturge and Druid Magician: Wisdom (minimum +1) on two Intelligence skills.
+  const orderBonus = new Map<SkillId, Part>();
+  for (const { build: c, cls } of classes) {
+    const order = c.choices?.["divine-order"] ?? c.choices?.["primal-order"];
+    const bonusSkills = ORDER_SKILL_BONUS[order ?? ""];
+    if (!bonusSkills) continue;
+    for (const skill of bonusSkills) {
+      orderBonus.set(skill, { source: { type: "feature", key: cls.key, name: order! }, amount: Math.max(1, mod("wis")) });
+    }
+  }
+
   const skills = {} as Record<SkillId, SkillLine>;
   for (const s of SKILLS) {
     const level: ProficiencyLevel = expertise.has(s.id) && proficient.has(s.id) ? "expertise" : proficient.has(s.id) ? "proficient" : "none";
     const parts = [modPart(s.ability)];
     if (level !== "none") parts.push(pbPart(level === "expertise" ? 2 : 1));
+    else if (jack) parts.push({ source: { type: "feature", key: jack.cls.key, name: "Jack of All Trades" }, amount: Math.floor(pb / 2) });
+    const order = orderBonus.get(s.id);
+    if (order) parts.push(order);
     skills[s.id] = { ability: s.ability, proficiency: level, bonus: value(parts) };
   }
   const passivePerception = value([{ source: { type: "base" }, amount: 10 }, ...skills.perception.bonus.parts]);
@@ -283,6 +311,11 @@ export function deriveSheet(build: Dnd5eCharacterBuild, rules: Rules): Character
   if (species && speciesEffect?.hitPointsPerLevel) {
     hpParts.push({ source: { type: "species", key: species.key }, amount: speciesEffect.hitPointsPerLevel * level });
   }
+  // Draconic Resilience (Draconic Sorcery, level 3): +1 Hit Point per Sorcerer level.
+  const draconic = classes.find(({ build: c, subclass }) => subclass?.features.some((f) => f.name === "Draconic Resilience" && f.level <= c.level));
+  if (draconic?.subclass) {
+    hpParts.push({ source: { type: "feature", key: draconic.subclass.key, name: "Draconic Resilience" }, amount: draconic.build.level });
+  }
   if (minimumBonus) hpParts.push({ source: { type: "minimum" }, amount: minimumBonus });
 
   // --- Size and speed --------------------------------------------------------------------------
@@ -291,7 +324,7 @@ export function deriveSheet(build: Dnd5eCharacterBuild, rules: Rules): Character
   if (build.species?.size && sizes.length && !sizes.includes(build.species.size)) {
     issues.push({ code: "species-size", path: "/species/size", params: { size: build.species.size } });
   }
-  const speed = value(species ? [{ source: { type: "species", key: species.key }, amount: species.speed.feet ?? 30 }] : [{ source: { type: "base" }, amount: 30 }]);
+  const speedParts: Part[] = species ? [{ source: { type: "species", key: species.key }, amount: species.speed.feet ?? 30 }] : [{ source: { type: "base" }, amount: 30 }];
 
   // --- Equipment, armor and Armor Class -----------------------------------------------------------
   const train = training(classes.map((c) => ({ cls: c.cls, ...(c.build.choices ? { choices: c.build.choices } : {}) })));
@@ -326,6 +359,10 @@ export function deriveSheet(build: Dnd5eCharacterBuild, rules: Rules): Character
         acCandidates.push([{ source: { type: "base" }, amount: 10 }, modPart("dex"), { source: { type: "feature", key: cls.key, name: "Unarmored Defense" }, amount: mod(ud.ability) }]);
       }
     }
+    if (draconic?.subclass) {
+      // 10 + Dex + Cha while not wearing armor (a Shield still adds its bonus).
+      acCandidates.push([{ source: { type: "base" }, amount: 10 }, modPart("dex"), { source: { type: "feature", key: draconic.subclass.key, name: "Draconic Resilience" }, amount: mod("cha") }]);
+    }
   }
   const bestAc = acCandidates.reduce((best, c) => (value(c).total > value(best).total ? c : best));
   const acParts = [...bestAc];
@@ -337,6 +374,18 @@ export function deriveSheet(build: Dnd5eCharacterBuild, rules: Rules): Character
     });
   }
 
+  // Monk features that need no armor and no Shield.
+  const monk = !armor && !shield ? classes.find(({ cls }) => slugOf(cls.key) === "monk") : undefined;
+  const monkRow = monk ? tableRow(monk.cls, monk.build.level) : undefined;
+  if (monk && monkRow && hasFeature(monk.cls, "Unarmored Movement", monk.build.level)) {
+    const extra = cellNumber(monkRow["Unarmored Movement"]);
+    if (extra) speedParts.push({ source: { type: "feature", key: monk.cls.key, name: "Unarmored Movement" }, amount: extra });
+  }
+  // Martial Arts: the Martial Arts die and Dexterity for Unarmed Strikes and Monk weapons.
+  const martialArtsDie = monk && monkRow && hasFeature(monk.cls, "Martial Arts", monk.build.level) ? monkRow["Martial Arts"]?.trim() : undefined;
+  const isMonkWeapon = (item: Dnd5eItem) =>
+    item.weapon?.type === "Melee" && (item.weapon.category === "Simple" || (item.weapon.properties ?? []).some((p) => p.name === "Light"));
+
   // --- Attacks ---------------------------------------------------------------------------------
   const masteries = new Set(
     classes.filter(({ build: c, cls }) => hasFeature(cls, "Weapon Mastery", c.level)).flatMap(({ build: c }) => c.weaponMasteries ?? []),
@@ -347,7 +396,10 @@ export function deriveSheet(build: Dnd5eCharacterBuild, rules: Rules): Character
     if (!w) continue;
     const props = (w.properties ?? []).map((p) => p.name);
     const kind = w.type === "Ranged" ? "ranged" : "melee";
-    const ability: Ability = props.includes("Finesse") ? (mod("dex") > mod("str") ? "dex" : "str") : kind === "ranged" ? "dex" : "str";
+    const monkWeapon = Boolean(martialArtsDie) && isMonkWeapon(item);
+    const ability: Ability =
+      props.includes("Finesse") || monkWeapon ? (mod("dex") > mod("str") ? "dex" : "str") : kind === "ranged" ? "dex" : "str";
+    const dice = monkWeapon && martialArtsDie && average(martialArtsDie) > average(w.damage.dice ?? "") ? martialArtsDie : (w.damage.dice ?? "");
     const isProficient = weaponProficient(item, train);
     const toHit: Part[] = [modPart(ability)];
     if (isProficient) toHit.push(pbPart());
@@ -365,19 +417,22 @@ export function deriveSheet(build: Dnd5eCharacterBuild, rules: Rules): Character
       ability,
       proficient: isProficient,
       toHit: value(toHit),
-      damage: damageText(w.damage.dice ?? "", mod(ability), w.damage.type ?? ""),
+      damage: damageText(dice, mod(ability), w.damage.type ?? ""),
       ...(versatile ? { versatileDamage: damageText(versatile, mod(ability), w.damage.type ?? "") } : {}),
       properties: props,
       ...(w.mastery && masteries.has(item.key) ? { mastery: w.mastery } : {}),
     });
   }
+  const unarmedAbility: Ability = martialArtsDie && mod("dex") > mod("str") ? "dex" : "str";
   attacks.push({
     name: "Unarmed Strike",
     kind: "melee",
-    ability: "str",
+    ability: unarmedAbility,
     proficient: true,
-    toHit: value([modPart("str"), pbPart()]),
-    damage: `${Math.max(1 + mod("str"), 1)} Bludgeoning`,
+    toHit: value([modPart(unarmedAbility), pbPart()]),
+    damage: martialArtsDie
+      ? damageText(martialArtsDie, mod(unarmedAbility), "Bludgeoning")
+      : `${Math.max(1 + mod("str"), 1)} Bludgeoning`,
     properties: [],
   });
 
@@ -395,7 +450,9 @@ export function deriveSheet(build: Dnd5eCharacterBuild, rules: Rules): Character
       ability: casting.ability,
       saveDc: value([{ source: { type: "base" }, amount: 8 }, pbPart(), modPart(casting.ability)]),
       attack: value([pbPart(), modPart(casting.ability)]),
-      ...(row.Cantrips !== undefined ? { cantrips: cellNumber(row.Cantrips) } : {}),
+      ...(row.Cantrips !== undefined
+        ? { cantrips: cellNumber(row.Cantrips) + (EXTRA_CANTRIP_ORDERS.has(c.choices?.["divine-order"] ?? c.choices?.["primal-order"] ?? "") ? 1 : 0) }
+        : {}),
       ...(row["Prepared Spells"] !== undefined ? { preparedSpells: cellNumber(row["Prepared Spells"]) } : {}),
     });
     if (casting.progression === "pact") {
@@ -414,6 +471,18 @@ export function deriveSheet(build: Dnd5eCharacterBuild, rules: Rules): Character
   } else if (slotClasses.length > 1) {
     const row = rules.multiclassSlots.find((r) => cellNumber(r[0]) === casterLevel) ?? [];
     spellSlots = spellSlots.map((_, i) => cellNumber(row[i + 1]));
+  }
+
+  // --- Class resources (Rages, Sneak Attack, Focus Points...): the class table's other columns ------
+  const resources: ClassResource[] = [];
+  for (const { build: c, cls } of classes) {
+    const row = tableRow(cls, c.level);
+    for (const column of cls.featuresTable.columns) {
+      if (column.group || NOT_RESOURCES.has(column.name)) continue;
+      const cell = (row[column.name] ?? "").trim();
+      if (!cell || /^[—–-]$/.test(cell)) continue; // not yet at this level
+      resources.push({ class: cls.key, name: column.name, value: cell });
+    }
   }
 
   // --- Features --------------------------------------------------------------------------------
@@ -443,7 +512,7 @@ export function deriveSheet(build: Dnd5eCharacterBuild, rules: Rules): Character
     passivePerception,
     initiative: value(initiativeParts),
     armorClass: value(acParts),
-    speed,
+    speed: value(speedParts),
     ...(size ? { size } : {}),
     hitPoints: value(hpParts),
     hitDice: [...hitDice].sort((a, b) => b[0] - a[0]).map(([die, count]) => ({ die, count })),
@@ -457,6 +526,7 @@ export function deriveSheet(build: Dnd5eCharacterBuild, rules: Rules): Character
       tools: [...(background?.tool ? [background.tool] : []), ...(build.tools ?? [])],
       languages: build.languages ?? [],
     },
+    resources,
     features,
     issues,
   };

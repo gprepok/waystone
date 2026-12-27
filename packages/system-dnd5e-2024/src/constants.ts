@@ -87,3 +87,12 @@ export const FEAT_EFFECTS: Record<string, { initiativeAddsProficiency?: boolean;
 export function slugOf(key: string): string {
   return key.slice(key.lastIndexOf(":") + 1);
 }
+
+/** Divine and Primal Orders that add Wisdom (minimum +1) to two Intelligence skills. */
+export const ORDER_SKILL_BONUS: Record<string, SkillId[]> = {
+  Thaumaturge: ["arcana", "religion"],
+  Magician: ["arcana", "nature"],
+};
+
+/** Orders that grant one extra cantrip of the class's list. */
+export const EXTRA_CANTRIP_ORDERS = new Set(["Thaumaturge", "Magician"]);

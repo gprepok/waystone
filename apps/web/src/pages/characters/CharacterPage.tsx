@@ -104,6 +104,22 @@ function Sheet({ context }: { context: Extract<CharacterContext, { status: "read
 
       <HitPoints character={context.character} sheet={sheet} editable={canEdit} />
 
+      {sheet.resources.length > 0 && (
+        <Section title={t("sheet.resources")}>
+          <dl className="flex flex-wrap gap-2">
+            {sheet.resources.map((r) => (
+              <div key={`${r.class}:${r.name}`} className="grid min-w-28 justify-items-center rounded-lg border border-line bg-surface/70 px-3 py-2">
+                <dt className="text-xs font-bold tracking-[0.08em] text-faint uppercase">{r.name}</dt>
+                <dd className="font-mono text-lg text-ink">{r.value}</dd>
+                {new Set(sheet.resources.map((x) => x.class)).size > 1 && (
+                  <dd className="text-xs text-faint">{KEY_NAMES.get(r.class)}</dd>
+                )}
+              </div>
+            ))}
+          </dl>
+        </Section>
+      )}
+
       <div className="grid gap-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
         <div className="grid content-start gap-6">
           <Section title={t("sheet.abilities")}>

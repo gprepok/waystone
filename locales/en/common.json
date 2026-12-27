@@ -831,7 +831,8 @@
       "proficiency": "proficiency",
       "expertise": "expertise",
       "minimum": "minimum per level"
-    }
+    },
+    "resources": "Class resources"
   },
   "npcs": {
     "title": "NPCs & monsters",
