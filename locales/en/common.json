@@ -675,7 +675,8 @@
       "class-skill-not-offered": "{{skill}} isn’t on this class’s skill list.",
       "species-size": "The species can’t be {{size}}.",
       "untrained-armor": "No training with {{item}}: Disadvantage on Strength and Dexterity checks and saves, and no spellcasting.",
-      "duplicate-proficiency": "{{skill}} is granted twice; choose another skill instead."
+      "duplicate-proficiency": "{{skill}} is granted twice; choose another skill instead.",
+      "attunement-limit": "Attuned to {{count}} magic items; the limit is {{limit}}."
     },
     "class": {
       "intro": "Your class sets your Hit Points, proficiencies and level 1 features.",
@@ -734,7 +735,17 @@
       "equipped": "Equipped",
       "remove": "Remove {{name}}",
       "add": "Add an item",
-      "addButton": "Add"
+      "addButton": "Add",
+      "base": "What {{name}} is",
+      "chooseBase": "Which item?",
+      "variant": "Version of {{name}}",
+      "chooseVariant": "Which version?",
+      "worn": "Worn or held",
+      "attuned": "Attuned",
+      "attunedBy": "Requires attunement by {{by}}.",
+      "addMagic": "Add a magic item",
+      "attunement": "Attuned to {{count}} of {{limit}} magic items",
+      "carrying": "carrying {{weight}} lb of {{capacity}} lb"
     },
     "spells": {
       "intro": "Choose the spells your character starts with.",
@@ -830,9 +841,19 @@
       "base": "base",
       "proficiency": "proficiency",
       "expertise": "expertise",
-      "minimum": "minimum per level"
+      "minimum": "minimum per level",
+      "condition": "condition"
     },
-    "resources": "Class resources"
+    "resources": "Class resources",
+    "conditions": "Conditions",
+    "noConditions": "None",
+    "exhaustion": "Exhaustion level",
+    "exhaustionHint": "Each level: −2 to D20 Tests and −5 ft. Speed. Level 6 is death.",
+    "exhaustionLevel": "Exhaustion {{level}}",
+    "carrying": "Carrying",
+    "carryingValue": "{{weight}} lb of {{capacity}} lb",
+    "attunement": "Attunement",
+    "attunementValue": "{{count}} of {{limit}} magic items"
   },
   "npcs": {
     "title": "NPCs & monsters",

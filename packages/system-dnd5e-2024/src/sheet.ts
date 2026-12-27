@@ -15,7 +15,8 @@ export type Source =
   | { type: "feat"; key: string }
   | { type: "item"; key: string }
   | { type: "feature"; key: string; name: string }
-  | { type: "minimum" };
+  | { type: "minimum" }
+  | { type: "condition"; name: string };
 
 export interface Part {
   source: Source;
@@ -38,6 +39,7 @@ export interface Issue {
     | "class-skill-not-offered"
     | "species-size"
     | "untrained-armor"
+    | "attunement-limit"
     | "duplicate-proficiency";
   /** Where in the build, as a JSON Pointer, e.g. "/classes/0/skills". */
   path: string;
@@ -126,6 +128,12 @@ export interface CharacterSheet {
   };
   /** Class resources from the class tables, per class. */
   resources: ClassResource[];
+  /** Magic items attuned, of the limit (3). */
+  attunement: { count: number; limit: number };
+  /** Weight carried and carrying capacity, in pounds (coins: 50 to the pound). */
+  carrying: { weight: number; capacity: number };
+  /** Exhaustion level from the play state (0–6). */
+  exhaustion: number;
   features: Feature[];
   issues: Issue[];
 }

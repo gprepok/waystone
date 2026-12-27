@@ -1,5 +1,5 @@
-import type { Dnd5eClass, Dnd5eItem, Dnd5eSpecies, SkillId } from "@waystone/schema";
-import { type Ability, SKILLS, slugOf } from "./constants";
+import type { Dnd5eClass, Dnd5eItem, Dnd5eMagicItem, Dnd5eSpecies, SkillId } from "@waystone/schema";
+import { type Ability, MAGIC_ITEM_EFFECTS, SKILLS, slugOf } from "./constants";
 
 /**
  * What a character builder needs to ask for, by rules: point buy, the Standard Array, the choices
@@ -138,4 +138,47 @@ export function parseStartingEquipment(text: string, items: Iterable<Dnd5eItem>)
       const item = (inner ? (find(inner[2] ?? "") ?? find(inner[1] ?? "")) : undefined) ?? find(name);
       return item ? { item: item.key, name, quantity } : { name, quantity };
     });
+}
+
+/**
+ * Which items a magic weapon or armor of a chosen kind can be, from its subtype: "Any Simple or
+ * Martial", "Any Melee Weapon", "Longbow or Shortbow", "Any Medium or Heavy, Except Hide Armor"...
+ * Empty for magic items that aren't built on another item.
+ */
+export function baseItemOptions(magic: Dnd5eMagicItem, items: Iterable<Dnd5eItem>): Dnd5eItem[] {
+  const subtype = (magic.subtype ?? "").trim();
+  if (!subtype || (magic.category !== "Weapon" && magic.category !== "Armor")) return [];
+  const all = [...items];
+  // A list of names: "Battleaxe, Greataxe, or Halberd".
+  const names = subtype.split(/,\s*(?:or\s+)?|\s+or\s+/).map((n) => n.trim().toLowerCase());
+  const named = all.filter((i) => names.includes(i.name.toLowerCase()));
+  if (named.length && named.length === names.length) return named;
+
+  const except = /Except (.+)$/i.exec(subtype)?.[1]?.toLowerCase();
+  const has = (word: string) => new RegExp(`\\b${word}\\b`, "i").test(subtype);
+  return all.filter((i) => {
+    if (except && i.name.toLowerCase() === except) return false;
+    if (magic.category === "Weapon") {
+      if (has("Ammunition")) return i.category === "ammunition";
+      const w = i.weapon;
+      if (!w) return false;
+      if (has("Melee") && w.type !== "Melee") return false;
+      if (has("Ranged") && w.type !== "Ranged") return false;
+      if (has("Simple") && !has("Martial") && w.category !== "Simple") return false;
+      if (has("Martial") && !has("Simple") && w.category !== "Martial") return false;
+      return true;
+    }
+    const a = i.armor;
+    if (!a) return false;
+    if (has("Shield")) return a.category === "Shield";
+    return a.category !== "Shield" && ["Light", "Medium", "Heavy"].some((c) => has(c) && a.category === c);
+  });
+}
+
+/** The versions of a magic item to choose from: "+1/+2/+3", or a Belt of Giant Strength's giants. */
+export function magicVariants(magic: Dnd5eMagicItem): string[] {
+  const fromRarities = magic.rarities.flatMap((r) => (r.variant ? [r.variant] : []));
+  if (fromRarities.length) return fromRarities;
+  const byVariant = MAGIC_ITEM_EFFECTS[slugOf(magic.key)]?.setScoreByVariant;
+  return byVariant ? Object.keys(byVariant[1]) : [];
 }

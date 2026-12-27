@@ -1,6 +1,7 @@
 import type { Dnd5eClass, Dnd5eItem, Dnd5eSpecies } from "@waystone/schema";
 import { describe, expect, it } from "vitest";
-import { classLevelOneChoices, parseStartingEquipment, pointBuySpent, speciesChoices } from "./builder";
+import type { Dnd5eMagicItem } from "@waystone/schema";
+import { baseItemOptions, classLevelOneChoices, magicVariants, parseStartingEquipment, pointBuySpent, speciesChoices } from "./builder";
 
 const files = import.meta.glob<{ default: unknown }>("../../../content/srd-5.2/*.json", { eager: true });
 const kind = <T>(name: string) => Object.entries(files).find(([p]) => p.endsWith(`/${name}.json`))?.[1].default as T[];
@@ -63,5 +64,36 @@ describe("starting equipment", () => {
     const lines = classes.flatMap((c) => (c.coreTraits.startingEquipment.options ?? []).flatMap((o) => parseStartingEquipment(o.items, items)));
     const unmatched = lines.filter((l) => !l.item && l.name !== "GP").map((l) => l.name);
     expect(unmatched.length / lines.length).toBeLessThan(0.1);
+  });
+});
+
+describe("magic items built on another item", () => {
+  const magic = kind<Dnd5eMagicItem>("magic-items");
+  const m = (name: string) => magic.find((x) => x.name === name) as Dnd5eMagicItem;
+  const names = (name: string) => baseItemOptions(m(name), items).map((i) => i.name).sort();
+
+  it("lists the items a magic weapon or armor can be", () => {
+    expect(names("Berserker Axe")).toEqual(["Battleaxe", "Greataxe", "Halberd"]);
+    expect(names("Energy Bow")).toEqual(["Longbow", "Shortbow"]);
+    expect(names("Flame Tongue")).not.toContain("Longbow"); // Any Melee Weapon
+    expect(names("Flame Tongue")).toContain("Longsword");
+    expect(names("Mithral Armor")).not.toContain("Hide Armor"); // Any Medium or Heavy, Except Hide Armor
+    expect(names("Mithral Armor")).not.toContain("Leather Armor");
+    expect(names("Mithral Armor")).toContain("Chain Mail");
+    expect(names("Shield, +1, +2, or +3")).toEqual(["Shield"]);
+    expect(names("Weapon, +1, +2, or +3").length).toBe(38); // every Simple and Martial weapon
+    expect(baseItemOptions(m("Ring of Protection"), items)).toEqual([]);
+  });
+
+  it("every magic weapon and armor has something to be built on", () => {
+    for (const x of magic.filter((x) => (x.category === "Weapon" || x.category === "Armor") && x.subtype)) {
+      expect(baseItemOptions(x, items).length, x.name).toBeGreaterThan(0);
+    }
+  });
+
+  it("lists variants", () => {
+    expect(magicVariants(m("Weapon, +1, +2, or +3"))).toEqual(["+1", "+2", "+3"]);
+    expect(magicVariants(m("Belt of Giant Strength"))).toEqual(["hill", "frost or stone", "fire", "cloud", "storm"]);
+    expect(magicVariants(m("Ring of Protection"))).toEqual([]);
   });
 });

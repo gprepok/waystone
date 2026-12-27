@@ -168,8 +168,17 @@
           "item": { "$ref": "#/$defs/contentKey" },
           "name": { "description": "For items that aren't in a content pack.", "type": "string", "minLength": 1, "maxLength": 200 },
           "quantity": { "type": "integer", "minimum": 0, "maximum": 100000 },
-          "equipped": { "type": "boolean" },
-          "attuned": { "type": "boolean" }
+          "equipped": { "description": "Worn, wielded or held: what counts for Armor Class, attacks and item effects.", "type": "boolean" },
+          "attuned": { "type": "boolean" },
+          "base": {
+            "description": "For a magic item that is a weapon or armor of a chosen kind (e.g. 'Weapon, +1, +2, or +3'): the item it is, e.g. 'srd-5.2:item:longsword'.",
+            "$ref": "#/$defs/contentKey"
+          },
+          "variant": {
+            "description": "Which version of the magic item, e.g. '+2', or 'fire' for a Belt of Giant Strength.",
+            "type": "string",
+            "maxLength": 32
+          }
         },
         "required": ["quantity"],
         "anyOf": [

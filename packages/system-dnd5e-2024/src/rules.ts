@@ -3,6 +3,7 @@ import type {
   Dnd5eClass,
   Dnd5eFeat,
   Dnd5eItem,
+  Dnd5eMagicItem,
   Dnd5eSpecies,
   Dnd5eSpell,
   Dnd5eSubclass,
@@ -17,6 +18,7 @@ export interface Rules {
   backgrounds: ReadonlyMap<string, Dnd5eBackground>;
   feats: ReadonlyMap<string, Dnd5eFeat>;
   items: ReadonlyMap<string, Dnd5eItem>;
+  magicItems: ReadonlyMap<string, Dnd5eMagicItem>;
   spells: ReadonlyMap<string, Dnd5eSpell>;
   /** Rows of the Multiclass Spellcaster table: [caster level, slots for levels 1..9]. */
   multiclassSlots: string[][];
@@ -29,6 +31,7 @@ export interface RulesContent {
   backgrounds?: Dnd5eBackground[];
   feats?: Dnd5eFeat[];
   equipment?: Dnd5eItem[];
+  "magic-items"?: Dnd5eMagicItem[];
   spells?: Dnd5eSpell[];
   tables?: Dnd5eTable[];
 }
@@ -45,10 +48,11 @@ export function makeRules(content: RulesContent): Rules {
     backgrounds: byKey(content.backgrounds),
     feats: byKey(content.feats),
     items: byKey(content.equipment),
+    magicItems: byKey(content["magic-items"]),
     spells: byKey(content.spells),
     multiclassSlots: table?.rows ?? [],
   };
 }
 
 /** The kinds of pack entries `makeRules` needs. */
-export const RULES_KINDS = ["classes", "subclasses", "species", "backgrounds", "feats", "equipment", "spells", "tables"] as const;
+export const RULES_KINDS = ["classes", "subclasses", "species", "backgrounds", "feats", "equipment", "magic-items", "spells", "tables"] as const;

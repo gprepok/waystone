@@ -8,7 +8,7 @@ const files = import.meta.glob<{ default: unknown }>("../../../content/srd-5.2/*
 const kind = (name: string) => Object.entries(files).find(([p]) => p.endsWith(`/${name}.json`))?.[1].default;
 const rules = makeRules(
   Object.fromEntries(
-    ["classes", "subclasses", "species", "backgrounds", "feats", "equipment", "spells", "tables"].map((k) => [k, kind(k)]),
+    ["classes", "subclasses", "species", "backgrounds", "feats", "equipment", "magic-items", "spells", "tables"].map((k) => [k, kind(k)]),
   ) as RulesContent,
 );
 
@@ -337,5 +337,81 @@ describe("class features that change numbers", () => {
     expect(s.issues).toEqual([{ code: "class-skill-count", path: "/classes/0/skills", params: { expected: 2, chosen: 0 } }]);
     expect(s.hitPoints.total).toBe(6 + 4 + 4 + 2 * 3 + 3); // d6 max + 2 × 4 fixed + Con 2 × 3 + Resilience 3
     expect(s.armorClass.total).toBe(10 + 2 + 3);
+  });
+});
+
+describe("magic items, attunement and play state", () => {
+  const magic = (slug: string, extra: object = {}) => ({ item: K("magic-item", slug), quantity: 1, equipped: true, ...extra });
+
+  it("adds +N weapons and armor, and only attuned items' effects", () => {
+    const s = sheet({
+      ...fighter,
+      equipment: [
+        magic("weapon-1-2-or-3", { base: K("item", "longsword"), variant: "+1" }),
+        magic("armor-1-2-or-3", { base: K("item", "chain-mail"), variant: "+2" }),
+        magic("ring-of-protection", { attuned: true }),
+        magic("cloak-of-protection"), // not attuned: no effect
+      ],
+    });
+    expect(s.issues).toEqual([]);
+    expect(s.attacks[0]).toMatchObject({ name: "Longsword +1", toHit: { total: 6 }, damage: "1d8 + 4 Slashing", mastery: "Sap" });
+    // Chain Mail 16 + 2, Defense 1 (armored), Ring 1; no Shield this time.
+    expect(s.armorClass.total).toBe(20);
+    expect(s.abilities.str.save.total).toBe(6); // 5 + Ring 1
+    expect(s.attunement).toEqual({ count: 1, limit: 3 });
+  });
+
+  it("reads a named weapon's bonus from its text", () => {
+    const s = sheet({ ...fighter, equipment: [magic("sun-blade", { base: K("item", "longsword"), attuned: true })] });
+    expect(s.attacks[0]).toMatchObject({ name: "Sun Blade (Longsword)", toHit: { total: 7 } }); // Str 3 + PB 2 + 2
+  });
+
+  it("sets scores, but never lowers one", () => {
+    const weak = sheet({ ...fighter, equipment: [magic("gauntlets-of-ogre-power", { attuned: true })] });
+    expect(weak.abilities.str.score.total).toBe(19); // 17 -> 19
+    const belt = sheet({ ...fighter, equipment: [magic("belt-of-giant-strength", { attuned: true, variant: "fire" })] });
+    expect(belt.abilities.str.score.total).toBe(25);
+    const strong = sheet({ ...fighter, abilityScores: { method: "manual", base: { ...fighter.abilityScores.base, str: 18 } }, equipment: [magic("gauntlets-of-ogre-power", { attuned: true })] });
+    expect(strong.abilities.str.score.total).toBe(20); // 18 + Soldier 2 = 20 already
+  });
+
+  it("flags more than three attuned items", () => {
+    const s = sheet({
+      ...fighter,
+      equipment: ["ring-of-protection", "cloak-of-protection", "amulet-of-health", "headband-of-intellect"].map((m) => magic(m, { attuned: true })),
+    });
+    expect(s.issues).toEqual([{ code: "attunement-limit", path: "/equipment", params: { count: 4, limit: 3 } }]);
+  });
+
+  it("Bracers of Defense need no armor and no Shield", () => {
+    const monk: Dnd5eCharacterBuild = {
+      abilityScores: { method: "manual", base: { str: 10, dex: 16, con: 10, int: 10, wis: 14, cha: 10 } },
+      classes: [{ key: K("class", "monk"), level: 1 }],
+    };
+    expect(sheet({ ...monk, equipment: [magic("bracers-of-defense", { attuned: true })] }).armorClass.total).toBe(10 + 3 + 2 + 2);
+  });
+
+  it("Exhaustion lowers every D20 Test by 2 per level, and Speed by 5 ft.", () => {
+    const s = deriveSheet(fighter, rules, { exhaustion: 2 });
+    expect(s.exhaustion).toBe(2);
+    expect(s.abilities.str.save.total).toBe(5 - 4);
+    expect(s.skills.athletics.bonus.total).toBe(5 - 4);
+    expect(s.initiative.total).toBe(3 - 4);
+    expect(s.attacks[0]?.toHit.total).toBe(5 - 4);
+    expect(s.speed.total).toBe(20);
+    expect(s.passivePerception.total).toBe(13); // a passive score isn't a roll: unchanged
+  });
+
+  it("Grappled, Restrained and similar make Speed 0", () => {
+    expect(deriveSheet(fighter, rules, { conditions: ["Grappled"] }).speed.total).toBe(0);
+    expect(deriveSheet(fighter, rules, { conditions: ["Poisoned"] }).speed.total).toBe(30);
+  });
+
+  it("adds up what is carried against Str × 15 lb", () => {
+    const s = sheet(fighter);
+    // Chain Mail 55 + Shield 6 + Longsword 3 + Shortbow 2.
+    expect(s.carrying).toEqual({ weight: 66, capacity: 17 * 15 });
+    const coins = sheet({ ...fighter, equipment: [{ name: "GP", quantity: 100 }] });
+    expect(coins.carrying.weight).toBe(2);
   });
 });

@@ -38,8 +38,19 @@ export type BuildItem = (
    */
   name?: string;
   quantity: number;
+  /**
+   * Worn, wielded or held: what counts for Armor Class, attacks and item effects.
+   */
   equipped?: boolean;
   attuned?: boolean;
+  /**
+   * For a magic item that is a weapon or armor of a chosen kind (e.g. 'Weapon, +1, +2, or +3'): the item it is, e.g. 'srd-5.2:item:longsword'.
+   */
+  base?: ContentKey;
+  /**
+   * Which version of the magic item, e.g. '+2', or 'fire' for a Belt of Giant Strength.
+   */
+  variant?: string;
 };
 
 /**

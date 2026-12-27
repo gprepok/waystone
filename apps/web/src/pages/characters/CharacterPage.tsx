@@ -50,7 +50,7 @@ function Sheet({ context }: { context: Extract<CharacterContext, { status: "read
   const [deleting, setDeleting] = useState(false);
   rememberNames(context.rules);
   const c = context.character.data;
-  const sheet = context.calculate(c.build);
+  const sheet = context.calculate(c.build, c.state);
   const playerName = context.campaign ? <PlayerName campaign={context.campaign} id={c.playerId} /> : null;
 
   return (
@@ -103,6 +103,7 @@ function Sheet({ context }: { context: Extract<CharacterContext, { status: "read
       </div>
 
       <HitPoints character={context.character} sheet={sheet} editable={canEdit} />
+      <Conditions character={context.character} editable={canEdit} />
 
       {sheet.resources.length > 0 && (
         <Section title={t("sheet.resources")}>
@@ -229,6 +230,13 @@ function Sheet({ context }: { context: Extract<CharacterContext, { status: "read
               <p><span className="font-bold text-ink">{t("sheet.armorTraining")}:</span> {sheet.proficiencies.armor.join(", ") || "—"}</p>
               <p><span className="font-bold text-ink">{t("sheet.weapons")}:</span> {sheet.proficiencies.weapons.join(", ") || "—"}</p>
               <p><span className="font-bold text-ink">{t("sheet.tools")}:</span> {sheet.proficiencies.tools.join(", ") || "—"}</p>
+              <p>
+                <span className="font-bold text-ink">{t("sheet.carrying")}:</span>{" "}
+                <span className={sheet.carrying.weight > sheet.carrying.capacity ? "text-warning" : undefined}>
+                  {t("sheet.carryingValue", { weight: sheet.carrying.weight, capacity: sheet.carrying.capacity })}
+                </span>
+              </p>
+              <p><span className="font-bold text-ink">{t("sheet.attunement")}:</span> {t("sheet.attunementValue", sheet.attunement)}</p>
             </Card>
           </Section>
 
@@ -290,10 +298,26 @@ function Stat({ icon, label, value, signed: isSigned, suffix }: { icon?: ReactNo
   );
 }
 
-/** Save a change to the character's play state (HP, slots...), on top of the latest version. */
-async function saveState(character: StoredCharacter, state: CharacterState) {
-  const result = await saveChanges(character, { state });
-  if (result.status === "conflict") await saveChanges(result.latest as StoredCharacter, { state });
+/** Drop empty entries, so a fresh character's state stays `{}`. */
+function cleanState(s: CharacterState): CharacterState {
+  const out: CharacterState = { ...s };
+  if (!out.conditions?.length) delete out.conditions;
+  if (!out.exhaustion) delete out.exhaustion;
+  if (!out.tempHitPoints) delete out.tempHitPoints;
+  if (out.spellSlotsSpent && Object.keys(out.spellSlotsSpent).length === 0) delete out.spellSlotsSpent;
+  return out;
+}
+
+/**
+ * Change the character's play state (HP, slots, conditions...). `update` is applied to the latest
+ * saved state: two quick changes (or a change made on another device) both count.
+ */
+async function updateState(character: StoredCharacter, update: (state: CharacterState) => CharacterState) {
+  const result = await saveChanges(character, { state: cleanState(update(character.data.state ?? {})) });
+  if (result.status === "conflict") {
+    const latest = result.latest as StoredCharacter;
+    await saveChanges(latest, { state: cleanState(update(latest.data.state ?? {})) });
+  }
 }
 
 function HitPoints({ character, sheet, editable }: { character: StoredCharacter; sheet: CharacterSheet; editable: boolean }) {
@@ -306,18 +330,21 @@ function HitPoints({ character, sheet, editable }: { character: StoredCharacter;
   const n = Math.max(0, Number.parseInt(amount, 10) || 0);
 
   const apply = (kind: "damage" | "heal" | "temp") => {
-    let next: CharacterState = { ...state };
-    if (kind === "heal") next.hitPoints = Math.min(max, current + n);
-    if (kind === "temp") next.tempHitPoints = Math.max(temp, n); // temporary HP don't stack
-    if (kind === "damage") {
-      const fromTemp = Math.min(temp, n);
-      next = { ...next, tempHitPoints: temp - fromTemp, hitPoints: Math.max(0, current - (n - fromTemp)) };
-    }
-    if (next.hitPoints === max) delete next.hitPoints;
-    if (!next.tempHitPoints) delete next.tempHitPoints;
     if (kind === "heal" && current === 0 && n > 0) playMoment("triumph");
     setAmount("");
-    void saveState(character, next);
+    void updateState(character, (s) => {
+      const hp = Math.min(s.hitPoints ?? max, max);
+      const tmp = s.tempHitPoints ?? 0;
+      let next: CharacterState = { ...s };
+      if (kind === "heal") next.hitPoints = Math.min(max, hp + n);
+      if (kind === "temp") next.tempHitPoints = Math.max(tmp, n); // temporary HP don't stack
+      if (kind === "damage") {
+        const fromTemp = Math.min(tmp, n);
+        next = { ...next, tempHitPoints: tmp - fromTemp, hitPoints: Math.max(0, hp - (n - fromTemp)) };
+      }
+      if (next.hitPoints === max) delete next.hitPoints;
+      return next;
+    });
   };
 
   const pct = max ? Math.round((current / max) * 100) : 0;
@@ -348,8 +375,14 @@ function HitPoints({ character, sheet, editable }: { character: StoredCharacter;
           <Button variant="danger" disabled={!n} onClick={() => apply("damage")}>{t("sheet.damageButton")}</Button>
           <Button disabled={!n || current >= max} onClick={() => apply("heal")}>{t("sheet.heal")}</Button>
           <Button variant="ghost" disabled={!n} onClick={() => apply("temp")}>{t("sheet.addTemp")}</Button>
-          {(state.hitPoints !== undefined || temp > 0 || state.spellSlotsSpent) && (
-            <Button variant="ghost" onClick={() => void saveState(character, {})}>{t("sheet.longRest")}</Button>
+          {(state.hitPoints !== undefined || temp > 0 || state.spellSlotsSpent || state.exhaustion) && (
+            <Button
+              variant="ghost"
+              // A Long Rest restores HP and spell slots and removes one Exhaustion level; conditions stay.
+              onClick={() => void updateState(character, (s) => ({ ...(s.conditions ? { conditions: s.conditions } : {}), exhaustion: Math.max(0, (s.exhaustion ?? 0) - 1) }))}
+            >
+              {t("sheet.longRest")}
+            </Button>
           )}
         </div>
       )}
@@ -375,12 +408,12 @@ function SpellsSection({
     ...sheet.spellSlots.flatMap((total, i) => (total ? [{ key: String(i + 1), level: i + 1, total }] : [])),
     ...(sheet.pactMagic?.slots ? [{ key: "pact", level: sheet.pactMagic.slotLevel, total: sheet.pactMagic.slots }] : []),
   ];
-  const toggle = (key: string, used: number) => {
-    const next = { ...spent, [key]: used };
-    if (!used) delete next[key as "1"];
-    const { spellSlotsSpent: _old, ...rest } = state;
-    void saveState(character, Object.keys(next).length ? { ...rest, spellSlotsSpent: next } : rest);
-  };
+  const toggle = (key: string, used: number) =>
+    void updateState(character, (s) => {
+      const next = { ...s.spellSlotsSpent, [key]: used };
+      if (!used) delete next[key as "1"];
+      return { ...s, spellSlotsSpent: next };
+    });
   const spells = (character.data.build.spells ?? []).flatMap((s) => {
     const spell = rules.spells.get(s.key);
     return spell ? [spell] : [];
@@ -454,3 +487,67 @@ function SpellsSection({
     </Section>
   );
 }
+
+/** The conditions affecting the character, and their Exhaustion level (from the play state). */
+function Conditions({ character, editable }: { character: StoredCharacter; editable: boolean }) {
+  const { t } = useTranslation();
+  const state = character.data.state ?? {};
+  const active = new Set(state.conditions ?? []);
+  const exhaustion = state.exhaustion ?? 0;
+  const toggle = (name: string, on: boolean) =>
+    void updateState(character, (s) => ({ ...s, conditions: on ? (s.conditions ?? []).filter((x) => x !== name) : [...(s.conditions ?? []), name] }));
+  const setExhaustion = (level: number) => void updateState(character, (s) => ({ ...s, exhaustion: level }));
+  return (
+    <Card className="grid gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="font-display text-xl text-ink">{t("sheet.conditions")}</span>
+        {exhaustion > 0 && <Badge tone={exhaustion >= 4 ? "danger" : "warning"}>{t("sheet.exhaustionLevel", { level: exhaustion })}</Badge>}
+        {!editable && active.size === 0 && exhaustion === 0 && <span className="text-sm text-faint">{t("sheet.noConditions")}</span>}
+      </div>
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("sheet.conditions")}>
+        {CONDITIONS.map((name) => {
+          const on = active.has(name);
+          if (!editable && !on) return null;
+          return (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={on}
+              disabled={!editable}
+              onClick={() => toggle(name, on)}
+              className={cn(
+                "cursor-pointer rounded-full border px-3 py-1 text-sm transition-colors",
+                on ? "border-warning/60 bg-warning/15 text-warning" : "border-line text-muted hover:border-arcane/50 hover:text-ink",
+              )}
+            >
+              {name}
+            </button>
+          );
+        })}
+      </div>
+      {editable && (
+        <div className="flex flex-wrap items-end gap-2">
+          <TextField
+            label={t("sheet.exhaustion")}
+            hint={t("sheet.exhaustionHint")}
+            type="number"
+            min={0}
+            max={6}
+            className="w-28"
+            value={exhaustion}
+            onChange={(e) => {
+              const n = Number(e.target.value);
+              if (Number.isInteger(n) && n >= 0 && n <= 6) setExhaustion(n);
+            }}
+          />
+        </div>
+      )}
+    </Card>
+  );
+}
+
+/** The 2024 conditions besides Exhaustion (which has levels). */
+const CONDITIONS = [
+  "Blinded", "Charmed", "Deafened", "Frightened", "Grappled", "Incapacitated", "Invisible",
+  "Paralyzed", "Petrified", "Poisoned", "Prone", "Restrained", "Stunned", "Unconscious",
+]; // prettier-ignore

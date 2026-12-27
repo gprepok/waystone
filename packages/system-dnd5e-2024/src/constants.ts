@@ -96,3 +96,30 @@ export const ORDER_SKILL_BONUS: Record<string, SkillId[]> = {
 
 /** Orders that grant one extra cantrip of the class's list. */
 export const EXTRA_CANTRIP_ORDERS = new Set(["Thaumaturge", "Magician"]);
+
+/** Magic items whose effect is a number, by slug. Weapons, armor and wands read "+N" from the item. */
+export const MAGIC_ITEM_EFFECTS: Record<
+  string,
+  { armorClass?: number; saves?: number; unarmoredArmorClass?: number; setScore?: [Ability, number]; setScoreByVariant?: [Ability, Record<string, number>]; spellAttackFromVariant?: boolean }
+> = {
+  "ring-of-protection": { armorClass: 1, saves: 1 },
+  "cloak-of-protection": { armorClass: 1, saves: 1 },
+  "bracers-of-defense": { unarmoredArmorClass: 2 },
+  "amulet-of-health": { setScore: ["con", 19] },
+  "gauntlets-of-ogre-power": { setScore: ["str", 19] },
+  "headband-of-intellect": { setScore: ["int", 19] },
+  "belt-of-giant-strength": { setScoreByVariant: ["str", { hill: 21, "frost or stone": 23, fire: 25, cloud: 27, storm: 29 }] },
+  "wand-of-the-war-mage-1-2-or-3": { spellAttackFromVariant: true },
+};
+
+/** At most this many magic items can be attuned at once. */
+export const ATTUNEMENT_LIMIT = 3;
+
+/** Conditions that make Speed 0 (2024 rules glossary). */
+export const SPEED_ZERO_CONDITIONS = new Set(["Grappled", "Paralyzed", "Petrified", "Restrained", "Unconscious"]);
+
+/** Carrying capacity multiplier on Strength × 15 lb, by size. */
+export const CARRY_MULTIPLIER: Record<string, number> = { Tiny: 0.5, Small: 1, Medium: 1, Large: 2, Huge: 4, Gargantuan: 8 };
+
+/** Coins weigh 1 lb per 50; named inventory entries with these names count as coins. */
+export const COIN_NAMES = new Set(["CP", "SP", "EP", "GP", "PP"]);

@@ -195,4 +195,64 @@ describe("characters", () => {
     expect(await screen.findByText("Level 3 Elf Wizard")).toBeInTheDocument();
     expect(screen.getByText("Alex")).toBeInTheDocument();
   });
+
+  it("applies conditions and Exhaustion from the sheet", async () => {
+    const server = seed();
+    const id = "01ARYZ6S41041061050R3GG28E";
+    const path = `${CAMPAIGN_DIR}/characters/${id}.json`;
+    server.put(path, {
+      kind: "character", schemaVersion: 1, id, campaignId: CAMPAIGN_ID, name: "Bryn",
+      system: { id: "dnd5e", ruleset: "2024" }, visibility: "dm", createdAt: TS, updatedAt: TS,
+      build: {
+        abilityScores: { method: "manual", base: { str: 10, dex: 14, con: 14, int: 15, wis: 12, cha: 8 } },
+        classes: [{ key: "srd-5.2:class:wizard", level: 1, skills: ["arcana", "history"] }],
+      },
+    }); // prettier-ignore
+    renderApp(`/characters/${id}`);
+    const speed = async () => (await screen.findByText("Speed", { selector: "span" })).parentElement?.textContent;
+    await screen.findByRole("heading", { name: "Attacks" });
+    expect(await speed()).toContain("30");
+
+    fireEvent.click(screen.getByRole("button", { name: "Grappled" }));
+    await vi.waitFor(async () => expect(await speed()).toContain("0ft."));
+    expect(server.files.get(path)?.data.state).toEqual({ conditions: ["Grappled"] });
+
+    fireEvent.click(screen.getByRole("button", { name: "Grappled" }));
+    fireEvent.change(screen.getByLabelText("Exhaustion level"), { target: { value: "1" } });
+    expect(await screen.findByText("Exhaustion 1")).toBeInTheDocument();
+    await vi.waitFor(async () => expect(await speed()).toContain("25"));
+    expect(server.files.get(path)?.data.state).toEqual({ exhaustion: 1 });
+  });
+
+  it("adds an attuned magic item in the builder", async () => {
+    const server = seed();
+    const id = "01ARYZ6S41041061050R3GG28F";
+    const path = `${CAMPAIGN_DIR}/characters/${id}.json`;
+    server.put(path, {
+      kind: "character", schemaVersion: 1, id, campaignId: CAMPAIGN_ID, name: "Bryn",
+      system: { id: "dnd5e", ruleset: "2024" }, visibility: "dm", createdAt: TS, updatedAt: TS,
+      build: {
+        abilityScores: { method: "manual", base: { str: 10, dex: 14, con: 14, int: 15, wis: 12, cha: 8 } },
+        classes: [{ key: "srd-5.2:class:wizard", level: 1, skills: ["arcana", "history"] }],
+      },
+    }); // prettier-ignore
+    renderApp(`/characters/${id}/build?step=equipment`);
+    await screen.findByRole("heading", { name: "Equipment", level: 2 });
+    const summary = screen.getByRole("complementary", { name: "Character so far" });
+    const fact = (label: string) => within(summary).getByText(label, { selector: "span" }).nextElementSibling?.textContent;
+    expect(fact("AC")).toBe("12");
+
+    choose("Add a magic item", "Ring of Protection");
+    fireEvent.click(screen.getAllByRole("button", { name: "Add" })[1] as HTMLElement);
+    expect(await screen.findByText("Attuned to 0 of 3 magic items", { exact: false })).toBeInTheDocument();
+    expect(fact("AC")).toBe("12"); // not attuned yet: no effect
+    fireEvent.click(screen.getByLabelText("Attuned"));
+    expect(fact("AC")).toBe("13");
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await vi.waitFor(() =>
+      expect(server.files.get(path)?.data.build).toMatchObject({
+        equipment: [{ item: "srd-5.2:magic-item:ring-of-protection", quantity: 1, equipped: true, attuned: true }],
+      }),
+    );
+  });
 });

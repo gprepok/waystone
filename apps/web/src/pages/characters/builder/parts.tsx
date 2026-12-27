@@ -118,7 +118,7 @@ export function useExplain(): (value: Value) => string {
                 ? t("sheet.parts.base")
                 : s.type === "minimum"
                   ? t("sheet.parts.minimum")
-                  : s.type === "feature"
+                  : s.type === "feature" || s.type === "condition"
                     ? s.name
                     : (KEY_NAMES.get(s.key) ?? s.key.slice(s.key.lastIndexOf(":") + 1));
         return `${signed(p.amount)} ${name}`;
