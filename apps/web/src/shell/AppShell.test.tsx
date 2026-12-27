@@ -90,7 +90,7 @@ describe("AppShell", () => {
     act(() => {
       fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     });
-    const input = await screen.findByPlaceholderText("Type a command or search…");
+    const input = await screen.findByPlaceholderText("Search pages, worlds, spells, monsters…");
     fireEvent.change(input, { target: { value: "settings" } });
     fireEvent.keyDown(input, { key: "Enter" });
 

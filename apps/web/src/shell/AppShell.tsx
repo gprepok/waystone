@@ -8,10 +8,12 @@ import {
   TooltipProvider,
   useCommandPaletteShortcut,
 } from "@waystone/ui";
-import { FolderOpen, Rows3, Search, ShieldAlert } from "lucide-react";
+import { FolderOpen, Globe, Map as MapIcon, Rows3, Search, ShieldAlert } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type HealthResponse, fetchHealth } from "../api";
+import { usePaletteContent } from "../content/palette";
+import { useCampaigns, useWorlds } from "../data/worlds";
 import { LibraryProvider, useLibrary } from "../library";
 import { updatePreferences, usePreferences } from "../preferences";
 import { WaystoneGlyph } from "./Logo";
@@ -32,8 +34,35 @@ function Shell() {
   const navigate = useNavigate();
   const prefs = usePreferences();
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteSearch, setPaletteSearch] = useState("");
   const togglePalette = useCallback(() => setPaletteOpen((o) => !o), []);
   useCommandPaletteShortcut(togglePalette);
+  const contentItems = usePaletteContent(paletteOpen, paletteSearch);
+  const { state: library } = useLibrary();
+  const libraryOpen = library.status === "open";
+  const worlds = useWorlds();
+  const campaigns = useCampaigns();
+  const libraryItems = useMemo<CommandItem[]>(() => {
+    const group = t("palette.groups.library");
+    return [
+      ...(worlds.status === "ready" ? worlds.docs : []).map((w) => ({
+        id: `world:${w.data.id}`,
+        label: w.data.name,
+        description: t("palette.world"),
+        group,
+        icon: <Globe />,
+        onSelect: () => void navigate({ to: "/worlds/$worldId", params: { worldId: w.data.id } }),
+      })),
+      ...(campaigns.status === "ready" ? campaigns.docs : []).map((c) => ({
+        id: `campaign:${c.data.id}`,
+        label: c.data.name,
+        description: t("palette.campaign"),
+        group,
+        icon: <MapIcon />,
+        onSelect: () => void navigate({ to: "/campaigns/$campaignId", params: { campaignId: c.data.id } }),
+      })),
+    ];
+  }, [worlds, campaigns, t, navigate]);
 
   const commands = useMemo<CommandItem[]>(
     () => [
@@ -52,8 +81,9 @@ function Shell() {
         onSelect: () =>
           updatePreferences({ density: prefs.density === "compact" ? "comfortable" : "compact" }),
       },
+      ...contentItems,
     ],
-    [t, navigate, prefs.density],
+    [t, navigate, prefs.density, contentItems],
   );
 
   return (
@@ -79,7 +109,8 @@ function Shell() {
       <CommandPalette
         open={paletteOpen}
         onOpenChange={setPaletteOpen}
-        items={commands}
+        items={libraryOpen ? [...commands, ...libraryItems] : commands}
+        onSearchChange={setPaletteSearch}
         title={t("palette.title")}
         placeholder={t("palette.placeholder")}
         emptyText={t("palette.empty")}

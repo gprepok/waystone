@@ -1,5 +1,5 @@
 import { RouterProvider, createMemoryHistory, createRouter } from "@tanstack/react-router";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearContentCache } from "../../content/api";
 import { router as appRouter } from "../../router";
@@ -89,5 +89,20 @@ describe("compendium", () => {
     contentServer();
     renderApp("/compendium/spells/not-a-spell");
     expect(await screen.findByText("This entry isn't in the compendium.")).toBeInTheDocument();
+  });
+
+  it("finds compendium entries from Ctrl+K", async () => {
+    contentServer();
+    const router = renderApp("/");
+    await screen.findByRole("heading", { name: "Welcome to Waystone" });
+    act(() => {
+      fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    });
+    const input = await screen.findByPlaceholderText("Search pages, worlds, spells, monsters…");
+    fireEvent.change(input, { target: { value: "wish" } });
+    const option = await screen.findByRole("option", { name: /^Wish\s*Spells · Level 9/ });
+    fireEvent.click(option);
+    expect(await screen.findByRole("heading", { name: "Wish" })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/compendium/spells/wish");
   });
 });

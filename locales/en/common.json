@@ -37,13 +37,17 @@
   },
   "palette": {
     "title": "Command palette",
-    "placeholder": "Type a command or search…",
+    "placeholder": "Search pages, worlds, spells, monsters…",
     "empty": "Nothing matches.",
     "groups": {
       "navigate": "Go to",
-      "actions": "Actions"
+      "actions": "Actions",
+      "library": "Worlds & campaigns",
+      "compendium": "Compendium"
     },
-    "toggleDensity": "Toggle compact density"
+    "toggleDensity": "Toggle compact density",
+    "world": "World",
+    "campaign": "Campaign"
   },
   "home": {
     "title": "Welcome to Waystone",

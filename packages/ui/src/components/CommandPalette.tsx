@@ -1,4 +1,4 @@
-import { Command } from "cmdk";
+import { Command, defaultFilter } from "cmdk";
 import { Dialog as RadixDialog, VisuallyHidden } from "radix-ui";
 import { type ReactNode, useEffect } from "react";
 import { Kbd } from "./Kbd";
@@ -11,7 +11,19 @@ export interface CommandItem {
   /** Extra search terms (synonyms, other languages). */
   keywords?: string[];
   shortcut?: string[];
+  /** A second, quieter line (e.g. "Level 3 · Evocation"). */
+  description?: string;
+  /** Already matched by the caller (e.g. compendium search): shown without filtering. */
+  preFiltered?: boolean;
   onSelect: () => void;
+}
+
+const PRE_FILTERED = "ws:pre-filtered";
+
+/** cmdk's own matching, except for items the caller already matched (ranked after direct hits). */
+function filter(value: string, search: string, keywords?: string[]): number {
+  if (keywords?.includes(PRE_FILTERED)) return 0.01;
+  return defaultFilter(value, search, keywords);
 }
 
 export interface CommandPaletteProps {
@@ -21,6 +33,8 @@ export interface CommandPaletteProps {
   title: string;
   placeholder: string;
   emptyText: string;
+  /** Called as the user types, e.g. to look up matching content. */
+  onSearchChange?: (search: string) => void;
 }
 
 /** Ctrl/Cmd+K toggles the palette; call once at the app root. */
@@ -44,6 +58,7 @@ export function CommandPalette({
   title,
   placeholder,
   emptyText,
+  onSearchChange,
 }: CommandPaletteProps) {
   const groups = [...new Set(items.map((i) => i.group))];
   return (
@@ -54,8 +69,9 @@ export function CommandPalette({
           <VisuallyHidden.Root>
             <RadixDialog.Title>{title}</RadixDialog.Title>
           </VisuallyHidden.Root>
-          <Command label={title} loop>
+          <Command label={title} loop filter={filter}>
             <Command.Input
+              onValueChange={onSearchChange}
               placeholder={placeholder}
               className="h-14 w-full border-b border-line bg-transparent px-5 text-lg text-ink placeholder:text-faint focus:outline-none"
             />
@@ -73,7 +89,7 @@ export function CommandPalette({
                       <Command.Item
                         key={item.id}
                         value={`${item.label} ${item.id}`}
-                        keywords={item.keywords}
+                        keywords={item.preFiltered ? [...(item.keywords ?? []), PRE_FILTERED] : item.keywords}
                         onSelect={() => {
                           onOpenChange(false);
                           item.onSelect();
@@ -81,7 +97,10 @@ export function CommandPalette({
                         className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-ink data-[selected=true]:bg-raised data-[selected=true]:shadow-[inset_2px_0_0_var(--color-arcane)] [&_svg]:size-4.5 [&_svg]:text-muted data-[selected=true]:[&_svg]:text-arcane"
                       >
                         {item.icon}
-                        <span className="flex-1">{item.label}</span>
+                        <span className="grid min-w-0 flex-1">
+                          <span className="truncate">{item.label}</span>
+                          {item.description && <span className="truncate text-sm text-faint">{item.description}</span>}
+                        </span>
                         {item.shortcut && (
                           <span className="flex gap-1">
                             {item.shortcut.map((k) => (
