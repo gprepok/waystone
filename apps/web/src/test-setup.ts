@@ -1,7 +1,10 @@
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterEach } from "vitest";
 import "@testing-library/jest-dom/vitest";
 import "./i18n";
+
+// Pages load lazily (their own chunks); under a full parallel run that can take over a second.
+configure({ asyncUtilTimeout: 3000 });
 
 // jsdom lacks a few layout APIs that UI libraries call (cmdk, Radix).
 Element.prototype.scrollIntoView ??= () => {};

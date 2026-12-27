@@ -4,22 +4,13 @@ import {
   createRouter,
   lazyRouteComponent,
 } from "@tanstack/react-router";
-import { CampaignPage } from "./pages/campaigns/CampaignPage";
-import { CampaignsPage } from "./pages/campaigns/CampaignsPage";
-import { CharactersPage } from "./pages/characters/CharactersPage";
 import { HomePage } from "./pages/Home";
-import { SettingsPage } from "./pages/Settings";
-import { FactionPage, LorePage } from "./pages/factions/pages";
-import { LocationPage } from "./pages/locations/LocationPage";
-import { NpcPage } from "./pages/npcs/NpcPage";
-import { NpcsPage } from "./pages/npcs/NpcsPage";
-import { QuestPage } from "./pages/quests/QuestPage";
-import { TrashPage } from "./pages/TrashPage";
-import { WorldPage } from "./pages/worlds/WorldPage";
-import { WorldsPage } from "./pages/worlds/WorldsPage";
 import { AppShell } from "./shell/AppShell";
 import { LibraryGate } from "./pages/common";
 import type { ComponentType } from "react";
+
+// Pages load the first time they are opened, so the app starts with only what Home needs.
+const lazy = lazyRouteComponent;
 
 /** Wraps a page that needs an open library. */
 function gated(Page: ComponentType) {
@@ -44,15 +35,15 @@ const getParentRoute = () => rootRoute;
 
 const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute, path: "/", component: HomePage }),
-  createRoute({ getParentRoute, path: "/worlds", component: gated(WorldsPage) }),
-  createRoute({ getParentRoute, path: "/worlds/$worldId", validateSearch: stringParams, component: gated(WorldPage) }),
-  createRoute({ getParentRoute, path: "/campaigns", component: gated(CampaignsPage) }),
-  createRoute({ getParentRoute, path: "/campaigns/$campaignId", validateSearch: stringParams, component: gated(CampaignPage) }),
-  createRoute({ getParentRoute, path: "/locations/$locationId", component: gated(LocationPage) }),
-  createRoute({ getParentRoute, path: "/quests/$questId", component: gated(QuestPage) }),
-  createRoute({ getParentRoute, path: "/factions/$factionId", component: gated(FactionPage) }),
-  createRoute({ getParentRoute, path: "/lore/$loreId", component: gated(LorePage) }),
-  createRoute({ getParentRoute, path: "/characters", component: gated(CharactersPage) }),
+  createRoute({ getParentRoute, path: "/worlds", component: gated(lazy(() => import("./pages/worlds/WorldsPage"), "WorldsPage")) }),
+  createRoute({ getParentRoute, path: "/worlds/$worldId", validateSearch: stringParams, component: gated(lazy(() => import("./pages/worlds/WorldPage"), "WorldPage")) }),
+  createRoute({ getParentRoute, path: "/campaigns", component: gated(lazy(() => import("./pages/campaigns/CampaignsPage"), "CampaignsPage")) }),
+  createRoute({ getParentRoute, path: "/campaigns/$campaignId", validateSearch: stringParams, component: gated(lazy(() => import("./pages/campaigns/CampaignPage"), "CampaignPage")) }),
+  createRoute({ getParentRoute, path: "/locations/$locationId", component: gated(lazy(() => import("./pages/locations/LocationPage"), "LocationPage")) }),
+  createRoute({ getParentRoute, path: "/quests/$questId", component: gated(lazy(() => import("./pages/quests/QuestPage"), "QuestPage")) }),
+  createRoute({ getParentRoute, path: "/factions/$factionId", component: gated(lazy(() => import("./pages/factions/pages"), "FactionPage")) }),
+  createRoute({ getParentRoute, path: "/lore/$loreId", component: gated(lazy(() => import("./pages/factions/pages"), "LorePage")) }),
+  createRoute({ getParentRoute, path: "/characters", component: gated(lazy(() => import("./pages/characters/CharactersPage"), "CharactersPage")) }),
   // Code-split: the sheet, the builder and the rules engine load with the first character.
   createRoute({
     getParentRoute,
@@ -65,8 +56,8 @@ const routeTree = rootRoute.addChildren([
     validateSearch: stringParams,
     component: gated(lazyRouteComponent(() => import("./pages/characters/builder/BuilderPage"), "BuilderPage")),
   }),
-  createRoute({ getParentRoute, path: "/bestiary", component: gated(NpcsPage) }),
-  createRoute({ getParentRoute, path: "/bestiary/$npcId", component: gated(NpcPage) }),
+  createRoute({ getParentRoute, path: "/bestiary", component: gated(lazy(() => import("./pages/npcs/NpcsPage"), "NpcsPage")) }),
+  createRoute({ getParentRoute, path: "/bestiary/$npcId", component: gated(lazy(() => import("./pages/npcs/NpcPage"), "NpcPage")) }),
   // Code-split: the compendium's views are only needed once it is opened.
   createRoute({
     getParentRoute,
@@ -85,8 +76,8 @@ const routeTree = rootRoute.addChildren([
     path: "/compendium/$kind/$slug",
     component: lazyRouteComponent(() => import("./pages/compendium/EntryPage"), "EntryPage"),
   }),
-  createRoute({ getParentRoute, path: "/trash", component: gated(TrashPage) }),
-  createRoute({ getParentRoute, path: "/settings", component: SettingsPage }),
+  createRoute({ getParentRoute, path: "/trash", component: gated(lazy(() => import("./pages/TrashPage"), "TrashPage")) }),
+  createRoute({ getParentRoute, path: "/settings", component: lazy(() => import("./pages/Settings"), "SettingsPage") }),
   // Code-split: the gallery isn't needed for normal use.
   createRoute({
     getParentRoute,

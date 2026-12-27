@@ -28,6 +28,10 @@ jobs:
         run: pnpm --filter @waystone/schema check
       - run: pnpm typecheck
       - run: pnpm test
+      - name: Initial JavaScript stays within the performance budget
+        run: |
+          pnpm build
+          pnpm --filter @waystone/web check:bundle
       - name: Python lint & tests
         working-directory: apps/server
         run: |

@@ -18,6 +18,8 @@ export default defineConfig({
   build: {
     outDir: "dist",
     target: "es2022",
+    // Lists each chunk's static imports, for the bundle budget check (scripts/check-bundle.mjs).
+    manifest: true,
   },
   test: {
     environment: "jsdom",
