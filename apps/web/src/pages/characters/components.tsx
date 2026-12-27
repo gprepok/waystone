@@ -50,10 +50,12 @@ export function CreateCharacterDialog({ campaigns, onClose }: { campaigns: Store
   const { t } = useTranslation();
   const navigate = useNavigate();
   const classes = useKind("classes");
+  const species = useKind("species");
   const [campaignPath, setCampaignPath] = useState(campaigns[0]?.path ?? "");
   const campaign = campaigns.find((c) => c.path === campaignPath);
   const [name, setName] = useState("");
   const [classKey, setClassKey] = useState("");
+  const [speciesKey, setSpeciesKey] = useState("");
   const [playerId, setPlayerId] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -71,7 +73,12 @@ export function CreateCharacterDialog({ campaigns, onClose }: { campaigns: Store
     setBusy(true);
     setError(null);
     try {
-      const character = await createCharacter(campaign, { name: name.trim(), cls, ...(playerId ? { playerId } : {}) });
+      const character = await createCharacter(campaign, {
+        name: name.trim(),
+        cls,
+        ...(speciesKey ? { speciesKey } : {}),
+        ...(playerId ? { playerId } : {}),
+      });
       playMoment("triumph", { origin: submitRef.current ?? undefined });
       onClose();
       void navigate({ to: "/characters/$characterId/build", params: { characterId: character.data.id } });
@@ -111,6 +118,17 @@ export function CreateCharacterDialog({ campaigns, onClose }: { campaigns: Store
           onChange={(e) => setClassKey(e.target.value)}
           options={[{ value: "", label: t("characters.chooseClass") }, ...classOptions]}
           required
+        />
+        <Select
+          label={t("characters.species")}
+          value={speciesKey}
+          onChange={(e) => setSpeciesKey(e.target.value)}
+          options={[
+            { value: "", label: t("characters.chooseSpeciesLater") },
+            ...(species.status === "ready"
+              ? [...species.value.values()].sort((a, b) => a.name.localeCompare(b.name)).map((s) => ({ value: s.key, label: s.name }))
+              : []),
+          ]}
         />
         {campaign && <PlayerSelect campaign={campaign} value={playerId} onChange={setPlayerId} />}
         <div className="flex flex-wrap justify-end gap-2 pt-2">

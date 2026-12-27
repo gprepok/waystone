@@ -47,11 +47,12 @@ export function suggestedScores(cls: Dnd5eClass | undefined): Record<Ability, nu
 
 export async function createCharacter(
   campaign: StoredCampaign,
-  fields: { name: string; playerId?: string; cls: Dnd5eClass },
+  fields: { name: string; playerId?: string; cls: Dnd5eClass; speciesKey?: string },
 ): Promise<StoredCharacter> {
   const now = nowTimestamp();
   const build: Dnd5eCharacterBuild = {
     abilityScores: { method: "standard-array", base: suggestedScores(fields.cls) },
+    ...(fields.speciesKey ? { species: { key: fields.speciesKey } } : {}),
     classes: [{ key: fields.cls.key, level: 1 }],
   };
   const data: Character = {

@@ -74,6 +74,7 @@ describe("characters", () => {
     fireEvent.change(within(dialog).getByLabelText("Name"), { target: { value: "Mirel" } });
     await within(dialog).findByRole("option", { name: "Fighter" });
     fireEvent.change(within(dialog).getByLabelText("Class"), { target: { value: "srd-5.2:class:fighter" } });
+    fireEvent.change(within(dialog).getByLabelText("Species (race)"), { target: { value: "srd-5.2:species:human" } });
     fireEvent.change(within(dialog).getByLabelText("Player"), { target: { value: PLAYER_ID } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Create and build" }));
 
@@ -93,7 +94,8 @@ describe("characters", () => {
     choose("Background", "Soldier");
     choose("Increase by 2", "Strength");
     choose("Increase by 1", "Constitution");
-    choose("Species", "Human");
+    // Chosen in the create dialog already.
+    expect((screen.getByLabelText("Species (race)") as HTMLSelectElement).value).toBe("srd-5.2:species:human");
     choose("Size", "Medium");
     check("Perception");
     choose("Versatile: Origin feat", "Alert");

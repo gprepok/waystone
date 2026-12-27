@@ -563,7 +563,7 @@
     "emptyCampaign": "No characters in this campaign yet.",
     "needCampaign": "Characters belong to a campaign. Create a campaign first.",
     "createTitle": "Create a character",
-    "createDescription": "Pick a name and a class; the builder takes you through the rest.",
+    "createDescription": "Pick a name, a class and a species; the builder takes you through the rest.",
     "namePlaceholder": "Mirel Ashgrove",
     "campaign": "Campaign",
     "class": "Class",
@@ -577,7 +577,9 @@
     "editBuild": "Edit build",
     "playedBy": "played by {{name}}",
     "deleteTitle": "Delete “{{name}}”?",
-    "deleteBody": "The character moves to the trash. You can restore them from there."
+    "deleteBody": "The character moves to the trash. You can restore them from there.",
+    "species": "Species (race)",
+    "chooseSpeciesLater": "Choose in the builder"
   },
   "builder": {
     "steps": {
@@ -633,7 +635,7 @@
       "spread": "+1 to all three",
       "plusTwo": "Increase by 2",
       "plusOne": "Increase by 1",
-      "species": "Species",
+      "species": "Species (race)",
       "speciesFacts": "{{type}} · {{size}} · Speed {{speed}}",
       "size": "Size",
       "originFeat": "{{feature}}: Origin feat",
