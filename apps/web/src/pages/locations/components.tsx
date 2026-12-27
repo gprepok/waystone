@@ -3,6 +3,7 @@ import { Badge, Button, Checkbox, Dialog, Select, TextArea, TextField } from "@w
 import { MapPin } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { MentionTextArea } from "../mentions";
 import {
   LOCATION_TYPES,
   type Location,
@@ -164,10 +165,10 @@ export function LocationForm({ location, locations, onClose }: { location: Store
         <ParentSelect locations={locations} value={draft.parentId} onChange={(id) => set("parentId", id)} exclude={descendantIds(location.data.id, locations)} />
       </div>
       <TextArea label={t("fields.summary")} hint={t("fields.summaryHint")} value={draft.summary} onChange={(e) => set("summary", e.target.value)} rows={2} maxLength={500} />
-      <TextArea label={t("fields.description")} hint={t("fields.descriptionHint")} value={draft.description} onChange={(e) => set("description", e.target.value)} rows={8} />
+      <MentionTextArea label={t("fields.description")} hint={t("fields.descriptionHint")} value={draft.description} onChange={(e) => set("description", e.target.value)} rows={8} />
       <TextField label={t("fields.tags")} hint={t("fields.tagsHint")} value={draft.tags} onChange={(e) => set("tags", e.target.value)} />
       <Checkbox label={t("fields.visibility")} hint={t("fields.visibilityHint")} checked={draft.players} onChange={(e) => set("players", e.target.checked)} />
-      <TextArea label={t("fields.dmNotes")} hint={t("fields.dmNotesHint")} value={draft.dmNotes} onChange={(e) => set("dmNotes", e.target.value)} rows={4} />
+      <MentionTextArea label={t("fields.dmNotes")} hint={t("fields.dmNotesHint")} value={draft.dmNotes} onChange={(e) => set("dmNotes", e.target.value)} rows={4} />
     </DocumentEditor>
   );
 }

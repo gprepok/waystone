@@ -1,6 +1,7 @@
 import type { CharacterDetails } from "@waystone/schema";
-import { Checkbox, Select, TextArea, TextField } from "@waystone/ui";
+import { Checkbox, Select, TextField } from "@waystone/ui";
 import { useTranslation } from "react-i18next";
+import { MentionTextArea } from "../../mentions";
 import { PlayerSelect } from "../components";
 import { type StepProps, StepHeader } from "./parts";
 
@@ -40,9 +41,9 @@ export function DetailsStep({ draft, setDraft, campaign }: StepProps) {
         checked={draft.visibility === "players"}
         onChange={(e) => setDraft((d) => ({ ...d, visibility: e.target.checked ? "players" : "dm" }))}
       />
-      <TextArea label={t("builder.details.appearance")} hint={t("fields.descriptionHint")} value={draft.details.appearance ?? ""} onChange={(e) => setDetail("appearance", e.target.value)} rows={3} />
-      <TextArea label={t("builder.details.personality")} value={draft.details.personality ?? ""} onChange={(e) => setDetail("personality", e.target.value)} rows={3} />
-      <TextArea label={t("builder.details.backstory")} value={draft.details.backstory ?? ""} onChange={(e) => setDetail("backstory", e.target.value)} rows={6} />
+      <MentionTextArea label={t("builder.details.appearance")} hint={t("fields.descriptionHint")} value={draft.details.appearance ?? ""} onChange={(e) => setDetail("appearance", e.target.value)} rows={3} />
+      <MentionTextArea label={t("builder.details.personality")} value={draft.details.personality ?? ""} onChange={(e) => setDetail("personality", e.target.value)} rows={3} />
+      <MentionTextArea label={t("builder.details.backstory")} value={draft.details.backstory ?? ""} onChange={(e) => setDetail("backstory", e.target.value)} rows={6} />
     </div>
   );
 }

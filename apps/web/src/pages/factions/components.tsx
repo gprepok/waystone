@@ -3,6 +3,7 @@ import { Badge, Button, Card, Checkbox, Dialog, Select, TextArea, TextField } fr
 import { BookOpenText, Flag } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { MentionTextArea } from "../mentions";
 import {
   type Faction,
   LORE_CATEGORIES,
@@ -134,10 +135,10 @@ function SharedFields({ draft, set, children }: { draft: ReturnType<typeof share
       <TextField label={t("fields.name")} value={draft.name} onChange={(e) => set("name", e.target.value)} required maxLength={200} autoFocus />
       <TextArea label={t("fields.summary")} hint={t("fields.summaryHint")} value={draft.summary} onChange={(e) => set("summary", e.target.value)} rows={2} maxLength={500} />
       {children}
-      <TextArea label={t("fields.description")} hint={t("fields.descriptionHint")} value={draft.description} onChange={(e) => set("description", e.target.value)} rows={8} />
+      <MentionTextArea label={t("fields.description")} hint={t("fields.descriptionHint")} value={draft.description} onChange={(e) => set("description", e.target.value)} rows={8} />
       <TextField label={t("fields.tags")} hint={t("fields.tagsHint")} value={draft.tags} onChange={(e) => set("tags", e.target.value)} />
       <Checkbox label={t("fields.visibility")} hint={t("fields.visibilityHint")} checked={draft.players} onChange={(e) => set("players", e.target.checked)} />
-      <TextArea label={t("fields.dmNotes")} hint={t("fields.dmNotesHint")} value={draft.dmNotes} onChange={(e) => set("dmNotes", e.target.value)} rows={4} />
+      <MentionTextArea label={t("fields.dmNotes")} hint={t("fields.dmNotesHint")} value={draft.dmNotes} onChange={(e) => set("dmNotes", e.target.value)} rows={4} />
     </>
   );
 }
@@ -165,7 +166,7 @@ export function FactionForm({ faction, onClose }: { faction: StoredFaction; onCl
   return (
     <DocumentEditor stored={faction} changes={changes} onClose={onClose} fieldLabel={(k) => k} invalid={!draft.name.trim()}>
       <SharedFields draft={draft} set={set}>
-        <TextArea label={t("factions.goals")} hint={t("factions.goalsHint")} value={draft.goals} onChange={(e) => set("goals", e.target.value)} rows={4} />
+        <MentionTextArea label={t("factions.goals")} hint={t("factions.goalsHint")} value={draft.goals} onChange={(e) => set("goals", e.target.value)} rows={4} />
         <div className="grid gap-4 sm:grid-cols-3">
           <Select
             label={t("npcs.attitude")}

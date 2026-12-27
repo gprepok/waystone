@@ -4,6 +4,7 @@ import { Badge, type BadgeTone, Button, Card, Checkbox, Dialog, Select, TextArea
 import { ArrowDown, ArrowUp, EyeOff, Plus, ScrollText, Trash2 } from "lucide-react";
 import { type FormEvent, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { MentionTextArea } from "../mentions";
 import { entrySlug, useIndex } from "../../content/api";
 import { useLocations } from "../../data/locations";
 import { diff, parseList } from "../../data/merge";
@@ -193,7 +194,7 @@ export function QuestForm({ quest, worldId, onClose }: { quest: StoredQuest; wor
         <Select label={t("quests.status")} value={draft.status} onChange={(e) => set("status", e.target.value as QuestStatus)} options={QUEST_STATUSES.map((s) => ({ value: s, label: t(`quests.statuses.${s}`) }))} />
       </div>
       <TextArea label={t("fields.summary")} hint={t("fields.summaryHint")} value={draft.summary} onChange={(e) => set("summary", e.target.value)} rows={2} maxLength={500} />
-      <TextArea label={t("fields.description")} hint={t("fields.descriptionHint")} value={draft.description} onChange={(e) => set("description", e.target.value)} rows={6} />
+      <MentionTextArea label={t("fields.description")} hint={t("fields.descriptionHint")} value={draft.description} onChange={(e) => set("description", e.target.value)} rows={6} />
       <GiverSelect npcs={npcs.status === "ready" ? npcs.docs : []} value={draft.giverId} onChange={(id) => set("giverId", id)} />
 
       {locations.status === "ready" && locations.docs.length > 0 && (
@@ -283,7 +284,7 @@ export function QuestForm({ quest, worldId, onClose }: { quest: StoredQuest; wor
 
       <TextField label={t("fields.tags")} hint={t("fields.tagsHint")} value={draft.tags} onChange={(e) => set("tags", e.target.value)} />
       <Checkbox label={t("fields.visibility")} hint={t("quests.visibilityHint")} checked={draft.players} onChange={(e) => set("players", e.target.checked)} />
-      <TextArea label={t("fields.dmNotes")} hint={t("fields.dmNotesHint")} value={draft.dmNotes} onChange={(e) => set("dmNotes", e.target.value)} rows={4} />
+      <MentionTextArea label={t("fields.dmNotes")} hint={t("fields.dmNotesHint")} value={draft.dmNotes} onChange={(e) => set("dmNotes", e.target.value)} rows={4} />
     </DocumentEditor>
   );
 }

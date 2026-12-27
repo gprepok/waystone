@@ -4,6 +4,7 @@ import { Badge, type BadgeTone, Button, Card, Checkbox, Dialog, Select, TextArea
 import { ABILITIES } from "@waystone/system-dnd5e-2024";
 import { type FormEvent, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { MentionTextArea } from "../mentions";
 import { useKind } from "../../content/api";
 import { useFactions } from "../../data/factions";
 import { useLocations } from "../../data/locations";
@@ -252,10 +253,10 @@ export function NpcForm({ npc, onClose }: { npc: StoredNpc; onClose: () => void 
         />
         <TextField label={t("npcs.factionText")} hint={t("npcs.factionTextHint")} value={draft.faction} onChange={(e) => set("faction", e.target.value)} maxLength={200} />
       </div>
-      <TextArea label={t("fields.description")} hint={t("fields.descriptionHint")} value={draft.description} onChange={(e) => set("description", e.target.value)} rows={6} />
+      <MentionTextArea label={t("fields.description")} hint={t("fields.descriptionHint")} value={draft.description} onChange={(e) => set("description", e.target.value)} rows={6} />
       <TextField label={t("fields.tags")} hint={t("fields.tagsHint")} value={draft.tags} onChange={(e) => set("tags", e.target.value)} />
       <Checkbox label={t("fields.visibility")} hint={t("fields.visibilityHint")} checked={draft.players} onChange={(e) => set("players", e.target.checked)} />
-      <TextArea label={t("fields.dmNotes")} hint={t("fields.dmNotesHint")} value={draft.dmNotes} onChange={(e) => set("dmNotes", e.target.value)} rows={4} />
+      <MentionTextArea label={t("fields.dmNotes")} hint={t("fields.dmNotesHint")} value={draft.dmNotes} onChange={(e) => set("dmNotes", e.target.value)} rows={4} />
 
       {draft.stats && (
         <fieldset className="grid gap-4 rounded-lg border border-line bg-surface/60 p-4">

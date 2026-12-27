@@ -11,6 +11,7 @@ import { saveChanges } from "../../data/save";
 import { useCampaigns } from "../../data/worlds";
 import { useCanEdit } from "../../library";
 import { CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, PageHeader, Prose, Section, Tags, VisibilityBadge } from "../common";
+import { MentionedIn } from "../mentions";
 import { QuestForm, QuestStatusBadge, RewardText, SecretMark, useItemNames } from "./components";
 
 const route = getRouteApi("/quests/$questId");
@@ -152,6 +153,8 @@ export function QuestPage() {
           </ul>
         )}
       </Section>
+
+      <MentionedIn id={q.id} />
 
       {q.dmNotes && (
         <Section title={t("fields.dmNotes")} badge={<Badge>{t("common.dmOnly")}</Badge>}>

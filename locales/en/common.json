@@ -1082,5 +1082,21 @@
       "geography": "Geography",
       "other": "Other"
     }
+  },
+  "mentions": {
+    "hint": "Type @ to link to a person, place, faction, quest…",
+    "suggestions": "Mention suggestions",
+    "mentionedIn": "Mentioned in",
+    "missing": "This was deleted, or isn’t in the library.",
+    "kinds": {
+      "world": "World",
+      "campaign": "Campaign",
+      "location": "Location",
+      "npc": "NPC",
+      "faction": "Faction",
+      "lore": "Lore",
+      "quest": "Quest",
+      "character": "Character"
+    }
   }
 }

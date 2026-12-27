@@ -12,6 +12,7 @@ import { useCanEdit } from "../../library";
 import { CardGrid, CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, PageHeader, Prose, Section, Tags, VisibilityBadge } from "../common";
 import { NpcCard } from "../npcs/components";
 import { FactionCard } from "../factions/components";
+import { MentionedIn } from "../mentions";
 import { LinkedQuests } from "../quests/components";
 import { CreateLocationDialog, LocationForm, LocationTree, LocationTypeBadge } from "./components";
 
@@ -140,6 +141,8 @@ export function LocationPage() {
           </CardGrid>
         </Section>
       )}
+
+      <MentionedIn id={l.id} />
 
       <LinkedQuests title={t("quests.questsHere")} filter={(q) => q.data.locationIds?.includes(l.id) ?? false} />
 

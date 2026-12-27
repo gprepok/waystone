@@ -11,6 +11,7 @@ import { type StoredWorld, useCampaigns, useWorlds } from "../../data/worlds";
 import { useCanEdit } from "../../library";
 import type { StoredDocument } from "../../storage";
 import { CardGrid, CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, PageHeader, Prose, Section, Tags, VisibilityBadge } from "../common";
+import { MentionedIn } from "../mentions";
 import { AttitudeBadge, NpcCard } from "../npcs/components";
 import { CreateEntityDialog, FactionCard, FactionForm, LoreForm, LoreRow } from "./components";
 
@@ -85,6 +86,7 @@ function EntityPage({
       </div>
       {children}
       {d.description && <Prose text={d.description} />}
+      <MentionedIn id={d.id} />
       {involvedIn.length > 0 && (
         <Section title={t("locations.inCampaigns")}>
           <p className="flex flex-wrap gap-x-3 gap-y-1">

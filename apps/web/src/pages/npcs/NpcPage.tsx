@@ -13,6 +13,7 @@ import { saveChanges } from "../../data/save";
 import { useWorlds } from "../../data/worlds";
 import { useCanEdit } from "../../library";
 import { BackLink, CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, PageHeader, Prose, Section, Tags, VisibilityBadge } from "../common";
+import { MentionedIn } from "../mentions";
 import { LinkedQuests } from "../quests/components";
 import { AttitudeBadge, NpcForm, useMonsters } from "./components";
 
@@ -160,6 +161,8 @@ export function NpcPage() {
           </Card>
         )
       )}
+
+      <MentionedIn id={n.id} />
 
       <LinkedQuests title={t("quests.givesQuests")} filter={(q) => q.data.giverId === n.id} />
 

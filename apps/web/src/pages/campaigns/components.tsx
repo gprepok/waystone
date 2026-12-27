@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Button, Card, Checkbox, Dialog, Select, TextArea, TextField, playMoment } from "@waystone/ui";
 import { type FormEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { MentionTextArea } from "../mentions";
 import { diff, parseList } from "../../data/merge";
 import {
   CAMPAIGN_STATUSES,
@@ -210,7 +211,7 @@ export function CampaignForm({ campaign, onClose }: { campaign: StoredCampaign; 
         rows={2}
         maxLength={500}
       />
-      <TextArea
+      <MentionTextArea
         label={t("fields.description")}
         hint={t("fields.descriptionHint")}
         value={draft.description}
@@ -274,7 +275,7 @@ export function CampaignForm({ campaign, onClose }: { campaign: StoredCampaign; 
         checked={draft.players}
         onChange={(e) => set("players", e.target.checked)}
       />
-      <TextArea
+      <MentionTextArea
         label={t("fields.dmNotes")}
         hint={t("fields.dmNotesHint")}
         value={draft.dmNotes}

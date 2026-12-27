@@ -8,27 +8,38 @@ import {
   TooltipProvider,
   useCommandPaletteShortcut,
 } from "@waystone/ui";
-import { BookOpenText, Eye, Flag, FolderOpen, Globe, Map as MapIcon, MapPin, Rows3, ScrollText, Search, Send, ShieldAlert } from "lucide-react";
+import { BookOpenText, Eye, Flag, FolderOpen, Globe, Map as MapIcon, MapPin, Rows3, ScrollText, Search, Send, ShieldAlert, Skull, UserRound } from "lucide-react";
+import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type HealthResponse, fetchHealth } from "../api";
 import { usePaletteContent } from "../content/palette";
-import { useFactions, useLore } from "../data/factions";
-import { useLocations } from "../data/locations";
-import { useQuests } from "../data/quests";
-import { useCampaigns, useWorlds } from "../data/worlds";
+import { EntitiesProvider, type EntityKind, entityLink, useEntities } from "../data/entities";
 import { LibraryProvider, useLibrary } from "../library";
 import { updatePreferences, usePreferences } from "../preferences";
 import { WaystoneGlyph } from "./Logo";
 import { PublishDialog } from "./PublishDialog";
 import { FOOTER_NAV, MAIN_NAV, type NavItem } from "./nav";
 
+const ENTITY_ICONS: Record<EntityKind, ReactNode> = {
+  world: <Globe />,
+  campaign: <MapIcon />,
+  location: <MapPin />,
+  npc: <Skull />,
+  faction: <Flag />,
+  lore: <BookOpenText />,
+  quest: <ScrollText />,
+  character: <UserRound />,
+};
+
 export function AppShell() {
   return (
     <LibraryProvider>
-      <TooltipProvider>
-        <Shell />
-      </TooltipProvider>
+      <EntitiesProvider>
+        <TooltipProvider>
+          <Shell />
+        </TooltipProvider>
+      </EntitiesProvider>
     </LibraryProvider>
   );
 }
@@ -47,65 +58,18 @@ function Shell() {
   const libraryOpen = library.status === "open";
   // Only a DM library that can be edited publishes a player view.
   const canPublish = libraryOpen && library.library.readOnly === null;
-  const worlds = useWorlds();
-  const campaigns = useCampaigns();
-  const locations = useLocations();
-  const quests = useQuests();
-  const factions = useFactions();
-  const lore = useLore();
+  const entities = useEntities();
   const libraryItems = useMemo<CommandItem[]>(() => {
     const group = t("palette.groups.library");
-    return [
-      ...(worlds.status === "ready" ? worlds.docs : []).map((w) => ({
-        id: `world:${w.data.id}`,
-        label: w.data.name,
-        description: t("palette.world"),
-        group,
-        icon: <Globe />,
-        onSelect: () => void navigate({ to: "/worlds/$worldId", params: { worldId: w.data.id } }),
-      })),
-      ...(campaigns.status === "ready" ? campaigns.docs : []).map((c) => ({
-        id: `campaign:${c.data.id}`,
-        label: c.data.name,
-        description: t("palette.campaign"),
-        group,
-        icon: <MapIcon />,
-        onSelect: () => void navigate({ to: "/campaigns/$campaignId", params: { campaignId: c.data.id } }),
-      })),
-      ...(locations.status === "ready" ? locations.docs : []).map((l) => ({
-        id: `location:${l.data.id}`,
-        label: l.data.name,
-        description: t(`locations.types.${l.data.type}`),
-        group,
-        icon: <MapPin />,
-        onSelect: () => void navigate({ to: "/locations/$locationId", params: { locationId: l.data.id } }),
-      })),
-      ...(quests.status === "ready" ? quests.docs : []).map((q) => ({
-        id: `quest:${q.data.id}`,
-        label: q.data.name,
-        description: t("palette.quest", { status: t(`quests.statuses.${q.data.status}`) }),
-        group,
-        icon: <ScrollText />,
-        onSelect: () => void navigate({ to: "/quests/$questId", params: { questId: q.data.id } }),
-      })),
-      ...(factions.status === "ready" ? factions.docs : []).map((f) => ({
-        id: `faction:${f.data.id}`,
-        label: f.data.name,
-        description: t("palette.faction"),
-        group,
-        icon: <Flag />,
-        onSelect: () => void navigate({ to: "/factions/$factionId", params: { factionId: f.data.id } }),
-      })),
-      ...(lore.status === "ready" ? lore.docs : []).map((l) => ({
-        id: `lore:${l.data.id}`,
-        label: l.data.name,
-        description: t("palette.lore", { category: t(`lore.categories.${l.data.category}`) }),
-        group,
-        icon: <BookOpenText />,
-        onSelect: () => void navigate({ to: "/lore/$loreId", params: { loreId: l.data.id } }),
-      })),
-    ];
-  }, [worlds, campaigns, locations, quests, factions, lore, t, navigate]);
+    return entities.all.map((e) => ({
+      id: `${e.kind}:${e.id}`,
+      label: e.name,
+      description: t(`mentions.kinds.${e.kind}`),
+      group,
+      icon: ENTITY_ICONS[e.kind],
+      onSelect: () => void navigate(entityLink(e)),
+    }));
+  }, [entities, t, navigate]);
 
   const commands = useMemo<CommandItem[]>(
     () => [

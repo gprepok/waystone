@@ -5,6 +5,7 @@ import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { CampaignStatus } from "../data/worlds";
 import { useLibrary } from "../library";
+import { MentionLink } from "./mentions";
 import { StorageError } from "../storage";
 
 /** Page title row: heading, optional subtitle and actions on the right. */
@@ -121,7 +122,7 @@ export function StatusBadge({ status }: { status: CampaignStatus }) {
 
 /** Long user text, as Markdown. */
 export function Prose({ text }: { text: string }) {
-  return <Markdown text={text} />;
+  return <Markdown text={text} renderMention={(m) => <MentionLink mention={m} />} />;
 }
 
 /** A titled block of a detail page. */

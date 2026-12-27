@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Markdown } from "@waystone/ui";
+import { Markdown, type Mention } from "@waystone/ui";
 import { type ReactNode, createContext, useContext, useMemo } from "react";
 import { type IndexEntry, entrySlug } from "../api";
 import { normalise } from "../search";
@@ -57,12 +57,13 @@ export function NameLink({ name }: { name: string }) {
 }
 
 /** Rules text, with italic names (spells, items, conditions...) linked to their entries. */
-export function RulesText({ text, className }: { text: string; className?: string }) {
+export function RulesText({ text, className, renderMention }: { text: string; className?: string; renderMention?: (m: Mention) => ReactNode }) {
   const links = useLinks();
   return (
     <Markdown
       text={text}
       className={className}
+      renderMention={renderMention}
       renderEmphasis={(t) => {
         const entry = links.byName(t);
         return entry ? <EntryLink entry={entry}>{t}</EntryLink> : t;

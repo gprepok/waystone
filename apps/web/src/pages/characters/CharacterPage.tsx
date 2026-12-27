@@ -14,6 +14,7 @@ import { StorageError } from "../../storage";
 import { CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, Section, VisibilityBadge } from "../common";
 import { IssueList, KEY_NAMES, rememberNames, signed, useExplain, useLabels } from "./builder/parts";
 import { useCharacterSummary } from "./components";
+import { MentionLink, MentionedIn } from "../mentions";
 import { usePlayerNames } from "./players";
 import { type CharacterContext, useCharacter } from "./useCharacter";
 
@@ -218,14 +219,16 @@ function Sheet({ context }: { context: Extract<CharacterContext, { status: "read
           {(c.details?.appearance || c.details?.personality || c.details?.backstory) && (
             <Section title={t("sheet.story")}>
               <div className="grid gap-4">
-                {c.details?.appearance && <RulesText text={c.details.appearance} />}
-                {c.details?.personality && <RulesText text={c.details.personality} />}
-                {c.details?.backstory && <RulesText text={c.details.backstory} />}
+                {c.details?.appearance && <RulesText text={c.details.appearance} renderMention={(m) => <MentionLink mention={m} />} />}
+                {c.details?.personality && <RulesText text={c.details.personality} renderMention={(m) => <MentionLink mention={m} />} />}
+                {c.details?.backstory && <RulesText text={c.details.backstory} renderMention={(m) => <MentionLink mention={m} />} />}
               </div>
             </Section>
           )}
         </div>
       </div>
+
+      <MentionedIn id={c.id} />
 
       {deleting && (
         <ConfirmDialog

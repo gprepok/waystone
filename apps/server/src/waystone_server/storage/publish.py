@@ -28,6 +28,8 @@ from .paths import long_path, resolve_in
 from .schemas import core_migrations, core_schemas
 
 _WORLD = re.compile(r"^worlds/([^/]+)/world\.json$")
+# A mention in Markdown text: @[Label](kind:ULID) (same format as the UI's Markdown renderer).
+_MENTION = re.compile(r"@\[([^\]\n]{1,200})\]\(([a-z]{2,16}):([0-9A-HJKMNP-TV-Z]{26})\)")
 _CAMPAIGN = re.compile(r"^worlds/([^/]+)/campaigns/([^/]+)/campaign\.json$")
 _PLAYER = re.compile(r"^worlds/([^/]+)/campaigns/([^/]+)/players/[^/]+\.json$")
 _IN_CAMPAIGN = re.compile(r"^worlds/([^/]+)/campaigns/([^/]+)/")
@@ -96,7 +98,20 @@ def drop_hidden_refs(doc: dict[str, Any], shared_ids: set[str]) -> dict[str, Any
             k: [i for i in v if i in shared_ids] if isinstance(v, list) else v
             for k, v in involves.items()
         }
-    return out
+    return _unlink_hidden_mentions(out, shared_ids)
+
+
+def _unlink_hidden_mentions(value: Any, shared_ids: set[str]) -> Any:
+    """@[Label](kind:id) mentions of hidden documents become their plain label."""
+    if isinstance(value, str):
+        if "@[" not in value:
+            return value
+        return _MENTION.sub(lambda m: m.group(0) if m.group(3) in shared_ids else m.group(1), value)
+    if isinstance(value, list):
+        return [_unlink_hidden_mentions(v, shared_ids) for v in value]
+    if isinstance(value, dict):
+        return {k: _unlink_hidden_mentions(v, shared_ids) for k, v in value.items()}
+    return value
 
 
 def _check_target(source: Library, target: Path) -> Path:

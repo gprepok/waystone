@@ -20,6 +20,7 @@ import {
   Tags,
   VisibilityBadge,
 } from "../common";
+import { MentionedIn } from "../mentions";
 import { CampaignForm } from "./components";
 import { CharactersSection } from "./characters";
 import { InvolvedSection } from "./involves";
@@ -167,6 +168,7 @@ export function CampaignPage() {
       </Card>
 
       {c.description && <Prose text={c.description} />}
+      <MentionedIn id={c.id} />
 
       {c.dmNotes && (
         <Section title={t("fields.dmNotes")} badge={<Badge>{t("common.dmOnly")}</Badge>}>

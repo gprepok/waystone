@@ -79,37 +79,54 @@ export function parseMarkdown(text: string): Block[] {
   return blocks;
 }
 
-const INLINE = /\*\*\*(.+?)\*\*\*|\*\*(.+?)\*\*|\*(?=\S)([^*]+?)\*/g;
+// A mention: @[Label](kind:ULID), e.g. @[Captain Vex](npc:01ARYZ6S41041061050R3GG28A).
+const INLINE = /@\[([^\]\n]{1,200})\]\(([a-z]{2,16}):([0-9A-HJKMNP-TV-Z]{26})\)|\*\*\*(.+?)\*\*\*|\*\*(.+?)\*\*|\*(?=\S)([^*]+?)\*/g;
+
+export interface Mention {
+  label: string;
+  kind: string;
+  id: string;
+}
 
 export interface MarkdownProps {
   text: string;
   className?: string;
   /** Renders `*italic*` text, e.g. to link spell names to the compendium. */
   renderEmphasis?: (text: string) => ReactNode;
+  /** Renders a mention, e.g. as a link to the mentioned page (default: its label). */
+  renderMention?: (mention: Mention) => ReactNode;
 }
 
-function inline(text: string, renderEmphasis?: (text: string) => ReactNode): ReactNode[] {
+interface Renderers {
+  renderEmphasis?: ((text: string) => ReactNode) | undefined;
+  renderMention?: ((mention: Mention) => ReactNode) | undefined;
+}
+
+function inline(text: string, r: Renderers): ReactNode[] {
   const out: ReactNode[] = [];
   let last = 0;
   let n = 0;
   for (const match of text.matchAll(INLINE)) {
     if (match.index > last) out.push(text.slice(last, match.index));
-    const [, boldItalic, bold, italic] = match;
+    const [, label, kind, id, boldItalic, bold, italic] = match;
     const key = n++;
-    if (boldItalic !== undefined) {
+    if (label !== undefined && kind !== undefined && id !== undefined) {
+      const mention = { label, kind, id };
+      out.push(<Fragment key={key}>{r.renderMention ? r.renderMention(mention) : label}</Fragment>);
+    } else if (boldItalic !== undefined) {
       out.push(
         <strong key={key} className="font-bold text-ink">
-          <em>{inline(boldItalic, renderEmphasis)}</em>
+          <em>{inline(boldItalic, r)}</em>
         </strong>,
       );
     } else if (bold !== undefined) {
       out.push(
         <strong key={key} className="font-bold text-ink">
-          {inline(bold, renderEmphasis)}
+          {inline(bold, r)}
         </strong>,
       );
     } else if (italic !== undefined) {
-      out.push(<em key={key}>{renderEmphasis ? renderEmphasis(italic) : italic}</em>);
+      out.push(<em key={key}>{r.renderEmphasis ? r.renderEmphasis(italic) : italic}</em>);
     }
     last = match.index + match[0].length;
   }
@@ -119,8 +136,9 @@ function inline(text: string, renderEmphasis?: (text: string) => ReactNode): Rea
 
 const headingClass = ["text-2xl", "text-xl", "text-lg", "text-base", "text-base", "text-base"];
 
-export const Markdown = memo(function Markdown({ text, className, renderEmphasis }: MarkdownProps) {
+export const Markdown = memo(function Markdown({ text, className, renderEmphasis, renderMention }: MarkdownProps) {
   const blocks = useMemo(() => parseMarkdown(text), [text]);
+  const r: Renderers = { renderEmphasis, renderMention };
   return (
     <div className={cn("grid max-w-[72ch] gap-3 leading-relaxed text-ink/90", className)}>
       {blocks.map((block, i) => {
@@ -129,7 +147,7 @@ export const Markdown = memo(function Markdown({ text, className, renderEmphasis
             const Tag = `h${Math.min(block.level + 2, 6)}` as "h3";
             return (
               <Tag key={i} className={cn("mt-2 font-display text-ink", headingClass[block.level - 1])}>
-                {inline(block.text, renderEmphasis)}
+                {inline(block.text, r)}
               </Tag>
             );
           }
@@ -137,7 +155,7 @@ export const Markdown = memo(function Markdown({ text, className, renderEmphasis
             return (
               <ul key={i} className="grid list-disc gap-1.5 pl-5 marker:text-arcane">
                 {block.items.map((item, j) => (
-                  <li key={j}>{inline(item, renderEmphasis)}</li>
+                  <li key={j}>{inline(item, r)}</li>
                 ))}
               </ul>
             );
@@ -149,7 +167,7 @@ export const Markdown = memo(function Markdown({ text, className, renderEmphasis
                     <tr>
                       {block.header.map((cell, j) => (
                         <th key={j} scope="col" className="px-3 py-2 font-bold text-ink">
-                          {inline(cell, renderEmphasis)}
+                          {inline(cell, r)}
                         </th>
                       ))}
                     </tr>
@@ -159,7 +177,7 @@ export const Markdown = memo(function Markdown({ text, className, renderEmphasis
                       <tr key={j} className="border-t border-line odd:bg-surface/40">
                         {row.map((cell, k) => (
                           <td key={k} className="px-3 py-1.5 align-top">
-                            {inline(cell, renderEmphasis)}
+                            {inline(cell, r)}
                           </td>
                         ))}
                       </tr>
@@ -174,7 +192,7 @@ export const Markdown = memo(function Markdown({ text, className, renderEmphasis
                 {block.lines.map((line, j) => (
                   <Fragment key={j}>
                     {j > 0 && <br />}
-                    {inline(line, renderEmphasis)}
+                    {inline(line, r)}
                   </Fragment>
                 ))}
               </p>

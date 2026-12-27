@@ -44,4 +44,12 @@ describe("Markdown", () => {
     expect(container.querySelector("img")).toBeNull();
     expect(container).toHaveTextContent("<img src=x onerror=alert(1)> ok");
   });
+
+  it("renders mentions through the caller, or as their label", () => {
+    const text = "Ask @[Captain Vex](npc:01ARYZ6S41041061050R3GG28A) at the *docks*.";
+    const { container, rerender } = render(<Markdown text={text} />);
+    expect(container).toHaveTextContent("Ask Captain Vex at the docks.");
+    rerender(<Markdown text={text} renderMention={(m) => <a href={`/${m.kind}/${m.id}`}>{m.label}</a>} />);
+    expect(screen.getByRole("link", { name: "Captain Vex" })).toHaveAttribute("href", "/npc/01ARYZ6S41041061050R3GG28A");
+  });
 });

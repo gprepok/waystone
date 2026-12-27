@@ -22,6 +22,7 @@ import {
   Tags,
   VisibilityBadge,
 } from "../common";
+import { MentionedIn } from "../mentions";
 import { WorldForm } from "./components";
 import { FactionsSection, LoreSection } from "../factions/pages";
 import { LocationsSection } from "./locations";
@@ -149,6 +150,7 @@ export function WorldPage() {
             </CardGrid>
           ))}
       </Section>
+      <MentionedIn id={w.id} />
       </>)}
       </TabPanel>
 

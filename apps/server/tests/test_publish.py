@@ -364,3 +364,22 @@ def test_factions_and_lore_keep_hidden_links_out(dm: Library, tmp_path: Path) ->
     assert not (target / f"{SHOWN}/entities/lore/The Pact.json").exists()
     assert "factionId" not in read(f"{SHOWN}/entities/npcs/vex.json")
     assert read(f"{CAMPAIGN}/campaign.json")["involves"] == {"factions": [guild], "lore": [history]}
+
+
+def test_mentions_of_hidden_things_become_plain_text(dm: Library, tmp_path: Path) -> None:
+    d = dm.documents
+    vex = d.read(f"{SHOWN}/entities/npcs/vex.json")  # shared
+    spy = d.read(f"{SHOWN}/entities/npcs/spy.json")  # DM-only
+    world_doc = d.read(f"{SHOWN}/world.json")
+    text = (
+        f"Ask @[Captain Vex](npc:{vex.data['id']}) about "
+        f"@[the stranger](npc:{spy.data['id']}) in the harbour."
+    )
+    d.write(world_doc.path, {**world_doc.data, "description": text}, world_doc.rev)
+
+    target = tmp_path / "players"
+    publish_player_view(dm, target)
+    shared = json.loads((target / f"{SHOWN}/world.json").read_text("utf-8"))
+    assert shared["description"] == (
+        f"Ask @[Captain Vex](npc:{vex.data['id']}) about the stranger in the harbour."
+    )
