@@ -37,7 +37,7 @@ const STEP_VIEWS: Record<Step, (props: StepProps) => ReactNode> = {
 };
 
 function draftOf(c: Character): Draft {
-  return { name: c.name, playerId: c.playerId ?? "", build: c.build, details: c.details ?? {} };
+  return { name: c.name, playerId: c.playerId ?? "", visibility: c.visibility, build: c.build, details: c.details ?? {} };
 }
 
 /** Details without empty texts (an emptied field is removed, not saved as ""). */
@@ -87,6 +87,7 @@ function Builder({ context }: { context: Extract<CharacterContext, { status: "re
       diff<Character>(base.data, {
         name: draft.name.trim(),
         playerId: draft.playerId || undefined,
+        visibility: draft.visibility,
         build: draft.build,
         details: cleanDetails(draft.details),
       }),

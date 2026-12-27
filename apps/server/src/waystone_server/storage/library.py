@@ -26,10 +26,19 @@ LIBRARY_FILE = "library.json"
 # the folder layout changes, and add an upgrade step, a fixture set and an upgrade test (§6.5).
 LIBRARY_FORMAT_VERSION = 1
 
-ReadOnlyReason = Literal["newer_format", "upgrade_required"]
+# player_view: a published player view (PLANNING.md §6.4), only its DM library publishes into it.
+ReadOnlyReason = Literal["newer_format", "upgrade_required", "player_view"]
 
 # Owned by the server: the UI may rename a library, but never change these.
-_PROTECTED_FIELDS = ("kind", "app", "id", "createdAt", "formatVersion", "formatWrittenBy")
+_PROTECTED_FIELDS = (
+    "kind",
+    "app",
+    "id",
+    "createdAt",
+    "formatVersion",
+    "formatWrittenBy",
+    "playerView",
+)
 
 
 @dataclass
@@ -42,6 +51,8 @@ class Library:
     events: EventLog
     trash: Trash
     read_only: ReadOnlyReason | None = None
+    # {sourceId, publishedAt} when this library is a published player view.
+    player_view: dict[str, Any] | None = None
 
 
 def _now() -> str:
@@ -68,6 +79,8 @@ def create_library(
     name: str,
     migrations: MigrationRegistry | None = None,
     schemas: SchemaSet | None = None,
+    *,
+    player_view: dict[str, Any] | None = None,
 ) -> Library:
     migrations, schemas = migrations or core_migrations(), schemas or core_schemas()
     root = _normalise(path)
@@ -89,6 +102,7 @@ def create_library(
             "createdAt": now,
             "formatVersion": LIBRARY_FORMAT_VERSION,
             "formatWrittenBy": {"appVersion": __version__, "at": now},
+            **({"playerView": player_view} if player_view else {}),
         },
         expected_rev=None,
     )
@@ -121,6 +135,9 @@ def open_library(
         read_only = "newer_format"
     elif fmt < LIBRARY_FORMAT_VERSION:
         read_only = "upgrade_required"
+    player_view = info.get("playerView") if isinstance(info.get("playerView"), dict) else None
+    if read_only is None and player_view is not None:
+        read_only = "player_view"
 
     events = EventLog(root)
     store.read_only = events.read_only = read_only
@@ -134,4 +151,5 @@ def open_library(
         events,
         Trash(root, store),
         read_only,
+        player_view,
     )

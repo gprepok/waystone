@@ -1,0 +1,219 @@
+import json
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from waystone_server.app import create_app
+from waystone_server.settings import Settings
+from waystone_server.storage import ANY_REV, Library, create_library, open_library
+from waystone_server.storage.errors import LibraryReadOnly
+from waystone_server.storage.ids import new_ulid
+from waystone_server.storage.publish import PublishRefused, publish_player_view
+
+TS = "2026-12-27T12:00:00.000Z"
+W_SHOWN, W_HIDDEN, C_SHOWN, C_HIDDEN = new_ulid(), new_ulid(), new_ulid(), new_ulid()
+SHOWN = f"worlds/shown-{W_SHOWN}"
+HIDDEN = f"worlds/hidden-{W_HIDDEN}"
+CAMPAIGN = f"{SHOWN}/campaigns/open-{C_SHOWN}"
+SECRET_CAMPAIGN = f"{SHOWN}/campaigns/secret-{C_HIDDEN}"
+
+
+def world(id_: str, visibility: str) -> dict[str, object]:
+    return {
+        "kind": "world",
+        "schemaVersion": 1,
+        "id": id_,
+        "name": f"World {visibility}",
+        "visibility": visibility,
+        "dmNotes": "the villain is the mayor",
+        "createdAt": TS,
+        "updatedAt": TS,
+    }
+
+
+def campaign(id_: str, visibility: str) -> dict[str, object]:
+    return {
+        "kind": "campaign",
+        "schemaVersion": 1,
+        "id": id_,
+        "worldId": W_SHOWN,
+        "name": f"Campaign {visibility}",
+        "system": {"id": "dnd5e", "ruleset": "2024"},
+        "status": "active",
+        "visibility": visibility,
+        "createdAt": TS,
+        "updatedAt": TS,
+    }
+
+
+def npc(world_id: str, name: str, visibility: str) -> dict[str, object]:
+    return {
+        "kind": "npc",
+        "schemaVersion": 1,
+        "id": new_ulid(),
+        "worldId": world_id,
+        "name": name,
+        "category": "npc",
+        "visibility": visibility,
+        "dmNotes": "secretly a vampire",
+        "source": "srd-5.2:monster:bandit-captain",
+        "stats": {
+            "armorClass": "15",
+            "abilities": dict.fromkeys(["str", "dex", "con", "int", "wis", "cha"], 10),
+        },
+        "links": [
+            {"type": "rival", "target": new_ulid(), "visibility": "dm"},
+            {"type": "ally", "target": new_ulid()},
+        ],
+        "createdAt": TS,
+        "updatedAt": TS,
+    }
+
+
+def character(visibility: str) -> dict[str, object]:
+    return {
+        "kind": "character",
+        "schemaVersion": 1,
+        "id": new_ulid(),
+        "campaignId": C_SHOWN,
+        "name": f"PC {visibility}",
+        "system": {"id": "dnd5e", "ruleset": "2024"},
+        "visibility": visibility,
+        "dmNotes": "cursed",
+        "build": {
+            "abilityScores": {
+                "method": "manual",
+                "base": dict.fromkeys(["str", "dex", "con", "int", "wis", "cha"], 10),
+            },
+            "classes": [{"key": "srd-5.2:class:fighter", "level": 1}],
+        },
+        "createdAt": TS,
+        "updatedAt": TS,
+    }
+
+
+def player(name: str) -> dict[str, object]:
+    return {
+        "kind": "player",
+        "schemaVersion": 1,
+        "id": new_ulid(),
+        "name": name,
+        "active": True,
+        "dmNotes": "phone: 555-0100",
+        "createdAt": TS,
+        "updatedAt": TS,
+    }
+
+
+@pytest.fixture
+def dm(tmp_path: Path) -> Library:
+    lib = create_library(tmp_path / "dm", "Forgotten Shores")
+    d = lib.documents
+    d.write(f"{SHOWN}/world.json", world(W_SHOWN, "players"), None)
+    d.write(f"{HIDDEN}/world.json", world(W_HIDDEN, "dm"), None)
+    d.write(f"{CAMPAIGN}/campaign.json", campaign(C_SHOWN, "players"), None)
+    d.write(f"{SECRET_CAMPAIGN}/campaign.json", campaign(C_HIDDEN, "dm"), None)
+    d.write(f"{CAMPAIGN}/players/alex.json", player("Alex"), None)
+    d.write(f"{SECRET_CAMPAIGN}/players/bea.json", player("Bea"), None)
+    d.write(f"{CAMPAIGN}/characters/pc-shown.json", character("players"), None)
+    d.write(f"{CAMPAIGN}/characters/pc-hidden.json", character("dm"), None)
+    d.write(f"{SHOWN}/entities/npcs/vex.json", npc(W_SHOWN, "Captain Vex", "players"), None)
+    d.write(f"{SHOWN}/entities/npcs/spy.json", npc(W_SHOWN, "The Spy", "dm"), None)
+    d.write(f"{HIDDEN}/entities/npcs/far.json", npc(W_HIDDEN, "Far Away", "players"), None)
+    lib.events.append(CAMPAIGN, "roll", {"total": 20})
+    return lib
+
+
+def files(root: Path) -> list[str]:
+    return sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
+
+
+def test_publishes_only_what_players_may_see(dm: Library, tmp_path: Path) -> None:
+    target = tmp_path / "share" / "players"
+    result = publish_player_view(dm, target)
+    assert files(target) == sorted(
+        [
+            "library.json",
+            f"{SHOWN}/world.json",
+            f"{CAMPAIGN}/campaign.json",
+            f"{CAMPAIGN}/players/alex.json",
+            f"{CAMPAIGN}/characters/pc-shown.json",
+            f"{SHOWN}/entities/npcs/vex.json",
+        ]
+    )
+    assert (result.published, result.removed, result.hidden) == (5, 0, 6)
+
+    read = lambda p: json.loads((target / p).read_text("utf-8"))  # noqa: E731
+    for path in files(target):
+        assert "dmNotes" not in read(path), path
+    vex = read(f"{SHOWN}/entities/npcs/vex.json")
+    assert "stats" not in vex and "source" not in vex  # stat blocks stay with the DM
+    assert [link["type"] for link in vex["links"]] == ["ally"]  # DM-only links are dropped
+    assert read("library.json")["playerView"]["sourceId"] == dm.id
+    # The DM library is untouched.
+    assert "dmNotes" in json.loads((dm.root / f"{SHOWN}/world.json").read_text("utf-8"))
+
+
+def test_player_view_opens_read_only(dm: Library, tmp_path: Path) -> None:
+    publish_player_view(dm, tmp_path / "players")
+    view = open_library(tmp_path / "players")
+    assert view.read_only == "player_view"
+    assert view.player_view is not None and view.player_view["sourceId"] == dm.id
+    with pytest.raises(LibraryReadOnly):
+        view.documents.write(f"{SHOWN}/world.json", world(W_SHOWN, "players"), ANY_REV)
+    with pytest.raises(PublishRefused):
+        publish_player_view(view, tmp_path / "elsewhere")  # a player view can't publish
+
+
+def test_republishing_updates_and_takes_out_what_is_no_longer_shared(
+    dm: Library, tmp_path: Path
+) -> None:
+    target = tmp_path / "players"
+    publish_player_view(dm, target)
+    before = (target / f"{CAMPAIGN}/campaign.json").stat().st_mtime_ns
+
+    doc = dm.documents.read(f"{SHOWN}/entities/npcs/vex.json")
+    dm.documents.write(doc.path, {**doc.data, "visibility": "dm"}, doc.rev)
+    result = publish_player_view(dm, target)
+
+    assert not (target / f"{SHOWN}/entities/npcs").exists()  # emptied folders go too
+    assert result.removed == 1
+    # Unchanged documents aren't rewritten, so sync tools don't re-upload them.
+    assert (target / f"{CAMPAIGN}/campaign.json").stat().st_mtime_ns == before
+
+
+def test_hiding_a_world_hides_everything_in_it(dm: Library, tmp_path: Path) -> None:
+    doc = dm.documents.read(f"{SHOWN}/world.json")
+    dm.documents.write(doc.path, {**doc.data, "visibility": "dm"}, doc.rev)
+    publish_player_view(dm, tmp_path / "players")
+    assert files(tmp_path / "players") == ["library.json"]
+
+
+def test_never_writes_into_another_folder(dm: Library, tmp_path: Path) -> None:
+    busy = tmp_path / "busy"
+    busy.mkdir()
+    (busy / "taxes.xlsx").write_text("important")
+    other = create_library(tmp_path / "other", "Other")
+    for target in (busy, other.root, dm.root, dm.root / "share", tmp_path):
+        with pytest.raises(PublishRefused):
+            publish_player_view(dm, target)
+    assert (busy / "taxes.xlsx").read_text() == "important"
+    assert files(other.root) == ["library.json"]
+
+
+def test_api_publish_remembers_the_folder(tmp_path: Path, dm: Library) -> None:
+    with TestClient(create_app(settings=Settings(tmp_path / "config"))) as client:
+        assert client.post("/api/library/open", json={"path": str(dm.root)}).status_code == 200
+        assert client.get("/api/publish").json() == {"target": None}
+        res = client.post("/api/publish", json={"folder": str(tmp_path / "players")})
+        assert res.status_code == 200, res.text
+        assert res.json()["published"] == 5
+        target = client.get("/api/publish").json()["target"]
+        assert target["folder"] == str((tmp_path / "players").resolve())
+        refused = client.post("/api/publish", json={"folder": str(dm.root)})
+        assert refused.status_code == 409 and refused.json()["error"] == "publish_refused"
+
+        # Players open it: read-only, marked as a player view.
+        info = client.post("/api/library/open", json={"path": str(tmp_path / "players")}).json()
+        assert info["readOnly"] == "player_view" and info["playerView"]["sourceId"] == dm.id

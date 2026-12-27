@@ -28,6 +28,17 @@
       "required": ["appVersion", "at"],
       "additionalProperties": false
     },
+    "playerView": {
+      "title": "PlayerView",
+      "description": "Present when this library is a published player view (PLANNING.md §6.4): it opens read-only, and only the DM library it was published from may publish into it again.",
+      "type": "object",
+      "properties": {
+        "sourceId": { "description": "Id of the DM's library.", "$ref": "common.schema.json#/$defs/ulid" },
+        "publishedAt": { "$ref": "common.schema.json#/$defs/timestamp" }
+      },
+      "required": ["sourceId", "publishedAt"],
+      "additionalProperties": false
+    },
     "ext": { "$ref": "common.schema.json#/$defs/extensions" }
   },
   "required": [

@@ -64,7 +64,8 @@ export async function createCharacter(
     name: fields.name,
     system: campaign.data.system,
     build,
-    visibility: "dm",
+    // A character belongs to a player, so players see it unless the DM hides it.
+    visibility: "players",
     createdAt: now,
     updatedAt: now,
   };

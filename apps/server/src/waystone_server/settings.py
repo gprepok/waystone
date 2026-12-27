@@ -37,3 +37,16 @@ class Settings:
         recent = [r for r in self.recent_libraries() if r["path"] != str(path)]
         data["recentLibraries"] = [{"path": str(path), "name": name}, *recent][:MAX_RECENT]
         atomic_write_bytes(self.file, encode_json(data))
+
+    def publish_target(self, library_id: str) -> dict[str, str] | None:
+        """Where this device last published a library's player view: {folder, publishedAt}."""
+        target = self._load().get("publishTargets", {}).get(library_id)
+        return target if isinstance(target, dict) and "folder" in target else None
+
+    def remember_publish(self, library_id: str, folder: Path, published_at: str) -> None:
+        # Per device, not in the library: the same OneDrive folder has a different path elsewhere.
+        data = self._load()
+        targets = data.get("publishTargets") if isinstance(data.get("publishTargets"), dict) else {}
+        targets[library_id] = {"folder": str(folder), "publishedAt": published_at}
+        data["publishTargets"] = targets
+        atomic_write_bytes(self.file, encode_json(data))

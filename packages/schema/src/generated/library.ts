@@ -31,6 +31,7 @@ export interface LibraryDocument {
    */
   formatVersion: number;
   formatWrittenBy: FormatWrittenBy;
+  playerView?: PlayerView;
   ext?: Extensions;
 }
 /**
@@ -39,6 +40,16 @@ export interface LibraryDocument {
 export interface FormatWrittenBy {
   appVersion: string;
   at: Timestamp;
+}
+/**
+ * Present when this library is a published player view (PLANNING.md §6.4): it opens read-only, and only the DM library it was published from may publish into it again.
+ */
+export interface PlayerView {
+  /**
+   * Id of the DM's library.
+   */
+  sourceId: Ulid;
+  publishedAt: Timestamp;
 }
 /**
  * Free-form data for plug-ins and future features, keyed by namespace. Preserved as-is.

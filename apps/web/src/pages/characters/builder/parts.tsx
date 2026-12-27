@@ -9,6 +9,7 @@ import type { StoredCampaign } from "../../../data/worlds";
 export interface Draft {
   name: string;
   playerId: string;
+  visibility: "dm" | "players";
   build: Dnd5eCharacterBuild;
   details: CharacterDetails;
 }

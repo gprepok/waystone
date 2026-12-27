@@ -27,6 +27,10 @@
       "upgrade_required": {
         "title": "This library is read-only for now",
         "body": "It uses an older format. Waystone will back it up before upgrading it; until then nothing is changed."
+      },
+      "player_view": {
+        "title": "Player view",
+        "body": "Published by your DM on {{when}}. This is what the DM shares with players, so it can’t be edited here."
       }
     }
   },
@@ -692,7 +696,8 @@
       "alignment": "Alignment",
       "appearance": "Appearance",
       "personality": "Personality",
-      "backstory": "Backstory"
+      "backstory": "Backstory",
+      "visibilityHint": "Included when your DM publishes the player view. DM notes never are."
     },
     "todo": {
       "title_one": "{{count}} choice left",
@@ -844,5 +849,26 @@
     "notFound": "This NPC or creature doesn’t exist, or it was deleted.",
     "deleteTitle": "Delete “{{name}}”?",
     "deleteBody": "It moves to the trash. You can restore it from there."
+  },
+  "publish": {
+    "button": "Publish player view",
+    "title": "Publish player view",
+    "description": "Copy what players may see into a separate folder, e.g. one you share with them on OneDrive. Players open that folder in Waystone.",
+    "rules": {
+      "visible": "Only worlds, campaigns, characters and NPCs marked “Players can see this”, and the players of shared campaigns.",
+      "parents": "Something inside a hidden world or campaign stays hidden.",
+      "stripped": "DM notes, DM-only links and NPC stat blocks are left out; event logs and the trash too.",
+      "folder": "The folder must be empty, or a player view published from this library before."
+    },
+    "folder": "Player view folder",
+    "folderHint": "A full path, outside this library, e.g. C:\\Users\\you\\OneDrive\\Shared\\Forgotten Shores (players)",
+    "lastPublished": "Last published from this device on {{when}}.",
+    "submit": "Publish",
+    "again": "Publish again",
+    "publishing": "Publishing…",
+    "close": "Close",
+    "failed": "Couldn’t publish",
+    "done": "Published on {{when}}",
+    "counts": "{{published}} shared, {{hidden}} kept DM-only, {{removed}} taken out since last time."
   }
 }

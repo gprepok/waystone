@@ -4,6 +4,7 @@ import asyncio
 import json
 import logging
 from collections.abc import AsyncIterator
+from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Query, Request
@@ -15,6 +16,7 @@ from .storage import ANY_REV, Library, StorageError
 from .storage.conflicts import find_conflict_copies
 from .storage.errors import InvalidDocument, LibraryReadOnly, RevisionConflict
 from .storage.library import LIBRARY_FORMAT_VERSION
+from .storage.publish import publish_player_view
 from .storage.trash import TrashResult
 
 router = APIRouter(prefix="/api")
@@ -56,8 +58,11 @@ def library_info(library: Library) -> dict[str, Any]:
         "path": str(library.root),
         "formatVersion": library.format_version,
         "supportedFormatVersion": LIBRARY_FORMAT_VERSION,
-        # null, "newer_format" (update Waystone) or "upgrade_required" (snapshot + upgrade first)
+        # null, "newer_format" (update Waystone), "upgrade_required" (snapshot + upgrade first)
+        # or "player_view" (published for players)
         "readOnly": library.read_only,
+        # {sourceId, publishedAt} when this is a published player view
+        "playerView": library.player_view,
     }
 
 
@@ -217,6 +222,29 @@ async def purge_trash_item(item_id: str, session: SessionDep) -> None:
 async def empty_trash(session: SessionDep) -> None:
     await asyncio.to_thread(session.library.trash.empty)
     session.hub.publish({"type": "trash-changed"})
+
+
+# --- Player view ---------------------------------------------------------------------------------
+
+
+@router.get("/publish")
+def publish_target(session: SessionDep) -> dict[str, Any]:
+    """Where this device last published the open library's player view."""
+    return {"target": session.settings.publish_target(session.library.id)}
+
+
+class PublishBody(BaseModel):
+    folder: str = Field(min_length=1, max_length=1000)
+
+
+@router.post("/publish")
+async def publish(body: PublishBody, session: SessionDep) -> dict[str, Any]:
+    library = session.library
+    result = await asyncio.to_thread(publish_player_view, library, body.folder)
+    await asyncio.to_thread(
+        session.settings.remember_publish, library.id, Path(result.folder), result.published_at
+    )
+    return result.to_json()
 
 
 # --- Events ------------------------------------------------------------------------------------

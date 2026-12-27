@@ -1,0 +1,180 @@
+"""Publish a player view: a read-only copy of what the DM shares with players (PLANNING.md §6.4).
+
+A UI-only "hidden" flag is no protection when players can open the DM's folder, so the player
+view is a separate library holding only what players may see:
+- documents marked `visibility: "players"` (worlds, campaigns, characters, NPCs...) whose parent
+  world and campaign are visible too, plus the players (real people) of visible campaigns;
+- without DM notes, DM-only links, and NPC stat blocks (players meet Captain Vex, not her HP);
+- never event logs, the trash or conflict copies.
+
+The target is either an empty folder or an earlier player view *of the same library*; publishing
+never writes anywhere else. Within it, documents no longer shared are removed: the player view is
+always regenerable from the DM library, so this is the one place where removal isn't trash.
+"""
+
+import contextlib
+import json
+import re
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+from .atomic import encode_json
+from .documents import ANY_REV, DocumentStore
+from .errors import InvalidLibrary, StorageError
+from .library import LIBRARY_FILE, Library, create_library
+from .paths import long_path, resolve_in
+from .schemas import core_migrations, core_schemas
+
+_WORLD = re.compile(r"^worlds/([^/]+)/world\.json$")
+_CAMPAIGN = re.compile(r"^worlds/([^/]+)/campaigns/([^/]+)/campaign\.json$")
+_PLAYER = re.compile(r"^worlds/([^/]+)/campaigns/([^/]+)/players/[^/]+\.json$")
+_IN_CAMPAIGN = re.compile(r"^worlds/([^/]+)/campaigns/([^/]+)/")
+_IN_WORLD = re.compile(r"^worlds/([^/]+)/")
+
+# Fields of these kinds that stay with the DM even when the document is shared.
+_DM_ONLY_FIELDS: dict[str, tuple[str, ...]] = {"npc": ("stats", "source")}
+
+
+class PublishRefused(StorageError):
+    code = "publish_refused"
+    status = 409
+
+
+@dataclass(frozen=True)
+class PublishResult:
+    folder: str
+    published_at: str
+    published: int  # documents in the player view
+    removed: int  # documents taken out of the player view since last time
+    hidden: int  # documents left out because they (or a parent) are DM-only
+
+    def to_json(self) -> dict[str, Any]:
+        return {
+            "folder": self.folder,
+            "publishedAt": self.published_at,
+            "published": self.published,
+            "removed": self.removed,
+            "hidden": self.hidden,
+        }
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+def player_copy(doc: dict[str, Any]) -> dict[str, Any]:
+    """The document as players see it."""
+    out = {
+        k: v
+        for k, v in doc.items()
+        if k != "dmNotes" and k not in _DM_ONLY_FIELDS.get(doc.get("kind", ""), ())
+    }
+    if isinstance(out.get("links"), list):
+        out["links"] = [
+            link
+            for link in out["links"]
+            if not (isinstance(link, dict) and link.get("visibility") == "dm")
+        ]
+    return out
+
+
+def _check_target(source: Library, target: Path) -> Path:
+    target = target.expanduser()
+    if not target.is_absolute():
+        raise PublishRefused(f"The player view folder must be a full path: {target}")
+    target = target.resolve()
+    root = source.root.resolve()
+    if target == root or target.is_relative_to(root) or root.is_relative_to(target):
+        raise PublishRefused("The player view must be a separate folder, outside the library")
+    if (target / LIBRARY_FILE).is_file():
+        try:
+            info = json.loads((target / LIBRARY_FILE).read_bytes())
+        except (OSError, json.JSONDecodeError):
+            raise PublishRefused(f"{target} holds an unreadable {LIBRARY_FILE}") from None
+        view = info.get("playerView") if isinstance(info, dict) else None
+        if not isinstance(view, dict) or view.get("sourceId") != source.id:
+            raise PublishRefused(
+                f"{target} is a library, but not this library's player view; choose another folder"
+            )
+    elif target.exists() and (not target.is_dir() or any(target.iterdir())):
+        raise PublishRefused(f"{target} isn't empty; choose an empty folder for the player view")
+    return target
+
+
+def publish_player_view(source: Library, folder: str | Path) -> PublishResult:
+    if source.read_only is not None:
+        raise PublishRefused("Only a DM library that can be edited can publish a player view")
+    target = _check_target(source, Path(folder))
+    now = _now()
+    marker = {"sourceId": source.id, "publishedAt": now}
+
+    if not (target / LIBRARY_FILE).is_file():
+        try:
+            create_library(target, f"{source.name} (player view)", player_view=marker)
+        except InvalidLibrary as e:
+            raise PublishRefused(str(e)) from None
+    # Written directly: the player view opens read-only for everyone else.
+    store = DocumentStore(target, core_migrations(), core_schemas())
+
+    # Pass 1: what's visible, including parents.
+    docs: dict[str, dict[str, Any]] = {}
+    for info in source.documents.list("worlds"):
+        try:
+            stored = source.documents.read(info.path)
+        except StorageError:
+            continue  # unreadable or mid-sync: it stays out until it can be read
+        if not stored.read_only:
+            docs[info.path] = stored.data
+    visible = {p for p, d in docs.items() if d.get("visibility") == "players"}
+    worlds = {m.group(1) for p in visible if (m := _WORLD.match(p))}
+    campaigns = {
+        (m.group(1), m.group(2))
+        for p in visible
+        if (m := _CAMPAIGN.match(p)) and m.group(1) in worlds
+    }
+
+    def shared(path: str, doc: dict[str, Any]) -> bool:
+        if (m := _WORLD.match(path)) is not None:
+            return m.group(1) in worlds
+        if (m := _IN_CAMPAIGN.match(path)) is not None:
+            in_visible_campaign = (m.group(1), m.group(2)) in campaigns
+            # Players (real people) have no visibility of their own: they show with their campaign.
+            return in_visible_campaign and (_PLAYER.match(path) is not None or path in visible)
+        if (m := _IN_WORLD.match(path)) is not None:
+            return m.group(1) in worlds and path in visible
+        return False
+
+    published = {p: player_copy(d) for p, d in docs.items() if shared(p, d)}
+
+    # Pass 2: write what changed (unchanged files are left alone, so sync tools stay quiet).
+    for path, doc in published.items():
+        full = long_path(resolve_in(target, PurePosixPath(path)))
+        with contextlib.suppress(FileNotFoundError):
+            if full.read_bytes() == encode_json(doc):
+                continue
+        store.write(path, doc, ANY_REV)
+
+    # Pass 3: take out what is no longer shared.
+    removed = 0
+    for info in store.list("worlds"):
+        if info.path not in published:
+            long_path(resolve_in(target, PurePosixPath(info.path))).unlink(missing_ok=True)
+            removed += 1
+    _remove_empty_dirs(target / "worlds")
+
+    library_file = store.read(LIBRARY_FILE)
+    store.write(LIBRARY_FILE, {**library_file.data, "playerView": marker}, library_file.rev)
+    return PublishResult(str(target), now, len(published), removed, len(docs) - len(published))
+
+
+def _remove_empty_dirs(folder: Path) -> None:
+    folder = long_path(folder)
+    if not folder.is_dir():
+        return
+    for d in sorted(
+        (p for p in folder.rglob("*") if p.is_dir()), key=lambda p: len(p.parts), reverse=True
+    ):
+        with contextlib.suppress(OSError):
+            d.rmdir()  # only succeeds when empty

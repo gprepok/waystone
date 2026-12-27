@@ -1,5 +1,5 @@
 import type { CharacterDetails } from "@waystone/schema";
-import { Select, TextArea, TextField } from "@waystone/ui";
+import { Checkbox, Select, TextArea, TextField } from "@waystone/ui";
 import { useTranslation } from "react-i18next";
 import { PlayerSelect } from "../components";
 import { type StepProps, StepHeader } from "./parts";
@@ -34,6 +34,12 @@ export function DetailsStep({ draft, setDraft, campaign }: StepProps) {
           options={[{ value: "", label: t("builder.choose") }, ...ALIGNMENTS.map((a) => ({ value: a, label: a }))]}
         />
       </div>
+      <Checkbox
+        label={t("fields.visibility")}
+        hint={t("builder.details.visibilityHint")}
+        checked={draft.visibility === "players"}
+        onChange={(e) => setDraft((d) => ({ ...d, visibility: e.target.checked ? "players" : "dm" }))}
+      />
       <TextArea label={t("builder.details.appearance")} hint={t("fields.descriptionHint")} value={draft.details.appearance ?? ""} onChange={(e) => setDetail("appearance", e.target.value)} rows={3} />
       <TextArea label={t("builder.details.personality")} value={draft.details.personality ?? ""} onChange={(e) => setDetail("personality", e.target.value)} rows={3} />
       <TextArea label={t("builder.details.backstory")} value={draft.details.backstory ?? ""} onChange={(e) => setDetail("backstory", e.target.value)} rows={6} />

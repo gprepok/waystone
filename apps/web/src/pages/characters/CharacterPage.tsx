@@ -11,7 +11,7 @@ import { deleteErrorText } from "../../data/deleteErrors";
 import { saveChanges } from "../../data/save";
 import { useCanEdit } from "../../library";
 import { StorageError } from "../../storage";
-import { CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, Section } from "../common";
+import { CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, Section, VisibilityBadge } from "../common";
 import { IssueList, KEY_NAMES, rememberNames, signed, useExplain, useLabels } from "./builder/parts";
 import { useCharacterSummary } from "./components";
 import { usePlayerNames } from "./players";
@@ -65,6 +65,9 @@ function Sheet({ context }: { context: Extract<CharacterContext, { status: "read
             {c.details?.alignment && ` · ${c.details.alignment}`}
           </p>
           {playerName}
+          <div>
+            <VisibilityBadge visibility={c.visibility} />
+          </div>
         </div>
         {canEdit && (
           <div className="flex flex-wrap gap-2">

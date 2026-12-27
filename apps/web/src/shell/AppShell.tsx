@@ -8,7 +8,7 @@ import {
   TooltipProvider,
   useCommandPaletteShortcut,
 } from "@waystone/ui";
-import { FolderOpen, Globe, Map as MapIcon, Rows3, Search, ShieldAlert } from "lucide-react";
+import { Eye, FolderOpen, Globe, Map as MapIcon, Rows3, Search, Send, ShieldAlert } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type HealthResponse, fetchHealth } from "../api";
@@ -17,6 +17,7 @@ import { useCampaigns, useWorlds } from "../data/worlds";
 import { LibraryProvider, useLibrary } from "../library";
 import { updatePreferences, usePreferences } from "../preferences";
 import { WaystoneGlyph } from "./Logo";
+import { PublishDialog } from "./PublishDialog";
 import { FOOTER_NAV, MAIN_NAV, type NavItem } from "./nav";
 
 export function AppShell() {
@@ -34,12 +35,15 @@ function Shell() {
   const navigate = useNavigate();
   const prefs = usePreferences();
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [publishing, setPublishing] = useState(false);
   const [paletteSearch, setPaletteSearch] = useState("");
   const togglePalette = useCallback(() => setPaletteOpen((o) => !o), []);
   useCommandPaletteShortcut(togglePalette);
   const contentItems = usePaletteContent(paletteOpen, paletteSearch);
   const { state: library } = useLibrary();
   const libraryOpen = library.status === "open";
+  // Only a DM library that can be edited publishes a player view.
+  const canPublish = libraryOpen && library.library.readOnly === null;
   const worlds = useWorlds();
   const campaigns = useCampaigns();
   const libraryItems = useMemo<CommandItem[]>(() => {
@@ -81,9 +85,12 @@ function Shell() {
         onSelect: () =>
           updatePreferences({ density: prefs.density === "compact" ? "comfortable" : "compact" }),
       },
+      ...(canPublish
+        ? [{ id: "action:publish", label: t("publish.title"), group: t("palette.groups.actions"), icon: <Send />, onSelect: () => setPublishing(true) }]
+        : []),
       ...contentItems,
     ],
-    [t, navigate, prefs.density, contentItems],
+    [t, navigate, prefs.density, contentItems, canPublish],
   );
 
   return (
@@ -97,7 +104,7 @@ function Shell() {
       <Sidebar onSearch={() => setPaletteOpen(true)} />
 
       <div className="relative flex min-w-0 flex-1 flex-col">
-        <TopBar />
+        <TopBar onPublish={canPublish ? () => setPublishing(true) : undefined} />
         <main className="min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 md:px-8 md:py-8">
             <ReadOnlyBanner />
@@ -115,6 +122,7 @@ function Shell() {
         placeholder={t("palette.placeholder")}
         emptyText={t("palette.empty")}
       />
+      {publishing && <PublishDialog onClose={() => setPublishing(false)} />}
     </div>
   );
 }
@@ -181,7 +189,7 @@ function NavLink({ item }: { item: NavItem }) {
   );
 }
 
-function TopBar() {
+function TopBar({ onPublish }: { onPublish?: () => void }) {
   const { t } = useTranslation();
   const { state } = useLibrary();
   const name = state.status === "open" ? state.library.name : t("shell.noLibrary");
@@ -195,15 +203,35 @@ function TopBar() {
       >
         {name}
       </span>
+      {onPublish && (
+        <button
+          type="button"
+          onClick={onPublish}
+          className="ml-auto inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-line-strong bg-raised px-3 text-sm text-ink transition-colors hover:border-arcane/60 [&_svg]:size-4"
+        >
+          <Send aria-hidden />
+          {t("publish.button")}
+        </button>
+      )}
     </header>
   );
 }
 
 function ReadOnlyBanner() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { state } = useLibrary();
   if (state.status !== "open" || !state.library.readOnly) return null;
   const reason = state.library.readOnly;
+  if (reason === "player_view") {
+    const at = state.library.playerView?.publishedAt;
+    return (
+      <Banner tone="info" icon={<Eye />} title={t("shell.readOnly.player_view.title")}>
+        {t("shell.readOnly.player_view.body", {
+          when: at ? new Date(at).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" }) : "—",
+        })}
+      </Banner>
+    );
+  }
   return (
     <Banner tone="warning" icon={<ShieldAlert />} title={t(`shell.readOnly.${reason}.title`)}>
       {t(`shell.readOnly.${reason}.body`)}

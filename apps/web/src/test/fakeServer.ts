@@ -21,6 +21,7 @@ export function fakeServer(library: LibraryInfo | null = TEST_LIBRARY) {
   const sources: { onmessage: ((m: MessageEvent) => void) | null }[] = [];
   const trash = new Map<string, { item: Record<string, unknown>; files: Map<string, { rev: string; data: Record<string, unknown> }> }>();
   let trashIds = 0;
+  const published: string[] = [];
   const emit = (event: Record<string, unknown>) => {
     for (const s of sources) s.onmessage?.(new MessageEvent("message", { data: JSON.stringify(event) }));
   };
@@ -55,6 +56,18 @@ export function fakeServer(library: LibraryInfo | null = TEST_LIBRARY) {
             .sort()
             .map((p) => ({ path: p, size: 1, modified: 0 })),
         );
+      }
+      if (url.pathname === "/api/publish" && method === "GET") {
+        const folder = published.at(-1);
+        return Response.json({ target: folder ? { folder, publishedAt: "2026-12-27T12:00:00Z" } : null });
+      }
+      if (url.pathname === "/api/publish" && method === "POST") {
+        const { folder } = JSON.parse(String(init?.body)) as { folder: string };
+        if (library && folder.startsWith(library.path)) {
+          return Response.json({ error: "publish_refused", message: "The player view must be a separate folder, outside the library" }, { status: 409 });
+        }
+        published.push(folder);
+        return Response.json({ folder, publishedAt: "2026-12-27T12:00:00Z", published: 3, removed: 0, hidden: 2 });
       }
       if (url.pathname === "/api/trash" && method === "GET") {
         return Response.json([...trash.values()].map((t) => t.item).reverse());
@@ -139,6 +152,7 @@ export function fakeServer(library: LibraryInfo | null = TEST_LIBRARY) {
   return {
     files,
     trash,
+    published,
     /** Write a file as if another device did it (and the watcher reported it). */
     externalWrite(path: string, data: Record<string, unknown>) {
       const existed = files.has(path);

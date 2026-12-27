@@ -23,12 +23,26 @@ export interface LibraryInfo {
   /**
    * Why the whole library can't be modified, or null if it can:
    * "newer_format" = saved by a newer Waystone, update the app;
-   * "upgrade_required" = older format, must be snapshotted and upgraded first.
+   * "upgrade_required" = older format, must be snapshotted and upgraded first;
+   * "player_view" = a player view published by the DM (PLANNING.md §6.4).
    */
   readOnly: LibraryReadOnlyReason | null;
+  /** Set when this library is a published player view. */
+  playerView?: { sourceId: string; publishedAt: string } | null;
 }
 
-export type LibraryReadOnlyReason = "newer_format" | "upgrade_required";
+export type LibraryReadOnlyReason = "newer_format" | "upgrade_required" | "player_view";
+
+export interface PublishResult {
+  folder: string;
+  publishedAt: string;
+  /** Documents in the player view. */
+  published: number;
+  /** Documents taken out since the last publish. */
+  removed: number;
+  /** Documents left out because they, or a parent, are DM-only. */
+  hidden: number;
+}
 
 export interface RecentLibrary {
   path: string;
@@ -119,6 +133,11 @@ export interface StorageAdapter {
   /** Delete everything in the trash for good. */
   emptyTrash(): Promise<void>;
 
+  /** Where this device last published the open library's player view. */
+  publishTarget(): Promise<{ folder: string; publishedAt: string } | null>;
+  /** Publish what players may see into `folder` (an empty folder or an earlier player view). */
+  publish(folder: string): Promise<PublishResult>;
+
   appendEvent<D extends Record<string, unknown>>(
     stream: string,
     type: string,
@@ -143,6 +162,7 @@ export type StorageErrorCode =
   | "library_read_only"
   | "invalid_library"
   | "restore_conflict"
+  | "publish_refused"
   | "storage_error"
   | "network_error";
 

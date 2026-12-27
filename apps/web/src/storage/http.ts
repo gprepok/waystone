@@ -12,6 +12,7 @@ import {
   StorageError,
   type StorageErrorCode,
   type StoredDocument,
+  type PublishResult,
   type TrashItem,
 } from "./types";
 
@@ -124,6 +125,14 @@ export class HttpStorageAdapter implements StorageAdapter {
 
   emptyTrash() {
     return this.request<void>("DELETE", "/trash");
+  }
+
+  async publishTarget() {
+    return (await this.request<{ target: { folder: string; publishedAt: string } | null }>("GET", "/publish")).target;
+  }
+
+  publish(folder: string) {
+    return this.request<PublishResult>("POST", "/publish", { folder });
   }
 
   appendEvent<D extends Record<string, unknown>>(stream: string, type: string, data?: D) {
