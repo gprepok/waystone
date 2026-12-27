@@ -3,6 +3,7 @@ import { Select } from "@waystone/ui";
 import { type Ability, SKILLS, abilityFromName, speciesChoices } from "@waystone/system-dnd5e-2024";
 import { useTranslation } from "react-i18next";
 import { RulesText } from "../../../content/views/parts";
+import { speciesLabel } from "../components";
 import { Block, PickMany, type StepProps, StepHeader, useLabels } from "./parts";
 
 const withoutFeats = (b: Dnd5eCharacterBuild, source: BuildFeat["source"]) => (b.feats ?? []).filter((f) => f.source !== source);
@@ -94,7 +95,7 @@ export function OriginStep({ draft, setBuild, rules }: StepProps) {
           label={t("builder.origin.species")}
           value={build.species?.key ?? ""}
           onChange={(e) => chooseSpecies(e.target.value)}
-          options={[{ value: "", label: t("builder.choose") }, ...[...rules.species.values()].map((s) => ({ value: s.key, label: s.name }))]}
+          options={[{ value: "", label: t("builder.choose") }, ...[...rules.species.values()].map((s) => ({ value: s.key, label: speciesLabel(s, t) }))]}
         />
         {species && speciesOptions && (
           <>
@@ -167,7 +168,7 @@ export function OriginStep({ draft, setBuild, rules }: StepProps) {
             <details className="text-sm">
               <summary className="cursor-pointer text-arcane-ink">{t("builder.origin.traits")}</summary>
               <div className="mt-2 grid gap-2">
-                {species.traits.map((tr) => (
+                {(species.traits ?? []).map((tr) => (
                   <RulesText key={tr.name} text={`***${tr.name}.*** ${tr.description}`} />
                 ))}
               </div>

@@ -58,9 +58,17 @@ const SPECIES: Record<string, Omit<SpeciesChoices, "choices"> & { choices?: Name
   tiefling: { choices: [{ id: "fiendish-legacy", feature: "Fiendish Legacy", options: ["Abyssal", "Chthonic", "Infernal"] }] },
 };
 
+/** The SRD's own species, by full key, so a homebrew species of the same name isn't mistaken for one. */
+const srdSpecies = (key: string) => (key.startsWith("srd-5.2:species:") ? SPECIES[slugOf(key)] : undefined);
+
 export function speciesChoices(species: Dnd5eSpecies): SpeciesChoices {
-  const known = SPECIES[slugOf(species.key)] ?? {};
-  return { ...known, choices: known.choices ?? [] };
+  // A homebrew species says what it offers in its `rules`.
+  const known = species.rules ?? srdSpecies(species.key) ?? {};
+  return {
+    ...(known.skills ? { skills: known.skills } : {}),
+    ...(known.originFeat ? { originFeat: known.originFeat } : {}),
+    choices: known.choices ?? [],
+  };
 }
 
 export interface ClassLevelOneChoices {

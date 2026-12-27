@@ -22,7 +22,9 @@ export function TrashPage() {
   const kindOf = (item: TrashItem) =>
     item.documentKind === "world" || item.documentKind === "campaign" || item.documentKind === "player" || item.documentKind === "character" || item.documentKind === "npc" || item.documentKind === "location" || item.documentKind === "quest" || item.documentKind === "faction" || item.documentKind === "lore"
       ? t(`trash.kinds.${item.documentKind}`)
-      : t("trash.kinds.other");
+      : item.documentKind === "dnd5e.species"
+        ? t("trash.kinds.species")
+        : t("trash.kinds.other");
 
   const restore = async (item: TrashItem) => {
     setBusy(item.id);

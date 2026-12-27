@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { HOMEBREW_PACK, type Homebrew, useHomebrew } from "../data/homebrew";
 
 /**
  * Read-only rules content (PLANNING.md §6.1) from the local server: the packs, a small search
  * index of every entry, and whole kinds (all spells, all monsters...) loaded on first use.
- * Everything is cached for the session; packs only change when the app is updated.
+ * Everything is cached for the session; packs only change when the app is updated. The library's
+ * homebrew (ADR 0008) is merged in by the hooks, and stays live as it is edited.
  */
 
 export interface PackInfo {
@@ -109,6 +111,57 @@ export function useLoaded<T>(load: () => Promise<T>, deps: unknown[]): Loaded<T>
   return state;
 }
 
-export const usePacks = () => useLoaded(loadPacks, []);
-export const useIndex = () => useLoaded(loadIndex, []);
-export const useKind = (kind: string) => useLoaded(() => loadKind(kind), [kind]);
+/** The library's homebrew entries, by kind (file stem, e.g. "species"). */
+export function homebrewEntries(homebrew: Homebrew): { kind: string; entry: ContentEntry }[] {
+  return homebrew.species.map((s) => ({ kind: "species", entry: s.data as ContentEntry }));
+}
+
+/** Index entries for homebrew, with the same facets the server's index has. */
+export function homebrewIndex(homebrew: Homebrew): IndexEntry[] {
+  return homebrewEntries(homebrew).map(({ kind, entry }) => ({
+    key: entry.key,
+    kind,
+    name: entry.name,
+    pack: HOMEBREW_PACK,
+    ...(typeof entry.creatureType === "string" ? { creatureType: entry.creatureType } : {}),
+  }));
+}
+
+const mapLoaded = <T, U>(loaded: Loaded<T>, f: (value: T) => U): Loaded<U> =>
+  loaded.status === "ready" ? { status: "ready", value: f(loaded.value) } : loaded;
+
+export function usePacks(): Loaded<PackInfo[]> {
+  const packs = useLoaded(loadPacks, []);
+  const homebrew = useHomebrew();
+  return useMemo(
+    () =>
+      mapLoaded(packs, (list) => {
+        const kinds: Record<string, number> = {};
+        for (const { kind } of homebrewEntries(homebrew)) kinds[kind] = (kinds[kind] ?? 0) + 1;
+        return Object.keys(kinds).length ? [...list, { id: HOMEBREW_PACK, name: "Homebrew", kinds }] : list;
+      }),
+    [packs, homebrew],
+  );
+}
+
+export function useIndex(): Loaded<IndexEntry[]> {
+  const index = useLoaded(loadIndex, []);
+  const homebrew = useHomebrew();
+  return useMemo(() => mapLoaded(index, (list) => [...list, ...homebrewIndex(homebrew)]), [index, homebrew]);
+}
+
+export function useKind(kind: string): Loaded<Map<string, ContentEntry>> {
+  const entries = useLoaded(() => loadKind(kind), [kind]);
+  const homebrew = useHomebrew();
+  return useMemo(
+    () =>
+      mapLoaded(entries, (map) => {
+        const own = homebrewEntries(homebrew).filter((h) => h.kind === kind);
+        if (!own.length) return map;
+        const merged = new Map(map);
+        for (const { entry } of own) merged.set(entrySlug(entry.key), entry);
+        return merged;
+      }),
+    [entries, homebrew, kind],
+  );
+}

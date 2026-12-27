@@ -4,6 +4,7 @@ A UI-only "hidden" flag is no protection when players can open the DM's folder, 
 view is a separate library holding only what players may see:
 - documents marked `visibility: "players"` (worlds, campaigns, characters, NPCs...) whose parent
   world and campaign are visible too, plus the players (real people) of visible campaigns;
+- homebrew entries (`packs/`, ADR 0008) marked `visibility: "players"`; they are DM-only by default;
 - without DM notes, DM-only links, and NPC stat blocks (players meet Captain Vex, not her HP);
 - never event logs, the trash or conflict copies.
 
@@ -34,6 +35,9 @@ _CAMPAIGN = re.compile(r"^worlds/([^/]+)/campaigns/([^/]+)/campaign\.json$")
 _PLAYER = re.compile(r"^worlds/([^/]+)/campaigns/([^/]+)/players/[^/]+\.json$")
 _IN_CAMPAIGN = re.compile(r"^worlds/([^/]+)/campaigns/([^/]+)/")
 _IN_WORLD = re.compile(r"^worlds/([^/]+)/")
+_IN_PACKS = re.compile(r"^packs/")
+# Top-level folders of a library that the player view may contain.
+_PUBLISHED_FOLDERS = ("worlds", "packs")
 
 # Fields of these kinds that stay with the DM even when the document is shared.
 _DM_ONLY_FIELDS: dict[str, tuple[str, ...]] = {"npc": ("stats", "source")}
@@ -154,7 +158,7 @@ def publish_player_view(source: Library, folder: str | Path) -> PublishResult:
 
     # Pass 1: what's visible, including parents.
     docs: dict[str, dict[str, Any]] = {}
-    for info in source.documents.list("worlds"):
+    for info in (i for folder in _PUBLISHED_FOLDERS for i in source.documents.list(folder)):
         try:
             stored = source.documents.read(info.path)
         except StorageError:
@@ -178,6 +182,8 @@ def publish_player_view(source: Library, folder: str | Path) -> PublishResult:
             return in_visible_campaign and (_PLAYER.match(path) is not None or path in visible)
         if (m := _IN_WORLD.match(path)) is not None:
             return m.group(1) in worlds and path in visible
+        if _IN_PACKS.match(path) is not None:
+            return path in visible
         return False
 
     published = {p: player_copy(d) for p, d in docs.items() if shared(p, d)}
@@ -194,11 +200,12 @@ def publish_player_view(source: Library, folder: str | Path) -> PublishResult:
 
     # Pass 3: take out what is no longer shared.
     removed = 0
-    for info in store.list("worlds"):
+    for info in (i for folder in _PUBLISHED_FOLDERS for i in store.list(folder)):
         if info.path not in published:
             long_path(resolve_in(target, PurePosixPath(info.path))).unlink(missing_ok=True)
             removed += 1
-    _remove_empty_dirs(target / "worlds")
+    for folder in _PUBLISHED_FOLDERS:
+        _remove_empty_dirs(target / folder)
 
     library_file = store.read(LIBRARY_FILE)
     store.write(LIBRARY_FILE, {**library_file.data, "playerView": marker}, library_file.rev)

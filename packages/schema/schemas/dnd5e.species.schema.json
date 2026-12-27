@@ -26,7 +26,7 @@
     },
     "speed": {
       "type": "object",
-      "properties": { "text": { "type": "string" }, "feet": { "type": "integer", "minimum": 0 } },
+      "properties": { "text": {"type": "string"}, "feet": {"type": "integer", "minimum": 0} },
       "required": ["text"],
       "additionalProperties": false
     },
@@ -43,11 +43,73 @@
         "required": ["name", "description"],
         "additionalProperties": false
       },
-      "minItems": 1
+      "minItems": 0
+    },
+    "rules": {
+      "title": "SpeciesRules",
+      "description": "What a homebrew species changes in the rules engine. The SRD's species are described by the engine itself; text-only traits need nothing here.",
+      "type": "object",
+      "properties": {
+        "skills": {
+          "description": "Skill proficiencies the player chooses (Human Skillful: one of any; Elf Keen Senses: one of three).",
+          "type": "object",
+          "properties": {
+            "feature": { "description": "The trait that grants them.", "type": "string", "minLength": 1 },
+            "count": { "type": "integer", "minimum": 1, "maximum": 18 },
+            "options": {
+              "type": "array",
+              "items": { "$ref": "dnd5e.character-build.schema.json#/$defs/skill" },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": ["feature", "count", "options"],
+          "additionalProperties": false
+        },
+        "originFeat": {
+          "description": "The species grants an Origin feat of the player's choice (Human Versatile).",
+          "type": "object",
+          "properties": { "feature": {"type": "string", "minLength": 1} },
+          "required": ["feature"],
+          "additionalProperties": false
+        },
+        "choices": {
+          "description": "Named choices such as a lineage or an ancestry, stored in the build under the choice's id.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+              "feature": { "type": "string", "minLength": 1 },
+              "options": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": ["id", "feature", "options"],
+            "additionalProperties": false
+          }
+        },
+        "hitPointsPerLevel": {
+          "description": "Extra Hit Points for every character level (Dwarven Toughness: 1).",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        }
+      },
+      "additionalProperties": false
     },
     "source": { "$ref": "dnd5e.spell.schema.json#/properties/source" },
+    "visibility": {
+      "description": "Homebrew only: whether the published player view includes it (DM-only by default).",
+      "$ref": "common.schema.json#/$defs/visibility"
+    },
+    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "updatedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
     "ext": { "$ref": "common.schema.json#/$defs/extensions" }
   },
-  "required": ["kind", "schemaVersion", "key", "name", "creatureType", "size", "speed", "traits", "source"],
+  "required": ["kind", "schemaVersion", "key", "name", "creatureType", "size", "speed", "source"],
   "additionalProperties": false
 }

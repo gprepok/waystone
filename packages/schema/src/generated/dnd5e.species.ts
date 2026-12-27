@@ -2,6 +2,33 @@
  * Run `pnpm --filter @waystone/schema generate` after changing a schema. */
 
 export type Name = string;
+export type SkillId =
+  | "acrobatics"
+  | "animal-handling"
+  | "arcana"
+  | "athletics"
+  | "deception"
+  | "history"
+  | "insight"
+  | "intimidation"
+  | "investigation"
+  | "medicine"
+  | "nature"
+  | "perception"
+  | "performance"
+  | "persuasion"
+  | "religion"
+  | "sleight-of-hand"
+  | "stealth"
+  | "survival";
+/**
+ * Who can see this: only the DM, or also players (included in the published player view).
+ */
+export type Visibility = "dm" | "players";
+/**
+ * UTC date-time in ISO 8601, e.g. 2026-12-26T21:00:00Z.
+ */
+export type Timestamp = string;
 
 /**
  * A D&D 5e species (2024 rules).
@@ -27,10 +54,17 @@ export interface Dnd5ESpecies {
   };
   description?: string;
   /**
-   * @minItems 1
+   * @minItems 0
    */
-  traits: [SpeciesTrait, ...SpeciesTrait[]];
+  traits?: SpeciesTrait[];
+  rules?: SpeciesRules;
   source: ContentSource;
+  /**
+   * Homebrew only: whether the published player view includes it (DM-only by default).
+   */
+  visibility?: Visibility;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
   ext?: Extensions;
 }
 export interface SpeciesTrait {
@@ -39,6 +73,46 @@ export interface SpeciesTrait {
    * Markdown, including any tables.
    */
   description: string;
+}
+/**
+ * What a homebrew species changes in the rules engine. The SRD's species are described by the engine itself; text-only traits need nothing here.
+ */
+export interface SpeciesRules {
+  /**
+   * Skill proficiencies the player chooses (Human Skillful: one of any; Elf Keen Senses: one of three).
+   */
+  skills?: {
+    /**
+     * The trait that grants them.
+     */
+    feature: string;
+    count: number;
+    /**
+     * @minItems 1
+     */
+    options: [SkillId, ...SkillId[]];
+  };
+  /**
+   * The species grants an Origin feat of the player's choice (Human Versatile).
+   */
+  originFeat?: {
+    feature: string;
+  };
+  /**
+   * Named choices such as a lineage or an ancestry, stored in the build under the choice's id.
+   */
+  choices?: {
+    id: string;
+    feature: string;
+    /**
+     * @minItems 1
+     */
+    options: [string, ...string[]];
+  }[];
+  /**
+   * Extra Hit Points for every character level (Dwarven Toughness: 1).
+   */
+  hitPointsPerLevel?: number;
 }
 export interface ContentSource {
   pack: string;

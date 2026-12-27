@@ -1,4 +1,4 @@
-import type { Dnd5eCharacterBuild } from "@waystone/schema";
+import type { Dnd5eCharacterBuild, Dnd5eSpecies } from "@waystone/schema";
 import { describe, expect, it } from "vitest";
 import { createCalculator, deriveSheet, proficiencyBonus } from "./derive";
 import { type RulesContent, makeRules } from "./rules";
@@ -464,5 +464,34 @@ describe("spell choices", () => {
       ],
     });
     expect(s.issues.map((i) => i.code).sort()).toEqual(["feat-spell-count", "spell-not-on-list"]);
+  });
+});
+
+describe("homebrew species", () => {
+  const stout: Dnd5eSpecies = {
+    kind: "dnd5e.species", schemaVersion: 1, key: "homebrew:species:stoutfolk", name: "Stoutfolk", creatureType: "Humanoid",
+    size: { text: "Small", options: ["Small"] }, speed: { text: "25 feet", feet: 25 },
+    traits: [{ name: "Hardy", description: "Your Hit Point maximum increases by 2 per level." }],
+    source: { pack: "homebrew" }, rules: { hitPointsPerLevel: 2 },
+  }; // prettier-ignore
+  const withStout = makeRules({ ...(Object.fromEntries(
+    ["classes", "subclasses", "species", "backgrounds", "feats", "equipment", "magic-items", "spells", "tables"].map((k) => [k, kind(k)]),
+  ) as RulesContent), species: [...(kind("species") as Dnd5eSpecies[]), stout] }); // prettier-ignore
+
+  it("adds its Hit Points per level, speed, size and traits", () => {
+    const s = deriveSheet(
+      {
+        abilityScores: { method: "manual", base: { str: 10, dex: 14, con: 14, int: 15, wis: 12, cha: 8 } },
+        species: { key: stout.key },
+        classes: [{ key: K("class", "wizard"), level: 3, skills: ["arcana", "history"] }],
+      },
+      withStout,
+    );
+    // Wizard 3: 6 + 4 + 4, Con +2 per level, Hardy +2 per level.
+    expect(s.hitPoints.total).toBe(14 + 6 + 6);
+    expect(s.hitPoints.parts).toContainEqual({ source: { type: "species", key: stout.key }, amount: 6 });
+    expect(s.speed.total).toBe(25);
+    expect(s.size).toBe("Small");
+    expect(s.features.map((f) => f.name)).toContain("Hardy");
   });
 });

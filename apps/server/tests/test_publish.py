@@ -383,3 +383,46 @@ def test_mentions_of_hidden_things_become_plain_text(dm: Library, tmp_path: Path
     assert shared["description"] == (
         f"Ask @[Captain Vex](npc:{vex.data['id']}) about the stranger in the harbour."
     )
+
+
+def species(slug: str, visibility: str) -> dict[str, object]:
+    return {
+        "kind": "dnd5e.species",
+        "schemaVersion": 1,
+        "key": f"homebrew:species:{slug}",
+        "name": slug.title(),
+        "creatureType": "Humanoid",
+        "size": {"text": "Medium", "options": ["Medium"]},
+        "speed": {"text": "30 feet", "feet": 30},
+        "traits": [{"name": "Moonlit", "description": "You glow faintly."}],
+        "rules": {"hitPointsPerLevel": 1},
+        "source": {"pack": "homebrew"},
+        "visibility": visibility,
+        "createdAt": TS,
+        "updatedAt": TS,
+    }
+
+
+def test_homebrew_is_shared_only_when_marked(dm: Library, tmp_path: Path) -> None:
+    dm.documents.write("packs/homebrew/species/moonkin.json", species("moonkin", "players"), None)
+    dm.documents.write("packs/homebrew/species/secretfolk.json", species("secretfolk", "dm"), None)
+    target = tmp_path / "players"
+    publish_player_view(dm, target)
+    assert "packs/homebrew/species/moonkin.json" in files(target)
+    assert "packs/homebrew/species/secretfolk.json" not in files(target)
+
+    # Sharing it no more takes it out of the player view.
+    stored = dm.documents.read("packs/homebrew/species/moonkin.json")
+    dm.documents.write(
+        "packs/homebrew/species/moonkin.json", {**stored.data, "visibility": "dm"}, stored.rev
+    )
+    publish_player_view(dm, target)
+    assert not any(p.startswith("packs/") for p in files(target))
+
+
+def test_homebrew_species_are_validated(dm: Library) -> None:
+    from waystone_server.storage.errors import InvalidDocument
+
+    bad = {**species("broken", "dm"), "size": {"text": "Huge", "options": ["Huge"]}}
+    with pytest.raises(InvalidDocument):
+        dm.documents.write("packs/homebrew/species/broken.json", bad, None)

@@ -390,7 +390,8 @@ World-level items are shared by every campaign in that world; quests belong to o
 ### Phase 2 — Progression & homebrew
 - [x] **Level-up flow** (the **Level up** button on the sheet), for every class and for multiclassing: pick the class (a new class warns when the multiclassing prerequisites of 13 aren't met), Hit Points (fixed or a recorded roll; current Hit Points rise with the maximum), then only the choices the level brings, read from the class table: subclass, Ability Score Improvement or a General feat, Epic Boon, Fighting Style, Expertise, weapon masteries, Eldritch Invocations (with their level prerequisites), Metamagic, a new class's level 1 choices and multiclass skill; spells reuse the builder's step; a before/after summary and a to-do list hold back the save until everything is chosen. Each level-up is logged as a `character.levelUp` event — 2026-12-27
 - Spell reference with "when can this be learned/cast" (class, level, slots, preparation)
-- Homebrew editors: spells, equipment/items, monsters, (later) feats/species/backgrounds
+- [x] **Homebrew species (races)** (ADR 0008): a Homebrew page with a species editor (creature type, sizes, speed, description, traits, and rules: skill choices, an Origin feat, named choices such as a lineage, extra Hit Points per level). Library-wide in `packs/homebrew/`, shown in the compendium and the builder next to the SRD and marked Homebrew; DM-only until shared, then published with the player view — 2026-12-27
+- Homebrew editors: spells, equipment/items, monsters, (later) feats/backgrounds (same pattern as species, ADR 0008)
 - Monster catalogue for the DM
 - SRD 5.1 (2014) system module
 

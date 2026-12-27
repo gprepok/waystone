@@ -2,7 +2,8 @@ import { useNavigate } from "@tanstack/react-router";
 import type { CommandItem } from "@waystone/ui";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type IndexEntry, entrySlug, loadIndex } from "./api";
+import { useHomebrew } from "../data/homebrew";
+import { type IndexEntry, entrySlug, homebrewIndex, loadIndex } from "./api";
 import { categoryOf } from "./categories";
 import { type SearchIndex, buildSearchIndex, search } from "./search";
 
@@ -16,19 +17,25 @@ const MIN_QUERY = 2;
 export function usePaletteContent(open: boolean, query: string): CommandItem[] {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [index, setIndex] = useState<{ search: SearchIndex; names: Map<string, string> } | null>(null);
+  const [packIndex, setPackIndex] = useState<IndexEntry[] | null>(null);
+  const homebrew = useHomebrew();
 
   useEffect(() => {
-    if (!open || index) return;
+    if (!open || packIndex) return;
     let cancelled = false;
     loadIndex().then(
-      (entries) => !cancelled && setIndex({ search: buildSearchIndex(entries), names: new Map(entries.map((e) => [e.key, e.name])) }),
+      (entries) => !cancelled && setPackIndex(entries),
       () => {}, // the compendium page reports load errors; the palette just shows no content
     );
     return () => {
       cancelled = true;
     };
-  }, [open, index]);
+  }, [open, packIndex]);
+  const index = useMemo(() => {
+    if (!packIndex) return null;
+    const entries = [...packIndex, ...homebrewIndex(homebrew)];
+    return { search: buildSearchIndex(entries) as SearchIndex, names: new Map(entries.map((e) => [e.key, e.name])) };
+  }, [packIndex, homebrew]);
 
   return useMemo(() => {
     if (!index || query.trim().length < MIN_QUERY) return [];

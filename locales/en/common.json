@@ -13,7 +13,8 @@
     "compendium": "Compendium",
     "settings": "Settings",
     "trash": "Trash",
-    "design": "Design system"
+    "design": "Design system",
+    "homebrew": "Homebrew"
   },
   "shell": {
     "search": "Search or jump to…",
@@ -342,7 +343,8 @@
       "location": "Location",
       "quest": "Quest",
       "faction": "Faction",
-      "lore": "Lore"
+      "lore": "Lore",
+      "species": "Homebrew species"
     },
     "unnamed": "Untitled",
     "restore": "Restore",
@@ -1206,6 +1208,82 @@
       "skills": "choose a skill proficiency",
       "classChoice": "make the class’s choices",
       "spells": "finish choosing spells"
+    }
+  },
+  "homebrew": {
+    "title": "Homebrew",
+    "intro": "Your own rules content, shared by every world in this library. It shows in the compendium and the character builder next to the SRD.",
+    "badge": "Homebrew",
+    "inCompendium": "View in the compendium",
+    "editInHomebrew": "Edit in Homebrew",
+    "visibilityHint": "Included when you publish the player view, so players see it in their compendium and on their characters. Homebrew is DM-only until you share it.",
+    "species": {
+      "title": "Species (races)",
+      "new": "New species",
+      "none": "No homebrew species yet. Create one to offer it in the character builder.",
+      "card": "{{type}} · {{size}} · {{speed}}",
+      "createTitle": "New species",
+      "createDescription": "Name it here; you fill in its traits and rules next.",
+      "namePlaceholder": "Moonkin",
+      "create": "Create species",
+      "notFound": "This species isn’t in the library’s homebrew. It may have been deleted.",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteBody": "It goes to the Trash and can be restored from there. Characters of this species show it as unknown until then.",
+      "speed": "Speed (feet)",
+      "sizes": "Sizes",
+      "sizeNames": {
+        "Tiny": "Tiny",
+        "Small": "Small",
+        "Medium": "Medium",
+        "Large": "Large"
+      },
+      "traits": "Traits",
+      "traitsHint": "Shown on the character sheet as features. Markdown works.",
+      "traitName": "Trait {{n}} name",
+      "traitText": "Trait {{n}} text",
+      "removeTrait": "Remove trait {{n}}",
+      "addTrait": "Add a trait",
+      "rules": "Rules",
+      "rulesHint": "What the character builder asks for and the sheet calculates. Anything else stays as trait text.",
+      "noRules": "Nothing beyond its speed and size; its traits are text.",
+      "grantsSkills": "Grants skill proficiencies of the player’s choice",
+      "fromTrait": "From the trait",
+      "howMany": "How many",
+      "anySkill": "Any skill",
+      "skillOptions": "Skills to choose from",
+      "grantsOriginFeat": "Grants an Origin feat of the player’s choice",
+      "choices": "Named choices",
+      "choicesHint": "A lineage, ancestry or similar: the player picks one option.",
+      "choiceName": "Choice {{n}} name",
+      "choiceOptions": "Choice {{n}} options",
+      "removeChoice": "Remove choice {{n}}",
+      "addChoice": "Add a choice",
+      "hitPointsPerLevel": "Extra Hit Points per level",
+      "hitPointsPerLevelHint": "Like Dwarven Toughness (1).",
+      "summary": {
+        "skills_one": "{{feature}}: one skill proficiency from {{options}}.",
+        "skills_other": "{{feature}}: {{count}} skill proficiencies from {{options}}.",
+        "originFeat": "{{feature}}: an Origin feat.",
+        "choice": "{{feature}}: one of {{options}}.",
+        "hitPoints_one": "Hit Point maximum +1 per level.",
+        "hitPoints_other": "Hit Point maximum +{{count}} per level."
+      },
+      "problems": {
+        "speed": "Enter a speed in feet.",
+        "sizes": "Choose at least one size.",
+        "skillOptions": "Choose the skills to pick from.",
+        "choiceNames": "Two choices have the same name."
+      },
+      "fields": {
+        "name": "name",
+        "creatureType": "creature type",
+        "size": "sizes",
+        "speed": "speed",
+        "description": "description",
+        "traits": "traits",
+        "rules": "rules",
+        "visibility": "visibility"
+      }
     }
   }
 }

@@ -161,9 +161,11 @@ function SpeciesView({ species }: { species: Dnd5eSpecies }) {
         ]}
       />
       {species.description && <RulesText text={species.description} />}
-      <ViewSection title={t("compendium.species.traits", { name: species.name })}>
-        <NamedEntries entries={species.traits} />
-      </ViewSection>
+      {species.traits?.length ? (
+        <ViewSection title={t("compendium.species.traits", { name: species.name })}>
+          <NamedEntries entries={species.traits} />
+        </ViewSection>
+      ) : null}
     </div>
   );
 }

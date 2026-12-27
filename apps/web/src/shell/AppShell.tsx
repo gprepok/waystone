@@ -19,6 +19,7 @@ import { useTranslation } from "react-i18next";
 import { type HealthResponse, fetchHealth } from "../api";
 import { usePaletteContent } from "../content/palette";
 import { EntitiesProvider, type EntityKind, entityLink, useEntities } from "../data/entities";
+import { HomebrewProvider } from "../data/homebrew";
 import { LibraryProvider, useLibrary } from "../library";
 import { type RecentLibrary, storage } from "../storage";
 import { LibraryDialog } from "./LibraryDialog";
@@ -42,9 +43,11 @@ export function AppShell() {
   return (
     <LibraryProvider>
       <EntitiesProvider>
-        <TooltipProvider>
-          <Shell />
-        </TooltipProvider>
+        <HomebrewProvider>
+          <TooltipProvider>
+            <Shell />
+          </TooltipProvider>
+        </HomebrewProvider>
       </EntitiesProvider>
     </LibraryProvider>
   );

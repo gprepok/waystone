@@ -97,3 +97,30 @@ describe("magic items built on another item", () => {
     expect(magicVariants(m("Ring of Protection"))).toEqual([]);
   });
 });
+
+describe("homebrew species", () => {
+  const base: Dnd5eSpecies = {
+    kind: "dnd5e.species", schemaVersion: 1, key: "homebrew:species:elf-homebrew", name: "Elf", creatureType: "Humanoid",
+    size: { text: "Medium", options: ["Medium"] }, speed: { text: "30 feet", feet: 30 }, traits: [], source: { pack: "homebrew" },
+  }; // prettier-ignore
+
+  it("reads its choices from its rules", () => {
+    const species: Dnd5eSpecies = {
+      ...base,
+      rules: {
+        skills: { feature: "Keen Nose", count: 2, options: ["perception", "survival", "nature"] },
+        originFeat: { feature: "Gifted" },
+        choices: [{ id: "bloodline", feature: "Bloodline", options: ["Ash", "Frost"] }],
+      },
+    };
+    expect(speciesChoices(species)).toEqual({
+      skills: { feature: "Keen Nose", count: 2, options: ["perception", "survival", "nature"] },
+      originFeat: { feature: "Gifted" },
+      choices: [{ id: "bloodline", feature: "Bloodline", options: ["Ash", "Frost"] }],
+    });
+  });
+
+  it("isn't mistaken for the SRD species of the same name", () => {
+    expect(speciesChoices({ ...base, key: "homebrew:species:elf" })).toEqual({ choices: [] });
+  });
+});

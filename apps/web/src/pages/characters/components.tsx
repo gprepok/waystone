@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { useIndex, useKind } from "../../content/api";
 import { type Character, type StoredCharacter, createCharacter } from "../../data/characters";
 import { usePlayers } from "../../data/players";
+import { HOMEBREW_PACK } from "../../data/homebrew";
 import type { StoredCampaign } from "../../data/worlds";
 import { StorageError } from "../../storage";
 
@@ -45,6 +46,10 @@ export function CharacterCard({ character, playerName }: { character: StoredChar
     </Link>
   );
 }
+
+/** A species' name, marked when it's the library's own (a homebrew "Elf" next to the SRD's). */
+export const speciesLabel = (s: { name: string; source?: { pack?: string } }, t: (key: "homebrew.badge") => string) =>
+  s.source?.pack === HOMEBREW_PACK ? `${s.name} (${t("homebrew.badge")})` : s.name;
 
 export function CreateCharacterDialog({ campaigns, onClose }: { campaigns: StoredCampaign[]; onClose: () => void }) {
   const { t } = useTranslation();
@@ -126,7 +131,7 @@ export function CreateCharacterDialog({ campaigns, onClose }: { campaigns: Store
           options={[
             { value: "", label: t("characters.chooseSpeciesLater") },
             ...(species.status === "ready"
-              ? [...species.value.values()].sort((a, b) => a.name.localeCompare(b.name)).map((s) => ({ value: s.key, label: s.name }))
+              ? [...species.value.values()].sort((a, b) => a.name.localeCompare(b.name)).map((s) => ({ value: s.key, label: speciesLabel(s, t) }))
               : []),
           ]}
         />

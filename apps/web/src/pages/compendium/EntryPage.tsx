@@ -2,7 +2,9 @@ import { Link, getRouteApi } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
 import { BookOpen } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Badge } from "@waystone/ui";
 import { useIndex, useKind, usePacks } from "../../content/api";
+import { HOMEBREW_PACK } from "../../data/homebrew";
 import { categoryOf } from "../../content/categories";
 import { EntryView } from "../../content/views/EntryView";
 import { LinksProvider } from "../../content/views/parts";
@@ -55,6 +57,14 @@ export function EntryPage() {
           title={entry.name}
           subtitle={indexEntry && category.subtitle(indexEntry, t, (k) => names.get(k))}
         />
+        {entry.source?.pack === HOMEBREW_PACK && (
+          <p className="flex flex-wrap items-center gap-2">
+            <Badge tone="arcane">{t("homebrew.badge")}</Badge>
+            <Link to="/homebrew/species/$slug" params={{ slug }} className="text-sm text-arcane-ink underline-offset-4 hover:underline">
+              {t("homebrew.editInHomebrew")}
+            </Link>
+          </p>
+        )}
         {kind === "monsters" && <AddToWorld monster={entry} />}
         <EntryView kind={kind} entry={entry} />
         {entry.source?.page !== undefined && (

@@ -1,8 +1,8 @@
-import { BookOpen, Globe, Home, Map as MapIcon, Palette, Settings, Skull, Trash2, Users } from "lucide-react";
+import { BookOpen, FlaskConical, Globe, Home, Map as MapIcon, Palette, Settings, Skull, Trash2, Users } from "lucide-react";
 import type { ReactNode } from "react";
 
 export interface NavItem {
-  to: "/" | "/worlds" | "/campaigns" | "/characters" | "/bestiary" | "/compendium" | "/trash" | "/settings" | "/design";
+  to: "/" | "/worlds" | "/campaigns" | "/characters" | "/bestiary" | "/compendium" | "/homebrew" | "/trash" | "/settings" | "/design";
   labelKey:
     | "nav.home"
     | "nav.worlds"
@@ -10,6 +10,7 @@ export interface NavItem {
     | "nav.characters"
     | "nav.bestiary"
     | "nav.compendium"
+    | "nav.homebrew"
     | "nav.trash"
     | "nav.settings"
     | "nav.design";
@@ -23,6 +24,7 @@ export const MAIN_NAV: NavItem[] = [
   { to: "/characters", labelKey: "nav.characters", icon: <Users /> },
   { to: "/bestiary", labelKey: "nav.bestiary", icon: <Skull /> },
   { to: "/compendium", labelKey: "nav.compendium", icon: <BookOpen /> },
+  { to: "/homebrew", labelKey: "nav.homebrew", icon: <FlaskConical /> },
 ];
 
 export const FOOTER_NAV: NavItem[] = [

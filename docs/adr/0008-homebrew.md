@@ -1,0 +1,21 @@
+# ADR 0008 — Homebrew is library content in the packs' own format
+
+- **Status:** Accepted
+- **Date:** 2026-12-27
+
+## Context
+DMs add their own rules content: a species from another book, a house-rule ancestry, later spells, items and monsters. PLANNING.md §6.1 says homebrew should work exactly like the SRD pack, and §6.2 puts it in the library (`packs/`), so it syncs with everything else. Species come first (decision 2026-12-27): library-wide, with a few rules the engine understands, and DM-only until shared.
+
+## Decision
+- **One homebrew pack per library**, `packs/homebrew/`, shared by every world in it. Each entry is its own document (ADR 0002), e.g. `packs/homebrew/species/moonkin.json`, in the same format as the SRD pack's entries (`dnd5e.species`), with `source.pack: "homebrew"` and keys like `homebrew:species:moonkin`.
+- **Entries are ordinary library documents.** The server validates them against their schema like any document; saves merge field by field, conflicts, live updates and the Trash all work as for worlds and NPCs. The server's read-only pack API stays for the shipped packs.
+- **Keys are stable and unique across packs.** The key's last part comes from the name when the entry is created and never changes with renames. If another pack already uses it (a homebrew "Elf" next to the SRD's `elf`), it becomes `elf-homebrew`, so compendium addresses and lookups never collide.
+- **The app merges homebrew in once** (`HomebrewProvider`): the compendium, its search, the command palette, the character builder and the rules engine see one list, with homebrew marked "Homebrew". Rules are rebuilt when homebrew changes, so an edit shows on open character sheets at once.
+- **Rules are data.** A homebrew species may carry `rules`: skill proficiencies to choose (`skills`), an Origin feat (`originFeat`), named choices such as a lineage (`choices`) and extra Hit Points per level (`hitPointsPerLevel`). Its size, speed and creature type are already data, and traits are text shown on the sheet. The engine reads `rules` first; the SRD's own species keep the engine's table, looked up by full key, so a homebrew species of the same name is never mistaken for an SRD one.
+- **DM-only by default.** Entries have `visibility` (`dm` when created). Publishing the player view (ADR 0006) copies shared entries to the player view's `packs/homebrew/`, where players see them in the compendium and on their characters.
+
+## Consequences
+- Spells, items and monsters follow the same pattern: a folder under `packs/homebrew/`, the kind's schema, an editor, and a merge in the provider.
+- Several homebrew packs (e.g. one per source book, or one shared between libraries) can come later; the key already names the pack.
+- A character whose homebrew species is deleted shows it as unknown content (a sheet issue) until it is restored from the Trash.
+- More rules (resistances, Darkvision, innate spells) are added as fields of `rules` when the sheet can use them.

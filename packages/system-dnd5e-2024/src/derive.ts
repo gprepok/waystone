@@ -385,7 +385,9 @@ export function deriveSheet(build: Dnd5eCharacterBuild, rules: Rules, state?: Ch
   const hpParts: Part[] = classes.length
     ? [{ source: { type: "class", key: classes[0]!.cls.key }, amount: dieTotal }, { source: { type: "ability", ability: "con" }, amount: conMod * level }]
     : [];
-  const speciesEffect = species ? SPECIES_EFFECTS[slugOf(species.key)] : undefined;
+  const speciesEffect = species
+    ? (species.rules ?? (species.key.startsWith("srd-5.2:species:") ? SPECIES_EFFECTS[slugOf(species.key)] : undefined))
+    : undefined;
   if (species && speciesEffect?.hitPointsPerLevel) {
     hpParts.push({ source: { type: "species", key: species.key }, amount: speciesEffect.hitPointsPerLevel * level });
   }
