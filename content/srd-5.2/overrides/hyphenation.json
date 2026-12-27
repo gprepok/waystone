@@ -3,9 +3,11 @@
   "foot-by": "keep",
   "foot-high": "keep",
   "foot-square": "keep",
+  "foot-wide": "keep",
   "long-dead": "keep",
   "nine-course": "keep",
   "abid-ing": "join",
+  "ad-hered": "join",
   "ar-chetype": "join",
   "bat-tlements": "join",
   "battle-field": "join",
@@ -22,6 +24,7 @@
   "forgive-ness": "join",
   "great-axes": "join",
   "hal-berds": "join",
+  "hobgob-lin’s": "join",
   "im-proving": "join",
   "in-tervene": "join",
   "inca-pable": "join",
@@ -40,9 +43,12 @@
   "re-calls": "join",
   "re-flecting": "join",
   "re-liably": "join",
+  "replace-ment": "join",
   "si-phon": "join",
+  "sin-cerity": "join",
   "smoth-ered": "join",
   "stip-ulate": "join",
   "tab-ard": "join",
-  "trom-bone": "join"
+  "trom-bone": "join",
+  "wit-nessed": "join"
 }

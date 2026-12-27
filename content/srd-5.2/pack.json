@@ -58,6 +58,11 @@
       "file": "weapon-properties.json",
       "kind": "dnd5e.weapon-property",
       "count": 18
+    },
+    "monsters": {
+      "file": "monsters.json",
+      "kind": "dnd5e.monster",
+      "count": 330
     }
   }
 }

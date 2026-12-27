@@ -1,5 +1,5 @@
 {
-  "_comment": "Reviewed inconsistencies inside the official SRD 5.2.1 PDF (spell description vs. class spell lists). Decision for all: the spell's own description is kept exactly as printed; the conflict is listed under 'Errata in the source PDF' in REVIEW.md. Keys are '<spell>:<field>'. Remove an entry when a newer SRD fixes it (the build fails on stale entries).",
+  "_comment": "Reviewed inconsistencies inside the official SRD 5.2.1 PDF: spell descriptions vs. class spell lists, and stat block arithmetic vs. the Monsters chapter's own rules and tables. Decision for all: the printed value is kept exactly as printed; the conflict is listed under 'Errata in the source PDF' in REVIEW.md. Keys are '<name>:<check>'. Remove an entry when a newer SRD fixes it (the build fails on stale entries).",
   "Flaming Sphere:school": {
     "note": "kept 'Conjuration' as printed in the description; the Druid, Sorcerer and Wizard lists say Evocation"
   },
@@ -8,5 +8,26 @@
   },
   "Phantasmal Force:classes": {
     "note": "kept Bard, Sorcerer, Wizard as printed in the description; no class spell list includes it"
+  },
+  "Gray Ooze:initiative": {
+    "note": "kept 'Initiative −2 (13)' as printed; 10 − 2 gives a score of 8"
+  },
+  "Invisible Stalker:initiative": {
+    "note": "kept 'Initiative +7 (22)' as printed; 10 + 7 gives a score of 17"
+  },
+  "Archmage:xp": {
+    "note": "kept 'XP 8,000' as printed; the XP table gives 8,400 for CR 12"
+  },
+  "Archmage:initiative-bonus": {
+    "note": "kept 'Initiative +7' as printed; Dex +2 with PB +4 gives +2, +6 or +10"
+  },
+  "Shambling Mound:skill-stealth": {
+    "note": "kept 'Stealth +3' as printed; Dex −1 with PB +3 gives +2 or +5"
+  },
+  "Giant Frog:skill-stealth": {
+    "note": "kept 'Stealth +4' as printed; Dex +1 with PB +2 gives +3 or +5"
+  },
+  "Young White Dragon:int-save": {
+    "note": "kept the Intelligence save '2' as printed (no sign); Int −2 with PB +3 gives −2 or +1"
   }
 }

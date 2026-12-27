@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/dnd5e.monster.schema.json",
+  "title": "Dnd5eMonster",
+  "description": "A D&D 5e stat block (2024 rules). Every *text* field holds the printed value; numbers beside it are derived for the combat tracker. Printed values are never corrected (see the pack's REVIEW.md for known errata).",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "dnd5e.monster" },
+    "schemaVersion": { "const": 1 },
+    "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*:monster:[a-z0-9-]+$" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "group": { "description": "Section the stat block appears in, e.g. 'Black Dragons', 'Animals'.", "type": "string" },
+    "meta": {
+      "title": "MonsterMeta",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "sizes": { "type": "array", "items": { "enum": ["Tiny", "Small", "Medium", "Large", "Huge", "Gargantuan"] } },
+        "type": { "type": "string" },
+        "typeOptions": { "description": "When the creature can be one of several types.", "type": "array", "items": { "type": "string" } },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "swarmOf": { "description": "Size of the individual creatures in a swarm.", "type": "string" },
+        "alignment": { "type": "string" }
+      },
+      "required": ["text", "alignment"],
+      "additionalProperties": false
+    },
+    "armorClass": {
+      "type": "object",
+      "properties": { "text": { "type": "string" }, "value": { "type": "integer" }, "note": { "type": "string" } },
+      "required": ["text"],
+      "additionalProperties": false
+    },
+    "initiative": {
+      "type": "object",
+      "properties": { "text": { "type": "string" }, "bonus": { "type": "integer" }, "score": { "type": "integer" } },
+      "required": ["text"],
+      "additionalProperties": false
+    },
+    "hitPoints": {
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "average": { "type": "integer" },
+        "dice": { "type": "integer" },
+        "die": { "type": "integer" },
+        "bonus": { "type": "integer" }
+      },
+      "required": ["text"],
+      "additionalProperties": false
+    },
+    "speed": {
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "walk": { "type": "integer" },
+        "burrow": { "type": "integer" },
+        "climb": { "type": "integer" },
+        "fly": { "type": "integer" },
+        "swim": { "type": "integer" },
+        "hover": { "type": "boolean" }
+      },
+      "required": ["text"],
+      "additionalProperties": false
+    },
+    "abilities": {
+      "type": "object",
+      "properties": {
+        "str": { "$ref": "#/$defs/ability" },
+        "dex": { "$ref": "#/$defs/ability" },
+        "con": { "$ref": "#/$defs/ability" },
+        "int": { "$ref": "#/$defs/ability" },
+        "wis": { "$ref": "#/$defs/ability" },
+        "cha": { "$ref": "#/$defs/ability" }
+      },
+      "required": ["str", "dex", "con", "int", "wis", "cha"],
+      "additionalProperties": false
+    },
+    "skills": {
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": { "name": { "type": "string" }, "bonus": { "type": "integer" } },
+            "required": ["name", "bonus"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["text", "entries"],
+      "additionalProperties": false
+    },
+    "resistances": { "type": "string" },
+    "vulnerabilities": { "type": "string" },
+    "immunities": { "type": "string" },
+    "gear": { "type": "string" },
+    "languages": { "type": "string" },
+    "senses": {
+      "type": "object",
+      "properties": { "text": { "type": "string" }, "passivePerception": { "type": "integer" } },
+      "required": ["text"],
+      "additionalProperties": false
+    },
+    "challenge": {
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "rating": { "description": "'0', '1/8', '1/4', '1/2', '1'…'30'.", "type": "string" },
+        "xpText": { "type": "string" },
+        "xp": { "type": "integer" },
+        "xpInLair": { "type": "integer" },
+        "proficiencyBonus": { "type": "integer" }
+      },
+      "required": ["text"],
+      "additionalProperties": false
+    },
+    "traits": { "type": "array", "items": { "$ref": "#/$defs/entry" } },
+    "actions": { "type": "array", "items": { "$ref": "#/$defs/entry" } },
+    "bonusActions": { "type": "array", "items": { "$ref": "#/$defs/entry" } },
+    "reactions": { "type": "array", "items": { "$ref": "#/$defs/entry" } },
+    "legendaryActions": {
+      "type": "object",
+      "properties": {
+        "intro": { "type": "string" },
+        "uses": { "type": "integer" },
+        "usesInLair": { "type": "integer" },
+        "entries": { "type": "array", "items": { "$ref": "#/$defs/entry" } }
+      },
+      "required": ["intro", "entries"],
+      "additionalProperties": false
+    },
+    "source": { "$ref": "dnd5e.spell.schema.json#/properties/source" },
+    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": [
+    "kind", "schemaVersion", "key", "name", "meta", "armorClass", "initiative", "hitPoints",
+    "speed", "abilities", "senses", "challenge", "source"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "ability": {
+      "title": "MonsterAbility",
+      "type": "object",
+      "properties": {
+        "score": { "type": "integer", "minimum": 1, "maximum": 30 },
+        "mod": { "type": "integer" },
+        "save": { "type": "integer" }
+      },
+      "required": ["score", "mod", "save"],
+      "additionalProperties": false
+    },
+    "entry": {
+      "title": "StatBlockEntry",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "description": "Markdown, as printed.", "type": "string" },
+        "usage": { "description": "'Recharge 5–6', '3/Day', '2/Day Each'…", "type": "string" },
+        "attack": {
+          "title": "StatBlockAttack",
+          "type": "object",
+          "properties": {
+            "type": { "enum": ["melee", "ranged", "melee-or-ranged"] },
+            "bonus": { "type": "integer" },
+            "condition": { "type": "string" },
+            "reach": { "type": "integer" },
+            "range": {
+              "type": "object",
+              "properties": { "normal": { "type": "integer" }, "long": { "type": "integer" } },
+              "required": ["normal"],
+              "additionalProperties": false
+            },
+            "damage": {
+              "type": "object",
+              "properties": {
+                "average": { "type": "integer" },
+                "formula": { "type": "string" },
+                "type": { "type": "string" }
+              },
+              "required": ["average", "type"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["type", "bonus"],
+          "additionalProperties": false
+        },
+        "save": {
+          "type": "object",
+          "properties": { "ability": { "type": "string" }, "dc": { "type": "integer" } },
+          "required": ["ability", "dc"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["name", "description"],
+      "additionalProperties": false
+    }
+  }
+}

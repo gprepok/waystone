@@ -15,18 +15,20 @@ SHA-256: `8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87`
 | feats | 17 |
 | equipment | 233 |
 | weapon-properties | 18 |
+| monsters | 330 |
 | spellsByLevel | {'0': 27, '1': 57, '2': 57, '3': 42, '4': 34, '5': 38, '6': 31, '7': 20, '8': 17, '9': 16} |
 | classListEntries | 875 |
 | classFeatures | 174 |
 | subclassFeatures | 58 |
 | equipmentByCategory | {'ammunition': 5, 'arcane-focus': 5, 'armor': 13, 'druidic-focus': 3, 'food': 11, 'gear': 82, 'holy-symbol': 3, 'lifestyle': 7, 'lodging': 6, 'mount': 8, 'service': 10, 'tack': 10, 'tool': 25, 'vessel': 7, 'weapon': 38} |
+| monstersByCR | {'0': 29, '1/8': 19, '1/4': 32, '1/2': 27, '1': 27, '2': 42, '3': 25, '4': 16, '5': 25, '6': 11, '7': 6, '8': 10, '9': 8, '10': 6, '11': 7, '12': 2, '13': 6, '14': 3, '15': 4, '16': 5, '17': 4, '19': 1, '20': 3, '21': 4, '22': 2, '23': 3, '24': 2, '30': 1} |
 | featsByCategory | {'Origin': 4, 'General': 2, 'Fighting Style': 4, 'Epic Boon': 7} |
 
 ## Problems (must be empty) (0)
 
 _None._
 
-## Errata in the source PDF (16)
+## Errata in the source PDF (33)
 
 - Barkskin (p112): label printed as “Component:”
 - Contagion (p119): label printed as “Component:”
@@ -41,13 +43,27 @@ _None._
 - Searing Smite (p160): label printed as “Component:”
 - Shining Smite (p162): label printed as “Component:”
 - Sorcerous Burst (p163): label printed as “Component:”
+- Cultist Fanatic, Pact Blade: colon after “Hit” not italic
+- Gold Dragon Wyrmling (p290): CR line printed as “3 (700 XP; PB +2)” (XP after the number)
+- Ancient Gold Dragon, Rend: old “to hit” wording
+- Roc, Talons: “Hit:” not italic
+- Shambling Mound (p323): full stop printed outside the bold label “Lightning Absorption”
+- Silver Dragon Wyrmling (p324): CR line printed as “2 (450 XP; PB +2)” (XP after the number)
+- Water Elemental, Slam: “Melee Attack Roll” set as two italic runs
+- White Dragon Wyrmling (p339): CR line printed as “2 (450 XP; PB +2)” (XP after the number)
+- Young White Dragon (p340): CR line printed as “6 (2,300 XP; PB +3)” (XP after the number)
+- Young White Dragon (p340): a saving throw is printed without its sign
 - Flaming Sphere: school is 'Conjuration' in its description, 'Evocation' in the Druid list p44; school is 'Conjuration' in its description, 'Evocation' in the Sorcerer list p68; school is 'Conjuration' in its description, 'Evocation' in the Wizard list p80. Decision: kept 'Conjuration' as printed in the description; the Druid, Sorcerer and Wizard lists say Evocation
 - Mind Spike: classes are ['Sorcerer', 'Warlock', 'Wizard'] in its description, ['Warlock', 'Wizard'] in the class spell lists. Decision: kept Sorcerer, Warlock, Wizard as printed in the description; the Sorcerer spell list omits it
 - Phantasmal Force: classes are ['Bard', 'Sorcerer', 'Wizard'] in its description, [] in the class spell lists. Decision: kept Bard, Sorcerer, Wizard as printed in the description; no class spell list includes it
+- Gray Ooze: Initiative −2 (13): score should be 8. Decision: kept 'Initiative −2 (13)' as printed; 10 − 2 gives a score of 8
+- Invisible Stalker: Initiative +7 (22): score should be 17. Decision: kept 'Initiative +7 (22)' as printed; 10 + 7 gives a score of 17
+- Archmage: XP 8,000 but the XP table gives 8,400 for CR 12. Decision: kept 'XP 8,000' as printed; the XP table gives 8,400 for CR 12
+- Archmage: Initiative +7 isn't Dex +2 (+ PB or 2 × PB). Decision: kept 'Initiative +7' as printed; Dex +2 with PB +4 gives +2, +6 or +10
+- Shambling Mound: Stealth +3 isn't Dex -1 + PB or 2 × PB. Decision: kept 'Stealth +3' as printed; Dex −1 with PB +3 gives +2 or +5
+- Young White Dragon: Int save +2 is neither -2 nor +1. Decision: kept the Intelligence save '2' as printed (no sign); Int −2 with PB +3 gives −2 or +1
+- Giant Frog: Stealth +4 isn't Dex +1 + PB or 2 × PB. Decision: kept 'Stealth +4' as printed; Dex +1 with PB +2 gives +3 or +5
 
-## Known limitations (4)
+## Known limitations (0)
 
-- Animate Objects (p108): 1 embedded stat block(s) kept as text
-- Find Steed (p130): 1 embedded stat block(s) kept as text
-- Giant Insect (p135): 1 embedded stat block(s) kept as text
-- Summon Dragon (p166): 1 embedded stat block(s) kept as text
+_None._

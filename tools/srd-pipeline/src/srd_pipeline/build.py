@@ -11,9 +11,10 @@ from typing import Any
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
-from .classes import check_class, parse_class
+from .classes import check_class, parse_class, take_table
 from .equipment import parse_equipment
 from .layout import extract_lines, table_of_contents
+from .monsters import Rules, cr_value, parse_monsters, parse_stat_block
 from .origins import parse_backgrounds, parse_feats, parse_species
 from .outline import Node, build_outline
 from .sections import find_section, lines_between
@@ -60,17 +61,26 @@ def _validator(schema_file: str) -> Draft202012Validator:
     return Draft202012Validator(schema, registry=registry)
 
 
-def cross_check_spells(
-    spells: list[dict[str, Any]],
-    listed: list[ListedSpell],
-    report: Report,
-    reviewed: dict[str, dict[str, str]],
-):
-    """Compare every spell description with the classes' spell-list tables.
+def resolve_conflicts(
+    seen: dict[str, list[str]], reviewed: dict[str, dict[str, str]], report: Report
+) -> None:
+    """Inconsistencies inside the PDF: reviewed ones (overrides/errata.json) are reported as
+    source errata, with the printed value kept; new ones are problems; stale reviews too."""
+    for key, messages in seen.items():
+        name = key.split(":")[0]
+        if key in reviewed:
+            note = reviewed[key].get("note", "")
+            report.errata.append(f"{name}: {'; '.join(messages)}. Decision: {note}")
+        else:
+            report.problems.append(f"{name}: {'; '.join(messages)} [errata key {key!r}]")
+    for key in reviewed.keys() - seen.keys():
+        report.problems.append(f"overrides/errata.json entry {key!r} no longer matches anything")
 
-    Conflicts already reviewed in overrides/errata.json are reported as source errata (the
-    spell's own description is kept as printed); anything new is a problem.
-    """
+
+def cross_check_spells(
+    spells: list[dict[str, Any]], listed: list[ListedSpell]
+) -> dict[str, list[str]]:
+    """Compare every spell description with the classes' spell-list tables."""
     seen: dict[str, list[str]] = defaultdict(list)
 
     def conflict(key: str, message: str) -> None:
@@ -105,15 +115,28 @@ def cross_check_spells(
                 f"classes are {sorted(spell['classes'])} in its description, "
                 f"{sorted(in_lists)} in the class spell lists",
             )
-    for key, messages in seen.items():
-        name = key.split(":")[0]
-        if key in reviewed:
-            note = reviewed[key].get("note", "")
-            report.errata.append(f"{name}: {'; '.join(messages)}. Decision: {note}")
-        else:
-            report.problems.append(f"{name}: {'; '.join(messages)} [errata key {key!r}]")
-    for key in reviewed.keys() - seen.keys():
-        report.problems.append(f"overrides/errata.json entry {key!r} no longer matches anything")
+    return seen
+
+
+def monster_rules(lines: list, toc: list, dehyph: Dehyphenator) -> Rules:
+    """XP, proficiency bonus and Hit Die tables from the "Monsters" chapter intro."""
+    intro = build_outline(
+        lines_between(lines, find_section(toc, "Monsters"), "Monsters", "Monsters A–Z", 26)
+    )
+
+    def pairs(title: str) -> list[tuple[str, str]]:
+        table = take_table(intro, title, dehyph)
+        if table is None:
+            raise SystemExit(f"Table {title!r} not found")
+        return [(r[0], r[1]) for r in table.rows] + [
+            (r[2], r[3]) for r in table.rows if len(r) > 3 and r[2]
+        ]
+
+    return Rules(
+        xp_by_cr=dict(pairs("Experience Points by Challenge Rating")),
+        pb_by_cr={cr: int(pb) for cr, pb in pairs("Proficiency Bonus by Challenge Rating")},
+        hit_die_by_size={size: int(die[1:]) for size, die in pairs("Hit Dice by Size")},
+    )
 
 
 def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
@@ -153,7 +176,7 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
     reviewed = {
         k: v for k, v in json.loads(errata_file.read_text("utf-8")).items() if not k.startswith("_")
     }
-    cross_check_spells(spells, listed, report, reviewed)
+    conflicts = cross_check_spells(spells, listed)
 
     # Classes and subclasses
     classes: list[dict[str, Any]] = []
@@ -187,6 +210,31 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
         lines_between(lines, find_section(toc, "Equipment"), "Equipment", "Spells", 26)
     ).children[0]
     equipment = parse_equipment(equipment_chapter, dehyph, pack)
+
+    # Monsters, checked against the chapter's own XP / PB / Hit Die tables
+    rules = monster_rules(lines, toc, dehyph)
+    az = build_outline(
+        lines_between(lines, find_section(toc, "Monsters A–Z"), "Monsters A–Z", "Animals", 26)
+    ).children[0]
+    animals = build_outline(
+        lines_between(lines, find_section(toc, "Animals"), "Animals", None, 26)
+    ).children[0]
+    monsters = parse_monsters(az, animals, rules, dehyph, pack)
+    # Summoned creatures' stat blocks inside spells. Not arithmetic-checked: their values depend
+    # on the caster ("equals your spell attack modifier").
+    by_key = {s["key"]: s for s in spells}
+    for spell_key, (title, page, block_lines) in parsed.stat_blocks.items():
+        block, block_problems = parse_stat_block(
+            Node(title, 14.77, page, body=block_lines), by_key[spell_key]["name"], dehyph, pack,
+            monsters.errata, summoned=True,
+        )  # fmt: skip
+        report.problems += block_problems
+        by_key[spell_key]["statBlocks"] = [block]
+    report.problems += monsters.problems
+    report.errata += monsters.errata
+    for key, message in monsters.checks:
+        conflicts[key].append(message)
+    resolve_conflicts(conflicts, reviewed, report)
     for parsed_part in (backgrounds, species, feats, equipment):
         report.problems += parsed_part.problems
     cross_check_origins(backgrounds.items, feats.items, classes, spells, report)
@@ -200,6 +248,7 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
         "feats": feats.items,
         "equipment": equipment.items,
         "weapon-properties": equipment.properties,
+        "monsters": monsters.monsters,
     }
     schemas = {
         "spells": "dnd5e.spell",
@@ -210,6 +259,7 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
         "feats": "dnd5e.feat",
         "equipment": "dnd5e.item",
         "weapon-properties": "dnd5e.weapon-property",
+        "monsters": "dnd5e.monster",
     }
     for name, items in content.items():
         validator = _validator(f"{schemas[name]}.schema.json")
@@ -232,6 +282,12 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
         "subclassFeatures": sum(len(s["features"]) for s in subclasses),
         "equipmentByCategory": dict(
             sorted(Counter(i["category"] for i in equipment.items).items())
+        ),
+        "monstersByCR": dict(
+            sorted(
+                Counter(m["challenge"].get("rating", "?") for m in monsters.monsters).items(),
+                key=lambda kv: cr_value(kv[0]) if kv[0] != "?" else -1,
+            )
         ),
         "featsByCategory": {
             cat: sum(f["category"] == cat for f in feats.items)

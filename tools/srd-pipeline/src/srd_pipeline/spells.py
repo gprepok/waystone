@@ -40,9 +40,10 @@ class ParseResult:
     spells: list[dict[str, Any]] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)  # must be fixed before release
     notes: list[str] = field(default_factory=list)  # known limitations, for the review report
-    errata: list[str] = field(
-        default_factory=list
-    )  # typos in the source PDF that were worked around
+    # typos in the source PDF that were worked around
+    errata: list[str] = field(default_factory=list)
+    # spell key → (title, page, lines) of a summoned creature's stat block, for the monster parser
+    stat_blocks: dict[str, tuple[str, int, list[Line]]] = field(default_factory=dict)
 
 
 def slug(name: str) -> str:
@@ -212,12 +213,33 @@ def parse_spells(lines: list[Line], dehyph: Dehyphenator, pack: str) -> ParseRes
         if school not in SCHOOLS:
             result.problems.append(f"{name} (p{heading.page}): unknown school {school!r}")
 
+        # A summoning spell ends with the creature's stat block: a bold title followed by the
+        # creature's italic "Large Beast, Unaligned" line. It is parsed by the monster parser.
+        block_at = next(
+            (
+                i
+                for i in range(len(rest) - 1)
+                if rest[i].first.family == "GillSans"
+                and rest[i].first.bold
+                and rest[i].first.size >= 12
+                and rest[i + 1].first.font.startswith("Optima-Italic")
+            ),
+            None,
+        )
+        if block_at is not None:
+            title_line = rest[block_at]
+            result.stat_blocks[f"{pack}:spell:{slug(name)}"] = (
+                title_line.text,
+                title_line.page,
+                rest[block_at + 1 :],
+            )
+            rest = rest[:block_at]
         parsed = to_blocks(rest, dehyph)
         for line in parsed.skipped:
             result.problems.append(f"{name} (p{line.page}): skipped line {line.text[:60]!r}")
         if parsed.raw_blocks:
-            result.notes.append(
-                f"{name} (p{heading.page}): {parsed.raw_blocks} embedded stat block(s) kept as text"
+            result.problems.append(
+                f"{name} (p{heading.page}): unrecognised lines in the description"
             )
 
         description: list[str] = []

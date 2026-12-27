@@ -96,6 +96,11 @@
     },
     "higherLevels": { "description": "'Using a Higher-Level Spell Slot.' text (Markdown).", "type": "string" },
     "cantripUpgrade": { "description": "'Cantrip Upgrade.' text (Markdown).", "type": "string" },
+    "statBlocks": {
+      "description": "Stat blocks of creatures the spell summons or creates (values often depend on the caster).",
+      "type": "array",
+      "items": { "$ref": "dnd5e.monster.schema.json" }
+    },
     "source": {
       "title": "ContentSource",
       "type": "object",

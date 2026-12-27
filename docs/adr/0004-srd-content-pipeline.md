@@ -27,6 +27,11 @@ Rules content must come from the official SRD (decision 2026-12-26), not communi
 - **Cross-checks:** each class's level table against its feature descriptions (names per level, subclass levels, proficiency bonus), and each background's feat against the Origin feats.
 - **Subclasses are a separate kind** (`dnd5e.subclass`, linked by class key), so homebrew subclasses can extend existing classes.
 
+## Addendum (2026-12-27): monsters
+- Stat blocks are checked for **arithmetic consistency** against the Monsters chapter's own tables. Checked: proficiency bonus by CR, XP by CR, and Hit Die by size. Derived checks: ability modifiers, saves (modifier or + PB), HP average and Con bonus, initiative bonus and score, skill bonuses (+ PB or Expertise), passive Perception, attack bonuses (an ability modifier + PB) and damage averages.
+- Inconsistencies are reviewed in `overrides/errata.json` like the spell conflicts. Printed values are never corrected. Typesetting slips that only hinder extraction (an un-italicised "Hit:") are tolerated in a copy used for parsing and reported in REVIEW.md.
+- Stat blocks inside spells (summoned creatures) are parsed by the same code and attached to the spell (`statBlocks`). They're not arithmetic-checked, because their values depend on the caster.
+
 ## Consequences
 - A new SRD release means: update `source.json` (URL and hash), run the build, and review `REVIEW.md`.
 - The official German, Spanish, French and Italian SRD 5.2.1 PDFs could feed localised packs through the same pipeline (fonts and labels permitting).

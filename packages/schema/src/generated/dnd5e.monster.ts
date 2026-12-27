@@ -1,0 +1,156 @@
+/* Generated from packages/schema/schemas — do not edit.
+ * Run `pnpm --filter @waystone/schema generate` after changing a schema. */
+
+export type Name = string;
+
+/**
+ * A D&D 5e stat block (2024 rules). Every *text* field holds the printed value; numbers beside it are derived for the combat tracker. Printed values are never corrected (see the pack's REVIEW.md for known errata).
+ */
+export interface Dnd5EMonster {
+  kind: "dnd5e.monster";
+  schemaVersion: 1;
+  key: string;
+  name: Name;
+  /**
+   * Section the stat block appears in, e.g. 'Black Dragons', 'Animals'.
+   */
+  group?: string;
+  meta: MonsterMeta;
+  armorClass: {
+    text: string;
+    value?: number;
+    note?: string;
+  };
+  initiative: {
+    text: string;
+    bonus?: number;
+    score?: number;
+  };
+  hitPoints: {
+    text: string;
+    average?: number;
+    dice?: number;
+    die?: number;
+    bonus?: number;
+  };
+  speed: {
+    text: string;
+    walk?: number;
+    burrow?: number;
+    climb?: number;
+    fly?: number;
+    swim?: number;
+    hover?: boolean;
+  };
+  abilities: {
+    str: MonsterAbility;
+    dex: MonsterAbility;
+    con: MonsterAbility;
+    int: MonsterAbility;
+    wis: MonsterAbility;
+    cha: MonsterAbility;
+  };
+  skills?: {
+    text: string;
+    entries: {
+      name: string;
+      bonus: number;
+    }[];
+  };
+  resistances?: string;
+  vulnerabilities?: string;
+  immunities?: string;
+  gear?: string;
+  languages?: string;
+  senses: {
+    text: string;
+    passivePerception?: number;
+  };
+  challenge: {
+    text: string;
+    /**
+     * '0', '1/8', '1/4', '1/2', '1'…'30'.
+     */
+    rating?: string;
+    xpText?: string;
+    xp?: number;
+    xpInLair?: number;
+    proficiencyBonus?: number;
+  };
+  traits?: StatBlockEntry[];
+  actions?: StatBlockEntry[];
+  bonusActions?: StatBlockEntry[];
+  reactions?: StatBlockEntry[];
+  legendaryActions?: {
+    intro: string;
+    uses?: number;
+    usesInLair?: number;
+    entries: StatBlockEntry[];
+  };
+  source: ContentSource;
+  ext?: Extensions;
+}
+export interface MonsterMeta {
+  text: string;
+  sizes?: ("Tiny" | "Small" | "Medium" | "Large" | "Huge" | "Gargantuan")[];
+  type?: string;
+  /**
+   * When the creature can be one of several types.
+   */
+  typeOptions?: string[];
+  tags?: string[];
+  /**
+   * Size of the individual creatures in a swarm.
+   */
+  swarmOf?: string;
+  alignment: string;
+}
+export interface MonsterAbility {
+  score: number;
+  mod: number;
+  save: number;
+}
+export interface StatBlockEntry {
+  name: string;
+  /**
+   * Markdown, as printed.
+   */
+  description: string;
+  /**
+   * 'Recharge 5–6', '3/Day', '2/Day Each'…
+   */
+  usage?: string;
+  attack?: StatBlockAttack;
+  save?: {
+    ability: string;
+    dc: number;
+  };
+}
+export interface StatBlockAttack {
+  type: "melee" | "ranged" | "melee-or-ranged";
+  bonus: number;
+  condition?: string;
+  reach?: number;
+  range?: {
+    normal: number;
+    long?: number;
+  };
+  damage?: {
+    average: number;
+    formula?: string;
+    type: string;
+  };
+}
+export interface ContentSource {
+  pack: string;
+  /**
+   * Page in the source document.
+   */
+  page?: number;
+}
+/**
+ * Free-form data for plug-ins and future features, keyed by namespace. Preserved as-is.
+ */
+export interface Extensions {
+  [k: string]: unknown | undefined;
+}

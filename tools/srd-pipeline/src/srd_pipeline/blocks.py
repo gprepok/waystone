@@ -20,7 +20,7 @@ def _indent(line: Line) -> float:
 
 
 def is_body(line: Line) -> bool:
-    return line.first.family == "Cambria"
+    return line.first.family in ("Cambria", "Optima")  # Optima: stat block text
 
 
 def is_sidebar_title(line: Line) -> bool:
@@ -101,7 +101,8 @@ def starts_paragraph(para: list[Line], line: Line) -> bool:
         if len(para) >= 2 and is_indented(para[-1]) and abs(_indent(line) - _indent(para[-1])) > 2:
             return True  # a different indent than this item's continuation lines: new paragraph
         return not is_indented(line)
-    return is_indented(line)
+    # An indented line continuing an unfinished sentence is a typesetting slip, not a new paragraph.
+    return is_indented(line) and _ends_sentence(para[-1])
 
 
 def to_blocks(lines: list[Line], dehyph: Dehyphenator) -> Blocks:

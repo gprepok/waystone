@@ -29,6 +29,13 @@ export type {
   VesselStats,
   WeaponStats,
 } from "./generated/dnd5e.item";
+export type {
+  Dnd5EMonster as Dnd5eMonster,
+  MonsterAbility,
+  MonsterMeta,
+  StatBlockAttack,
+  StatBlockEntry,
+} from "./generated/dnd5e.monster";
 export type { Dnd5ESpecies as Dnd5eSpecies, SpeciesTrait } from "./generated/dnd5e.species";
 export type { Dnd5ESubclass as Dnd5eSubclass } from "./generated/dnd5e.subclass";
 export type { Dnd5EWeaponProperty as Dnd5eWeaponProperty } from "./generated/dnd5e.weapon-property";

@@ -397,12 +397,98 @@
       "unit": "minute",
       "amount": 1
     },
-    "description": "Objects animate at your command. Choose a number of nonmagical objects within range that aren’t being worn or carried, aren’t fixed to a surface, and aren’t Gargantuan. The maximum number of objects is equal to your spellcasting ability modifier; for this number, a Medium or smaller target counts as one object, a Large target counts as two, and a Huge target counts as three.\n\nEach target animates, sprouts legs, and becomes a Construct that uses the **Animated Object** stat block; this creature is under your control until the spell ends or until it is reduced to 0 Hit Points. Each creature you make with this spell is an ally to you and your allies. In combat, it shares your Initiative count and takes its turn immediately after yours.\n\nUntil the spell ends, you can take a Bonus Action to mentally command any creature you made with this spell if the creature is within 500 feet of you (if you control multiple creatures, you can command any of them at the same time, issuing the same command to each one). If you issue no commands, the creature takes the Dodge action and moves only to avoid harm. When the creature drops to 0 Hit Points, it reverts to its object form, and any remaining damage carries over to that form.\n\n**Animated Object**  \n*Huge or Smaller Construct, Unaligned*  \n**AC** 15  \n**HP** 10 (Medium or smaller), 20 (Large), 40 (Huge)  \n**Speed** 30 ft.  \nMOD SAVE MOD SAVE MOD SAVE  \n**Str**\t 16 +3 +3 **Dex**\t10 +0 +0 **Con**\t10 +0 +0  \n**Int**\t 3 −4 −4 **Wis**\t 3 −4 −4 **Cha**\t 1 −5 −5  \n**Immunities** Poison, Psychic; Charmed, Exhaustion,  \nFrightened, Paralyzed, Poisoned  \n**Senses** Blindsight 30 ft.; Passive Perception 6  \n**Languages** Understands the languages you know  \n**CR** None (XP 0; PB equals your Proficiency Bonus)  \nActions  \n***Slam.*** *Melee Attack Roll:* Bonus equals your spell attack  \nmodifier, reach 5 ft. *Hit:* Force damage equal to 1d4  \n+ 3 (Medium or smaller), 2d6 + 3 + your spellcasting  \nability modifier (Large), or 2d12 + 3 + your spellcasting  \nability modifier (Huge).",
+    "description": "Objects animate at your command. Choose a number of nonmagical objects within range that aren’t being worn or carried, aren’t fixed to a surface, and aren’t Gargantuan. The maximum number of objects is equal to your spellcasting ability modifier; for this number, a Medium or smaller target counts as one object, a Large target counts as two, and a Huge target counts as three.\n\nEach target animates, sprouts legs, and becomes a Construct that uses the **Animated Object** stat block; this creature is under your control until the spell ends or until it is reduced to 0 Hit Points. Each creature you make with this spell is an ally to you and your allies. In combat, it shares your Initiative count and takes its turn immediately after yours.\n\nUntil the spell ends, you can take a Bonus Action to mentally command any creature you made with this spell if the creature is within 500 feet of you (if you control multiple creatures, you can command any of them at the same time, issuing the same command to each one). If you issue no commands, the creature takes the Dodge action and moves only to avoid harm. When the creature drops to 0 Hit Points, it reverts to its object form, and any remaining damage carries over to that form.",
     "higherLevels": "The creature’s Slam damage increases by 1d4 (Medium or smaller), 1d6 (Large), or 1d12 (Huge) for each spell slot level above 5.",
     "source": {
       "pack": "srd-5.2",
       "page": 108
-    }
+    },
+    "statBlocks": [
+      {
+        "kind": "dnd5e.monster",
+        "schemaVersion": 1,
+        "key": "srd-5.2:monster:animated-object",
+        "name": "Animated Object",
+        "group": "Animate Objects",
+        "meta": {
+          "text": "Huge or Smaller Construct, Unaligned",
+          "alignment": "Unaligned",
+          "sizes": [
+            "Tiny",
+            "Small",
+            "Medium",
+            "Large",
+            "Huge"
+          ],
+          "type": "Construct"
+        },
+        "armorClass": {
+          "text": "15",
+          "value": 15
+        },
+        "initiative": {
+          "text": ""
+        },
+        "hitPoints": {
+          "text": "10 (Medium or smaller), 20 (Large), 40 (Huge)"
+        },
+        "speed": {
+          "text": "30 ft.",
+          "walk": 30
+        },
+        "abilities": {
+          "str": {
+            "score": 16,
+            "mod": 3,
+            "save": 3
+          },
+          "dex": {
+            "score": 10,
+            "mod": 0,
+            "save": 0
+          },
+          "con": {
+            "score": 10,
+            "mod": 0,
+            "save": 0
+          },
+          "int": {
+            "score": 3,
+            "mod": -4,
+            "save": -4
+          },
+          "wis": {
+            "score": 3,
+            "mod": -4,
+            "save": -4
+          },
+          "cha": {
+            "score": 1,
+            "mod": -5,
+            "save": -5
+          }
+        },
+        "immunities": "Poison, Psychic; Charmed, Exhaustion, Frightened, Paralyzed, Poisoned",
+        "languages": "Understands the languages you know",
+        "senses": {
+          "text": "Blindsight 30 ft.; Passive Perception 6",
+          "passivePerception": 6
+        },
+        "challenge": {
+          "text": "None (XP 0; PB equals your Proficiency Bonus)"
+        },
+        "actions": [
+          {
+            "name": "Slam",
+            "description": "*Melee Attack Roll:* Bonus equals your spell attack modifier, reach 5 ft. *Hit:* Force damage equal to 1d4 + 3 (Medium or smaller), 2d6 + 3 + your spellcasting ability modifier (Large), or 2d12 + 3 + your spellcasting ability modifier (Huge)."
+          }
+        ],
+        "source": {
+          "pack": "srd-5.2",
+          "page": 109
+        }
+      }
+    ]
   },
   {
     "kind": "dnd5e.spell",
@@ -4756,12 +4842,119 @@
       "concentration": false,
       "unit": "instantaneous"
     },
-    "description": "You summon an otherworldly being that appears as a loyal steed in an unoccupied space of your choice within range. This creature uses the **Otherworldly Steed** stat block. If you already have a steed from this spell, the steed is replaced by the new one.\n\nThe steed resembles a Large, rideable animal of your choice, such as a horse, a camel, a dire wolf, or an elk. Whenever you cast the spell, choose the steed’s creature type—Celestial, Fey, or Fiend—which determines certain traits in the stat block.\n\n***Combat.*** The steed is an ally to you and your allies. In combat, it shares your Initiative count, and it functions as a controlled mount while you ride it (as defined in the rules on mounted combat). If you have the Incapacitated condition, the steed takes its turn immediately after yours and acts independently, focusing on protecting you.\n\n***Disappearance of the Steed.*** The steed disappears if it drops to 0 Hit Points or if you die. When it disappears, it leaves behind anything it was wearing or carrying. If you cast this spell again, you decide whether you summon the steed that disappeared or a different one.\n\n**Otherworldly Steed**  \n*Large Celestial, Fey, or Fiend (Your Choice), Neutral*  \n**AC** 10 + 1 per spell level  \n**HP** 5 + 10 per spell level (the steed has a number of Hit  \nDice [d10s] equal to the spell’s level)  \n**Speed** 60 ft., Fly 60 ft. (requires level 4+ spell)  \nMOD SAVE MOD SAVE MOD SAVE  \n**Str**\t 18 +4 +4 **Dex**\t12 +1 +1 **Con**\t14 +2 +2  \n**Int**\t 6 −2 −2 **Wis**\t12 +1 +1 **Cha**\t 8 −1 −1  \n**Senses** Passive Perception 11  \n**Languages** Telepathy 1 mile (works only with you)  \n**CR** None (XP 0; PB equals your Proficiency Bonus)  \nTraits  \n***Life Bond.*** When you regain Hit Points from a level 1+  \nspell, the steed regains the same number of Hit Points if  \nyou’re within 5 feet of it.  \nActions  \n***Otherworldly Slam.*** *Melee Attack Roll:* Bonus equals  \nyour spell attack modifier, reach 5 ft. *Hit:* 1d8 plus the  \nspell’s level of Radiant (Celestial), Psychic (Fey), or Ne-  \ncrotic (Fiend) damage.  \nBonus Actions  \n***Fell Glare (Fiend Only; Recharges after a Long Rest).***  \n*Wisdom Saving Throw:* DC equals your spell save DC,  \none creature within 60 feet the steed can see. *Failure:*  \nThe target has the Frightened condition until the end of  \nyour next turn.  \n***Fey Step (Fey Only; Recharges after a Long Rest).*** The  \nsteed teleports, along with its rider, to an unoccupied  \nspace of your choice up to 60 feet away from itself.  \n***Healing Touch (Celestial Only; Recharges after a Long***  \n***Rest).*** One creature within 5 feet of the steed regains a  \nnumber of Hit Points equal to 2d8 plus the spell’s level.",
+    "description": "You summon an otherworldly being that appears as a loyal steed in an unoccupied space of your choice within range. This creature uses the **Otherworldly Steed** stat block. If you already have a steed from this spell, the steed is replaced by the new one.\n\nThe steed resembles a Large, rideable animal of your choice, such as a horse, a camel, a dire wolf, or an elk. Whenever you cast the spell, choose the steed’s creature type—Celestial, Fey, or Fiend—which determines certain traits in the stat block.\n\n***Combat.*** The steed is an ally to you and your allies. In combat, it shares your Initiative count, and it functions as a controlled mount while you ride it (as defined in the rules on mounted combat). If you have the Incapacitated condition, the steed takes its turn immediately after yours and acts independently, focusing on protecting you.\n\n***Disappearance of the Steed.*** The steed disappears if it drops to 0 Hit Points or if you die. When it disappears, it leaves behind anything it was wearing or carrying. If you cast this spell again, you decide whether you summon the steed that disappeared or a different one.",
     "higherLevels": "Use the spell slot’s level for the spell’s level in the stat block.",
     "source": {
       "pack": "srd-5.2",
       "page": 130
-    }
+    },
+    "statBlocks": [
+      {
+        "kind": "dnd5e.monster",
+        "schemaVersion": 1,
+        "key": "srd-5.2:monster:otherworldly-steed",
+        "name": "Otherworldly Steed",
+        "group": "Find Steed",
+        "meta": {
+          "text": "Large Celestial, Fey, or Fiend (Your Choice), Neutral",
+          "alignment": "Neutral",
+          "sizes": [
+            "Large"
+          ],
+          "type": "Celestial",
+          "typeOptions": [
+            "Celestial",
+            "Fey",
+            "Fiend"
+          ],
+          "tags": [
+            "Your Choice"
+          ]
+        },
+        "armorClass": {
+          "text": "10 + 1 per spell level",
+          "value": 10,
+          "note": "+ 1 per spell level"
+        },
+        "initiative": {
+          "text": ""
+        },
+        "hitPoints": {
+          "text": "5 + 10 per spell level (the steed has a number of Hit Dice [d10s] equal to the spell’s level)"
+        },
+        "speed": {
+          "text": "60 ft., Fly 60 ft. (requires level 4+ spell)",
+          "walk": 60,
+          "fly": 60
+        },
+        "abilities": {
+          "str": {
+            "score": 18,
+            "mod": 4,
+            "save": 4
+          },
+          "dex": {
+            "score": 12,
+            "mod": 1,
+            "save": 1
+          },
+          "con": {
+            "score": 14,
+            "mod": 2,
+            "save": 2
+          },
+          "int": {
+            "score": 6,
+            "mod": -2,
+            "save": -2
+          },
+          "wis": {
+            "score": 12,
+            "mod": 1,
+            "save": 1
+          },
+          "cha": {
+            "score": 8,
+            "mod": -1,
+            "save": -1
+          }
+        },
+        "languages": "Telepathy 1 mile (works only with you)",
+        "senses": {
+          "text": "Passive Perception 11",
+          "passivePerception": 11
+        },
+        "challenge": {
+          "text": "None (XP 0; PB equals your Proficiency Bonus)"
+        },
+        "traits": [
+          {
+            "name": "Life Bond",
+            "description": "When you regain Hit Points from a level 1+ spell, the steed regains the same number of Hit Points if you’re within 5 feet of it."
+          }
+        ],
+        "actions": [
+          {
+            "name": "Otherworldly Slam",
+            "description": "*Melee Attack Roll:* Bonus equals your spell attack modifier, reach 5 ft. *Hit:* 1d8 plus the spell’s level of Radiant (Celestial), Psychic (Fey), or Necrotic (Fiend) damage."
+          }
+        ],
+        "bonusActions": [
+          {
+            "name": "Fell Glare (Fiend Only; Recharges after a Long Rest)",
+            "description": "*Wisdom Saving Throw:* DC equals your spell save DC, one creature within 60 feet the steed can see. *Failure:* The target has the Frightened condition until the end of your next turn."
+          },
+          {
+            "name": "Fey Step (Fey Only; Recharges after a Long Rest)",
+            "description": "The steed teleports, along with its rider, to an unoccupied space of your choice up to 60 feet away from itself. ***Healing Touch (Celestial Only; Recharges after a Long Rest).*** One creature within 5 feet of the steed regains a number of Hit Points equal to 2d8 plus the spell’s level."
+          }
+        ],
+        "source": {
+          "pack": "srd-5.2",
+          "page": 131
+        }
+      }
+    ]
   },
   {
     "kind": "dnd5e.spell",
@@ -5731,12 +5924,115 @@
       "unit": "minute",
       "amount": 10
     },
-    "description": "You summon a giant centipede, spider, or wasp (chosen when you cast the spell). It manifests in an unoccupied space you can see within range and uses the **Giant Insect** stat block. The form you choose determines certain details in its stat block. The creature disappears when it drops to 0 Hit Points or when the spell ends.\n\nThe creature is an ally to you and your allies. In combat, the creature shares your Initiative count, but it takes its turn immediately after yours. It obeys your verbal commands (no action required by you). If you don’t issue any, it takes the Dodge action and uses its movement to avoid danger.\n\n**Giant Insect**  \n*Large Beast, Unaligned*  \n**AC** 11 + the spell’s level  \n**HP** 30 + 10 for each spell level above 4  \n**Speed** 40 ft., Climb 40 ft., Fly 40 ft. (Wasp only)  \nMOD SAVE MOD SAVE MOD SAVE  \n**Str**\t 17 +3 +3 **Dex**\t13 +1 +1 **Con**\t15 +2 +2  \n**Int**\t 4 −3 −3 **Wis**\t14 +2 +2 **Cha**\t 3 −4 −4  \n**Senses** Darkvision 60 ft.; Passive Perception 12  \n**Languages** Understands the languages you know  \n**CR** None (XP 0; PB equals your Proficiency Bonus)  \nTraits  \n***Spider Climb.*** The insect can climb difficult surfaces,  \nincluding along ceilings, without needing to make an  \nability check.  \nActions  \n***Multiattack.*** The insect makes a number of attacks  \nequal to half this spell’s level (round down).  \n***Poison Jab.*** *Melee Attack Roll:* Bonus equals your spell  \nattack modifier, reach 10 ft. *Hit:* 1d6 + 3 plus the spell’s  \nlevel Piercing damage plus 1d4 Poison damage.  \n***Web Bolt (Spider Only).*** *Ranged Attack Roll:* Bonus  \nequals your spell attack modifier, range 60 ft. *Hit:* 1d10  \n+ 3 plus the spell’s level Bludgeoning damage, and the  \ntarget’s Speed is reduced to 0 until the start of the in-  \nsect’s next turn.  \nBonus Actions  \n***Venomous Spew (Centipede Only).*** *Constitution Saving*  \n*Throw:* Your spell save DC, one creature the insect can  \nsee within 10 feet. *Failure:* The target has the Poisoned  \ncondition until the start of the insect’s next turn.",
+    "description": "You summon a giant centipede, spider, or wasp (chosen when you cast the spell). It manifests in an unoccupied space you can see within range and uses the **Giant Insect** stat block. The form you choose determines certain details in its stat block. The creature disappears when it drops to 0 Hit Points or when the spell ends.\n\nThe creature is an ally to you and your allies. In combat, the creature shares your Initiative count, but it takes its turn immediately after yours. It obeys your verbal commands (no action required by you). If you don’t issue any, it takes the Dodge action and uses its movement to avoid danger.",
     "higherLevels": "Use the spell slot’s level for the spell’s level in the stat block.",
     "source": {
       "pack": "srd-5.2",
       "page": 135
-    }
+    },
+    "statBlocks": [
+      {
+        "kind": "dnd5e.monster",
+        "schemaVersion": 1,
+        "key": "srd-5.2:monster:giant-insect",
+        "name": "Giant Insect",
+        "meta": {
+          "text": "Large Beast, Unaligned",
+          "alignment": "Unaligned",
+          "sizes": [
+            "Large"
+          ],
+          "type": "Beast"
+        },
+        "armorClass": {
+          "text": "11 + the spell’s level",
+          "value": 11,
+          "note": "+ the spell’s level"
+        },
+        "initiative": {
+          "text": ""
+        },
+        "hitPoints": {
+          "text": "30 + 10 for each spell level above 4"
+        },
+        "speed": {
+          "text": "40 ft., Climb 40 ft., Fly 40 ft. (Wasp only)",
+          "walk": 40,
+          "climb": 40,
+          "fly": 40
+        },
+        "abilities": {
+          "str": {
+            "score": 17,
+            "mod": 3,
+            "save": 3
+          },
+          "dex": {
+            "score": 13,
+            "mod": 1,
+            "save": 1
+          },
+          "con": {
+            "score": 15,
+            "mod": 2,
+            "save": 2
+          },
+          "int": {
+            "score": 4,
+            "mod": -3,
+            "save": -3
+          },
+          "wis": {
+            "score": 14,
+            "mod": 2,
+            "save": 2
+          },
+          "cha": {
+            "score": 3,
+            "mod": -4,
+            "save": -4
+          }
+        },
+        "languages": "Understands the languages you know",
+        "senses": {
+          "text": "Darkvision 60 ft.; Passive Perception 12",
+          "passivePerception": 12
+        },
+        "challenge": {
+          "text": "None (XP 0; PB equals your Proficiency Bonus)"
+        },
+        "traits": [
+          {
+            "name": "Spider Climb",
+            "description": "The insect can climb difficult surfaces, including along ceilings, without needing to make an ability check."
+          }
+        ],
+        "actions": [
+          {
+            "name": "Multiattack",
+            "description": "The insect makes a number of attacks equal to half this spell’s level (round down)."
+          },
+          {
+            "name": "Poison Jab",
+            "description": "*Melee Attack Roll:* Bonus equals your spell attack modifier, reach 10 ft. *Hit:* 1d6 + 3 plus the spell’s level Piercing damage plus 1d4 Poison damage."
+          },
+          {
+            "name": "Web Bolt (Spider Only)",
+            "description": "*Ranged Attack Roll:* Bonus equals your spell attack modifier, range 60 ft. *Hit:* 1d10 + 3 plus the spell’s level Bludgeoning damage, and the target’s Speed is reduced to 0 until the start of the insect’s next turn."
+          }
+        ],
+        "bonusActions": [
+          {
+            "name": "Venomous Spew (Centipede Only)",
+            "description": "*Constitution Saving Throw:* Your spell save DC, one creature the insect can see within 10 feet. *Failure:* The target has the Poisoned condition until the start of the insect’s next turn."
+          }
+        ],
+        "source": {
+          "pack": "srd-5.2",
+          "page": 136
+        }
+      }
+    ]
   },
   {
     "kind": "dnd5e.spell",
@@ -12066,12 +12362,112 @@
       "unit": "hour",
       "amount": 1
     },
-    "description": "You call forth a Dragon spirit. It manifests in an unoccupied space that you can see within range and uses the **Draconic Spirit** stat block. The creature disappears when it drops to 0 Hit Points or when the spell ends.\n\nThe creature is an ally to you and your allies. In combat, the creature shares your Initiative count, but it takes its turn immediately after yours. It obeys your verbal commands (no action required by you). If you don’t issue any, it takes the Dodge action and uses its movement to avoid danger.\n\n**Draconic Spirit**  \n*Large Dragon, Neutral*  \n**AC** 14 + the spell’s level  \n**HP** 50 + 10 for each spell level above 5  \n**Speed** 30 ft., Fly 60 ft., Swim 30 ft.  \nMOD SAVE MOD SAVE MOD SAVE  \n**Str**\t 19 +4 +4 **Dex**\t14 +2 +2 **Con**\t17 +3 +3  \n**Int**\t 10 +0 +0 **Wis**\t14 +2 +2 **Cha**\t14 +2 +2  \n**Resistances** Acid, Cold, Fire, Lightning, Poison  \n**Immunities** Charmed, Frightened, Poisoned  \n**Senses** Blindsight 30 ft., Darkvision 60 ft.;  \nPassive Perception 12  \n**Languages** Draconic, understands the languages you know  \n**CR** None (XP 0; PB equals your Proficiency Bonus)  \nTraits  \n***Shared Resistances.*** When you summon the spirit,  \nchoose one of its Resistances. You have Resistance to  \nthe chosen damage type until the spell ends.  \nActions  \n***Multiattack.*** The spirit makes a number of Rend attacks  \nequal to half the spell’s level (round down), and it uses  \nBreath Weapon.  \n***Rend.*** *Melee Attack Roll:* Bonus equals your spell attack  \nmodifier, reach 10 feet. *Hit:* 1d6 + 4 + the spell’s level  \nPiercing damage.  \n***Breath Weapon.*** *Dexterity Saving Throw:* DC equals  \nyour spell save DC, each creature in a 30-foot Cone.  \n*Failure:* 2d6 damage of a type this spirit has Resistance  \nto (your choice when you cast the spell). *Success:*  \nHalf damage.",
+    "description": "You call forth a Dragon spirit. It manifests in an unoccupied space that you can see within range and uses the **Draconic Spirit** stat block. The creature disappears when it drops to 0 Hit Points or when the spell ends.\n\nThe creature is an ally to you and your allies. In combat, the creature shares your Initiative count, but it takes its turn immediately after yours. It obeys your verbal commands (no action required by you). If you don’t issue any, it takes the Dodge action and uses its movement to avoid danger.",
     "higherLevels": "Use the spell slot’s level for the spell’s level in the stat block.",
     "source": {
       "pack": "srd-5.2",
       "page": 166
-    }
+    },
+    "statBlocks": [
+      {
+        "kind": "dnd5e.monster",
+        "schemaVersion": 1,
+        "key": "srd-5.2:monster:draconic-spirit",
+        "name": "Draconic Spirit",
+        "group": "Summon Dragon",
+        "meta": {
+          "text": "Large Dragon, Neutral",
+          "alignment": "Neutral",
+          "sizes": [
+            "Large"
+          ],
+          "type": "Dragon"
+        },
+        "armorClass": {
+          "text": "14 + the spell’s level",
+          "value": 14,
+          "note": "+ the spell’s level"
+        },
+        "initiative": {
+          "text": ""
+        },
+        "hitPoints": {
+          "text": "50 + 10 for each spell level above 5"
+        },
+        "speed": {
+          "text": "30 ft., Fly 60 ft., Swim 30 ft.",
+          "walk": 30,
+          "fly": 60,
+          "swim": 30
+        },
+        "abilities": {
+          "str": {
+            "score": 19,
+            "mod": 4,
+            "save": 4
+          },
+          "dex": {
+            "score": 14,
+            "mod": 2,
+            "save": 2
+          },
+          "con": {
+            "score": 17,
+            "mod": 3,
+            "save": 3
+          },
+          "int": {
+            "score": 10,
+            "mod": 0,
+            "save": 0
+          },
+          "wis": {
+            "score": 14,
+            "mod": 2,
+            "save": 2
+          },
+          "cha": {
+            "score": 14,
+            "mod": 2,
+            "save": 2
+          }
+        },
+        "resistances": "Acid, Cold, Fire, Lightning, Poison",
+        "immunities": "Charmed, Frightened, Poisoned",
+        "languages": "Draconic, understands the languages you know",
+        "senses": {
+          "text": "Blindsight 30 ft., Darkvision 60 ft.; Passive Perception 12",
+          "passivePerception": 12
+        },
+        "challenge": {
+          "text": "None (XP 0; PB equals your Proficiency Bonus)"
+        },
+        "traits": [
+          {
+            "name": "Shared Resistances",
+            "description": "When you summon the spirit, choose one of its Resistances. You have Resistance to the chosen damage type until the spell ends."
+          }
+        ],
+        "actions": [
+          {
+            "name": "Multiattack",
+            "description": "The spirit makes a number of Rend attacks equal to half the spell’s level (round down), and it uses Breath Weapon."
+          },
+          {
+            "name": "Rend",
+            "description": "*Melee Attack Roll:* Bonus equals your spell attack modifier, reach 10 feet. *Hit:* 1d6 + 4 + the spell’s level Piercing damage."
+          },
+          {
+            "name": "Breath Weapon",
+            "description": "*Dexterity Saving Throw:* DC equals your spell save DC, each creature in a 30-foot Cone. *Failure:* 2d6 damage of a type this spirit has Resistance to (your choice when you cast the spell). *Success:* Half damage."
+          }
+        ],
+        "source": {
+          "pack": "srd-5.2",
+          "page": 166
+        }
+      }
+    ]
   },
   {
     "kind": "dnd5e.spell",
