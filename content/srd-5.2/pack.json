@@ -21,7 +21,33 @@
   "contents": {
     "spells": {
       "file": "spells.json",
+      "kind": "dnd5e.spell",
       "count": 339
+    },
+    "classes": {
+      "file": "classes.json",
+      "kind": "dnd5e.class",
+      "count": 12
+    },
+    "subclasses": {
+      "file": "subclasses.json",
+      "kind": "dnd5e.subclass",
+      "count": 12
+    },
+    "species": {
+      "file": "species.json",
+      "kind": "dnd5e.species",
+      "count": 9
+    },
+    "backgrounds": {
+      "file": "backgrounds.json",
+      "kind": "dnd5e.background",
+      "count": 4
+    },
+    "feats": {
+      "file": "feats.json",
+      "kind": "dnd5e.feat",
+      "count": 17
     }
   }
 }

@@ -19,6 +19,14 @@ Rules content must come from the official SRD (decision 2026-12-26), not communi
 - The generated pack (`pack.json`, `spells.json`) and a human-readable `REVIEW.md` are committed. CI rebuilds from the PDF (`--check`) and fails if the committed output differs, so the pack can't be hand-edited by accident.
 - Pack content files are one JSON array per content type (read-only reference data; fast to load). User homebrew stays one document per file (ADR 0002).
 
+## Addendum (2026-12-27): classes, origins and feats
+- **Full-width tables:** class level tables span both columns. The layout layer merges a table's two halves when both columns have header rows (9.25 pt) at the same baseline, and places it where its title is.
+- **Tables are read by column anchors** from the bottom header row. Upper header rows complete names ("Proficiency" over "Bonus") or form groups ("Spell Slots per Spell Level"). Text cells belong to the rightmost column starting at or before them. Key/value tables ("Core Barbarian Traits") use the same reader without header rows.
+- **An outline built from heading sizes** (26/18/14/12 pt) splits chapters into entries. Wrapped headings are joined.
+- **Sidebars and tables that interrupt an unfinished sentence** are placed after that paragraph, because they float on the page.
+- **Cross-checks:** each class's level table against its feature descriptions (names per level, subclass levels, proficiency bonus), and each background's feat against the Origin feats.
+- **Subclasses are a separate kind** (`dnd5e.subclass`, linked by class key), so homebrew subclasses can extend existing classes.
+
 ## Consequences
 - A new SRD release means: update `source.json` (URL and hash), run the build, and review `REVIEW.md`.
 - The official German, Spanish, French and Italian SRD 5.2.1 PDFs could feed localised packs through the same pipeline (fonts and labels permitting).

@@ -8,6 +8,20 @@ export type {
   SpellDuration,
   SpellRange,
 } from "./generated/dnd5e.spell";
+export type {
+  Ability,
+  ClassCoreTraits,
+  ClassFeature,
+  ClassFeaturesTable,
+  ClassOption,
+  ClassOptionList,
+  Dnd5EClass as Dnd5eClass,
+  EquipmentChoice,
+} from "./generated/dnd5e.class";
+export type { Dnd5EBackground as Dnd5eBackground } from "./generated/dnd5e.background";
+export type { Dnd5EFeat as Dnd5eFeat } from "./generated/dnd5e.feat";
+export type { Dnd5ESpecies as Dnd5eSpecies, SpeciesTrait } from "./generated/dnd5e.species";
+export type { Dnd5ESubclass as Dnd5eSubclass } from "./generated/dnd5e.subclass";
 export type { LoggedEventRecord } from "./generated/event";
 export type { LibraryDocument } from "./generated/library";
 export type { PlayerDocument } from "./generated/player";

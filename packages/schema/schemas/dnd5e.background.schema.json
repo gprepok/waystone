@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/dnd5e.background.schema.json",
+  "title": "Dnd5eBackground",
+  "description": "A D&D 5e background (2024 rules): ability scores, an Origin feat, skills, a tool and equipment.",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "dnd5e.background" },
+    "schemaVersion": { "const": 1 },
+    "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*:background:[a-z0-9-]+$" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "abilityScores": {
+      "description": "The three abilities the background's increases (+2/+1 or +1/+1/+1) apply to.",
+      "type": "array",
+      "items": { "$ref": "dnd5e.class.schema.json#/$defs/ability" },
+      "minItems": 3,
+      "maxItems": 3,
+      "uniqueItems": true
+    },
+    "feat": {
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "name": { "type": "string" },
+        "option": { "description": "e.g. 'Cleric' for Magic Initiate (Cleric).", "type": "string" },
+        "key": { "description": "Key of the feat in the same pack.", "type": "string" }
+      },
+      "required": ["text", "name"],
+      "additionalProperties": false
+    },
+    "skills": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 2 },
+    "tool": { "type": "string" },
+    "equipment": { "$ref": "dnd5e.class.schema.json#/$defs/equipmentChoice" },
+    "description": { "type": "string" },
+    "source": { "$ref": "dnd5e.spell.schema.json#/properties/source" },
+    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": ["kind", "schemaVersion", "key", "name", "abilityScores", "feat", "skills", "tool", "equipment", "source"],
+  "additionalProperties": false
+}

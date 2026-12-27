@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/dnd5e.feat.schema.json",
+  "title": "Dnd5eFeat",
+  "description": "A D&D 5e feat (2024 rules).",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "dnd5e.feat" },
+    "schemaVersion": { "const": 1 },
+    "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*:feat:[a-z0-9-]+$" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "category": { "enum": ["Origin", "General", "Fighting Style", "Epic Boon"] },
+    "prerequisite": { "description": "As printed, e.g. 'Level 4+, Strength or Dexterity 13+'.", "type": "string" },
+    "description": { "description": "Markdown.", "type": "string", "minLength": 1 },
+    "repeatable": { "type": "boolean" },
+    "repeatableText": { "type": "string" },
+    "source": { "$ref": "dnd5e.spell.schema.json#/properties/source" },
+    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": ["kind", "schemaVersion", "key", "name", "category", "description", "repeatable", "source"],
+  "additionalProperties": false
+}

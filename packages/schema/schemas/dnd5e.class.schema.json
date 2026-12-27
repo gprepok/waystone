@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/dnd5e.class.schema.json",
+  "title": "Dnd5eClass",
+  "description": "A D&D 5e class (2024 rules). Text fields hold the printed wording (Markdown); structured fields beside them are derived for the character builder.",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "dnd5e.class" },
+    "schemaVersion": { "const": 1 },
+    "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*:class:[a-z0-9-]+$" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "description": { "type": "string" },
+    "coreTraits": {
+      "title": "ClassCoreTraits",
+      "type": "object",
+      "properties": {
+        "primaryAbility": {
+          "type": "object",
+          "properties": {
+            "text": { "type": "string" },
+            "abilities": { "type": "array", "items": { "$ref": "#/$defs/ability" } }
+          },
+          "required": ["text", "abilities"],
+          "additionalProperties": false
+        },
+        "hitPointDie": {
+          "type": "object",
+          "properties": {
+            "text": { "type": "string" },
+            "die": { "type": "integer", "enum": [6, 8, 10, 12] }
+          },
+          "required": ["text", "die"],
+          "additionalProperties": false
+        },
+        "savingThrows": {
+          "type": "object",
+          "properties": {
+            "text": { "type": "string" },
+            "abilities": { "type": "array", "items": { "$ref": "#/$defs/ability" }, "minItems": 2, "maxItems": 2 }
+          },
+          "required": ["text", "abilities"],
+          "additionalProperties": false
+        },
+        "skillProficiencies": {
+          "type": "object",
+          "properties": {
+            "text": { "type": "string" },
+            "choose": { "type": "integer", "minimum": 1 },
+            "options": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+          },
+          "required": ["text", "choose", "options"],
+          "additionalProperties": false
+        },
+        "weaponProficiencies": { "$ref": "#/$defs/text" },
+        "toolProficiencies": { "$ref": "#/$defs/text" },
+        "armorTraining": { "$ref": "#/$defs/text" },
+        "startingEquipment": { "$ref": "#/$defs/equipmentChoice" }
+      },
+      "required": [
+        "primaryAbility",
+        "hitPointDie",
+        "savingThrows",
+        "skillProficiencies",
+        "weaponProficiencies",
+        "armorTraining",
+        "startingEquipment"
+      ],
+      "additionalProperties": false
+    },
+    "asLevel1Character": { "type": "string" },
+    "asMulticlassCharacter": { "type": "string" },
+    "featuresTable": {
+      "title": "ClassFeaturesTable",
+      "description": "The class's level table as printed (one row per level, cells as text).",
+      "type": "object",
+      "properties": {
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "group": { "description": "Spanning header, e.g. 'Spell Slots per Spell Level'.", "type": "string" }
+            },
+            "required": ["name"],
+            "additionalProperties": false
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": { "type": "array", "items": { "type": "string" } },
+          "minItems": 20,
+          "maxItems": 20
+        }
+      },
+      "required": ["columns", "rows"],
+      "additionalProperties": false
+    },
+    "featuresIntro": { "type": "string" },
+    "features": { "type": "array", "items": { "$ref": "#/$defs/feature" } },
+    "subclasses": {
+      "description": "Keys of the subclasses defined for this class in the same pack.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "optionLists": {
+      "description": "Option lists used by features, e.g. Metamagic Options, Eldritch Invocation Options.",
+      "type": "array",
+      "items": {
+        "title": "ClassOptionList",
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "options": {
+            "type": "array",
+            "items": {
+              "title": "ClassOption",
+              "type": "object",
+              "properties": {
+                "name": { "type": "string", "minLength": 1 },
+                "description": { "type": "string" },
+                "prerequisite": { "type": "string" },
+                "cost": { "type": "string" },
+                "note": { "type": "string" },
+                "repeatable": { "description": "The 'Repeatable.' text, if the option can be taken more than once.", "type": "string" },
+                "page": { "type": "integer", "minimum": 1 }
+              },
+              "required": ["name", "description"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["name", "description", "options"],
+        "additionalProperties": false
+      }
+    },
+    "source": { "$ref": "dnd5e.spell.schema.json#/properties/source" },
+    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": ["kind", "schemaVersion", "key", "name", "coreTraits", "featuresTable", "features", "subclasses", "source"],
+  "additionalProperties": false,
+  "$defs": {
+    "ability": {
+      "title": "Ability",
+      "type": "string",
+      "enum": ["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"]
+    },
+    "text": {
+      "title": "PrintedText",
+      "type": "object",
+      "properties": { "text": { "type": "string" } },
+      "required": ["text"],
+      "additionalProperties": false
+    },
+    "equipmentChoice": {
+      "title": "EquipmentChoice",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "pattern": "^[A-C]$" },
+              "items": { "type": "string" }
+            },
+            "required": ["id", "items"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["text"],
+      "additionalProperties": false
+    },
+    "feature": {
+      "title": "ClassFeature",
+      "type": "object",
+      "properties": {
+        "level": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "description": "Markdown.", "type": "string" },
+        "page": { "type": "integer", "minimum": 1 }
+      },
+      "required": ["level", "name", "description"],
+      "additionalProperties": false
+    }
+  }
+}

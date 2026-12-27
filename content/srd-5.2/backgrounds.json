@@ -1,0 +1,156 @@
+[
+  {
+    "kind": "dnd5e.background",
+    "schemaVersion": 1,
+    "key": "srd-5.2:background:acolyte",
+    "name": "Acolyte",
+    "abilityScores": [
+      "Intelligence",
+      "Wisdom",
+      "Charisma"
+    ],
+    "feat": {
+      "text": "Magic Initiate (Cleric) (see “Feats”)",
+      "name": "Magic Initiate",
+      "option": "Cleric",
+      "key": "srd-5.2:feat:magic-initiate"
+    },
+    "skills": [
+      "Insight",
+      "Religion"
+    ],
+    "tool": "Calligrapher’s Supplies",
+    "equipment": {
+      "text": "Choose A or B: (A) Calligrapher’s Supplies, Book (prayers), Holy Symbol, Parchment (10 sheets), Robe, 8 GP; or (B) 50 GP",
+      "options": [
+        {
+          "id": "A",
+          "items": "Calligrapher’s Supplies, Book (prayers), Holy Symbol, Parchment (10 sheets), Robe, 8 GP"
+        },
+        {
+          "id": "B",
+          "items": "50 GP"
+        }
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 83
+    }
+  },
+  {
+    "kind": "dnd5e.background",
+    "schemaVersion": 1,
+    "key": "srd-5.2:background:criminal",
+    "name": "Criminal",
+    "abilityScores": [
+      "Dexterity",
+      "Constitution",
+      "Intelligence"
+    ],
+    "feat": {
+      "text": "Alert (see “Feats”)",
+      "name": "Alert",
+      "key": "srd-5.2:feat:alert"
+    },
+    "skills": [
+      "Sleight of Hand",
+      "Stealth"
+    ],
+    "tool": "Thieves’ Tools",
+    "equipment": {
+      "text": "Choose A or B: (A) 2 Daggers, Thieves’ Tools, Crowbar, 2 Pouches, Traveler’s Clothes, 16 GP; or (B) 50 GP",
+      "options": [
+        {
+          "id": "A",
+          "items": "2 Daggers, Thieves’ Tools, Crowbar, 2 Pouches, Traveler’s Clothes, 16 GP"
+        },
+        {
+          "id": "B",
+          "items": "50 GP"
+        }
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 83
+    }
+  },
+  {
+    "kind": "dnd5e.background",
+    "schemaVersion": 1,
+    "key": "srd-5.2:background:sage",
+    "name": "Sage",
+    "abilityScores": [
+      "Constitution",
+      "Intelligence",
+      "Wisdom"
+    ],
+    "feat": {
+      "text": "Magic Initiate (Wizard) (see “Feats”)",
+      "name": "Magic Initiate",
+      "option": "Wizard",
+      "key": "srd-5.2:feat:magic-initiate"
+    },
+    "skills": [
+      "Arcana",
+      "History"
+    ],
+    "tool": "Calligrapher’s Supplies",
+    "equipment": {
+      "text": "Choose A or B: (A) Quarterstaff, Callig- rapher’s Supplies, Book (history), Parchment (8 sheets), Robe, 8 GP; or (B) 50 GP",
+      "options": [
+        {
+          "id": "A",
+          "items": "Quarterstaff, Callig- rapher’s Supplies, Book (history), Parchment (8 sheets), Robe, 8 GP"
+        },
+        {
+          "id": "B",
+          "items": "50 GP"
+        }
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 83
+    }
+  },
+  {
+    "kind": "dnd5e.background",
+    "schemaVersion": 1,
+    "key": "srd-5.2:background:soldier",
+    "name": "Soldier",
+    "abilityScores": [
+      "Strength",
+      "Dexterity",
+      "Constitution"
+    ],
+    "feat": {
+      "text": "Savage Attacker (see “Feats”)",
+      "name": "Savage Attacker",
+      "key": "srd-5.2:feat:savage-attacker"
+    },
+    "skills": [
+      "Athletics",
+      "Intimidation"
+    ],
+    "tool": "Choose one kind of Gaming Set (see “Equipment”)",
+    "equipment": {
+      "text": "Choose A or B: (A) Spear, Shortbow, 20 Arrows, Gaming Set (same as above), Healer’s Kit, Quiver, Traveler’s Clothes, 14 GP; or (B) 50 GP",
+      "options": [
+        {
+          "id": "A",
+          "items": "Spear, Shortbow, 20 Arrows, Gaming Set (same as above), Healer’s Kit, Quiver, Traveler’s Clothes, 14 GP"
+        },
+        {
+          "id": "B",
+          "items": "50 GP"
+        }
+      ]
+    },
+    "source": {
+      "pack": "srd-5.2",
+      "page": 83
+    }
+  }
+]

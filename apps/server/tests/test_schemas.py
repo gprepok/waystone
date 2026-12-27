@@ -40,6 +40,11 @@ def test_core_kinds_and_versions_come_from_the_schemas() -> None:
         "campaign": 1,
         "player": 1,
         "dnd5e.spell": 1,
+        "dnd5e.class": 1,
+        "dnd5e.subclass": 1,
+        "dnd5e.species": 1,
+        "dnd5e.background": 1,
+        "dnd5e.feat": 1,
     }
     assert core_migrations().current_version("world") == 1
 

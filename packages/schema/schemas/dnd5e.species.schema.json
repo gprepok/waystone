@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/dnd5e.species.schema.json",
+  "title": "Dnd5eSpecies",
+  "description": "A D&D 5e species (2024 rules).",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "dnd5e.species" },
+    "schemaVersion": { "const": 1 },
+    "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*:species:[a-z0-9-]+$" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "creatureType": { "type": "string", "minLength": 1 },
+    "size": {
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "options": {
+          "description": "Sizes the player can choose from.",
+          "type": "array",
+          "items": { "enum": ["Tiny", "Small", "Medium", "Large"] },
+          "minItems": 1
+        }
+      },
+      "required": ["text", "options"],
+      "additionalProperties": false
+    },
+    "speed": {
+      "type": "object",
+      "properties": { "text": { "type": "string" }, "feet": { "type": "integer", "minimum": 0 } },
+      "required": ["text"],
+      "additionalProperties": false
+    },
+    "description": { "type": "string" },
+    "traits": {
+      "type": "array",
+      "items": {
+        "title": "SpeciesTrait",
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "description": { "description": "Markdown, including any tables.", "type": "string" }
+        },
+        "required": ["name", "description"],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "source": { "$ref": "dnd5e.spell.schema.json#/properties/source" },
+    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": ["kind", "schemaVersion", "key", "name", "creatureType", "size", "speed", "traits", "source"],
+  "additionalProperties": false
+}

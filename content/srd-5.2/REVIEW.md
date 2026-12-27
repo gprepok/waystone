@@ -8,10 +8,16 @@ SHA-256: `8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87`
 | Metric | Value |
 | --- | --- |
 | spells | 339 |
+| classes | 12 |
+| subclasses | 12 |
+| species | 9 |
+| backgrounds | 4 |
+| feats | 17 |
 | spellsByLevel | {'0': 27, '1': 57, '2': 57, '3': 42, '4': 34, '5': 38, '6': 31, '7': 20, '8': 17, '9': 16} |
 | classListEntries | 875 |
-| rituals | 29 |
-| concentration | 133 |
+| classFeatures | 174 |
+| subclassFeatures | 58 |
+| featsByCategory | {'Origin': 4, 'General': 2, 'Fighting Style': 4, 'Epic Boon': 7} |
 
 ## Problems (must be empty) (0)
 

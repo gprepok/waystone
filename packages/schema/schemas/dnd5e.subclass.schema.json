@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/dnd5e.subclass.schema.json",
+  "title": "Dnd5eSubclass",
+  "description": "A D&D 5e subclass. A separate kind, so homebrew subclasses can extend existing classes.",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "dnd5e.subclass" },
+    "schemaVersion": { "const": 1 },
+    "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*:subclass:[a-z0-9-]+$" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "class": { "description": "Key of the class, e.g. 'srd-5.2:class:barbarian'.", "type": "string", "pattern": ":class:" },
+    "tagline": { "type": "string" },
+    "description": { "type": "string" },
+    "features": { "type": "array", "items": { "$ref": "dnd5e.class.schema.json#/$defs/feature" } },
+    "source": { "$ref": "dnd5e.spell.schema.json#/properties/source" },
+    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": ["kind", "schemaVersion", "key", "name", "class", "features", "source"],
+  "additionalProperties": false
+}

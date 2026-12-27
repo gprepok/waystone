@@ -1,9 +1,10 @@
-"""Body text → Markdown blocks (paragraphs and tables), shared by all content parsers."""
+"""Body text → Markdown blocks (paragraphs, lists, tables, sidebars), shared by all parsers."""
 
 from dataclasses import dataclass, field
 
-from .layout import Line
-from .text import Dehyphenator, join_lines, runs_to_markdown, table_to_markdown
+from .layout import Line, is_table_text, is_table_title
+from .tables import read_table
+from .text import Dehyphenator, join_lines, runs_to_markdown
 
 COLUMN_LEFT = (63.0, 313.5)
 INDENT = 4.0
@@ -13,16 +14,22 @@ def is_indented(line: Line) -> bool:
     return line.x - COLUMN_LEFT[line.column] > INDENT
 
 
+def _indent(line: Line) -> float:
+    """Indent relative to the line's own column margin."""
+    return line.x - COLUMN_LEFT[line.column]
+
+
 def is_body(line: Line) -> bool:
     return line.first.family == "Cambria"
 
 
-def is_table_title(line: Line) -> bool:
-    return line.first.family == "GillSans" and line.first.bold and 10.0 <= line.first.size <= 11.0
+def is_sidebar_title(line: Line) -> bool:
+    return "-SC" in line.first.font
 
 
-def is_table_text(line: Line) -> bool:
-    return line.first.family == "GillSans" and 9.0 <= line.first.size <= 9.6
+def is_sidebar_text(line: Line) -> bool:
+    f = line.first
+    return f.family == "GillSans" and "-SC" not in f.font and 8.5 <= f.size < 9.2
 
 
 @dataclass
@@ -32,6 +39,34 @@ class Blocks:
     blocks: list[str] = field(default_factory=list)
     skipped: list[Line] = field(default_factory=list)
     raw_blocks: int = 0  # runs of unrecognised lines kept line-by-line (e.g. embedded stat blocks)
+
+
+def read_properties(
+    lines: list[Line], labels: dict[str, str]
+) -> tuple[dict[str, str], list[Line], list[str]]:
+    """Consume leading "Label: value" lines (bold label, wrapped values hanging-indented).
+
+    Returns (values by canonical name, remaining lines, labels as printed).
+    """
+    props: dict[str, str] = {}
+    seen: list[str] = []
+    current: str | None = None
+    family = ""
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        first = line.first
+        label = next((lab for lab in labels if line.text.startswith(lab)), None)
+        if label and first.bold:
+            current, family = labels[label], first.family
+            props[current] = line.text[len(label) :].strip()
+            seen.append(label)
+        elif current and not first.bold and first.family == family and is_indented(line):
+            props[current] = f"{props[current]} {line.text}".strip()
+        else:
+            break
+        i += 1
+    return props, lines[i:], seen
 
 
 def _label(line: Line) -> str | None:
@@ -63,7 +98,7 @@ def starts_paragraph(para: list[Line], line: Line) -> bool:
         # Continuing into the next column or page: only a first-line indent starts a new one.
         return is_indented(line) and not _hanging(para[0])
     if _hanging(para[0]):
-        if len(para) >= 2 and is_indented(para[-1]) and abs(line.x - para[-1].x) > 2:
+        if len(para) >= 2 and is_indented(para[-1]) and abs(_indent(line) - _indent(para[-1])) > 2:
             return True  # a different indent than this item's continuation lines: new paragraph
         return not is_indented(line)
     return is_indented(line)
@@ -72,6 +107,7 @@ def starts_paragraph(para: list[Line], line: Line) -> bool:
 def to_blocks(lines: list[Line], dehyph: Dehyphenator) -> Blocks:
     out = Blocks()
     para: list[Line] = []
+    floats: list[str] = []  # sidebars/tables placed mid-sentence; emitted after the paragraph
 
     def flush() -> None:
         if para:
@@ -80,6 +116,17 @@ def to_blocks(lines: list[Line], dehyph: Dehyphenator) -> Blocks:
                 text = "- " + text[1:].lstrip()  # a real Markdown list item
             out.blocks.append(text)
             para.clear()
+        out.blocks.extend(floats)
+        floats.clear()
+
+    def place(block: str) -> None:
+        """A box that interrupts an unfinished sentence floats on the page: the sentence
+        continues after it, so the box goes after the paragraph."""
+        if para and not _ends_sentence(para[-1]):
+            floats.append(block)
+        else:
+            flush()
+            out.blocks.append(block)
 
     i = 0
     while i < len(lines):
@@ -91,53 +138,42 @@ def to_blocks(lines: list[Line], dehyph: Dehyphenator) -> Blocks:
             i += 1
             continue
         if is_table_title(line) or is_table_text(line):
-            flush()
-            title = line.text if is_table_title(line) else None
-            j = i + 1 if title else i
-            rows: list[Line] = []
+            start = i + 1 if is_table_title(line) else i
+            j = start
             while j < len(lines) and is_table_text(lines[j]):
-                rows.append(lines[j])
                 j += 1
-            if rows:
-                out.blocks.append(table_block(title, rows))
-            elif title:
+            if j > start:
+                title = line.text if start > i else None
+                place(read_table(title, lines[start:j], dehyph).markdown())
+            else:
                 out.skipped.append(line)
+            i = max(j, i + 1)
+            continue
+        if is_sidebar_title(line):
+            # Sidebar: small-caps title + 9 pt text, rendered as a quoted note.
+            j = i + 1
+            while j < len(lines) and is_sidebar_text(lines[j]):
+                j += 1
+            # Paragraphs inside the box start with a first-line indent.
+            paras: list[list[Line]] = []
+            for ln in lines[i + 1 : j]:
+                if not paras or ln.x - paras[0][0].x > INDENT:
+                    paras.append([ln])
+                else:
+                    paras[-1].append(ln)
+            body = "\n>\n".join(f"> {join_lines(p, dehyph)}" for p in paras)
+            place(f"> **{line.text}**\n>\n{body}")
             i = j
             continue
-        # Anything else (an embedded stat block): keep every line so no content is lost.
         flush()
+        # Anything else (an embedded stat block): keep every line so no content is lost.
         j = i
         while j < len(lines) and not is_body(lines[j]) and not is_table_title(lines[j]):
             j += 1
-        if j == i:
-            j = i + 1
+        j = max(j, i + 1)
         # Markdown hard line breaks ("  \n") keep the stat block's line structure.
         out.blocks.append("  \n".join(runs_to_markdown(ln.spans).strip() for ln in lines[i:j]))
         out.raw_blocks += 1
         i = j
     flush()
     return out
-
-
-def table_block(title: str | None, rows: list[Line]) -> str:
-    header_line = rows[0]
-    columns = [s.x for s in header_line.spans if s.text.strip()]
-    header = [s.text.strip() for s in header_line.spans if s.text.strip()]
-
-    def cells(line: Line) -> list[str]:
-        out = [""] * len(columns)
-        for s in line.spans:
-            if not s.text.strip():
-                continue
-            idx = max((k for k, cx in enumerate(columns) if s.x >= cx - 3), default=0)
-            out[idx] = (out[idx] + " " + s.text.strip()).strip() if out[idx] else s.text.strip()
-        return out
-
-    body: list[list[str]] = []
-    for line in rows[1:]:
-        row = cells(line)
-        if body and not row[0]:  # wrapped cell text continues the previous row
-            body[-1] = [(a + " " + b).strip() for a, b in zip(body[-1], row, strict=True)]
-        else:
-            body.append(row)
-    return table_to_markdown(title, header, body)

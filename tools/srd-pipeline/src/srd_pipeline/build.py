@@ -11,7 +11,10 @@ from typing import Any
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
+from .classes import check_class, parse_class
 from .layout import extract_lines, table_of_contents
+from .origins import parse_backgrounds, parse_feats, parse_species
+from .outline import Node, build_outline
 from .sections import find_section, lines_between
 from .spell_lists import ListedSpell, parse_spell_list
 from .spells import parse_spells
@@ -20,6 +23,8 @@ from .text import Dehyphenator
 REPO = Path(__file__).resolve().parents[4]
 SCHEMAS = REPO / "packages" / "schema" / "schemas"
 CLASSES = ["Bard", "Cleric", "Druid", "Paladin", "Ranger", "Sorcerer", "Warlock", "Wizard"]
+CLASS_NAMES = ["Barbarian", "Bard", "Cleric", "Druid", "Fighter", "Monk", "Paladin", "Ranger",
+               "Rogue", "Sorcerer", "Warlock", "Wizard"]  # fmt: skip
 
 
 @dataclass
@@ -149,11 +154,60 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
     }
     cross_check_spells(spells, listed, report, reviewed)
 
-    validator = _validator("dnd5e.spell.schema.json")
-    for spell in spells:
-        for err in validator.iter_errors(spell):
-            path = "/".join(str(p) for p in err.absolute_path)
-            report.problems.append(f"{spell['name']}: schema: /{path} {err.message}")
+    # Classes and subclasses
+    classes: list[dict[str, Any]] = []
+    subclasses: list[dict[str, Any]] = []
+    class_chapter = build_outline(
+        lines_between(lines, find_section(toc, "Classes"), "Classes", "Character Origins", 26)
+    ).children[0]
+    for node in class_chapter.children:
+        result = parse_class(node, dehyph, pack)
+        report.problems += result.problems
+        for cls in result.classes:
+            report.problems += check_class(cls, result.subclasses)
+        classes += result.classes
+        subclasses += result.subclasses
+    if [c["name"] for c in classes] != CLASS_NAMES:
+        report.problems.append(f"Classes found: {[c['name'] for c in classes]}")
+
+    # Backgrounds, species, feats
+    origins = build_outline(
+        lines_between(
+            lines, find_section(toc, "Character Origins"), "Character Origins", "Feats", 26
+        )
+    )
+    feat_chapter = build_outline(
+        lines_between(lines, find_section(toc, "Feats"), "Feats", "Equipment", 26)
+    )
+    backgrounds = parse_backgrounds(_find(origins, "Background Descriptions"), dehyph, pack)
+    species = parse_species(_find(origins, "Species Descriptions"), dehyph, pack)
+    feats = parse_feats(_find(feat_chapter, "Feat Descriptions"), dehyph, pack)
+    for parsed_part in (backgrounds, species, feats):
+        report.problems += parsed_part.problems
+    cross_check_origins(backgrounds.items, feats.items, classes, spells, report)
+
+    content = {
+        "spells": spells,
+        "classes": classes,
+        "subclasses": subclasses,
+        "species": species.items,
+        "backgrounds": backgrounds.items,
+        "feats": feats.items,
+    }
+    schemas = {
+        "spells": "dnd5e.spell",
+        "classes": "dnd5e.class",
+        "subclasses": "dnd5e.subclass",
+        "species": "dnd5e.species",
+        "backgrounds": "dnd5e.background",
+        "feats": "dnd5e.feat",
+    }
+    for name, items in content.items():
+        validator = _validator(f"{schemas[name]}.schema.json")
+        for item in items:
+            for err in validator.iter_errors(item):
+                path = "/".join(str(p) for p in err.absolute_path)
+                report.problems.append(f"{item['name']}: schema: /{path} {err.message}")
 
     if dehyph.unresolved:
         report.problems.append(
@@ -162,11 +216,15 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
         )
 
     report.stats = {
-        "spells": len(spells),
+        **{name: len(items) for name, items in content.items()},
         "spellsByLevel": {str(lv): sum(s["level"] == lv for s in spells) for lv in range(10)},
         "classListEntries": len(listed),
-        "rituals": sum(s["castingTime"]["ritual"] for s in spells),
-        "concentration": sum(s["duration"]["concentration"] for s in spells),
+        "classFeatures": sum(len(c["features"]) for c in classes),
+        "subclassFeatures": sum(len(s["features"]) for s in subclasses),
+        "featsByCategory": {
+            cat: sum(f["category"] == cat for f in feats.items)
+            for cat in ("Origin", "General", "Fighting Style", "Epic Boon")
+        },
     }
 
     manifest = {
@@ -180,14 +238,38 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
         "licenseUrl": source["licenseUrl"],
         "attribution": source["attribution"],
         "generatedBy": "tools/srd-pipeline",
-        "contents": {"spells": {"file": "spells.json", "count": len(spells)}},
+        "contents": {
+            name: {"file": f"{name}.json", "kind": schemas[name], "count": len(items)}
+            for name, items in content.items()
+        },
     }
-    files = {
-        "pack.json": _dump(manifest),
-        "spells.json": _dump(spells),
-        "REVIEW.md": render_report(report, source),
-    }
+    files = {"pack.json": _dump(manifest), "REVIEW.md": render_report(report, source)}
+    files.update({f"{name}.json": _dump(items) for name, items in content.items()})
     return files, report
+
+
+def _find(root: Node, title: str) -> Node:
+    return next(n for n in root.walk() if n.title == title)
+
+
+def cross_check_origins(backgrounds, feats, classes, spells, report: Report) -> None:
+    """Backgrounds must grant existing Origin feats; spell classes must be real classes."""
+    by_name = {f["name"]: f for f in feats}
+    for bg in backgrounds:
+        feat = by_name.get(bg["feat"]["name"])
+        if feat is None:
+            report.problems.append(
+                f"Background {bg['name']}: feat {bg['feat']['name']!r} not found"
+            )
+        elif feat["category"] != "Origin":
+            report.problems.append(f"Background {bg['name']}: {feat['name']} is not an Origin feat")
+        else:
+            bg["feat"]["key"] = feat["key"]
+    class_names = {c["name"] for c in classes}
+    for spell in spells:
+        for cls in spell["classes"]:
+            if cls not in class_names:
+                report.problems.append(f"{spell['name']}: unknown class {cls!r}")
 
 
 def _dump(data: Any) -> str:

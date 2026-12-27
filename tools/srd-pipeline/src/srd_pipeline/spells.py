@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from .blocks import is_indented, to_blocks
+from .blocks import read_properties, to_blocks
 from .layout import Line
 from .text import Dehyphenator
 
@@ -109,29 +109,6 @@ def split_spells(lines: list[Line]) -> list[tuple[Line, Line, list[Line]]]:
     return out
 
 
-def _properties(body: list[Line]) -> tuple[dict[str, str], list[Line], list[str]]:
-    """Consume the Casting Time / Range / Components / Duration lines (and the labels seen)."""
-    props: dict[str, str] = {}
-    labels: list[str] = []
-    current: str | None = None
-    family = ""
-    i = 0
-    while i < len(body):
-        line = body[i]
-        first = line.first
-        label = next((lab for lab in PROPERTY_LABELS if line.text.startswith(lab)), None)
-        if label and first.bold:  # usually GillSans; a few spells use Cambria-Bold
-            current, family = PROPERTY_LABELS[label], first.family
-            labels.append(label)
-            props[current] = line.text[len(label) :].strip()
-        elif current and not first.bold and first.family == family and is_indented(line):
-            props[current] = f"{props[current]} {line.text}".strip()  # hanging-indent wrap
-        else:
-            break
-        i += 1
-    return props, body[i:], labels
-
-
 # --- structured fields -------------------------------------------------------------------------
 
 
@@ -222,7 +199,7 @@ def parse_spells(lines: list[Line], dehyph: Dehyphenator, pack: str) -> ParseRes
     for heading, level_line, body in split_spells(lines):
         name = heading.text
         level, school, classes = _level_info(level_line)  # type: ignore[misc]
-        props, rest, labels = _properties(body)
+        props, rest, labels = read_properties(body, PROPERTY_LABELS)
         if "Component:" in labels:
             result.errata.append(f"{name} (p{heading.page}): label printed as “Component:”")
         if props.get("Duration", "").startswith("Concentration up to"):

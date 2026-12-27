@@ -8,6 +8,8 @@ from .layout import Line, Span
 
 # Hyphenated words that occur *within* a line somewhere in the document ("30-foot", "Half-Orc").
 # Line-end hyphens are kept only when the joined word is attested this way.
+SOFT_HYPHEN = "\u00ad"  # discretionary hyphen: always a line-break artefact
+
 _HYPHENATED = re.compile(r"[A-Za-z0-9’']+(?:-[A-Za-z0-9’']+)+")
 
 
@@ -99,7 +101,9 @@ def join_lines(lines: list[Line], dehyph: Dehyphenator) -> str:
         if spans and incoming:
             prev, nxt = spans[-1], incoming[0]
             left, right = prev.text.rstrip(), nxt.text.lstrip()
-            if left.endswith("-") and not left.endswith(" -"):
+            if left.endswith(SOFT_HYPHEN):  # soft hyphen: always a typesetting break
+                left = left[:-1]
+            elif left.endswith("-") and not left.endswith(" -"):
                 if not dehyph.keep_hyphen(left, right):
                     left = left[:-1]
             elif not (left.endswith("—") or right.startswith("—")):
@@ -107,7 +111,8 @@ def join_lines(lines: list[Line], dehyph: Dehyphenator) -> str:
             spans[-1] = replace(prev, text=left)
             incoming[0] = replace(nxt, text=right)
         spans.extend(incoming)
-    return re.sub(r"[ 	]+", " ", runs_to_markdown(spans)).strip()
+    text = runs_to_markdown(spans).replace(SOFT_HYPHEN, "")
+    return re.sub(r"[ \t]+", " ", text).strip()
 
 
 def table_to_markdown(title: str | None, header: list[str], rows: list[list[str]]) -> str:
