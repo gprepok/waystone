@@ -130,6 +130,10 @@ def is_table_title(line: Line) -> bool:
     return f.family == "GillSans" and f.bold and "-SC" not in f.font and 10.0 <= f.size <= 11.0
 
 
+def _header_texts(line: Line) -> list[str]:
+    return [s.text.strip() for s in line.spans if s.text.strip()]
+
+
 def _block_around(lines: list[Line], i: int) -> tuple[int, int]:
     """Indices [start, end) of the run of table-text lines around lines[i] in its column."""
     start = end = i
@@ -174,6 +178,8 @@ def _merge_full_width_tables(lines: list[Line]) -> list[Line]:
         )
         if partner is None:
             continue
+        if _header_texts(lines[partner]) == _header_texts(left):
+            continue  # same columns repeated: the table continues in the next column
         l0, l1 = _block_around(lines, i)
         # Right-half rows can be far apart when left cells wrap over several lines, so take every
         # right-column table line within the left half's vertical extent.

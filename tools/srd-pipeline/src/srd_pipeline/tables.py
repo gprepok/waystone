@@ -8,7 +8,7 @@ continues the previous row (wrapped cell text).
 """
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .layout import Line, Span, is_table_header
 from .text import Dehyphenator, table_to_markdown
@@ -21,6 +21,7 @@ class Table:
     groups: list[str | None]  # spanning header label per column, if any
     rows: list[list[str]]
     page: int
+    italic_rows: list[bool] = field(default_factory=list)  # category rows ("Simple Melee Weapons")
 
     def markdown(self) -> str:
         header = [
@@ -72,9 +73,11 @@ def read_table(
         headers.append(lines[len(headers)])
     data = lines[len(headers) :]
 
+    extents: list[tuple[float, float]] | None = None
     if headers:
         anchors = [s.x for s in _visible(headers[-1])]
         columns = [s.text.strip() for s in _visible(headers[-1])]
+        extents = [(s.x, s.x1) for s in _visible(headers[-1])]
     elif key_value:
         first = _visible(data[0])
         anchors = [first[0].x, first[1].x if len(first) > 1 else first[0].x + 100]
@@ -96,11 +99,17 @@ def read_table(
                 columns[k] = f"{label} {columns[k]}".strip()
 
     rows: list[list[str]] = []
+    italic: list[bool] = []
     for line in data:
+        if is_table_header(line) and [s.text.strip() for s in _visible(line)] == columns:
+            # The table continues in the next column or page under a repeated header.
+            anchors = [s.x for s in _visible(line)]
+            extents = [(s.x, s.x1) for s in _visible(line)]
+            continue
         cells = [""] * len(anchors)
         for span in line.spans:
             # Runs on one line join as printed (their own spaces); "Blur" + ", " + "Fog Cloud".
-            k = _column_of(anchors, span.x)
+            k = _column_for(span, anchors, extents)
             cells[k] += span.text
         cells = [re.sub(r"\s+", " ", c).strip() for c in cells]
         if rows and not cells[0]:
@@ -109,5 +118,18 @@ def read_table(
             ]
         else:
             rows.append(cells)
+            italic.append(all(s.italic for s in _visible(line)))
     page = (headers or data)[0].page if (headers or data) else 0
-    return Table(title, columns, groups, rows, page)
+    return Table(title, columns, groups, rows, page, italic)
+
+
+def _column_for(span: Span, anchors: list[float], extents: list[tuple[float, float]] | None) -> int:
+    """The column whose header the run overlaps most (handles left-aligned text, centred
+    numbers and right-aligned costs); runs overlapping no header, such as wrapped text far
+    right of its column's header, go to the rightmost column starting at or before them."""
+    if extents:
+        overlaps = [max(0.0, min(span.x1, x1) - max(span.x, x0)) for x0, x1 in extents]
+        best = max(range(len(overlaps)), key=lambda k: overlaps[k])
+        if overlaps[best] > 0:
+            return best
+    return _column_of(anchors, span.x)
