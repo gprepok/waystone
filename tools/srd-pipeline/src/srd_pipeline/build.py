@@ -1,0 +1,235 @@
+"""Build the SRD 5.2 content pack: verify source → parse → cross-check → validate → write."""
+
+import hashlib
+import json
+import urllib.request
+from collections import defaultdict
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from jsonschema import Draft202012Validator
+from referencing import Registry, Resource
+
+from .layout import extract_lines, table_of_contents
+from .sections import find_section, lines_between
+from .spell_lists import ListedSpell, parse_spell_list
+from .spells import parse_spells
+from .text import Dehyphenator
+
+REPO = Path(__file__).resolve().parents[4]
+SCHEMAS = REPO / "packages" / "schema" / "schemas"
+CLASSES = ["Bard", "Cleric", "Druid", "Paladin", "Ranger", "Sorcerer", "Warlock", "Wizard"]
+
+
+@dataclass
+class Report:
+    problems: list[str] = field(default_factory=list)  # block release (and fail --check)
+    notes: list[str] = field(default_factory=list)  # known limitations
+    errata: list[str] = field(default_factory=list)  # issues in the source PDF itself
+    stats: dict[str, Any] = field(default_factory=dict)
+
+
+def ensure_source(pack_dir: Path, source: dict[str, Any]) -> Path:
+    """Download the official PDF if needed and refuse anything whose hash doesn't match."""
+    pdf = pack_dir / source["file"]
+    if not pdf.is_file():
+        pdf.parent.mkdir(parents=True, exist_ok=True)
+        print(f"Downloading {source['url']}")
+        with urllib.request.urlopen(source["url"], timeout=120) as res:  # noqa: S310 (fixed URL)
+            pdf.write_bytes(res.read())
+    digest = hashlib.sha256(pdf.read_bytes()).hexdigest()
+    if digest != source["sha256"]:
+        raise SystemExit(
+            f"{pdf} does not match the expected SHA-256.\n  expected {source['sha256']}\n"
+            f"  actual   {digest}\nRefusing to build from an unverified source."
+        )
+    return pdf
+
+
+def _validator(schema_file: str) -> Draft202012Validator:
+    schemas = [json.loads(f.read_text("utf-8")) for f in SCHEMAS.glob("*.schema.json")]
+    registry = Registry().with_resources((s["$id"], Resource.from_contents(s)) for s in schemas)
+    schema = json.loads((SCHEMAS / schema_file).read_text("utf-8"))
+    return Draft202012Validator(schema, registry=registry)
+
+
+def cross_check_spells(
+    spells: list[dict[str, Any]],
+    listed: list[ListedSpell],
+    report: Report,
+    reviewed: dict[str, dict[str, str]],
+):
+    """Compare every spell description with the classes' spell-list tables.
+
+    Conflicts already reviewed in overrides/errata.json are reported as source errata (the
+    spell's own description is kept as printed); anything new is a problem.
+    """
+    seen: dict[str, list[str]] = defaultdict(list)
+
+    def conflict(key: str, message: str) -> None:
+        seen[key].append(message)
+
+    by_name = {s["name"]: s for s in spells}
+    classes_from_lists: dict[str, set[str]] = defaultdict(set)
+    for entry in listed:
+        classes_from_lists[entry.name].add(entry.cls)
+        spell = by_name.get(entry.name)
+        where = f"{entry.cls} list p{entry.page}"
+        if spell is None:
+            conflict(f"{entry.name}:missing", f"{entry.name!r} ({where}) has no spell description")
+            continue
+        checks = [
+            ("level", spell["level"], entry.level),
+            ("school", spell["school"], entry.school),
+            ("ritual", spell["castingTime"]["ritual"], entry.ritual),
+            ("concentration", spell["duration"]["concentration"], entry.concentration),
+        ]
+        for what, described, in_list in checks:
+            if described != in_list:
+                conflict(
+                    f"{entry.name}:{what}",
+                    f"{what} is {described!r} in its description, {in_list!r} in the {where}",
+                )
+    for spell in spells:
+        in_lists = classes_from_lists.get(spell["name"], set())
+        if set(spell["classes"]) != in_lists:
+            conflict(
+                f"{spell['name']}:classes",
+                f"classes are {sorted(spell['classes'])} in its description, "
+                f"{sorted(in_lists)} in the class spell lists",
+            )
+    for key, messages in seen.items():
+        name = key.split(":")[0]
+        if key in reviewed:
+            note = reviewed[key].get("note", "")
+            report.errata.append(f"{name}: {'; '.join(messages)}. Decision: {note}")
+        else:
+            report.problems.append(f"{name}: {'; '.join(messages)} [errata key {key!r}]")
+    for key in reviewed.keys() - seen.keys():
+        report.problems.append(f"overrides/errata.json entry {key!r} no longer matches anything")
+
+
+def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
+    """Returns {relative file path: content} for the pack, and the review report."""
+    source = json.loads((pack_dir / "source.json").read_text("utf-8"))
+    pack = source["pack"]
+    overrides = {
+        k: v
+        for k, v in json.loads(
+            (pack_dir / "overrides" / "hyphenation.json").read_text("utf-8")
+        ).items()
+        if not k.startswith("_")
+    }
+    pdf = ensure_source(pack_dir, source)
+    report = Report()
+
+    lines = extract_lines(pdf)
+    toc = table_of_contents(pdf)
+    dehyph = Dehyphenator.from_lines(lines, overrides)
+
+    # Spells
+    section = find_section(toc, "Spell Descriptions")
+    spell_lines = lines_between(lines, section, "Spell Descriptions", "Rules Glossary")
+    parsed = parse_spells(spell_lines, dehyph, pack)
+    report.problems += parsed.problems
+    report.notes += parsed.notes
+    report.errata += parsed.errata
+    spells = parsed.spells
+
+    listed: list[ListedSpell] = []
+    for cls in CLASSES:
+        title = f"{cls} Spell List"
+        sec = find_section(toc, title)
+        nxt = next(t for i, (_, t, _) in enumerate(toc) if i > 0 and toc[i - 1][1] == title)
+        listed += parse_spell_list(lines_between(lines, sec, title, nxt))
+    errata_file = pack_dir / "overrides" / "errata.json"
+    reviewed = {
+        k: v for k, v in json.loads(errata_file.read_text("utf-8")).items() if not k.startswith("_")
+    }
+    cross_check_spells(spells, listed, report, reviewed)
+
+    validator = _validator("dnd5e.spell.schema.json")
+    for spell in spells:
+        for err in validator.iter_errors(spell):
+            path = "/".join(str(p) for p in err.absolute_path)
+            report.problems.append(f"{spell['name']}: schema: /{path} {err.message}")
+
+    if dehyph.unresolved:
+        report.problems.append(
+            "Unreviewed line-end hyphens (add to overrides/hyphenation.json): "
+            + ", ".join(sorted(dehyph.unresolved))
+        )
+
+    report.stats = {
+        "spells": len(spells),
+        "spellsByLevel": {str(lv): sum(s["level"] == lv for s in spells) for lv in range(10)},
+        "classListEntries": len(listed),
+        "rituals": sum(s["castingTime"]["ritual"] for s in spells),
+        "concentration": sum(s["duration"]["concentration"] for s in spells),
+    }
+
+    manifest = {
+        "kind": "pack",
+        "schemaVersion": 1,
+        "id": pack,
+        "name": source["title"],
+        "system": source["system"],
+        "source": {k: source[k] for k in ("title", "version", "publisher", "url", "sha256")},
+        "license": source["license"],
+        "licenseUrl": source["licenseUrl"],
+        "attribution": source["attribution"],
+        "generatedBy": "tools/srd-pipeline",
+        "contents": {"spells": {"file": "spells.json", "count": len(spells)}},
+    }
+    files = {
+        "pack.json": _dump(manifest),
+        "spells.json": _dump(spells),
+        "REVIEW.md": render_report(report, source),
+    }
+    return files, report
+
+
+def _dump(data: Any) -> str:
+    return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+
+
+def render_report(report: Report, source: dict[str, Any]) -> str:
+    def section(title: str, items: list[str], empty: str) -> str:
+        body = "\n".join(f"- {i}" for i in items) if items else f"_{empty}_"
+        return f"## {title} ({len(items)})\n\n{body}\n"
+
+    stats = "\n".join(f"| {k} | {v} |" for k, v in report.stats.items())
+    return (
+        f"# {source['title']}: build review\n\n"
+        "Generated by `tools/srd-pipeline`. Do not edit; fix the pipeline or the overrides.\n\n"
+        f"Source: {source['url']}  \nSHA-256: `{source['sha256']}`\n\n"
+        f"| Metric | Value |\n| --- | --- |\n{stats}\n\n"
+        + section("Problems (must be empty)", report.problems, "None.")
+        + "\n"
+        + section("Errata in the source PDF", report.errata, "None found.")
+        + "\n"
+        + section("Known limitations", report.notes, "None.")
+    )
+
+
+def write_or_check(pack_dir: Path, check: bool) -> int:
+    files, report = build_pack(pack_dir)
+    stale = []
+    for rel, content in files.items():
+        path = pack_dir / rel
+        current = path.read_text("utf-8") if path.is_file() else None
+        if current == content:
+            continue
+        if check:
+            stale.append(rel)
+        else:
+            path.write_bytes(content.encode("utf-8"))
+    print(json.dumps(report.stats, indent=2))
+    counts = {k: len(getattr(report, k)) for k in ("problems", "errata", "notes")}
+    print(", ".join(f"{k}: {v}" for k, v in counts.items()))
+    for p in report.problems[:50]:
+        print("  PROBLEM", p)
+    if check and stale:
+        print(f"Committed pack is out of date: {', '.join(stale)}. Run: srd-pipeline build")
+    return 1 if report.problems or (check and stale) else 0

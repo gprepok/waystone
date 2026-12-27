@@ -36,6 +36,30 @@ jobs:
           uv run ruff format --check .
           uv run pytest -q
 
+  content:
+    name: SRD content pack is reproducible
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.14"
+      - name: Cache the official SRD PDF (keyed by its pinned SHA-256)
+        uses: actions/cache@v6
+        with:
+          path: content/srd-5.2/source
+          key: srd-5.2-${{ hashFiles('content/srd-5.2/source.json') }}
+      - name: Pipeline tests
+        working-directory: tools/srd-pipeline
+        run: |
+          uv sync --locked
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run pytest -q
+      - name: Rebuild the pack from the PDF and compare with the committed files
+        working-directory: tools/srd-pipeline
+        run: uv run srd-pipeline build --check
+
   package:
     name: Package (${{ matrix.os }})
     needs: check

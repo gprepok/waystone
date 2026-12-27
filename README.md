@@ -31,6 +31,13 @@ pnpm typecheck && pnpm test        # web
 cd apps/server && uv run pytest    # server
 ```
 
+### Rebuild the SRD content pack
+```sh
+cd tools/srd-pipeline
+uv run srd-pipeline build   # downloads the official PDF (hash-checked), writes content/srd-5.2/
+```
+Review `content/srd-5.2/REVIEW.md` after every rebuild. CI runs `srd-pipeline build --check`.
+
 ### Build the executable
 ```sh
 pnpm package      # -> packaging/out/Waystone(.exe)
@@ -42,9 +49,10 @@ Run it and the app opens in your default browser. Close the console window to qu
 apps/web        React + TypeScript UI (Vite, Tailwind, i18next)
 apps/server     Python local server (FastAPI) + launcher
 packages/       Shared TS packages (schema, core, system modules, ui) — coming in Phase 0/1
-content/        Rules content packs (SRD 5.2) — coming in Phase 0
+content/        Rules content packs (SRD 5.2.1: spells so far), built by tools/srd-pipeline
 locales/        UI translations
 packaging/      Executable/installer build scripts
+tools/          Build-time tools (srd-pipeline: official SRD PDF → content pack)
 docs/           Planning document and architecture decision records
 ```
 
@@ -52,4 +60,4 @@ docs/           Planning document and architecture decision records
 
 Waystone is licensed under the [GNU Affero General Public License v3.0](LICENSE).
 
-Rules content will include material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/legalcode). Waystone is not affiliated with or endorsed by Wizards of the Coast.
+Rules content includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/legalcode). Waystone is not affiliated with or endorsed by Wizards of the Coast.

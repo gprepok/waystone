@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/dnd5e.spell.schema.json",
+  "title": "Dnd5eSpell",
+  "description": "A D&D 5e spell (2024 rules), from a content pack (SRD, homebrew). The *text* fields are the authoritative wording; the structured fields beside them are derived for filtering and automation.",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "dnd5e.spell" },
+    "schemaVersion": { "const": 1 },
+    "key": {
+      "description": "Stable reference '<pack>:spell:<slug>', e.g. 'srd-5.2:spell:fireball'.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]*:spell:[a-z0-9-]+$"
+    },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "level": { "description": "0 = cantrip.", "type": "integer", "minimum": 0, "maximum": 9 },
+    "school": {
+      "type": "string",
+      "enum": [
+        "Abjuration",
+        "Conjuration",
+        "Divination",
+        "Enchantment",
+        "Evocation",
+        "Illusion",
+        "Necromancy",
+        "Transmutation"
+      ]
+    },
+    "classes": {
+      "description": "Classes whose spell list includes this spell, as printed.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 64 },
+      "uniqueItems": true
+    },
+    "castingTime": {
+      "title": "SpellCastingTime",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "ritual": { "type": "boolean" },
+        "unit": { "enum": ["action", "bonus-action", "reaction", "minute", "hour", "special"] },
+        "amount": { "type": "integer", "minimum": 1 },
+        "trigger": { "description": "For reactions: when it is taken.", "type": "string" }
+      },
+      "required": ["text", "ritual", "unit"],
+      "additionalProperties": false
+    },
+    "range": {
+      "title": "SpellRange",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["self", "touch", "distance", "sight", "unlimited", "special"] },
+        "feet": { "type": "integer", "minimum": 0 },
+        "miles": { "type": "integer", "minimum": 0 },
+        "area": { "description": "For Self ranges with an area, e.g. '15-foot Cone'.", "type": "string" }
+      },
+      "required": ["text", "kind"],
+      "additionalProperties": false
+    },
+    "components": {
+      "title": "SpellComponents",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "verbal": { "type": "boolean" },
+        "somatic": { "type": "boolean" },
+        "material": { "type": ["string", "null"] },
+        "materialCostGp": { "type": "integer", "minimum": 0 },
+        "materialConsumed": { "type": "boolean" }
+      },
+      "required": ["text", "verbal", "somatic", "material"],
+      "additionalProperties": false
+    },
+    "duration": {
+      "title": "SpellDuration",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "concentration": { "type": "boolean" },
+        "unit": {
+          "enum": ["instantaneous", "round", "minute", "hour", "day", "until-dispelled", "special"]
+        },
+        "amount": { "type": "integer", "minimum": 1 },
+        "upTo": { "description": "'Up to 1 hour': can end earlier.", "type": "boolean" },
+        "orTriggered": { "description": "'Until dispelled or triggered'.", "type": "boolean" }
+      },
+      "required": ["text", "concentration", "unit"],
+      "additionalProperties": false
+    },
+    "description": {
+      "description": "Markdown. *Italics* name other spells, ***bold italics*** label sub-effects.",
+      "type": "string",
+      "minLength": 1
+    },
+    "higherLevels": { "description": "'Using a Higher-Level Spell Slot.' text (Markdown).", "type": "string" },
+    "cantripUpgrade": { "description": "'Cantrip Upgrade.' text (Markdown).", "type": "string" },
+    "source": {
+      "title": "ContentSource",
+      "type": "object",
+      "properties": {
+        "pack": { "type": "string", "minLength": 1 },
+        "page": { "description": "Page in the source document.", "type": "integer", "minimum": 1 }
+      },
+      "required": ["pack"],
+      "additionalProperties": false
+    },
+    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": [
+    "kind",
+    "schemaVersion",
+    "key",
+    "name",
+    "level",
+    "school",
+    "classes",
+    "castingTime",
+    "range",
+    "components",
+    "duration",
+    "description",
+    "source"
+  ],
+  "additionalProperties": false
+}

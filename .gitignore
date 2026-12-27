@@ -31,3 +31,7 @@ Thumbs.db
 # Env
 .env
 .env.*
+
+# SRD source PDFs are downloaded by the pipeline (see content/*/source.json), not committed
+content/*/source/*.pdf
+tools/srd-pipeline/.cache/

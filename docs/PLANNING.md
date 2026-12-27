@@ -67,7 +67,7 @@ It starts with D&D 5e (2024 rules), but the core is system-agnostic so other sys
 
 | Source | License | Use |
 |---|---|---|
-| **SRD 5.2** (D&D 2024 rules) by Wizards of the Coast | CC-BY-4.0 | Bundled. First supported ruleset. |
+| **SRD 5.2.1** (D&D 2024 rules) by Wizards of the Coast | CC-BY-4.0 | Bundled. First supported ruleset. Official German, Spanish, French and Italian editions also exist. |
 | **SRD 5.1** (D&D 2014 rules) by Wizards of the Coast | CC-BY-4.0 | Bundled later as a second system module. |
 | Official WotC character sheet PDF | Not open | **Not used.** We design our own sheets. |
 | PHB/DMG/MM content outside the SRD | Proprietary | **Not shipped.** Users can enter it themselves as homebrew. |
@@ -76,7 +76,7 @@ It starts with D&D 5e (2024 rules), but the core is system-agnostic so other sys
   *"This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License."*
 - Don't use WotC trademarks/logos in branding; "compatible with fifth edition" style wording only. (Verify exact guidance before first public release.)
 - **Content as data packs:** rules content is shipped as versioned JSON **content packs** (`srd-5.2`, later `srd-5.1`). User homebrew is also a content pack, so homebrew and SRD content work identically.
-- **Content source:** the **official SRD 5.2 PDF is the single source of truth** (community datasets may differ from it and are not used). We build an extraction pipeline (PDF → JSON) with manual review, and record the source PDF version and page reference per entry for traceability. (See §11 risks.)
+- **Content source:** the **official SRD 5.2.1 PDF is the single source of truth** (community datasets may differ from it and are not used). `tools/srd-pipeline` builds the pack reproducibly from the hash-pinned PDF. It cross-checks it against the PDF's own tables, records the source page per entry, and keeps reviewed decisions and source errata in override files (ADR 0004, `content/srd-5.2/REVIEW.md`).
 
 ---
 
@@ -334,7 +334,8 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 - [x] Storage service (library open/create, atomic writes, revisions, watcher + live change stream, conflict-copy detection, schema versioning, event log) + TS storage adapter — 2026-12-26, see ADR 0002
 - [x] JSON Schema package (core kinds: library, world, campaign, player; event record) + generated TS types, Ajv validators, server-side validation — 2026-12-26, see ADR 0003
 - [x] Design system "Arcane Night" (tokens, bundled fonts, Radix-based components, moments for critical points) + app shell (sidebar, read-only banner, Ctrl+K palette, density, settings, create/open library) — 2026-12-26, see docs/design/README.md
-- [ ] SRD 5.2 content pipeline (official PDF → JSON) → first content pack
+- [x] SRD 5.2.1 content pipeline (ADR 0004) + **spells** (339, cross-checked against all class spell lists) — 2026-12-27
+- [ ] SRD content, remaining: classes & subclasses, species, backgrounds, feats, equipment, monsters (incl. stat blocks embedded in spells), magic items, conditions & rules glossary
 - [x] Library format version + library-wide read-only (§6.5) — 2026-12-26
 - [ ] Data safety, remaining (§6.5): pre-upgrade snapshots + restore, trash, migration fixture corpus + upgrade tests in CI
 
@@ -378,7 +379,7 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 | # | Risk / question | Mitigation / next step |
 |---|---|---|
 | R1 | Packaging Python + web UI on 3 OSes (code signing, macOS notarisation, antivirus false positives on PyInstaller exes) | Packaging spike in Phase 0. **Manual testing on Windows first**; CI builds macOS/Linux too, but they are untested until later. Plan for code signing before public release |
-| R2 | Getting SRD 5.2 into clean structured JSON from the official PDF is laborious | Extraction script + manual review against the PDF; per-entry page references; ship the classes/species/backgrounds/spells the builder needs first |
+| R2 | Getting SRD 5.2 into clean structured JSON from the official PDF is laborious | Pipeline driven by the PDF's own structure, with automatic cross-checks and a review report (ADR 0004). Spells done; next the classes, species, backgrounds and feats the builder needs |
 | R3 | 2024 rules complexity (choices, feature interactions) in the rules engine | Modifiers pipeline with strong tests; start with a vertical slice (one class end-to-end) |
 | R4 | OneDrive sync conflicts / partial syncs | One file per entity, atomic writes, conflict detection UI |
 | R5 | Players reading secrets from shared folders | Publish a separate stripped player folder (§6.4) |
@@ -414,3 +415,4 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 | 2026-12-26 | Validation straight from JSON Schema on both sides (Ajv in the UI, `jsonschema` in the server) instead of generating Zod/Pydantic models (ADR 0003). |
 | 2026-12-26 | **User data must never be lost, corrupted or overwritten between app versions.** Release-blocking rules in §6.5 (snapshots before upgrades, library format version, fail-safe migrations, trash, fixture corpus + upgrade tests). |
 | 2026-12-26 | Visual direction **Arcane Night** (chosen from 3 explored directions); dark only for now; rich but purposeful motion with "moments" for critical points; comfortable density with a compact toggle. |
+| 2026-12-27 | SRD content is built by a reproducible pipeline from the hash-pinned official PDF. Inconsistencies inside the PDF are recorded as reviewed errata; the spell's own description wins over the class lists (ADR 0004). |

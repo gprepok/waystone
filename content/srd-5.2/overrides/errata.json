@@ -1,0 +1,12 @@
+{
+  "_comment": "Reviewed inconsistencies inside the official SRD 5.2.1 PDF (spell description vs. class spell lists). Decision for all: the spell's own description is kept exactly as printed; the conflict is listed under 'Errata in the source PDF' in REVIEW.md. Keys are '<spell>:<field>'. Remove an entry when a newer SRD fixes it (the build fails on stale entries).",
+  "Flaming Sphere:school": {
+    "note": "kept 'Conjuration' as printed in the description; the Druid, Sorcerer and Wizard lists say Evocation"
+  },
+  "Mind Spike:classes": {
+    "note": "kept Sorcerer, Warlock, Wizard as printed in the description; the Sorcerer spell list omits it"
+  },
+  "Phantasmal Force:classes": {
+    "note": "kept Bard, Sorcerer, Wizard as printed in the description; no class spell list includes it"
+  }
+}
