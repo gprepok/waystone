@@ -72,9 +72,9 @@ It starts with D&D 5e (2024 rules), but the core is system-agnostic so other sys
 | Official WotC character sheet PDF | Not open | **Not used.** We design our own sheets. |
 | PHB/DMG/MM content outside the SRD | Proprietary | **Not shipped.** Users can enter it themselves as homebrew. |
 
-- Required attribution (in app "About" screen, README and content pack metadata), e.g.:
-  *"This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License."*
-- Don't use WotC trademarks/logos in branding; "compatible with fifth edition" style wording only. (Verify exact guidance before first public release.)
+- Required attribution (in the app's About screen, the README and the content pack manifest), exactly as the SRD's Legal Information page gives it:
+  *"This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."*
+- The SRD's Legal Information page asks for **exactly** the attribution statement and **no other attribution to Wizards**; a statement that the work is "compatible with fifth edition" or "5E compatible" is allowed. Waystone uses the exact statement (checked by the pipeline) and "Waystone is compatible with fifth edition." No WotC trademarks or logos in branding.
 - **Content as data packs:** rules content is shipped as versioned JSON **content packs** (`srd-5.2`, later `srd-5.1`). User homebrew is also a content pack, so homebrew and SRD content work identically.
 - **Content source:** the **official SRD 5.2.1 PDF is the single source of truth** (community datasets may differ from it and are not used). `tools/srd-pipeline` builds the pack reproducibly from the hash-pinned PDF. It cross-checks it against the PDF's own tables, records the source page per entry, and keeps reviewed decisions and source errata in override files (ADR 0004, `content/srd-5.2/REVIEW.md`).
 

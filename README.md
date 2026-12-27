@@ -60,4 +60,8 @@ docs/           Planning document and architecture decision records
 
 Waystone is licensed under the [GNU Affero General Public License v3.0](LICENSE).
 
-Rules content includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/legalcode). Waystone is not affiliated with or endorsed by Wizards of the Coast.
+Rules content (in `content/srd-5.2/`) is used under the SRD's license:
+
+> This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+Waystone is compatible with fifth edition.
