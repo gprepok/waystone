@@ -268,8 +268,10 @@ def read_events(
     after: str | None = None,
     type: Annotated[list[str] | None, Query()] = None,
     limit: Annotated[int, Query(ge=1, le=10_000)] = 1000,
+    last: bool = False,
 ) -> list[dict[str, Any]]:
-    return library.events.read(stream, after=after, types=set(type) if type else None, limit=limit)
+    types = set(type) if type else None
+    return library.events.read(stream, after=after, types=types, limit=limit, last=last)
 
 
 # --- Live changes (Server-Sent Events) -----------------------------------------------------------

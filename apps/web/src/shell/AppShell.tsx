@@ -12,7 +12,7 @@ import {
   MenuSeparator,
   useCommandPaletteShortcut,
 } from "@waystone/ui";
-import { BookOpenText, ChevronDown, Eye, Flag, FolderClosed, FolderOpen, FolderPlus, Globe, Map as MapIcon, MapPin, Rows3, ScrollText, Search, Send, ShieldAlert, Skull, UserRound } from "lucide-react";
+import { BookOpenText, ChevronDown, Dices, Eye, Flag, FolderClosed, FolderOpen, FolderPlus, Globe, Map as MapIcon, MapPin, Rows3, ScrollText, Search, Send, ShieldAlert, Skull, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,6 +20,7 @@ import { type HealthResponse, fetchHealth } from "../api";
 import { usePaletteContent } from "../content/palette";
 import { EntitiesProvider, type EntityKind, entityLink, useEntities } from "../data/entities";
 import { HomebrewProvider } from "../data/homebrew";
+import { DiceProvider, useDice } from "../dice/DiceTray";
 import { LibraryProvider, useLibrary } from "../library";
 import { type RecentLibrary, storage } from "../storage";
 import { LibraryDialog } from "./LibraryDialog";
@@ -45,7 +46,9 @@ export function AppShell() {
       <EntitiesProvider>
         <HomebrewProvider>
           <TooltipProvider>
-            <Shell />
+            <DiceProvider>
+              <Shell />
+            </DiceProvider>
           </TooltipProvider>
         </HomebrewProvider>
       </EntitiesProvider>
@@ -82,6 +85,7 @@ function Shell() {
   // Only a DM library that can be edited publishes a player view.
   const canPublish = libraryOpen && library.library.readOnly === null;
   const entities = useEntities();
+  const dice = useDice();
   const libraryItems = useMemo<CommandItem[]>(() => {
     const group = t("palette.groups.library");
     return entities.all.map((e) => ({
@@ -111,6 +115,7 @@ function Shell() {
         onSelect: () =>
           updatePreferences({ density: prefs.density === "compact" ? "comfortable" : "compact" }),
       },
+      { id: "action:dice", label: t("dice.open"), group: t("palette.groups.actions"), icon: <Dices />, onSelect: () => dice.setOpen(true) },
       { id: "action:open-library", label: t("palette.switchLibrary"), group: t("palette.groups.actions"), icon: <FolderOpen />, onSelect: () => setLibraryDialog({ mode: "open" }) },
       ...(libraryOpen
         ? [{ id: "action:close-library", label: t("palette.closeLibrary"), group: t("palette.groups.actions"), icon: <FolderClosed />, onSelect: closeLibrary }]
@@ -120,7 +125,7 @@ function Shell() {
         : []),
       ...contentItems,
     ],
-    [t, navigate, prefs.density, contentItems, canPublish, libraryOpen, closeLibrary],
+    [t, navigate, prefs.density, contentItems, canPublish, libraryOpen, closeLibrary, dice],
   );
 
   return (
@@ -247,17 +252,35 @@ function TopBar({
           <span className="truncate text-sm text-muted">{name}</span>
         </>
       )}
+      <DiceButton />
       {onPublish && (
         <button
           type="button"
           onClick={onPublish}
-          className="ml-auto inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-line-strong bg-raised px-3 text-sm text-ink transition-colors hover:border-arcane/60 [&_svg]:size-4"
+          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-line-strong bg-raised px-3 text-sm text-ink transition-colors hover:border-arcane/60 [&_svg]:size-4"
         >
           <Send aria-hidden />
           {t("publish.button")}
         </button>
       )}
     </header>
+  );
+}
+
+/** Opens and closes the dice tray. */
+function DiceButton() {
+  const { t } = useTranslation();
+  const dice = useDice();
+  return (
+    <button
+      type="button"
+      onClick={() => dice.setOpen(!dice.open)}
+      aria-pressed={dice.open}
+      className="ml-auto inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-line-strong bg-raised px-3 text-sm text-ink transition-colors hover:border-arcane/60 aria-pressed:border-arcane/60 [&_svg]:size-4"
+    >
+      <Dices aria-hidden />
+      {t("dice.button")}
+    </button>
   );
 }
 

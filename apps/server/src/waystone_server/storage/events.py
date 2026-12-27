@@ -55,14 +55,19 @@ class EventLog:
 
     def read(
         self, stream: str, *, after: str | None = None, types: set[str] | None = None,
-        limit: int = 1000,
+        limit: int = 1000, last: bool = False,
     ) -> list[dict[str, Any]]:  # fmt: skip
-        """Events in chronological order. `after` is an event id (ids sort by time)."""
+        """Events in chronological order. `after` is an event id (ids sort by time).
+
+        `last` gives the newest `limit` events instead of the oldest (a roll history, say);
+        monthly files are then read newest first, so old months are only opened when needed.
+        """
         folder = self._dir(stream)
         if not folder.is_dir():
             return []
+        files = sorted(folder.glob("[0-9][0-9][0-9][0-9]-[0-9][0-9].jsonl"), reverse=last)
         out: list[dict[str, Any]] = []
-        for file in sorted(folder.glob("[0-9][0-9][0-9][0-9]-[0-9][0-9].jsonl")):
+        for file in files:
             if after and file.stem < _month_of(after):
                 continue
             with open(file, encoding="utf-8") as f:
@@ -76,8 +81,10 @@ class EventLog:
                     if types and event.get("type") not in types:
                         continue
                     out.append(event)
+            if last and len(out) >= limit:
+                break  # older months can't be among the newest
         out.sort(key=lambda e: e.get("id", ""))
-        return out[:limit]
+        return out[-limit:] if last else out[:limit]
 
 
 def _month_of(ulid: str) -> str:

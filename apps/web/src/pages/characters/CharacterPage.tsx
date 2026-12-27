@@ -3,9 +3,11 @@ import type { CharacterState, SkillId } from "@waystone/schema";
 import { Badge, Button, Card, TextField, cn, playMoment } from "@waystone/ui";
 import { ABILITIES, type CharacterSheet, SKILLS, type Value } from "@waystone/system-dnd5e-2024";
 import { ArrowUpCircle, Hammer, HeartPulse, Shield, Sparkles, Trash2, UserRound } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type MouseEvent, type ReactNode, createContext, useContext, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RulesText } from "../../content/views/parts";
+import { damageDice } from "../../dice/dice";
+import { campaignStream, useDice } from "../../dice/DiceTray";
 import { type StoredCharacter, trashCharacter } from "../../data/characters";
 import { deleteErrorText } from "../../data/deleteErrors";
 import { saveChanges } from "../../data/save";
@@ -30,19 +32,71 @@ export function CharacterPage() {
   return <Sheet context={context} />;
 }
 
-/** A number with the explanation of its parts on hover/focus (and for screen readers). */
-function Explained({ value, children, className }: { value: Value; children?: ReactNode; className?: string }) {
+/** Rolls from this sheet: d20 tests and damage, logged to the character's campaign. */
+interface SheetRolls {
+  test: (bonus: number, what: string) => (e: MouseEvent<HTMLElement>) => void;
+  damage: (expression: string, what: string) => (e: MouseEvent<HTMLElement>) => void;
+}
+const SheetRollsContext = createContext<SheetRolls | null>(null);
+
+/**
+ * A number with the explanation of its parts on hover/focus (and for screen readers). With
+ * `roll`, it is a button that rolls it (Shift-click: Advantage, Alt-click: Disadvantage).
+ */
+function Explained({
+  value,
+  children,
+  className,
+  roll,
+}: {
+  value: Value;
+  children?: ReactNode;
+  className?: string;
+  roll?: { what: string; damage?: string };
+}) {
+  const { t } = useTranslation();
   const explain = useExplain();
-  return (
-    <span className={className} title={explain(value)}>
+  const rolls = useContext(SheetRollsContext);
+  const content = (
+    <>
       {children ?? value.total}
       <span className="sr-only"> ({explain(value)})</span>
-    </span>
+    </>
+  );
+  if (!roll || !rolls) {
+    return (
+      <span className={className} title={explain(value)}>
+        {content}
+      </span>
+    );
+  }
+  return (
+    <button
+      type="button"
+      className={cn("cursor-pointer rounded-sm underline decoration-arcane/40 decoration-dotted underline-offset-4 hover:text-arcane-ink hover:decoration-arcane", className)}
+      title={`${explain(value)} · ${t(roll.damage ? "sheet.rollDamageHint" : "sheet.rollHint")}`}
+      aria-label={t("sheet.rollLabel", { what: roll.what })}
+      onClick={roll.damage ? rolls.damage(roll.damage, roll.what) : rolls.test(value.total, roll.what)}
+    >
+      {content}
+    </button>
   );
 }
 
 function Sheet({ context }: { context: Extract<CharacterContext, { status: "ready" }> }) {
   const { t } = useTranslation();
+  const dice = useDice();
+  const name = context.character.data.name;
+  const characterId = context.character.data.id;
+  const stream = context.campaign ? campaignStream(context.campaign) : undefined;
+  const rolls = useMemo<SheetRolls>(
+    () => ({
+      test: (bonus, what) => (e) =>
+        dice.rollD20(bonus, { label: `${name}: ${what}`, characterId, origin: e.currentTarget, event: e, ...(stream ? { stream } : {}) }),
+      damage: (expression, what) => (e) => dice.roll(expression, { label: `${name}: ${what}`, characterId, origin: e.currentTarget, ...(stream ? { stream } : {}) }),
+    }),
+    [dice, name, characterId, stream],
+  );
   const labels = useLabels();
   const navigate = useNavigate();
   const summary = useCharacterSummary();
@@ -54,6 +108,7 @@ function Sheet({ context }: { context: Extract<CharacterContext, { status: "read
   const playerName = context.campaign ? <PlayerName campaign={context.campaign} id={c.playerId} /> : null;
 
   return (
+    <SheetRollsContext.Provider value={rolls}>
     <article className="grid gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="grid gap-1">
@@ -102,7 +157,7 @@ function Sheet({ context }: { context: Extract<CharacterContext, { status: "read
 
       <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
         <Stat icon={<Shield />} label={t("sheet.ac")} value={sheet.armorClass} />
-        <Stat label={t("sheet.initiative")} value={sheet.initiative} signed />
+        <Stat label={t("sheet.initiative")} value={sheet.initiative} signed roll={{ what: t("sheet.initiative") }} />
         <Stat label={t("sheet.speed")} value={sheet.speed} suffix={t("sheet.feet")} />
         <Stat label={t("sheet.proficiency")} value={{ total: sheet.proficiencyBonus, parts: [] }} signed />
         <Stat label={t("sheet.passive")} value={sheet.passivePerception} />
@@ -142,8 +197,11 @@ function Sheet({ context }: { context: Extract<CharacterContext, { status: "read
                     <span className="text-xs font-bold tracking-[0.1em] text-arcane-ink uppercase">{labels.ability(a)}</span>
                     <Explained value={line.score} className="font-mono text-2xl text-ink" />
                     <span className="font-mono text-sm text-muted">
-                      {signed(line.modifier)} · {t("sheet.save")}{" "}
-                      <Explained value={line.save} className={line.saveProficient ? "text-arcane-ink" : undefined}>
+                      <Explained value={{ total: line.modifier, parts: [] }} roll={{ what: t("sheet.checkOf", { ability: labels.ability(a) }) }}>
+                        {signed(line.modifier)}
+                      </Explained>{" "}
+                      · {t("sheet.save")}{" "}
+                      <Explained value={line.save} className={line.saveProficient ? "text-arcane-ink" : undefined} roll={{ what: t("sheet.saveOf", { ability: labels.ability(a) }) }}>
                         {signed(line.save.total)}
                       </Explained>
                     </span>
@@ -169,7 +227,7 @@ function Sheet({ context }: { context: Extract<CharacterContext, { status: "read
                     <span className="flex-1 text-ink">
                       {labels.skill(s.id)} <span className="text-xs text-faint">({labels.abilityShort(s.ability)})</span>
                     </span>
-                    <Explained value={line.bonus} className="font-mono text-ink">
+                    <Explained value={line.bonus} className="font-mono text-ink" roll={{ what: labels.skill(s.id) }}>
                       {signed(line.bonus.total)}
                     </Explained>
                   </li>
@@ -196,10 +254,18 @@ function Sheet({ context }: { context: Extract<CharacterContext, { status: "read
                     <tr key={i} className="border-t border-line">
                       <td className="px-3 py-2 text-ink">{a.name}</td>
                       <td className="px-3 py-2 font-mono">
-                        <Explained value={a.toHit}>{signed(a.toHit.total)}</Explained>
+                        <Explained value={a.toHit} roll={{ what: t("sheet.attackWith", { weapon: a.name }) }}>
+                          {signed(a.toHit.total)}
+                        </Explained>
                       </td>
                       <td className="px-3 py-2">
-                        {a.damage}
+                        {damageDice(a.damage) ? (
+                          <Explained value={{ total: 0, parts: [] }} roll={{ what: t("sheet.damageWith", { weapon: a.name }), damage: damageDice(a.damage) }}>
+                            {a.damage}
+                          </Explained>
+                        ) : (
+                          a.damage
+                        )}
                         {a.versatileDamage && <span className="text-muted"> ({t("sheet.twoHanded", { damage: a.versatileDamage })})</span>}
                       </td>
                       <td className="px-3 py-2 text-sm text-muted">
@@ -279,6 +345,7 @@ function Sheet({ context }: { context: Extract<CharacterContext, { status: "read
         />
       )}
     </article>
+    </SheetRollsContext.Provider>
   );
 }
 
@@ -293,14 +360,28 @@ function PlayerName({ campaign, id }: { campaign: NonNullable<Extract<CharacterC
   );
 }
 
-function Stat({ icon, label, value, signed: isSigned, suffix }: { icon?: ReactNode; label: string; value: Value; signed?: boolean; suffix?: string }) {
+function Stat({
+  icon,
+  label,
+  value,
+  signed: isSigned,
+  suffix,
+  roll,
+}: {
+  icon?: ReactNode;
+  label: string;
+  value: Value;
+  signed?: boolean;
+  suffix?: string;
+  roll?: { what: string };
+}) {
   return (
     <Card className="grid justify-items-center gap-0.5 py-3">
       <span className="flex items-center gap-1 text-xs font-bold tracking-[0.08em] text-faint uppercase [&_svg]:size-3.5">
         {icon}
         {label}
       </span>
-      <Explained value={value} className="font-mono text-2xl text-ink">
+      <Explained value={value} className="font-mono text-2xl text-ink" {...(roll ? { roll } : {})}>
         {isSigned ? signed(value.total) : value.total}
         {suffix && <span className="ml-1 text-sm text-muted">{suffix}</span>}
       </Explained>
@@ -444,7 +525,9 @@ function SpellsSection({
             <Sparkles className="mr-1 inline size-4 text-arcane" aria-hidden />
             {t("sheet.casting", { class: KEY_NAMES.get(c.class) ?? c.class, ability: c.ability.toUpperCase() })}{" "}
             <Explained value={c.saveDc}>{t("sheet.saveDc", { dc: c.saveDc.total })}</Explained> ·{" "}
-            <Explained value={c.attack}>{t("sheet.spellAttack", { attack: signed(c.attack.total) })}</Explained>
+            <Explained value={c.attack} roll={{ what: t("sheet.spellAttackOf", { class: KEY_NAMES.get(c.class) ?? c.class }) }}>
+              {t("sheet.spellAttack", { attack: signed(c.attack.total) })}
+            </Explained>
           </p>
         ))}
         {slots.length > 0 && (

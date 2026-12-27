@@ -70,6 +70,15 @@ export function fakeServer(library: LibraryInfo | null = TEST_LIBRARY) {
         published.push(folder);
         return Response.json({ folder, publishedAt: "2026-12-27T12:00:00Z", published: 3, removed: 0, hidden: 2 });
       }
+      if (url.pathname === "/api/events" && method === "GET") {
+        const stream = url.searchParams.get("stream");
+        const types = url.searchParams.getAll("type");
+        const limit = Number(url.searchParams.get("limit") ?? 1000);
+        const found = events
+          .map((e, i) => ({ id: `event${String(i + 1).padStart(4, "0")}`, ts: `2026-12-27T12:00:${String(i % 60).padStart(2, "0")}.000Z`, schemaVersion: 1, ...e }))
+          .filter((e) => e.stream === stream && (!types.length || types.includes(e.type)));
+        return Response.json(url.searchParams.get("last") === "true" ? found.slice(-limit) : found.slice(0, limit));
+      }
       if (url.pathname === "/api/events" && method === "POST") {
         const event = JSON.parse(String(init?.body)) as (typeof events)[number];
         events.push(event);

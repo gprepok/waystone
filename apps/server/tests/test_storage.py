@@ -364,3 +364,29 @@ def test_long_path_round_trip(plain: str, long: str) -> None:
     assert str(long_path(Path(long))) == long  # idempotent
     assert str(plain_path(Path(long))) == plain
     assert long_path(Path("relative")) == Path("relative")
+
+
+def test_events_newest_first_reads_only_what_it_needs(tmp_path: Path) -> None:
+    lib = create_library(tmp_path / "lib", "Events")
+    folder = tmp_path / "lib" / "c" / "events"
+    folder.mkdir(parents=True)
+    # Two older months, written by hand (ids sort by time like ULIDs do).
+    (folder / "2026-10.jsonl").write_text(
+        "".join(
+            json.dumps({"id": f"A{i:02}", "type": "roll", "data": {"n": i}}) + "\n"
+            for i in range(3)
+        ),
+        encoding="utf-8",
+    )
+    (folder / "2026-11.jsonl").write_text(
+        "".join(
+            json.dumps({"id": f"B{i:02}", "type": "roll", "data": {"n": 10 + i}}) + "\n"
+            for i in range(3)
+        )
+        + json.dumps({"id": "B99", "type": "level.up", "data": {}})
+        + "\n",
+        encoding="utf-8",
+    )
+    newest = lib.events.read("c", types={"roll"}, limit=4, last=True)
+    assert [e["id"] for e in newest] == ["A02", "B00", "B01", "B02"]  # oldest first
+    assert [e["id"] for e in lib.events.read("c", types={"roll"}, limit=2)] == ["A00", "A01"]

@@ -139,10 +139,11 @@ export class HttpStorageAdapter implements StorageAdapter {
     return this.request<LoggedEvent<D>>("POST", "/events", { stream, type, data: data ?? {} });
   }
 
-  readEvents(stream: string, options: { after?: string; types?: string[]; limit?: number } = {}) {
+  readEvents(stream: string, options: { after?: string; types?: string[]; limit?: number; last?: boolean } = {}) {
     const query = new URLSearchParams({ stream });
     if (options.after) query.set("after", options.after);
     if (options.limit) query.set("limit", String(options.limit));
+    if (options.last) query.set("last", "true");
     for (const t of options.types ?? []) query.append("type", t);
     return this.request<LoggedEvent[]>("GET", `/events?${query}`);
   }

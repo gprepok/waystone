@@ -886,7 +886,15 @@
     "carryingValue": "{{weight}} lb of {{capacity}} lb",
     "attunement": "Attunement",
     "attunementValue": "{{count}} of {{limit}} magic items",
-    "spellbookOnly": "Also in the spellbook"
+    "spellbookOnly": "Also in the spellbook",
+    "rollHint": "Click to roll (Shift: Advantage, Alt: Disadvantage)",
+    "rollDamageHint": "Click to roll damage",
+    "rollLabel": "Roll {{what}}",
+    "checkOf": "{{ability}} check",
+    "saveOf": "{{ability}} save",
+    "attackWith": "{{weapon}} attack",
+    "damageWith": "{{weapon}} damage",
+    "spellAttackOf": "{{class}} spell attack"
   },
   "npcs": {
     "title": "NPCs & monsters",
@@ -1697,5 +1705,27 @@
       "tagline": "Tagline",
       "featuresHint": "This class gives subclass features at levels {{levels}}."
     }
+  },
+  "dice": {
+    "title": "Dice",
+    "button": "Dice",
+    "open": "Roll dice",
+    "close": "Close the dice tray",
+    "rollOne": "Roll a d{{sides}}",
+    "nextD20": "Next d20 roll",
+    "modes": {
+      "normal": "Normal",
+      "advantage": "Advantage",
+      "disadvantage": "Disadvantage"
+    },
+    "expression": "Dice",
+    "roll": "Roll",
+    "logTo": "Log rolls to",
+    "notLogged": "This library is read-only: rolls aren't saved.",
+    "history": "Recent rolls",
+    "noRolls": "No rolls yet.",
+    "total": "Total {{total}}",
+    "natural20": "Natural 20",
+    "natural1": "Natural 1"
   }
 }

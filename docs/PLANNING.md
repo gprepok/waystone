@@ -399,10 +399,10 @@ World-level items are shared by every campaign in that world; quests belong to o
 - SRD 5.1 (2014) system module
 
 ### Phase 3 — Running the game
-- Dice roller (logged to event log)
-- Encounter builder (XP/CR budget)
-- Combat tracker: initiative, HP, conditions, concentration, turn order, damage/heal shortcuts
-- Session notes / session log
+- [x] **3.1 Dice roller**: a dice tray from the top bar (and Ctrl+K): quick dice, any expression (`2d6 + 3`, `4d6kh3`, `d%`), Advantage or Disadvantage for the next d20, natural 20s and 1s celebrated. Every value on a character sheet rolls with a click (skills, saves, ability checks, Initiative, attacks and damage, spell attacks; Shift-click for Advantage, Alt-click for Disadvantage). Rolls go to the campaign's event log as `roll` events (expression, total, every die, label, character) and the tray shows the campaign's recent rolls, live across windows; a read-only library rolls without keeping them. Fair dice from the browser's cryptographic random numbers — 2026-12-27
+- 3.2 Session notes and session log (a campaign's sessions, with what was rolled)
+- 3.3 Encounter builder (2024 XP budget for the party)
+- 3.4 Combat tracker: initiative, turn order, HP, conditions, concentration, damage/heal shortcuts
 
 ### Phase 4 — Worldbuilding
 - Wiki-style pages with `@mentions`/links between entities

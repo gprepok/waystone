@@ -145,7 +145,8 @@ export interface StorageAdapter {
   ): Promise<LoggedEvent<D>>;
   readEvents(
     stream: string,
-    options?: { after?: string; types?: string[]; limit?: number },
+    /** `last`: the newest `limit` events (still oldest first) rather than the oldest. */
+    options?: { after?: string; types?: string[]; limit?: number; last?: boolean },
   ): Promise<LoggedEvent[]>;
 
   /** Live notifications of changes on disk. Returns an unsubscribe function. */
