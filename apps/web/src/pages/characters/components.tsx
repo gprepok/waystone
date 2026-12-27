@@ -47,8 +47,8 @@ export function CharacterCard({ character, playerName }: { character: StoredChar
   );
 }
 
-/** A species' name, marked when it's the library's own (a homebrew "Elf" next to the SRD's). */
-export const speciesLabel = (s: { name: string; source?: { pack?: string } }, t: (key: "homebrew.badge") => string) =>
+/** A content name (species, item...), marked when it's the library's own (a homebrew "Elf" next to the SRD's). */
+export const contentLabel = (s: { name: string; source?: { pack?: string } }, t: (key: "homebrew.badge") => string) =>
   s.source?.pack === HOMEBREW_PACK ? `${s.name} (${t("homebrew.badge")})` : s.name;
 
 export function CreateCharacterDialog({ campaigns, onClose }: { campaigns: StoredCampaign[]; onClose: () => void }) {
@@ -131,7 +131,7 @@ export function CreateCharacterDialog({ campaigns, onClose }: { campaigns: Store
           options={[
             { value: "", label: t("characters.chooseSpeciesLater") },
             ...(species.status === "ready"
-              ? [...species.value.values()].sort((a, b) => a.name.localeCompare(b.name)).map((s) => ({ value: s.key, label: speciesLabel(s, t) }))
+              ? [...species.value.values()].sort((a, b) => a.name.localeCompare(b.name)).map((s) => ({ value: s.key, label: contentLabel(s, t) }))
               : []),
           ]}
         />

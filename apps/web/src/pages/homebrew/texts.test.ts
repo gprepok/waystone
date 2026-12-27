@@ -39,6 +39,12 @@ describe("homebrew texts read like the SRD", () => {
     expect(check(weighed, (i) => i.weight?.text, (i) => T.weight(i.weight!.lb!).text)).toEqual({ share: 1, misses: [] });
   });
 
+  it("magic items", () => {
+    const magic = srdEntries("magic-items") as unknown as import("@waystone/schema").Dnd5eMagicItem[];
+    const single = magic.filter((m) => m.rarities.length === 1);
+    expect(check(single, (m) => m.metaText, (m) => T.magicItemMeta(m.category, m.subtype ?? "", m.rarities[0]!.rarity, m.attunement)).share).toBeGreaterThan(0.97);
+  });
+
   it("monsters", () => {
     const simple = monsters.filter((m) => m.hitPoints.dice && m.hitPoints.die);
     expect(check(simple, (m) => m.hitPoints.text, (m) => T.hitPoints(m.hitPoints.dice!, m.hitPoints.die!, m.abilities.con.score).text)).toEqual({ share: 1, misses: [] });

@@ -260,7 +260,7 @@ function MagicItemView({ item }: { item: Dnd5eMagicItem }) {
   return (
     <div className="grid gap-5">
       <p className="text-lg text-muted italic">{item.metaText}</p>
-      <RulesText text={item.description} />
+      {item.description && <RulesText text={item.description} />}
       {item.statBlocks?.map((m) => <MonsterStatBlock key={m.key} monster={m as Dnd5eMonster} />)}
     </div>
   );

@@ -1,4 +1,4 @@
-import type { SkillId } from "@waystone/schema";
+import type { Dnd5eMagicItem, SkillId } from "@waystone/schema";
 
 /**
  * Rules knowledge the content doesn't spell out as data: which ability each skill uses, which
@@ -83,6 +83,24 @@ export const FEAT_EFFECTS: Record<string, { initiativeAddsProficiency?: boolean;
   archery: { rangedAttackBonus: 2 },
 };
 
+/**
+ * What a magic item does on the sheet: a homebrew item says so in its `rules`; the SRD's own items
+ * are in the table above, matched by full key so a homebrew item of the same name isn't taken for one.
+ */
+export function magicItemEffect(item: Dnd5eMagicItem): MagicItemEffect {
+  const r = item.rules;
+  if (r) {
+    return {
+      ...(r.armorClass ? { armorClass: r.armorClass } : {}),
+      ...(r.saves ? { saves: r.saves } : {}),
+      ...(r.unarmoredArmorClass ? { unarmoredArmorClass: r.unarmoredArmorClass } : {}),
+      ...(r.setScore ? { setScore: [r.setScore.ability, r.setScore.score] as [Ability, number] } : {}),
+      ...(r.spellAttack ? { spellAttack: r.spellAttack } : {}),
+    };
+  }
+  return item.key.startsWith("srd-5.2:magic-item:") ? (MAGIC_ITEM_EFFECTS[slugOf(item.key)] ?? {}) : {};
+}
+
 /** "srd-5.2:class:wizard" -> "wizard". */
 export function slugOf(key: string): string {
   return key.slice(key.lastIndexOf(":") + 1);
@@ -98,10 +116,17 @@ export const ORDER_SKILL_BONUS: Record<string, SkillId[]> = {
 export const EXTRA_CANTRIP_ORDERS = new Set(["Thaumaturge", "Magician"]);
 
 /** Magic items whose effect is a number, by slug. Weapons, armor and wands read "+N" from the item. */
-export const MAGIC_ITEM_EFFECTS: Record<
-  string,
-  { armorClass?: number; saves?: number; unarmoredArmorClass?: number; setScore?: [Ability, number]; setScoreByVariant?: [Ability, Record<string, number>]; spellAttackFromVariant?: boolean }
-> = {
+export interface MagicItemEffect {
+  armorClass?: number;
+  saves?: number;
+  unarmoredArmorClass?: number;
+  setScore?: [Ability, number];
+  setScoreByVariant?: [Ability, Record<string, number>];
+  spellAttackFromVariant?: boolean;
+  spellAttack?: number;
+}
+
+export const MAGIC_ITEM_EFFECTS: Record<string, MagicItemEffect> = {
   "ring-of-protection": { armorClass: 1, saves: 1 },
   "cloak-of-protection": { armorClass: 1, saves: 1 },
   "bracers-of-defense": { unarmoredArmorClass: 2 },

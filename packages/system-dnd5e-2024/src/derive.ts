@@ -7,7 +7,7 @@ import {
   COIN_NAMES,
   EXTRA_CANTRIP_ORDERS,
   FEAT_EFFECTS,
-  MAGIC_ITEM_EFFECTS,
+  magicItemEffect,
   ORDER_SKILL_BONUS,
   SPEED_ZERO_CONDITIONS,
   SPELLBOOK_CLASSES,
@@ -154,7 +154,8 @@ export function proficientWeapons(build: Dnd5eCharacterBuild, rules: Rules): Set
 export function magicBonus(item: Dnd5eMagicItem, variant?: string): number {
   const fromVariant = /^\+(\d)$/.exec(variant ?? "");
   if (fromVariant) return Number(fromVariant[1]);
-  const fromText = /\+(\d) bonus to (?:attack (?:rolls )?and damage rolls|(?:your )?Armor Class)/.exec(item.description);
+  if (item.rules?.bonus) return item.rules.bonus;
+  const fromText = /\+(\d) bonus to (?:attack (?:rolls )?and damage rolls|(?:your )?Armor Class)/.exec(item.description ?? "");
   return fromText ? Number(fromText[1]) : 0;
 }
 
@@ -230,7 +231,7 @@ export function deriveSheet(build: Dnd5eCharacterBuild, rules: Rules, state?: Ch
   if (attuned > ATTUNEMENT_LIMIT) {
     issues.push({ code: "attunement-limit", path: "/equipment", params: { count: attuned, limit: ATTUNEMENT_LIMIT } });
   }
-  const magicEffects = activeMagic.map((m) => ({ ...m, effect: MAGIC_ITEM_EFFECTS[slugOf(m.entry.key)] ?? {} }));
+  const magicEffects = activeMagic.map((m) => ({ ...m, effect: magicItemEffect(m.entry) }));
   const exhaustion = Math.min(Math.max(state?.exhaustion ?? 0, 0), 6);
   // Exhaustion: every D20 Test is reduced by 2 per level.
   const exhaustionPart = (): Part[] => (exhaustion ? [{ source: { type: "condition", name: "Exhaustion" }, amount: -2 * exhaustion }] : []);
@@ -520,9 +521,10 @@ export function deriveSheet(build: Dnd5eCharacterBuild, rules: Rules, state?: Ch
   });
 
   // --- Spellcasting ----------------------------------------------------------------------------
-  const spellAttackBonus: Part[] = magicEffects.flatMap((m) =>
-    m.effect.spellAttackFromVariant && magicBonus(m.entry, m.variant) ? [{ source: { type: "item" as const, key: m.entry.key }, amount: magicBonus(m.entry, m.variant) }] : [],
-  );
+  const spellAttackBonus: Part[] = magicEffects.flatMap((m) => {
+    const amount = m.effect.spellAttack ?? (m.effect.spellAttackFromVariant ? magicBonus(m.entry, m.variant) : 0);
+    return amount ? [{ source: { type: "item" as const, key: m.entry.key }, amount }] : [];
+  });
   const spellcasting: Spellcasting[] = [];
   let casterLevel = 0;
   const slotClasses: { cls: Dnd5eClass; level: number }[] = [];

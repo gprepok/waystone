@@ -1,5 +1,5 @@
 import type { Dnd5eClass, Dnd5eItem, Dnd5eMagicItem, Dnd5eSpecies, SkillId } from "@waystone/schema";
-import { type Ability, MAGIC_ITEM_EFFECTS, SKILLS, slugOf } from "./constants";
+import { type Ability, SKILLS, magicItemEffect, slugOf } from "./constants";
 
 /**
  * What a character builder needs to ask for, by rules: point buy, the Standard Array, the choices
@@ -187,6 +187,6 @@ export function baseItemOptions(magic: Dnd5eMagicItem, items: Iterable<Dnd5eItem
 export function magicVariants(magic: Dnd5eMagicItem): string[] {
   const fromRarities = magic.rarities.flatMap((r) => (r.variant ? [r.variant] : []));
   if (fromRarities.length) return fromRarities;
-  const byVariant = MAGIC_ITEM_EFFECTS[slugOf(magic.key)]?.setScoreByVariant;
+  const byVariant = magicItemEffect(magic).setScoreByVariant;
   return byVariant ? Object.keys(byVariant[1]) : [];
 }

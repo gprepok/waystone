@@ -12,6 +12,20 @@ const CHARACTER_ID = "01ARYZ6S41041061050R3GG28D";
 const CAMPAIGN_DIR = `worlds/sunken-${WORLD_ID}/campaigns/crown-${CAMPAIGN_ID}`;
 const TS = "2026-12-27T10:00:00.000Z";
 
+const MAGIC = {
+  "moonsilver-blade": {
+    kind: "dnd5e.magic-item", schemaVersion: 1, key: "homebrew:magic-item:moonsilver-blade", name: "Moonsilver Blade",
+    metaText: "Weapon (Longsword), Rare (Requires Attunement)", category: "Weapon", subtype: "Longsword", rarityText: "Rare",
+    rarities: [{ rarity: "Rare" }], attunement: { required: true }, rules: { bonus: 2 },
+    source: { pack: "homebrew" }, visibility: "dm", createdAt: TS, updatedAt: TS,
+  },
+  "moon-ward": {
+    kind: "dnd5e.magic-item", schemaVersion: 1, key: "homebrew:magic-item:moon-ward", name: "Moon Ward",
+    metaText: "Ring, Uncommon", category: "Ring", rarityText: "Uncommon", rarities: [{ rarity: "Uncommon" }],
+    attunement: { required: false }, rules: { armorClass: 1 }, source: { pack: "homebrew" }, visibility: "dm", createdAt: TS, updatedAt: TS,
+  },
+}; // prettier-ignore
+
 function renderApp(path: string) {
   const router = createRouter({ routeTree: appRouter.routeTree, history: createMemoryHistory({ initialEntries: [path] }) });
   render(<RouterProvider router={router} />);
@@ -220,5 +234,80 @@ describe("homebrew spells, equipment and creatures", () => {
     // Back on its page, as a stat block.
     expect(await screen.findByText("30 (4d10 + 8)")).toBeInTheDocument();
     expect(screen.getByText("Darkvision 60 ft.; Passive Perception 13")).toBeInTheDocument();
+  }, 30_000);
+  it("makes a magic weapon with its bonus", async () => {
+    const server = fakeServer();
+    renderApp("/homebrew");
+    await create("New magic item", "Moonsilver Blade");
+    choose("Category", "Weapon");
+    choose("Built on", "Longsword");
+    choose("Rarity", "Rare");
+    fireEvent.click(screen.getByLabelText("Requires attunement"));
+    change("Only by", "a Paladin");
+    change("Bonus to attack and damage rolls", "2");
+    change("What it does", "You gain a +2 bonus to attack and damage rolls made with this magic weapon.");
+    expect(screen.getByText("Weapon (Longsword), Rare (Requires Attunement by a Paladin)")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    const path = "packs/homebrew/magic-items/moonsilver-blade.json";
+    await vi.waitFor(() =>
+      expect(server.files.get(path)?.data).toMatchObject({
+        key: "homebrew:magic-item:moonsilver-blade",
+        category: "Weapon",
+        subtype: "Longsword",
+        metaText: "Weapon (Longsword), Rare (Requires Attunement by a Paladin)",
+        rarityText: "Rare",
+        rarities: [{ rarity: "Rare" }],
+        attunement: { required: true, by: "a Paladin" },
+        rules: { bonus: 2 },
+        visibility: "dm",
+      }),
+    );
+    expect(await screen.findByText("+2 to attack and damage rolls.")).toBeInTheDocument();
+  }, 20_000);
+
+  it("adds a homebrew magic item in the builder", async () => {
+    const server = fakeServer();
+    for (const [slug, doc] of Object.entries(MAGIC)) server.put(`packs/homebrew/magic-items/${slug}.json`, doc);
+    seedCharacter(server, {
+      abilityScores: { method: "manual", base: { str: 16, dex: 14, con: 14, int: 8, wis: 12, cha: 10 } },
+      classes: [{ key: "srd-5.2:class:fighter", level: 1, skills: ["athletics", "perception"] }],
+    });
+    const path = `${CAMPAIGN_DIR}/characters/${CHARACTER_ID}.json`;
+    renderApp(`/characters/${CHARACTER_ID}/build?step=equipment`);
+    await screen.findByRole("heading", { name: "Equipment", level: 2 });
+    choose("Add a magic item", "Moonsilver Blade (Homebrew)");
+    fireEvent.click(screen.getAllByRole("button", { name: "Add" })[1] as HTMLElement);
+    choose("What Moonsilver Blade is", "Longsword");
+    fireEvent.click(await screen.findByLabelText("Attuned"));
+    choose("Add a magic item", "Moon Ward (Homebrew)");
+    fireEvent.click(screen.getAllByRole("button", { name: "Add" })[1] as HTMLElement);
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await vi.waitFor(() =>
+      expect((server.files.get(path)?.data.build as { equipment?: unknown[] }).equipment).toEqual([
+        { item: "homebrew:magic-item:moonsilver-blade", quantity: 1, equipped: true, base: "srd-5.2:item:longsword", attuned: true },
+        { item: "homebrew:magic-item:moon-ward", quantity: 1, equipped: true },
+      ]),
+    );
+  }, 30_000);
+
+  it("counts homebrew magic items on the sheet", async () => {
+    const server = fakeServer();
+    for (const [slug, doc] of Object.entries(MAGIC)) server.put(`packs/homebrew/magic-items/${slug}.json`, doc);
+    seedCharacter(server, {
+      abilityScores: { method: "manual", base: { str: 16, dex: 14, con: 14, int: 8, wis: 12, cha: 10 } },
+      classes: [{ key: "srd-5.2:class:fighter", level: 1, skills: ["athletics", "perception"] }],
+      equipment: [
+        { item: "homebrew:magic-item:moonsilver-blade", quantity: 1, equipped: true, base: "srd-5.2:item:longsword", attuned: true },
+        { item: "homebrew:magic-item:moon-ward", quantity: 1, equipped: true },
+      ],
+    });
+    renderApp(`/characters/${CHARACTER_ID}`);
+    // The blade's +2 and the ring's +1 AC.
+    const row = (await screen.findByText(/^Moonsilver Blade/, { selector: "td" })).closest("tr") as HTMLElement;
+    expect(row).toHaveTextContent("+7"); // Str 3, proficiency 2, blade 2
+    expect(row).toHaveTextContent("1d8 + 5 Slashing");
+    const ac = screen.getAllByText("AC", { selector: "span" })[0]?.nextElementSibling;
+    expect(ac).toHaveTextContent("13 (+10 base, +2 Dex, +1 Moon Ward)");
   }, 30_000);
 });

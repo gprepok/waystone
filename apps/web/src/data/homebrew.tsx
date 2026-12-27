@@ -1,4 +1,4 @@
-import type { Dnd5eItem, Dnd5eMonster, Dnd5eSpecies, Dnd5eSpell } from "@waystone/schema";
+import type { Dnd5eItem, Dnd5eMagicItem, Dnd5eMonster, Dnd5eSpecies, Dnd5eSpell } from "@waystone/schema";
 import { type ReactNode, createContext, useContext, useMemo } from "react";
 import { type StoredDocument, type TrashItem, storage } from "../storage";
 import { announceWrite, useCollection } from "./collection";
@@ -18,12 +18,14 @@ export type Species = Open<Dnd5eSpecies>;
 export type Spell = Open<Dnd5eSpell>;
 export type Item = Open<Dnd5eItem>;
 export type Monster = Open<Dnd5eMonster>;
+export type MagicItem = Open<Dnd5eMagicItem>;
 
 /** Homebrew kinds, by the compendium's kind (the pack file stem, also the folder name). */
 export interface HomebrewEntries {
   species: Species;
   spells: Spell;
   equipment: Item;
+  "magic-items": MagicItem;
   monsters: Monster;
 }
 export type HomebrewKind = keyof HomebrewEntries;
@@ -31,13 +33,14 @@ export type HomebrewEntry = HomebrewEntries[HomebrewKind];
 export type StoredEntry<K extends HomebrewKind = HomebrewKind> = StoredDocument<HomebrewEntries[K]>;
 export type StoredSpecies = StoredEntry<"species">;
 
-export const HOMEBREW_KINDS: HomebrewKind[] = ["species", "spells", "equipment", "monsters"];
+export const HOMEBREW_KINDS: HomebrewKind[] = ["species", "spells", "equipment", "magic-items", "monsters"];
 
 /** The document kind and the key's middle part of each homebrew kind. */
 export const KIND_INFO: Record<HomebrewKind, { docKind: HomebrewEntry["kind"]; keyType: string }> = {
   species: { docKind: "dnd5e.species", keyType: "species" },
   spells: { docKind: "dnd5e.spell", keyType: "spell" },
   equipment: { docKind: "dnd5e.item", keyType: "item" },
+  "magic-items": { docKind: "dnd5e.magic-item", keyType: "magic-item" },
   monsters: { docKind: "dnd5e.monster", keyType: "monster" },
 };
 
@@ -45,7 +48,7 @@ const fileOf = (kind: HomebrewKind) => new RegExp(`^packs/homebrew/${kind}/[a-z0
 
 export type Homebrew = { ready: boolean } & { [K in HomebrewKind]: StoredEntry<K>[] };
 
-const EMPTY: Homebrew = { ready: false, species: [], spells: [], equipment: [], monsters: [] };
+const EMPTY: Homebrew = { ready: false, species: [], spells: [], equipment: [], "magic-items": [], monsters: [] };
 const HomebrewContext = createContext<Homebrew>(EMPTY);
 
 function useKindCollection<K extends HomebrewKind>(kind: K) {
@@ -57,19 +60,21 @@ export function HomebrewProvider({ children }: { children: ReactNode }) {
   const species = useKindCollection("species");
   const spells = useKindCollection("spells");
   const equipment = useKindCollection("equipment");
+  const magicItems = useKindCollection("magic-items");
   const monsters = useKindCollection("monsters");
   const value = useMemo<Homebrew>(() => {
     const sorted = <T extends { data: { name: string } }>(state: { status: string; docs?: T[] }) =>
       state.status === "ready" && state.docs ? [...state.docs].sort((a, b) => a.data.name.localeCompare(b.data.name)) : [];
-    const all = [species, spells, equipment, monsters];
+    const all = [species, spells, equipment, magicItems, monsters];
     return {
       ready: all.every((s) => s.status === "ready"),
       species: sorted(species),
       spells: sorted(spells),
       equipment: sorted(equipment),
+      "magic-items": sorted(magicItems),
       monsters: sorted(monsters),
     };
-  }, [species, spells, equipment, monsters]);
+  }, [species, spells, equipment, magicItems, monsters]);
   return <HomebrewContext.Provider value={value}>{children}</HomebrewContext.Provider>;
 }
 
@@ -140,6 +145,15 @@ export function blankEntry<K extends HomebrewKind>(kind: K, name: string, slug: 
       duration: { text: "Instantaneous", concentration: false, unit: "instantaneous" },
     }),
     equipment: () => ({ ...base, kind: "dnd5e.item", category: "gear", cost: { text: "1 GP", cp: 100 }, weight: { text: "1 lb.", lb: 1 } }),
+    "magic-items": () => ({
+      ...base,
+      kind: "dnd5e.magic-item",
+      metaText: "Wondrous Item, Uncommon",
+      category: "Wondrous Item",
+      rarityText: "Uncommon",
+      rarities: [{ rarity: "Uncommon" }],
+      attunement: { required: false },
+    }),
     monsters: () => ({
       ...base,
       kind: "dnd5e.monster",

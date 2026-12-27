@@ -3,7 +3,7 @@ import { Select } from "@waystone/ui";
 import { type Ability, SKILLS, abilityFromName, speciesChoices } from "@waystone/system-dnd5e-2024";
 import { useTranslation } from "react-i18next";
 import { RulesText } from "../../../content/views/parts";
-import { speciesLabel } from "../components";
+import { contentLabel } from "../components";
 import { Block, PickMany, type StepProps, StepHeader, useLabels } from "./parts";
 
 const withoutFeats = (b: Dnd5eCharacterBuild, source: BuildFeat["source"]) => (b.feats ?? []).filter((f) => f.source !== source);
@@ -95,7 +95,7 @@ export function OriginStep({ draft, setBuild, rules }: StepProps) {
           label={t("builder.origin.species")}
           value={build.species?.key ?? ""}
           onChange={(e) => chooseSpecies(e.target.value)}
-          options={[{ value: "", label: t("builder.choose") }, ...[...rules.species.values()].map((s) => ({ value: s.key, label: speciesLabel(s, t) }))]}
+          options={[{ value: "", label: t("builder.choose") }, ...[...rules.species.values()].map((s) => ({ value: s.key, label: contentLabel(s, t) }))]}
         />
         {species && speciesOptions && (
           <>

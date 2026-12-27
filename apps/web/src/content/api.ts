@@ -124,6 +124,7 @@ const FACETS: Record<string, (e: ContentEntry) => Record<string, unknown>> = {
   species: (e) => ({ creatureType: e.creatureType }),
   spells: (e) => ({ level: e.level, school: e.school, classes: e.classes, ritual: at(e, "castingTime", "ritual"), concentration: at(e, "duration", "concentration") }),
   equipment: (e) => ({ category: e.category, subcategory: at(e, "weapon", "category") ?? at(e, "armor", "category"), cost: at(e, "cost", "text") }),
+  "magic-items": (e) => ({ category: e.category, rarity: e.rarityText, attunement: at(e, "attunement", "required") }),
   monsters: (e) => ({ cr: at(e, "challenge", "rating"), type: at(e, "meta", "type"), sizes: at(e, "meta", "sizes"), group: e.group }),
 };
 

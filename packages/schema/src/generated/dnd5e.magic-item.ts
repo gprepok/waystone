@@ -2,6 +2,7 @@
  * Run `pnpm --filter @waystone/schema generate` after changing a schema. */
 
 export type Name = string;
+export type AbilityId = "str" | "dex" | "con" | "int" | "wis" | "cha";
 /**
  * Who can see this: only the DM, or also players (included in the published player view).
  */
@@ -55,13 +56,52 @@ export interface Dnd5EMagicItem {
   /**
    * Markdown, including tables.
    */
-  description: string;
+  description?: string;
+  rules?: MagicItemRules;
   /**
    * Creatures the item creates or summons.
    */
   statBlocks?: Dnd5EMonster[];
   source: ContentSource;
+  /**
+   * Homebrew only: whether the published player view includes it (DM-only by default).
+   */
+  visibility?: Visibility;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
   ext?: Extensions;
+}
+/**
+ * What a homebrew magic item changes on the character sheet while equipped (and attuned, if it needs it). The SRD's items are described by the engine itself; other effects stay as text.
+ */
+export interface MagicItemRules {
+  /**
+   * A magic weapon's bonus to attack and damage rolls, or magic armor's to Armor Class.
+   */
+  bonus?: number;
+  /**
+   * Bonus to Armor Class (Ring of Protection: 1).
+   */
+  armorClass?: number;
+  /**
+   * Bonus to Armor Class without armor or a Shield (Bracers of Defense: 2).
+   */
+  unarmoredArmorClass?: number;
+  /**
+   * Bonus to every saving throw.
+   */
+  saves?: number;
+  /**
+   * Bonus to spell attack rolls.
+   */
+  spellAttack?: number;
+  /**
+   * Sets an ability score, unless it is already higher (Gauntlets of Ogre Power: Strength 19).
+   */
+  setScore?: {
+    ability: AbilityId;
+    score: number;
+  };
 }
 /**
  * A D&D 5e stat block (2024 rules). Every *text* field holds the printed value; numbers beside it are derived for the combat tracker. Printed values are never corrected (see the pack's REVIEW.md for known errata).

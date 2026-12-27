@@ -347,7 +347,8 @@
       "species": "Homebrew species",
       "spell": "Homebrew spell",
       "item": "Homebrew equipment",
-      "monster": "Homebrew creature"
+      "monster": "Homebrew creature",
+      "magicItem": "Homebrew magic item"
     },
     "unnamed": "Untitled",
     "restore": "Restore",
@@ -1215,7 +1216,7 @@
   },
   "homebrew": {
     "title": "Homebrew",
-    "intro": "Your own rules content, shared by every world in this library: species, spells, equipment and creatures. It shows in the compendium, the character builder and on character sheets next to the SRD.",
+    "intro": "Your own rules content, shared by every world in this library: species, spells, equipment, magic items and creatures. It shows in the compendium, the character builder and on character sheets next to the SRD.",
     "badge": "Homebrew",
     "inCompendium": "View in the compendium",
     "editInHomebrew": "Edit in Homebrew",
@@ -1489,6 +1490,66 @@
         "bonusAction": "Bonus Action",
         "reaction": "Reaction",
         "legendaryAction": "Legendary Action"
+      }
+    },
+    "magic-items": {
+      "title": "Magic items",
+      "new": "New magic item",
+      "none": "No homebrew magic items yet. Characters can carry, equip and attune to them like the SRD’s.",
+      "namePlaceholder": "Moonsilver Blade",
+      "deleteBody": "It goes to the Trash and can be restored from there. Characters carrying it show it as unknown until then.",
+      "category": "Category",
+      "categories": {
+        "Armor": "Armor",
+        "Potion": "Potion",
+        "Ring": "Ring",
+        "Rod": "Rod",
+        "Scroll": "Scroll",
+        "Staff": "Staff",
+        "Wand": "Wand",
+        "Weapon": "Weapon",
+        "Wondrous Item": "Wondrous item"
+      },
+      "rarity": "Rarity",
+      "rarities": {
+        "Common": "Common",
+        "Uncommon": "Uncommon",
+        "Rare": "Rare",
+        "Very Rare": "Very rare",
+        "Legendary": "Legendary",
+        "Artifact": "Artifact",
+        "Varies": "Rarity varies"
+      },
+      "builtOn": "Built on",
+      "builtOnHint": "Which weapons or armor it can be. The character builder asks which one when it is added.",
+      "attunement": "Requires attunement",
+      "attunementBy": "Only by",
+      "attunementByHint": "Optional, e.g. “a Wizard” or “a Cleric or Paladin”.",
+      "description": "What it does",
+      "rules": "On the character sheet",
+      "rulesHint": "Bonuses the sheet adds while it is equipped (and attuned, if it needs it). Anything else stays as text.",
+      "noRules": "Nothing the sheet adds by itself; its effects are text.",
+      "bonuses": {
+        "bonusWeapon": "Bonus to attack and damage rolls",
+        "bonusArmor": "Bonus to Armor Class (as armor)",
+        "armorClass": "Bonus to Armor Class",
+        "unarmoredArmorClass": "Bonus to AC without armor or a Shield",
+        "saves": "Bonus to saving throws",
+        "spellAttack": "Bonus to spell attack rolls"
+      },
+      "setScore": "Sets an ability score",
+      "setScoreHint": "Like Gauntlets of Ogre Power; a higher score stays.",
+      "noScore": "None",
+      "score": "To",
+      "summary": {
+        "bonusWeapon": "{{bonus}} to attack and damage rolls.",
+        "bonusArmor": "{{bonus}} to Armor Class.",
+        "armorClass": "{{bonus}} to Armor Class.",
+        "unarmoredArmorClass": "{{bonus}} to Armor Class without armor or a Shield.",
+        "saves": "{{bonus}} to saving throws.",
+        "spellAttack": "{{bonus}} to spell attack rolls.",
+        "setScore": "{{ability}} becomes {{score}}, unless it is already higher.",
+        "attuned": "Only while attuned."
       }
     }
   }

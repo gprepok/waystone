@@ -45,7 +45,7 @@ export type {
   VesselStats,
   WeaponStats,
 } from "./generated/dnd5e.item";
-export type { Dnd5EMagicItem as Dnd5eMagicItem } from "./generated/dnd5e.magic-item";
+export type { Dnd5EMagicItem as Dnd5eMagicItem, MagicItemRules } from "./generated/dnd5e.magic-item";
 export type {
   Dnd5EMonster as Dnd5eMonster,
   MonsterAbility,

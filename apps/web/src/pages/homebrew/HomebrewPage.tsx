@@ -21,6 +21,7 @@ import { useCanEdit } from "../../library";
 import { StorageError } from "../../storage";
 import { CardGrid, CardGridSkeleton, ConfirmDialog, EmptyState, PageHeader, Section, VisibilityBadge } from "../common";
 import { ItemForm } from "./ItemForm";
+import { MagicItemForm, MagicItemSummary } from "./MagicItemForm";
 import { MonsterForm } from "./MonsterForm";
 import { SpeciesForm, SpeciesSummary } from "./SpeciesForm";
 import { SpellForm } from "./SpellForm";
@@ -29,7 +30,7 @@ const entryRoute = getRouteApi("/homebrew/$kind/$slug");
 
 const isHomebrewKind = (kind: string): kind is HomebrewKind => (HOMEBREW_KINDS as string[]).includes(kind);
 
-/** The library's homebrew (ADR 0008): its own species, spells, equipment and creatures. */
+/** The library's homebrew (ADR 0008): its own species, spells, equipment, magic items and creatures. */
 export function HomebrewPage() {
   const { t } = useTranslation();
   const canEdit = useCanEdit();
@@ -146,6 +147,8 @@ function EntryForm({ kind, entry, onClose }: { kind: HomebrewKind; entry: Stored
       return <SpellForm entry={entry as StoredEntry<"spells">} onClose={onClose} />;
     case "equipment":
       return <ItemForm entry={entry as StoredEntry<"equipment">} onClose={onClose} />;
+    case "magic-items":
+      return <MagicItemForm entry={entry as StoredEntry<"magic-items">} onClose={onClose} />;
     case "monsters":
       return <MonsterForm entry={entry as StoredEntry<"monsters">} onClose={onClose} />;
   }
@@ -191,6 +194,7 @@ export function HomebrewEntryPage() {
   const subtitle = indexEntry && categoryOf(kind)?.subtitle(indexEntry, t, () => undefined);
   let extra: ReactNode = null;
   if (kind === "species") extra = <SpeciesSummary entry={s as StoredEntry<"species">["data"]} />;
+  if (kind === "magic-items") extra = <MagicItemSummary entry={s as StoredEntry<"magic-items">["data"]} />;
   return (
     <article className="grid gap-6">
       <PageHeader

@@ -4,6 +4,7 @@ import { baseItemOptions, magicVariants, parseStartingEquipment } from "@wayston
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { contentLabel } from "../components";
 import { Block, type StepProps, StepHeader } from "./parts";
 
 const EQUIPPABLE = new Set(["weapon", "armor"]);
@@ -100,7 +101,7 @@ export function EquipmentStep({ draft, setBuild, rules, sheet }: StepProps) {
                       label={<span className="sr-only">{t("builder.equipment.base", { name })}</span>}
                       value={e.base ?? ""}
                       onChange={(ev) => setItem(i, { ...e, ...(ev.target.value ? { base: ev.target.value } : { base: undefined }) })}
-                      options={[{ value: "", label: t("builder.equipment.chooseBase") }, ...bases.map((b) => ({ value: b.key, label: b.name }))]}
+                      options={[{ value: "", label: t("builder.equipment.chooseBase") }, ...bases.map((b) => ({ value: b.key, label: contentLabel(b, t) }))]}
                     />
                   )}
                   {variants.length > 0 && (
@@ -151,7 +152,7 @@ export function EquipmentStep({ draft, setBuild, rules, sheet }: StepProps) {
             onChange={(e) => setAdding(e.target.value)}
             options={[
               { value: "", label: t("builder.choose") },
-              ...[...rules.items.values()].sort((a, b) => a.name.localeCompare(b.name)).map((i) => ({ value: i.key, label: i.name })),
+              ...[...rules.items.values()].sort((a, b) => a.name.localeCompare(b.name)).map((i) => ({ value: i.key, label: contentLabel(i, t) })),
             ]}
           />
           <Button
@@ -173,7 +174,7 @@ export function EquipmentStep({ draft, setBuild, rules, sheet }: StepProps) {
             onChange={(e) => setAddingMagic(e.target.value)}
             options={[
               { value: "", label: t("builder.choose") },
-              ...[...rules.magicItems.values()].sort((a, b) => a.name.localeCompare(b.name)).map((m) => ({ value: m.key, label: m.name })),
+              ...[...rules.magicItems.values()].sort((a, b) => a.name.localeCompare(b.name)).map((m) => ({ value: m.key, label: contentLabel(m, t) })),
             ]}
           />
           <Button

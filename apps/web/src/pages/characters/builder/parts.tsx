@@ -135,7 +135,7 @@ let remembered: Rules | null = null;
 export function rememberNames(rules: Rules): void {
   if (remembered === rules) return;
   remembered = rules;
-  for (const map of [rules.classes, rules.subclasses, rules.species, rules.backgrounds, rules.feats, rules.items, rules.spells]) {
+  for (const map of [rules.classes, rules.subclasses, rules.species, rules.backgrounds, rules.feats, rules.items, rules.magicItems, rules.spells]) {
     for (const [key, entry] of map) KEY_NAMES.set(key, entry.name);
   }
 }

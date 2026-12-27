@@ -1,4 +1,4 @@
-import type { Dnd5eItem, Dnd5eSpecies, Dnd5eSpell } from "@waystone/schema";
+import type { Dnd5eItem, Dnd5eMagicItem, Dnd5eSpecies, Dnd5eSpell } from "@waystone/schema";
 import { RULES_KINDS, type Rules, type RulesContent, makeRules } from "@waystone/system-dnd5e-2024";
 import { useMemo } from "react";
 import { useHomebrew } from "../data/homebrew";
@@ -31,6 +31,7 @@ export function useRules(): Loaded<Rules> {
         species: own<Dnd5eSpecies>(loaded.value.species, homebrew.species),
         spells: own<Dnd5eSpell>(loaded.value.spells, homebrew.spells),
         equipment: own<Dnd5eItem>(loaded.value.equipment, homebrew.equipment),
+        "magic-items": own<Dnd5eMagicItem>(loaded.value["magic-items"], homebrew["magic-items"]),
       }),
     };
   }, [loaded, homebrew]);

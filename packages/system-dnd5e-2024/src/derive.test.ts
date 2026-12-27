@@ -1,4 +1,4 @@
-import type { Dnd5eCharacterBuild, Dnd5eSpecies } from "@waystone/schema";
+import type { Dnd5eCharacterBuild, Dnd5eMagicItem, Dnd5eSpecies } from "@waystone/schema";
 import { describe, expect, it } from "vitest";
 import { createCalculator, deriveSheet, proficiencyBonus } from "./derive";
 import { type RulesContent, makeRules } from "./rules";
@@ -493,5 +493,46 @@ describe("homebrew species", () => {
     expect(s.speed.total).toBe(25);
     expect(s.size).toBe("Small");
     expect(s.features.map((f) => f.name)).toContain("Hardy");
+  });
+});
+
+describe("homebrew magic items", () => {
+  const item = (slug: string, fields: Partial<Dnd5eMagicItem>): Dnd5eMagicItem => ({
+    kind: "dnd5e.magic-item", schemaVersion: 1, key: `homebrew:magic-item:${slug}`, name: slug, metaText: "", category: "Wondrous Item",
+    rarityText: "Rare", rarities: [{ rarity: "Rare" }], attunement: { required: true }, source: { pack: "homebrew" }, ...fields,
+  }); // prettier-ignore
+  const homebrew = [
+    item("moon-blade", { category: "Weapon", subtype: "Longsword", rules: { bonus: 2 } }),
+    item("moon-ward", { rules: { armorClass: 2, saves: 1 } }),
+    item("moon-crown", { rules: { setScore: { ability: "wis", score: 19 }, spellAttack: 1 } }),
+    // Named like an SRD item, but it's only what its rules say.
+    item("ring-of-protection", { name: "Ring of Protection", attunement: { required: false } }),
+  ];
+  const withHomebrew = makeRules({ ...(Object.fromEntries(
+    ["classes", "subclasses", "species", "backgrounds", "feats", "equipment", "magic-items", "spells", "tables"].map((k) => [k, kind(k)]),
+  ) as RulesContent), "magic-items": [...(kind("magic-items") as Dnd5eMagicItem[]), ...homebrew] }); // prettier-ignore
+  const use = (slug: string, extra: object = {}) => ({ item: `homebrew:magic-item:${slug}`, quantity: 1, equipped: true, attuned: true, ...extra });
+
+  it("applies the bonuses their rules give", () => {
+    const s = deriveSheet({ ...fighter, equipment: [use("moon-blade", { base: K("item", "longsword") }), use("moon-ward"), use("ring-of-protection")] }, withHomebrew);
+    expect(s.attacks[0]).toMatchObject({ toHit: { total: 7 }, damage: "1d8 + 5 Slashing" }); // Str 3 + PB 2 + 2
+    expect(s.armorClass.total).toBe(10 + 1 + 2); // Dex 1, Moon Ward 2; the homebrew "Ring of Protection" has no rules
+    expect(s.abilities.str.save.total).toBe(6); // 5 + Moon Ward 1
+  });
+
+  it("sets a score and adds to spell attacks", () => {
+    const cleric: Dnd5eCharacterBuild = {
+      abilityScores: { method: "manual", base: { str: 10, dex: 12, con: 14, int: 10, wis: 15, cha: 8 } },
+      classes: [{ key: K("class", "cleric"), level: 1, skills: ["insight", "religion"] }],
+      equipment: [use("moon-crown")],
+    };
+    const s = deriveSheet(cleric, withHomebrew);
+    expect(s.abilities.wis.score.total).toBe(19);
+    expect(s.spellcasting[0]?.attack.total).toBe(4 + 2 + 1); // Wis 4, PB 2, crown 1
+  });
+
+  it("does nothing until attuned", () => {
+    const s = deriveSheet({ ...fighter, equipment: [use("moon-ward", { attuned: false })] }, withHomebrew);
+    expect(s.armorClass.total).toBe(11);
   });
 });

@@ -119,6 +119,20 @@ export function armorClass(category: Armor["category"], value: number, maxDex?: 
   };
 }
 
+// --- Magic items ----------------------------------------------------------------------------
+
+type MagicItem = import("@waystone/schema").Dnd5eMagicItem;
+export type Rarity = MagicItem["rarities"][number]["rarity"];
+
+export const rarityText = (rarity: Rarity) => (rarity === "Varies" ? "Rarity Varies" : rarity);
+
+/** "Weapon (Any Sword), Rare (Requires Attunement by a Paladin)". */
+export function magicItemMeta(category: MagicItem["category"], subtype: string, rarity: Rarity, attunement: MagicItem["attunement"]): string {
+  const kind = subtype ? `${category} (${subtype})` : category;
+  const attune = attunement.required ? ` (Requires Attunement${attunement.by ? ` by ${attunement.by}` : ""})` : "";
+  return `${kind}, ${rarityText(rarity)}${attune}`;
+}
+
 // --- Monsters -------------------------------------------------------------------------------
 
 export const modifier = (score: number) => Math.floor((score - 10) / 2);

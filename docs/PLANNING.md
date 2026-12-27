@@ -392,7 +392,8 @@ World-level items are shared by every campaign in that world; quests belong to o
 - Spell reference with "when can this be learned/cast" (class, level, slots, preparation)
 - [x] **Homebrew species (races)** (ADR 0008): a Homebrew page with a species editor (creature type, sizes, speed, description, traits, and rules: skill choices, an Origin feat, named choices such as a lineage, extra Hit Points per level). Library-wide in `packs/homebrew/`, shown in the compendium and the builder next to the SRD and marked Homebrew; DM-only until shared, then published with the player view — 2026-12-27
 - [x] **Homebrew spells, equipment and creatures** (ADR 0008): editors that ask for the numbers and write the printed text the way the SRD does (checked against every SRD spell, item and stat block). Spells (level, school, class lists, casting time, range, components, duration) can be prepared by the classes they list; weapons and armor work on character sheets (attacks, proficiency, mastery, AC); creatures get saves, skills, initiative, Hit Points, passive Perception and XP from their scores and challenge rating, and can be added to a world as NPCs like SRD monsters — 2026-12-27
-- Homebrew magic items, feats, backgrounds, classes and subclasses (same pattern, ADR 0008)
+- [x] **Homebrew magic items** (ADR 0008): category, what a magic weapon or armor is built on, rarity, attunement (and by whom), text, and what the sheet adds while it is equipped and attuned: a weapon's or armor's +N, AC, AC without armor, saving throws, spell attacks, or setting an ability score. Carried, equipped and attuned in the builder like SRD items — 2026-12-27
+- Homebrew feats, backgrounds, classes and subclasses (same pattern, ADR 0008)
 - Monster catalogue for the DM
 - SRD 5.1 (2014) system module
 
