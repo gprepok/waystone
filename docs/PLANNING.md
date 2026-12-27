@@ -359,7 +359,33 @@ Order of work (each step ends green, committed and pushed):
 - [x] **1.6 Character builder + sheet:** characters live in `<campaign>/characters/`, are listed on the Characters page and their campaign, and are assigned to a player. A six-step 2024 builder for level 1 characters: class (skills, Fighting Style, weapon masteries, Expertise, Divine/Primal Order, invocation), origin (background with its ability increases and feat, species with size, skills, lineage and Human Origin feat), ability scores (Standard Array, Point Buy, rolled, manual), starting equipment parsed into pack items, spells (class cantrips and prepared spells, Magic Initiate) and details. A live summary, a to-do list per step and the engine's rule checks guide it. The sheet shows every number with its parts and tracks HP, temporary HP, spell slots and long rests. Higher levels come with the level-up wizard (Phase 2) — 2026-12-27
 - [x] **1.7 NPC & monster light sheets:** NPCs and creatures belong to a world (`worlds/<world>/entities/npcs/`) with attitude (2024 Friendly/Indifferent/Hostile), status, location, faction, description and DM notes. Their light stat block is copied from a compendium monster (from the NPCs & monsters page or a monster's compendium page) or written from scratch, and stays freely editable; listed on the NPCs & monsters page and on their world — 2026-12-27
 - [x] **1.8 Visibility + publish player view + read-only player mode** (§6.4, ADR 0006): **Publish player view** (top bar and Ctrl+K) writes only what players may see, with visible parents, into an empty folder or an earlier player view of the same library, stripping DM notes, DM-only links and NPC stat blocks; it never writes anywhere else. Players open that folder as a read-only player view. Characters default to visible, with a toggle in the builder — 2026-12-27
-- [ ] **1.9 Installers for macOS and Linux (#6)**
+- [ ] **1.9 Installers for macOS and Linux (#6)** (after the campaign details below, decision 2026-12-27)
+
+### Phase 1b — Campaign details (prioritised, decision 2026-12-27)
+Recording what a campaign is made of: places, factions, lore, the NPCs involved, and quests with their objectives and possible rewards. Brought forward from Phase 4.
+
+**Model.** Each item is its own document (one file each, §6.2) with structured fields plus a Markdown description, tags, DM notes and visibility, so the player view (ADR 0006) covers it like everything else.
+
+| Belongs to | Kind | Main fields |
+|---|---|---|
+| World | **Location** | type (region, city, town, village, dungeon, building, landmark, other), parent location (a tavern in a city in a region), notable NPCs, factions present |
+| World | **Faction** | goals, leader and members (links to NPCs), attitude toward the party |
+| World | **Lore** | category (history, religion, legend, culture, other), text |
+| World | **NPC** (exists, 1.7) | location and faction become links instead of free text |
+| Campaign | **Quest** | status (rumoured, active, completed, failed, abandoned), quest giver (NPC), locations, a checklist of objectives (each can be DM-only), **possible rewards**: compendium items, coins, XP or free text |
+| Campaign | **Involves** | which world locations, NPCs and factions appear in this campaign, so its pages show only those |
+
+World-level items are shared by every campaign in that world; quests belong to one campaign. Rewards are recorded as *possible* rewards only; handing them out to characters (inventory, XP) is not planned. Maps with pins come later (Phase 4).
+
+**Links.** `@Name` in any Markdown text links to that item; every item lists what mentions it (backlinks). The same typed links later feed the relationship map (Phase 4).
+
+**Screens.** Campaign page tabs: Overview · Quests · Locations · NPCs · Factions · Lore · Players & characters. The world page gets the same tabs except Quests. Ctrl+K finds every item.
+
+**Order of work** (each step ends green, committed and pushed; the player view covers each kind as it lands):
+- [ ] **1b.1 Locations** with their hierarchy; NPCs linked to a location; a campaign's involved locations and NPCs
+- [ ] **1b.2 Quests** with objectives (checklist, DM-only steps) and possible rewards
+- [ ] **1b.3 Factions and lore**; NPCs linked to factions
+- [ ] **1b.4 `@mentions` and backlinks** across all Markdown texts
 
 ### Phase 2 — Progression & homebrew
 - Level-up wizard (HP, features, subclass, ASI/feats, spells learned/prepared); the builder creates level 1 characters until then
@@ -377,7 +403,7 @@ Order of work (each step ends green, committed and pushed):
 ### Phase 4 — Worldbuilding
 - Wiki-style pages with `@mentions`/links between entities
 - NPC relationship map (graph view from entity links)
-- Maps with pins, timelines/calendars, factions
+- Maps with pins, timelines/calendars (locations, factions and lore moved to Phase 1b)
 
 ### Phase 5 — Insights & platforms
 - Statistics: player rolls, enemies defeated, damage dealt, sessions played, etc. (from the event log)
@@ -431,4 +457,5 @@ Order of work (each step ends green, committed and pushed):
 | 2026-12-26 | Visual direction **Arcane Night** (chosen from 3 explored directions); dark only for now; rich but purposeful motion with "moments" for critical points; comfortable density with a compact toggle. |
 | 2026-12-27 | SRD content is built by a reproducible pipeline from the hash-pinned official PDF. Inconsistencies inside the PDF are recorded as reviewed errata; the spell's own description wins over the class lists (ADR 0004). |
 | 2026-12-27 | Compendium search runs on the main thread: 1,467 entries are searched in about 0.5 ms (measured with Node 24). The Web Worker (§8.2) comes when library entities join the index. Rules text is Markdown, rendered by our own small renderer to React elements (no HTML injection). |
+| 2026-12-27 | **Campaign details are prioritised** over the macOS/Linux installers (Phase 1b): locations, factions and lore belong to the world, quests to a campaign; structured fields plus Markdown; rewards are recorded as possible rewards only; maps later. |
 | 2026-12-27 | Windows installer built with **Inno Setup** (per-user by default, no admin) instead of WiX/MSI, because WiX 6+ requires accepting an extra EULA. |
