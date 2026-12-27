@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { Badge, type BadgeTone, Banner, Button, Card, Dialog, Markdown } from "@waystone/ui";
-import { ChevronLeft, CircleAlert, Eye, EyeOff } from "lucide-react";
+import { ChevronLeft, CircleAlert, Eye, EyeOff, FolderOpen, PlugZap } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { CampaignStatus } from "../data/worlds";
+import { useLibrary } from "../library";
 import { StorageError } from "../storage";
 
 /** Page title row: heading, optional subtitle and actions on the right. */
@@ -219,4 +220,33 @@ export function ConfirmDialog({
       {error && <Banner tone="danger" icon={<CircleAlert />} title={error} />}
     </Dialog>
   );
+}
+
+/**
+ * Pages that show library content (worlds, campaigns, trash) need an open library; without one
+ * they explain that instead of waiting forever.
+ */
+export function LibraryGate({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
+  const { state } = useLibrary();
+  if (state.status === "loading") return null;
+  if (state.status === "offline") return <Banner tone="danger" icon={<PlugZap />} title={t("server.offline")} />;
+  if (state.status === "none") {
+    return (
+      <EmptyState
+        icon={<FolderOpen />}
+        title={t("shell.noLibrary")}
+        body={t("libraryGate.body")}
+        action={
+          <Link
+            to="/"
+            className="inline-flex h-10 items-center rounded-md border border-line-strong bg-raised px-4 text-ink transition-colors hover:border-arcane/60"
+          >
+            {t("libraryGate.action")}
+          </Link>
+        }
+      />
+    );
+  }
+  return <>{children}</>;
 }

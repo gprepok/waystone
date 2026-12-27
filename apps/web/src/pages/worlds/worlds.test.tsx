@@ -124,4 +124,11 @@ describe("worlds", () => {
     act(() => server.externalWrite(WORLD_PATH, WORLD));
     expect(await screen.findByText("Sunken Realms")).toBeInTheDocument();
   });
+
+  it.each(["/worlds", "/campaigns", "/trash", `/worlds/${WORLD.id}`])("explains that %s needs an open library", async (path) => {
+    fakeServer(null);
+    renderApp(path);
+    expect(await screen.findByText(/Open or create a library on the Home page/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Go to Home" })).toHaveAttribute("href", "/");
+  });
 });

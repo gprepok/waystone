@@ -508,5 +508,9 @@
     "remove": "Remove player",
     "removeTitle": "Remove {{name}}?",
     "removeBody": "The player moves to the trash. You can restore them from there."
+  },
+  "libraryGate": {
+    "body": "Open or create a library on the Home page to see your worlds, campaigns and trash. The compendium works without one.",
+    "action": "Go to Home"
   }
 }

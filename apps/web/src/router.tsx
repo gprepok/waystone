@@ -13,6 +13,17 @@ import { TrashPage } from "./pages/TrashPage";
 import { WorldPage } from "./pages/worlds/WorldPage";
 import { WorldsPage } from "./pages/worlds/WorldsPage";
 import { AppShell } from "./shell/AppShell";
+import { LibraryGate } from "./pages/common";
+import type { ReactNode } from "react";
+
+/** Wraps a page that needs an open library. */
+function gated(Page: () => ReactNode) {
+  return () => (
+    <LibraryGate>
+      <Page />
+    </LibraryGate>
+  );
+}
 
 /** Search params as strings (the router parses "?level=3" as a number). */
 function stringParams(search: Record<string, unknown>): Record<string, string | undefined> {
@@ -28,10 +39,10 @@ const getParentRoute = () => rootRoute;
 
 const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute, path: "/", component: HomePage }),
-  createRoute({ getParentRoute, path: "/worlds", component: WorldsPage }),
-  createRoute({ getParentRoute, path: "/worlds/$worldId", component: WorldPage }),
-  createRoute({ getParentRoute, path: "/campaigns", component: CampaignsPage }),
-  createRoute({ getParentRoute, path: "/campaigns/$campaignId", component: CampaignPage }),
+  createRoute({ getParentRoute, path: "/worlds", component: gated(WorldsPage) }),
+  createRoute({ getParentRoute, path: "/worlds/$worldId", component: gated(WorldPage) }),
+  createRoute({ getParentRoute, path: "/campaigns", component: gated(CampaignsPage) }),
+  createRoute({ getParentRoute, path: "/campaigns/$campaignId", component: gated(CampaignPage) }),
   createRoute({
     getParentRoute,
     path: "/characters",
@@ -60,7 +71,7 @@ const routeTree = rootRoute.addChildren([
     path: "/compendium/$kind/$slug",
     component: lazyRouteComponent(() => import("./pages/compendium/EntryPage"), "EntryPage"),
   }),
-  createRoute({ getParentRoute, path: "/trash", component: TrashPage }),
+  createRoute({ getParentRoute, path: "/trash", component: gated(TrashPage) }),
   createRoute({ getParentRoute, path: "/settings", component: SettingsPage }),
   // Code-split: the gallery isn't needed for normal use.
   createRoute({
