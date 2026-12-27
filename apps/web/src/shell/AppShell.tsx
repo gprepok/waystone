@@ -12,7 +12,7 @@ import {
   MenuSeparator,
   useCommandPaletteShortcut,
 } from "@waystone/ui";
-import { BookOpenText, ChevronDown, Dices, Eye, Flag, FolderClosed, FolderOpen, FolderPlus, Globe, Map as MapIcon, MapPin, Rows3, ScrollText, Search, Send, ShieldAlert, Skull, UserRound } from "lucide-react";
+import { BookOpenText, CalendarDays, ChevronDown, Dices, Eye, Flag, FolderClosed, FolderOpen, FolderPlus, Globe, Map as MapIcon, MapPin, Rows3, ScrollText, Search, Send, ShieldAlert, Skull, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -37,6 +37,7 @@ const ENTITY_ICONS: Record<EntityKind, ReactNode> = {
   faction: <Flag />,
   lore: <BookOpenText />,
   quest: <ScrollText />,
+  session: <CalendarDays />,
   character: <UserRound />,
 };
 

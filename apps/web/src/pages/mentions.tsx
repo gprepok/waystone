@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { normalise, score } from "../content/search";
 import { type Entity, type EntityKind, entityLink, mentionText, useBacklinks, useEntities } from "../data/entities";
 
-const KINDS: EntityKind[] = ["world", "campaign", "location", "npc", "faction", "lore", "quest", "character"];
+const KINDS: EntityKind[] = ["world", "campaign", "location", "npc", "faction", "lore", "quest", "session", "character"];
 const isKind = (k: string): k is EntityKind => (KINDS as string[]).includes(k);
 
 /** A mention in rendered text: a link to the page, named as it is now (it may have been renamed). */

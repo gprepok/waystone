@@ -1,4 +1,5 @@
 import { vi } from "vitest";
+import { newId } from "../data/ids";
 import type { LibraryInfo } from "../storage";
 import { packInfo, srdEntries, srdKinds } from "./srdPack";
 
@@ -23,6 +24,9 @@ export function fakeServer(library: LibraryInfo | null = TEST_LIBRARY) {
   let trashIds = 0;
   const published: string[] = [];
   const events: { stream: string; type: string; data: Record<string, unknown> }[] = [];
+  /** Each event's id (a ULID, sorting by time) and time, beside `events` so tests can compare those plainly. */
+  const eventMeta: { id: string; ts: string }[] = [];
+  let lastEventTime = 0;
   const emit = (event: Record<string, unknown>) => {
     for (const s of sources) s.onmessage?.(new MessageEvent("message", { data: JSON.stringify(event) }));
   };
@@ -73,16 +77,22 @@ export function fakeServer(library: LibraryInfo | null = TEST_LIBRARY) {
       if (url.pathname === "/api/events" && method === "GET") {
         const stream = url.searchParams.get("stream");
         const types = url.searchParams.getAll("type");
+        const after = url.searchParams.get("after");
         const limit = Number(url.searchParams.get("limit") ?? 1000);
         const found = events
-          .map((e, i) => ({ id: `event${String(i + 1).padStart(4, "0")}`, ts: `2026-12-27T12:00:${String(i % 60).padStart(2, "0")}.000Z`, schemaVersion: 1, ...e }))
-          .filter((e) => e.stream === stream && (!types.length || types.includes(e.type)));
+          .map((e, i) => ({ ...eventMeta[i]!, schemaVersion: 1, ...e }))
+          .filter((e) => e.stream === stream && (!types.length || types.includes(e.type)) && (!after || e.id > after));
         return Response.json(url.searchParams.get("last") === "true" ? found.slice(-limit) : found.slice(0, limit));
       }
       if (url.pathname === "/api/events" && method === "POST") {
         const event = JSON.parse(String(init?.body)) as (typeof events)[number];
+        const now = Date.now();
+        // Ids sort by time, as the server's do (a later event gets a later id even in the same millisecond).
+        const meta = { id: newId(Math.max(now, lastEventTime + 1)), ts: new Date(Math.max(now, lastEventTime + 1)).toISOString() };
+        lastEventTime = Math.max(now, lastEventTime + 1);
         events.push(event);
-        return Response.json({ id: `event${events.length}`, ts: "2026-12-27T12:00:00.000Z", schemaVersion: 1, ...event }, { status: 201 });
+        eventMeta.push(meta);
+        return Response.json({ ...meta, schemaVersion: 1, ...event }, { status: 201 });
       }
       if (url.pathname === "/api/trash" && method === "GET") {
         return Response.json([...trash.values()].map((t) => t.item).reverse());

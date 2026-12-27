@@ -8,7 +8,8 @@ import { useTranslation } from "react-i18next";
 import { RulesText } from "../../../content/views/parts";
 import { saveChanges } from "../../../data/save";
 import { useCanEdit } from "../../../library";
-import { StorageError, storage } from "../../../storage";
+import { logEvent } from "../../../data/events";
+import { StorageError } from "../../../storage";
 import { CardGridSkeleton, EmptyState, LoadError } from "../../common";
 import { SpellsStep } from "../builder/SpellsStep";
 import { Block, type Draft, IssueList, KEY_NAMES, PickMany, StepHeader, rememberNames, signed, useLabels } from "../builder/parts";
@@ -88,16 +89,14 @@ function LevelUp({ context }: { context: Extract<CharacterContext, { status: "re
       }
       // For later statistics (PLANNING.md principle 8); the level is saved even if this fails.
       const stream = base.path.slice(0, base.path.lastIndexOf("/characters/"));
-      void storage
-        .appendEvent(stream, "character.levelUp", {
-          characterId: base.data.id,
-          class: plan.classKey,
-          classLevel: plan.classLevel,
-          level: plan.totalLevel,
-          hitPoints: gained,
-          ...(plan.subclass && choices.subclass ? { subclass: choices.subclass } : {}),
-        })
-        .catch(() => {});
+      void logEvent(stream, "character.levelUp", {
+        characterId: base.data.id,
+        class: plan.classKey,
+        classLevel: plan.classLevel,
+        level: plan.totalLevel,
+        hitPoints: gained,
+        ...(plan.subclass && choices.subclass ? { subclass: choices.subclass } : {}),
+      }).catch(() => {});
       playMoment("levelUp", { origin: saveRef.current ?? undefined });
       void navigate({ to: "/characters/$characterId", params: { characterId: base.data.id } });
     } catch (err) {

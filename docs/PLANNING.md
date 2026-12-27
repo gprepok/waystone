@@ -400,7 +400,7 @@ World-level items are shared by every campaign in that world; quests belong to o
 
 ### Phase 3 — Running the game
 - [x] **3.1 Dice roller**: a dice tray from the top bar (and Ctrl+K): quick dice, any expression (`2d6 + 3`, `4d6kh3`, `d%`), Advantage or Disadvantage for the next d20, natural 20s and 1s celebrated. Every value on a character sheet rolls with a click (skills, saves, ability checks, Initiative, attacks and damage, spell attacks; Shift-click for Advantage, Alt-click for Disadvantage). Rolls go to the campaign's event log as `roll` events (expression, total, every die, label, character) and the tray shows the campaign's recent rolls, live across windows; a read-only library rolls without keeping them. Fair dice from the browser's cryptographic random numbers — 2026-12-27
-- 3.2 Session notes and session log (a campaign's sessions, with what was rolled)
+- [x] **3.2 Sessions**: a campaign's Sessions tab; each session (`<campaign>/sessions/<id>.json`) has a number, name, date, attendance (the campaign's players), a recap for the players (with `@mentions`, so places and people list the sessions that mention them) and DM notes. **Start session** and **End session** mark when it was played; its **session log** shows the campaign's logged rolls and level-ups in between, live while it runs. The player view shares recaps, never DM notes or the event log. Sessions can be mentioned like other entries — 2026-12-27
 - 3.3 Encounter builder (2024 XP budget for the party)
 - 3.4 Combat tracker: initiative, turn order, HP, conditions, concentration, damage/heal shortcuts
 

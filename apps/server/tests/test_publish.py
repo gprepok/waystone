@@ -426,3 +426,32 @@ def test_homebrew_species_are_validated(dm: Library) -> None:
     bad = {**species("broken", "dm"), "size": {"text": "Huge", "options": ["Huge"]}}
     with pytest.raises(InvalidDocument):
         dm.documents.write("packs/homebrew/species/broken.json", bad, None)
+
+
+def test_sessions_share_their_recap_but_not_the_dm_notes(dm: Library, tmp_path: Path) -> None:
+    def session(number: int, visibility: str) -> dict[str, object]:
+        return {
+            "kind": "session",
+            "schemaVersion": 1,
+            "id": new_ulid(),
+            "campaignId": C_SHOWN,
+            "number": number,
+            "name": f"Session {number}",
+            "date": "2026-12-27",
+            "recap": "The party met Captain Vex.",
+            "dmNotes": "Vex is the spy.",
+            "visibility": visibility,
+            "createdAt": TS,
+            "updatedAt": TS,
+        }
+
+    dm.documents.write(f"{CAMPAIGN}/sessions/one.json", session(1, "players"), None)
+    dm.documents.write(f"{CAMPAIGN}/sessions/two.json", session(2, "dm"), None)
+    target = tmp_path / "players"
+    publish_player_view(dm, target)
+    assert f"{CAMPAIGN}/sessions/one.json" in files(target)
+    assert f"{CAMPAIGN}/sessions/two.json" not in files(target)
+    shared = json.loads((target / f"{CAMPAIGN}/sessions/one.json").read_text("utf-8"))
+    assert shared["recap"] == "The party met Captain Vex." and "dmNotes" not in shared
+    # The event log (rolls) never goes to the player view.
+    assert not any("/events/" in p for p in files(target))

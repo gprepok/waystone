@@ -4,6 +4,7 @@ import { type FormEvent, type ReactNode, createContext, useCallback, useContext,
 import { useTranslation } from "react-i18next";
 import { type StoredCampaign, useCampaigns } from "../data/worlds";
 import { useCanEdit, useLibrary } from "../library";
+import { logEvent, useEventsChanged } from "../data/events";
 import { type LoggedEvent, storage } from "../storage";
 import { DiceError, type Roll, d20, roll as rollDice } from "./dice";
 
@@ -128,7 +129,7 @@ export function DiceProvider({ children }: { children: ReactNode }) {
       setLast({ ...event, at });
       const logTo = canLog ? target : undefined;
       setMine((m) => [...m.slice(-49), { ...event, at, ...(logTo ? { stream: logTo } : {}) }]);
-      if (logTo) void storage.appendEvent(logTo, "roll", event).catch(() => {}); // still shown from `mine`
+      if (logTo) void logEvent(logTo, "roll", event).catch(() => {}); // still shown from `mine`
       return result;
     },
     [stream, canLog, list, campaign, chooseCampaign],
@@ -198,6 +199,7 @@ function DiceTray({
   const stream = campaign ? campaignStream(campaign) : undefined;
   const panel = useRef<HTMLDivElement>(null);
 
+  const reload = useRef(() => {});
   // The campaign's recent rolls, kept up to date as rolls are logged here or elsewhere.
   useEffect(() => {
     if (!stream) {
@@ -211,14 +213,12 @@ function DiceTray({
         () => !cancelled && setHistory([]),
       );
     void load();
-    const unsubscribe = storage.subscribe((e) => {
-      if ("path" in e && typeof e.path === "string" && e.path.startsWith(`${stream}/events/`)) void load();
-    });
+    reload.current = () => void load();
     return () => {
       cancelled = true;
-      unsubscribe();
     };
   }, [stream]);
+  useEventsChanged(stream, () => reload.current());
   // This window's rolls show at once; the log (with other windows' rolls) catches up.
   const shown = useMemo(() => {
     const logged = history.map((e) => ({ ...e.data, at: e.ts }));

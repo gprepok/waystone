@@ -287,7 +287,8 @@
       "party": "Players & characters",
       "quests": "Quests",
       "factions": "Factions",
-      "lore": "Lore"
+      "lore": "Lore",
+      "sessions": "Sessions"
     },
     "involves": {
       "locations": "Locations in this campaign",
@@ -352,7 +353,8 @@
       "background": "Homebrew background",
       "feat": "Homebrew feat",
       "class": "Homebrew class",
-      "subclass": "Homebrew subclass"
+      "subclass": "Homebrew subclass",
+      "session": "Session"
     },
     "unnamed": "Untitled",
     "restore": "Restore",
@@ -1159,7 +1161,8 @@
       "faction": "Faction",
       "lore": "Lore",
       "quest": "Quest",
-      "character": "Character"
+      "character": "Character",
+      "session": "Session"
     }
   },
   "levelUp": {
@@ -1727,5 +1730,50 @@
     "total": "Total {{total}}",
     "natural20": "Natural 20",
     "natural1": "Natural 1"
+  },
+  "sessions": {
+    "title": "Sessions",
+    "new": "New session",
+    "empty": {
+      "title": "No sessions yet",
+      "body": "Add one before you play: start it when the game begins and its log keeps the rolls and level-ups; write the recap after."
+    },
+    "notFound": "This session isn’t in the library. It may have been deleted.",
+    "noDate": "No date",
+    "statuses": {
+      "planned": "Planned",
+      "running": "In progress",
+      "played": "Played"
+    },
+    "number": "Number",
+    "date": "Date",
+    "attendance": "Attendance",
+    "recap": "Recap",
+    "recapHint": "What happened, for the players too. Type @ to link people, places and quests.",
+    "noRecap": "No recap yet.",
+    "dmNotes": "DM notes",
+    "visibilityHint": "The recap is included in the player view; DM notes never are.",
+    "start": "Start session",
+    "end": "End session",
+    "runningHint": "In progress: rolls made in this campaign (in the dice tray or from character sheets) and level-ups go into this session’s log.",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteBody": "It goes to the Trash and can be restored from there. Its rolls stay in the campaign’s log.",
+    "fields": {
+      "name": "name",
+      "number": "number",
+      "date": "date",
+      "attendance": "attendance",
+      "recap": "recap",
+      "dmNotes": "DM notes",
+      "tags": "tags",
+      "visibility": "visibility"
+    },
+    "log": {
+      "title": "Session log",
+      "notStarted": "The log starts when you start the session.",
+      "summary": "{{rolls}} rolls · {{crits}} natural 20s · {{levelUps}} level-ups",
+      "levelUp": "{{name}} reached level {{level}} ({{class}} {{classLevel}})",
+      "someone": "A character"
+    }
   }
 }

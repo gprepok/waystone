@@ -25,6 +25,7 @@ import { CampaignForm } from "./components";
 import { CharactersSection } from "./characters";
 import { InvolvedSection } from "./involves";
 import { QuestsSection } from "./quests";
+import { SessionsSection } from "../sessions/components";
 import { PlayersSection } from "./players";
 
 const route = getRouteApi("/campaigns/$campaignId");
@@ -42,7 +43,7 @@ export function CampaignPage() {
   const { t, i18n } = useTranslation();
   const { campaignId } = route.useParams();
   const { tab: tabParam } = route.useSearch();
-  const tab = (["overview", "quests", "locations", "npcs", "factions", "lore", "party"] as const).find((x) => x === tabParam) ?? "overview";
+  const tab = (["overview", "sessions", "quests", "locations", "npcs", "factions", "lore", "party"] as const).find((x) => x === tabParam) ?? "overview";
   const canEdit = useCanEdit();
   const campaigns = useCampaigns();
   const worlds = useWorlds();
@@ -113,6 +114,7 @@ export function CampaignPage() {
         onChange={setTab}
         tabs={[
           { id: "overview", label: t("campaigns.tabs.overview") },
+          { id: "sessions", label: t("campaigns.tabs.sessions") },
           { id: "quests", label: t("campaigns.tabs.quests") },
           { id: "locations", label: t("campaigns.tabs.locations"), count: c.involves?.locations?.length ?? 0 },
           { id: "npcs", label: t("campaigns.tabs.npcs"), count: c.involves?.npcs?.length ?? 0 },
@@ -122,6 +124,7 @@ export function CampaignPage() {
         ]}
       />
       <TabPanel idPrefix="campaign" tabId={tab}>
+      {tab === "sessions" && <SessionsSection campaign={campaign} editable={editable} />}
       {tab === "quests" && <QuestsSection campaign={campaign} editable={editable} />}
       {tab === "locations" && <InvolvedSection campaign={campaign} kind="locations" editable={editable} />}
       {tab === "npcs" && <InvolvedSection campaign={campaign} kind="npcs" editable={editable} />}

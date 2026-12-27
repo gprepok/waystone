@@ -4,6 +4,7 @@ import { useFactions, useLore } from "./factions";
 import { useLocations } from "./locations";
 import { useNpcs } from "./npcs";
 import { useQuests } from "./quests";
+import { useSessions } from "./sessions";
 import { useCampaigns, useWorlds } from "./worlds";
 
 /**
@@ -11,7 +12,7 @@ import { useCampaigns, useWorlds } from "./worlds";
  * app (the command palette, @mentions and "Mentioned in" all use it).
  */
 
-export type EntityKind = "world" | "campaign" | "location" | "npc" | "faction" | "lore" | "quest" | "character";
+export type EntityKind = "world" | "campaign" | "location" | "npc" | "faction" | "lore" | "quest" | "session" | "character";
 
 export interface Entity {
   kind: EntityKind;
@@ -38,6 +39,7 @@ export function EntitiesProvider({ children }: { children: ReactNode }) {
     ["faction", useFactions()],
     ["lore", useLore()],
     ["quest", useQuests()],
+    ["session", useSessions()],
     ["character", useCharacters()],
   ] as const;
   const states = sources.map(([, s]) => s);
@@ -74,6 +76,8 @@ export function entityLink(e: { kind: EntityKind; id: string }) {
       return { to: "/lore/$loreId", params: { loreId: e.id } } as const;
     case "quest":
       return { to: "/quests/$questId", params: { questId: e.id } } as const;
+    case "session":
+      return { to: "/sessions/$sessionId", params: { sessionId: e.id } } as const;
     case "character":
       return { to: "/characters/$characterId", params: { characterId: e.id } } as const;
   }

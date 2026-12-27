@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/session.schema.json",
+  "title": "SessionDocument",
+  "description": "`worlds/<world>/campaigns/<campaign>/sessions/<id>.json`: one game session of a campaign: when it was played, who came, the recap and the DM's notes (PLANNING.md Phase 3). What happened in play (rolls, level-ups) is read from the campaign's event log between `startedAt` and `endedAt`.",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "session" },
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "common.schema.json#/$defs/ulid" },
+    "campaignId": { "$ref": "common.schema.json#/$defs/ulid" },
+    "number": { "description": "Its place in the campaign: Session 1, 2, 3…", "type": "integer", "minimum": 0, "maximum": 100000 },
+    "name": { "description": "e.g. 'Session 3' or 'Into the Drowned Vaults'.", "$ref": "common.schema.json#/$defs/name" },
+    "date": { "description": "The day it is (or was) played.", "$ref": "common.schema.json#/$defs/date" },
+    "startedAt": { "description": "When play started (the session log begins here).", "$ref": "common.schema.json#/$defs/timestamp" },
+    "endedAt": { "description": "When play ended.", "$ref": "common.schema.json#/$defs/timestamp" },
+    "attendance": {
+      "description": "Players (of the campaign) who took part.",
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/ulid" },
+      "uniqueItems": true
+    },
+    "recap": { "description": "What happened, for the players too (Markdown, with @mentions).", "$ref": "common.schema.json#/$defs/richText" },
+    "tags": { "$ref": "common.schema.json#/$defs/tags" },
+    "visibility": { "$ref": "common.schema.json#/$defs/visibility" },
+    "dmNotes": { "description": "The DM's preparation and private notes.", "$ref": "common.schema.json#/$defs/dmNotes" },
+    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "updatedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": ["kind", "schemaVersion", "id", "campaignId", "number", "name", "visibility", "createdAt", "updatedAt"],
+  "additionalProperties": false
+}

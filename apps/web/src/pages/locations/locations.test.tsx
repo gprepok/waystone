@@ -134,7 +134,7 @@ describe("locations", () => {
     const router = renderApp(`/campaigns/${CAMPAIGN_ID}`);
     const overview = await screen.findByRole("tab", { name: "Overview", selected: true });
     fireEvent.keyDown(overview, { key: "ArrowRight" });
-    expect(await screen.findByRole("tab", { name: "Quests", selected: true })).toBeInTheDocument();
-    expect(router.state.location.search).toEqual({ tab: "quests" });
+    expect(await screen.findByRole("tab", { name: "Sessions", selected: true })).toBeInTheDocument();
+    expect(router.state.location.search).toEqual({ tab: "sessions" });
   });
 });
