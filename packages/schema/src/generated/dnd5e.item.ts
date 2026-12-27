@@ -4,6 +4,14 @@
 export type Name = string;
 export type Ability =
   "Strength" | "Dexterity" | "Constitution" | "Intelligence" | "Wisdom" | "Charisma";
+/**
+ * Who can see this: only the DM, or also players (included in the published player view).
+ */
+export type Visibility = "dm" | "players";
+/**
+ * UTC date-time in ISO 8601, e.g. 2026-12-26T21:00:00Z.
+ */
+export type Timestamp = string;
 
 /**
  * A piece of D&D 5e equipment, mount, vehicle or purchasable service. Text fields hold the printed values; cp/lb and the typed blocks are derived for inventory maths and the character sheet.
@@ -54,6 +62,12 @@ export interface Dnd5EItem {
     availability?: string;
   };
   source: ContentSource;
+  /**
+   * Homebrew only: whether the published player view includes it (DM-only by default).
+   */
+  visibility?: Visibility;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
   ext?: Extensions;
 }
 export interface ItemCost {

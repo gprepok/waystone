@@ -165,6 +165,12 @@
       "additionalProperties": false
     },
     "source": { "$ref": "dnd5e.spell.schema.json#/properties/source" },
+    "visibility": {
+      "description": "Homebrew only: whether the published player view includes it (DM-only by default).",
+      "$ref": "common.schema.json#/$defs/visibility"
+    },
+    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "updatedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
     "ext": { "$ref": "common.schema.json#/$defs/extensions" }
   },
   "required": ["kind", "schemaVersion", "key", "name", "category", "cost", "source"],

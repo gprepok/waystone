@@ -64,9 +64,9 @@ const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute, path: "/homebrew", component: gated(lazy(() => import("./pages/homebrew/HomebrewPage"), "HomebrewPage")) }),
   createRoute({
     getParentRoute,
-    path: "/homebrew/species/$slug",
+    path: "/homebrew/$kind/$slug",
     validateSearch: stringParams,
-    component: gated(lazy(() => import("./pages/homebrew/HomebrewPage"), "SpeciesPage")),
+    component: gated(lazy(() => import("./pages/homebrew/HomebrewPage"), "HomebrewEntryPage")),
   }),
   createRoute({ getParentRoute, path: "/bestiary", component: gated(lazy(() => import("./pages/npcs/NpcsPage"), "NpcsPage")) }),
   createRoute({ getParentRoute, path: "/bestiary/$npcId", component: gated(lazy(() => import("./pages/npcs/NpcPage"), "NpcPage")) }),

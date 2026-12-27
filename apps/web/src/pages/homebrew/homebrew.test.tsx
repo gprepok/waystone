@@ -48,7 +48,7 @@ describe("homebrew species", () => {
     renderApp("/homebrew");
     fireEvent.click(await screen.findByRole("button", { name: "New species" }));
     fireEvent.change(await screen.findByLabelText("Name"), { target: { value: "Elf" } });
-    fireEvent.click(screen.getByRole("button", { name: "Create species" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
 
     // The SRD already has an "elf", so the homebrew one gets its own address.
     const path = "packs/homebrew/species/elf-homebrew.json";

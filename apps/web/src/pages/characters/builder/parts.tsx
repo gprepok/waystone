@@ -129,8 +129,12 @@ export function useExplain(): (value: Value) => string {
 /** Content names for explanations, filled from the rules when they load. */
 export const KEY_NAMES = new Map<string, string>();
 
+let remembered: Rules | null = null;
+
+/** Refilled whenever the rules change, e.g. when homebrew is added or renamed. */
 export function rememberNames(rules: Rules): void {
-  if (KEY_NAMES.size) return;
+  if (remembered === rules) return;
+  remembered = rules;
   for (const map of [rules.classes, rules.subclasses, rules.species, rules.backgrounds, rules.feats, rules.items, rules.spells]) {
     for (const [key, entry] of map) KEY_NAMES.set(key, entry.name);
   }

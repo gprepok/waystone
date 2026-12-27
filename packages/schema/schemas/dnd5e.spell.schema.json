@@ -91,8 +91,7 @@
     },
     "description": {
       "description": "Markdown. *Italics* name other spells, ***bold italics*** label sub-effects.",
-      "type": "string",
-      "minLength": 1
+      "type": "string"
     },
     "higherLevels": { "description": "'Using a Higher-Level Spell Slot.' text (Markdown).", "type": "string" },
     "cantripUpgrade": { "description": "'Cantrip Upgrade.' text (Markdown).", "type": "string" },
@@ -111,6 +110,12 @@
       "required": ["pack"],
       "additionalProperties": false
     },
+    "visibility": {
+      "description": "Homebrew only: whether the published player view includes it (DM-only by default).",
+      "$ref": "common.schema.json#/$defs/visibility"
+    },
+    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "updatedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
     "ext": { "$ref": "common.schema.json#/$defs/extensions" }
   },
   "required": [
@@ -125,7 +130,6 @@
     "range",
     "components",
     "duration",
-    "description",
     "source"
   ],
   "additionalProperties": false

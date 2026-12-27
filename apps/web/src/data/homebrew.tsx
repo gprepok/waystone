@@ -1,4 +1,4 @@
-import type { Dnd5eSpecies } from "@waystone/schema";
+import type { Dnd5eItem, Dnd5eMonster, Dnd5eSpecies, Dnd5eSpell } from "@waystone/schema";
 import { type ReactNode, createContext, useContext, useMemo } from "react";
 import { type StoredDocument, type TrashItem, storage } from "../storage";
 import { announceWrite, useCollection } from "./collection";
@@ -13,43 +13,77 @@ import { nowTimestamp } from "./ids";
 export const HOMEBREW_PACK = "homebrew";
 export const HOMEBREW_DIR = `packs/${HOMEBREW_PACK}`;
 
-export type Species = Dnd5eSpecies & { [key: string]: unknown };
-export type StoredSpecies = StoredDocument<Species>;
+type Open<T> = T & { [key: string]: unknown };
+export type Species = Open<Dnd5eSpecies>;
+export type Spell = Open<Dnd5eSpell>;
+export type Item = Open<Dnd5eItem>;
+export type Monster = Open<Dnd5eMonster>;
 
-/** `packs/homebrew/species/<slug>.json`. */
-export const SPECIES_FILE = /^packs\/homebrew\/species\/[a-z0-9-]+\.json$/;
-
-export interface Homebrew {
-  ready: boolean;
-  species: StoredSpecies[];
+/** Homebrew kinds, by the compendium's kind (the pack file stem, also the folder name). */
+export interface HomebrewEntries {
+  species: Species;
+  spells: Spell;
+  equipment: Item;
+  monsters: Monster;
 }
+export type HomebrewKind = keyof HomebrewEntries;
+export type HomebrewEntry = HomebrewEntries[HomebrewKind];
+export type StoredEntry<K extends HomebrewKind = HomebrewKind> = StoredDocument<HomebrewEntries[K]>;
+export type StoredSpecies = StoredEntry<"species">;
 
-const HomebrewContext = createContext<Homebrew>({ ready: false, species: [] });
+export const HOMEBREW_KINDS: HomebrewKind[] = ["species", "spells", "equipment", "monsters"];
+
+/** The document kind and the key's middle part of each homebrew kind. */
+export const KIND_INFO: Record<HomebrewKind, { docKind: HomebrewEntry["kind"]; keyType: string }> = {
+  species: { docKind: "dnd5e.species", keyType: "species" },
+  spells: { docKind: "dnd5e.spell", keyType: "spell" },
+  equipment: { docKind: "dnd5e.item", keyType: "item" },
+  monsters: { docKind: "dnd5e.monster", keyType: "monster" },
+};
+
+const fileOf = (kind: HomebrewKind) => new RegExp(`^packs/homebrew/${kind}/[a-z0-9-]+\\.json$`);
+
+export type Homebrew = { ready: boolean } & { [K in HomebrewKind]: StoredEntry<K>[] };
+
+const EMPTY: Homebrew = { ready: false, species: [], spells: [], equipment: [], monsters: [] };
+const HomebrewContext = createContext<Homebrew>(EMPTY);
+
+function useKindCollection<K extends HomebrewKind>(kind: K) {
+  return useCollection<HomebrewEntries[K]>(`${HOMEBREW_DIR}/${kind}/`, fileOf(kind), KIND_INFO[kind].docKind);
+}
 
 /** Loads the homebrew once for the whole app; pages read it through `useHomebrew`. */
 export function HomebrewProvider({ children }: { children: ReactNode }) {
-  const species = useCollection<Species>(`${HOMEBREW_DIR}/species/`, SPECIES_FILE, "dnd5e.species");
-  const value = useMemo<Homebrew>(
-    () => ({
-      ready: species.status === "ready",
-      species: species.status === "ready" ? [...species.docs].sort((a, b) => a.data.name.localeCompare(b.data.name)) : [],
-    }),
-    [species],
-  );
+  const species = useKindCollection("species");
+  const spells = useKindCollection("spells");
+  const equipment = useKindCollection("equipment");
+  const monsters = useKindCollection("monsters");
+  const value = useMemo<Homebrew>(() => {
+    const sorted = <T extends { data: { name: string } }>(state: { status: string; docs?: T[] }) =>
+      state.status === "ready" && state.docs ? [...state.docs].sort((a, b) => a.data.name.localeCompare(b.data.name)) : [];
+    const all = [species, spells, equipment, monsters];
+    return {
+      ready: all.every((s) => s.status === "ready"),
+      species: sorted(species),
+      spells: sorted(spells),
+      equipment: sorted(equipment),
+      monsters: sorted(monsters),
+    };
+  }, [species, spells, equipment, monsters]);
   return <HomebrewContext.Provider value={value}>{children}</HomebrewContext.Provider>;
 }
 
 export const useHomebrew = () => useContext(HomebrewContext);
 
 /** "Moon Elf" -> "moon-elf". */
-export function slugify(name: string): string {
+export function slugify(name: string, fallback = "entry"): string {
   const slug = name
     .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
-  return slug || "species";
+  return slug || fallback;
 }
 
 /**
@@ -65,31 +99,78 @@ export function uniqueSlug(name: string, taken: ReadonlySet<string>): string {
   return `${base}-homebrew-${n}`;
 }
 
-export function blankSpecies(name: string, slug: string): Species {
+/** What every homebrew entry starts with. */
+function common<K extends HomebrewKind>(kind: K, name: string, slug: string) {
   const now = nowTimestamp();
   return {
-    kind: "dnd5e.species",
-    schemaVersion: 1,
-    key: `${HOMEBREW_PACK}:species:${slug}`,
+    kind: KIND_INFO[kind].docKind,
+    schemaVersion: 1 as const,
+    key: `${HOMEBREW_PACK}:${KIND_INFO[kind].keyType}:${slug}`,
     name,
-    creatureType: "Humanoid",
-    size: { text: "Medium", options: ["Medium"] },
-    speed: { text: "30 feet", feet: 30 },
-    traits: [],
     source: { pack: HOMEBREW_PACK },
-    visibility: "dm", // DM-only until shared (decision 2026-12-27)
+    visibility: "dm" as const, // DM-only until shared (decision 2026-12-27)
     createdAt: now,
     updatedAt: now,
   };
 }
 
-export async function createSpecies(data: Species): Promise<StoredSpecies> {
-  const path = `${HOMEBREW_DIR}/species/${data.key.slice(data.key.lastIndexOf(":") + 1)}.json`;
+const ten = { score: 10, mod: 0, save: 0 };
+
+/** A new entry with sensible defaults, ready for its editor. */
+export function blankEntry<K extends HomebrewKind>(kind: K, name: string, slug: string): HomebrewEntries[K] {
+  const base = common(kind, name, slug);
+  const entries: { [P in HomebrewKind]: () => HomebrewEntries[P] } = {
+    species: () => ({
+      ...base,
+      kind: "dnd5e.species",
+      creatureType: "Humanoid",
+      size: { text: "Medium", options: ["Medium"] },
+      speed: { text: "30 feet", feet: 30 },
+      traits: [],
+    }),
+    spells: () => ({
+      ...base,
+      kind: "dnd5e.spell",
+      level: 1,
+      school: "Evocation",
+      classes: [],
+      castingTime: { text: "Action", ritual: false, unit: "action" },
+      range: { text: "60 feet", kind: "distance", feet: 60 },
+      components: { text: "V, S", verbal: true, somatic: true, material: null },
+      duration: { text: "Instantaneous", concentration: false, unit: "instantaneous" },
+    }),
+    equipment: () => ({ ...base, kind: "dnd5e.item", category: "gear", cost: { text: "1 GP", cp: 100 }, weight: { text: "1 lb.", lb: 1 } }),
+    monsters: () => ({
+      ...base,
+      kind: "dnd5e.monster",
+      meta: { text: "Medium Humanoid, Neutral", sizes: ["Medium"], type: "Humanoid", alignment: "Neutral" },
+      armorClass: { text: "12", value: 12 },
+      initiative: { text: "+0 (10)", bonus: 0, score: 10 },
+      hitPoints: { text: "9 (2d8)", average: 9, dice: 2, die: 8, bonus: 0 },
+      speed: { text: "30 ft.", walk: 30 },
+      abilities: { str: ten, dex: ten, con: ten, int: ten, wis: ten, cha: ten },
+      senses: { text: "Passive Perception 10", passivePerception: 10 },
+      challenge: { text: "1/4 (XP 50; PB +2)", rating: "1/4", xpText: "50", xp: 50, proficiencyBonus: 2 },
+      actions: [],
+    }),
+  };
+  return entries[kind]() as HomebrewEntries[K];
+}
+
+export const entryPath = (kind: HomebrewKind, key: string) => `${HOMEBREW_DIR}/${kind}/${key.slice(key.lastIndexOf(":") + 1)}.json`;
+
+export async function createEntry<K extends HomebrewKind>(kind: K, data: HomebrewEntries[K]): Promise<StoredEntry<K>> {
+  const path = entryPath(kind, data.key);
   const rev = await storage.writeDocument(path, data, null);
   announceWrite(path);
   return { path, rev, data, migrated: false, readOnly: false };
 }
 
-export function trashSpecies(species: StoredSpecies): Promise<TrashItem> {
-  return storage.trashDocument(species.path, species.rev);
+export function trashEntry(entry: StoredEntry): Promise<TrashItem> {
+  return storage.trashDocument(entry.path, entry.rev);
+}
+
+/** Every homebrew entry, with its kind. */
+export function allEntries(homebrew: Homebrew): { kind: HomebrewKind; stored: StoredEntry }[] {
+  return HOMEBREW_KINDS.flatMap((kind) => (homebrew[kind] as StoredEntry[]).map((stored) => ({ kind, stored })));
 }

@@ -9,6 +9,14 @@ import { CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, PageHeader } fr
 
 type Notice = { tone: "info" | "danger"; text: string } | null;
 
+
+const HOMEBREW_TRASH_KINDS: Record<string, "trash.kinds.species" | "trash.kinds.spell" | "trash.kinds.item" | "trash.kinds.monster"> = {
+  "dnd5e.species": "trash.kinds.species",
+  "dnd5e.spell": "trash.kinds.spell",
+  "dnd5e.item": "trash.kinds.item",
+  "dnd5e.monster": "trash.kinds.monster",
+};
+
 export function TrashPage() {
   const { t, i18n } = useTranslation();
   const canEdit = useCanEdit();
@@ -22,8 +30,8 @@ export function TrashPage() {
   const kindOf = (item: TrashItem) =>
     item.documentKind === "world" || item.documentKind === "campaign" || item.documentKind === "player" || item.documentKind === "character" || item.documentKind === "npc" || item.documentKind === "location" || item.documentKind === "quest" || item.documentKind === "faction" || item.documentKind === "lore"
       ? t(`trash.kinds.${item.documentKind}`)
-      : item.documentKind === "dnd5e.species"
-        ? t("trash.kinds.species")
+      : item.documentKind && item.documentKind in HOMEBREW_TRASH_KINDS
+        ? t(HOMEBREW_TRASH_KINDS[item.documentKind]!)
         : t("trash.kinds.other");
 
   const restore = async (item: TrashItem) => {

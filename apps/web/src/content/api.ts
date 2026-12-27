@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { HOMEBREW_PACK, type Homebrew, useHomebrew } from "../data/homebrew";
+import { HOMEBREW_PACK, type Homebrew, allEntries, useHomebrew } from "../data/homebrew";
 
 /**
  * Read-only rules content (PLANNING.md §6.1) from the local server: the packs, a small search
@@ -113,8 +113,19 @@ export function useLoaded<T>(load: () => Promise<T>, deps: unknown[]): Loaded<T>
 
 /** The library's homebrew entries, by kind (file stem, e.g. "species"). */
 export function homebrewEntries(homebrew: Homebrew): { kind: string; entry: ContentEntry }[] {
-  return homebrew.species.map((s) => ({ kind: "species", entry: s.data as ContentEntry }));
+  return allEntries(homebrew).map(({ kind, stored }) => ({ kind, entry: stored.data as ContentEntry }));
 }
+
+const at = (value: unknown, ...path: string[]): unknown =>
+  path.reduce<unknown>((v, k) => (v && typeof v === "object" ? (v as Record<string, unknown>)[k] : undefined), value);
+
+/** The facets the server's index keeps (packs.py `_FACETS`), for homebrew entries. */
+const FACETS: Record<string, (e: ContentEntry) => Record<string, unknown>> = {
+  species: (e) => ({ creatureType: e.creatureType }),
+  spells: (e) => ({ level: e.level, school: e.school, classes: e.classes, ritual: at(e, "castingTime", "ritual"), concentration: at(e, "duration", "concentration") }),
+  equipment: (e) => ({ category: e.category, subcategory: at(e, "weapon", "category") ?? at(e, "armor", "category"), cost: at(e, "cost", "text") }),
+  monsters: (e) => ({ cr: at(e, "challenge", "rating"), type: at(e, "meta", "type"), sizes: at(e, "meta", "sizes"), group: e.group }),
+};
 
 /** Index entries for homebrew, with the same facets the server's index has. */
 export function homebrewIndex(homebrew: Homebrew): IndexEntry[] {
@@ -123,7 +134,9 @@ export function homebrewIndex(homebrew: Homebrew): IndexEntry[] {
     kind,
     name: entry.name,
     pack: HOMEBREW_PACK,
-    ...(typeof entry.creatureType === "string" ? { creatureType: entry.creatureType } : {}),
+    ...Object.fromEntries(
+      Object.entries(FACETS[kind]?.(entry) ?? {}).filter(([, v]) => v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && !v.length)),
+    ),
   }));
 }
 

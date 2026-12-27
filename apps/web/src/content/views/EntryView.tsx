@@ -59,7 +59,7 @@ function SpellView({ spell }: { spell: Dnd5eSpell }) {
           [t("compendium.spells.duration"), s.duration.text],
         ]}
       />
-      <RulesText text={s.description} />
+      {s.description && <RulesText text={s.description} />}
       {s.higherLevels && <RulesText text={`***${t("compendium.spells.higherLevels")}.*** ${s.higherLevels}`} />}
       {s.cantripUpgrade && <RulesText text={`***${t("compendium.spells.cantripUpgrade")}.*** ${s.cantripUpgrade}`} />}
       {s.statBlocks?.map((m) => <MonsterStatBlock key={m.key} monster={m as Dnd5eMonster} />)}

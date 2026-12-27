@@ -2,6 +2,14 @@
  * Run `pnpm --filter @waystone/schema generate` after changing a schema. */
 
 export type Name = string;
+/**
+ * Who can see this: only the DM, or also players (included in the published player view).
+ */
+export type Visibility = "dm" | "players";
+/**
+ * UTC date-time in ISO 8601, e.g. 2026-12-26T21:00:00Z.
+ */
+export type Timestamp = string;
 
 /**
  * A D&D 5e stat block (2024 rules). Every *text* field holds the printed value; numbers beside it are derived for the combat tracker. Printed values are never corrected (see the pack's REVIEW.md for known errata).
@@ -88,6 +96,12 @@ export interface Dnd5EMonster {
     entries: StatBlockEntry[];
   };
   source: ContentSource;
+  /**
+   * Homebrew only: whether the published player view includes it (DM-only by default).
+   */
+  visibility?: Visibility;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
   ext?: Extensions;
 }
 export interface MonsterMeta {

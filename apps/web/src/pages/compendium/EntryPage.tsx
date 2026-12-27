@@ -60,7 +60,7 @@ export function EntryPage() {
         {entry.source?.pack === HOMEBREW_PACK && (
           <p className="flex flex-wrap items-center gap-2">
             <Badge tone="arcane">{t("homebrew.badge")}</Badge>
-            <Link to="/homebrew/species/$slug" params={{ slug }} className="text-sm text-arcane-ink underline-offset-4 hover:underline">
+            <Link to="/homebrew/$kind/$slug" params={{ kind, slug }} className="text-sm text-arcane-ink underline-offset-4 hover:underline">
               {t("homebrew.editInHomebrew")}
             </Link>
           </p>

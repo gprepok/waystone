@@ -2,6 +2,14 @@
  * Run `pnpm --filter @waystone/schema generate` after changing a schema. */
 
 export type Name = string;
+/**
+ * Who can see this: only the DM, or also players (included in the published player view).
+ */
+export type Visibility = "dm" | "players";
+/**
+ * UTC date-time in ISO 8601, e.g. 2026-12-26T21:00:00Z.
+ */
+export type Timestamp = string;
 
 /**
  * A D&D 5e spell (2024 rules), from a content pack (SRD, homebrew). The *text* fields are the authoritative wording; the structured fields beside them are derived for filtering and automation.
@@ -38,7 +46,7 @@ export interface Dnd5ESpell {
   /**
    * Markdown. *Italics* name other spells, ***bold italics*** label sub-effects.
    */
-  description: string;
+  description?: string;
   /**
    * 'Using a Higher-Level Spell Slot.' text (Markdown).
    */
@@ -52,6 +60,12 @@ export interface Dnd5ESpell {
    */
   statBlocks?: Dnd5EMonster[];
   source: ContentSource1;
+  /**
+   * Homebrew only: whether the published player view includes it (DM-only by default).
+   */
+  visibility?: Visibility;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
   ext?: Extensions;
 }
 export interface SpellCastingTime {
@@ -181,6 +195,12 @@ export interface Dnd5EMonster {
     entries: StatBlockEntry[];
   };
   source: ContentSource;
+  /**
+   * Homebrew only: whether the published player view includes it (DM-only by default).
+   */
+  visibility?: Visibility;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
   ext?: Extensions;
 }
 export interface MonsterMeta {
