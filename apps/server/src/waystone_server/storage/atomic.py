@@ -4,11 +4,12 @@ import contextlib
 import hashlib
 import json
 import os
+import secrets
 import time
 from pathlib import Path
 from typing import Any
 
-from .ids import new_ulid
+from .paths import long_path
 
 TEMP_SUFFIX = ".tmp"
 # Windows: OneDrive, antivirus or search indexing can hold a file open for a moment.
@@ -21,8 +22,10 @@ def is_temp_file(path: Path) -> bool:
 
 def atomic_write_bytes(path: Path, data: bytes) -> None:
     """Write via a temp file in the same folder + rename, so readers never see a partial file."""
+    path = long_path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(f".{path.name}.{new_ulid()}{TEMP_SUFFIX}")
+    # Short random part: the temp name is the longest path this library ever creates.
+    tmp = path.with_name(f".{path.name}.{secrets.token_hex(4)}{TEMP_SUFFIX}")
     try:
         with open(tmp, "wb") as f:
             f.write(data)

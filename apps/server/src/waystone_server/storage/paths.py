@@ -4,6 +4,7 @@ Every path the API accepts is relative to the library root, uses forward slashes
 contain a conservative set of characters, so it is safe on Windows, macOS, Linux and in sync tools.
 """
 
+import os
 import re
 from pathlib import Path, PurePosixPath
 
@@ -45,4 +46,33 @@ def resolve_in(root: Path, rel: PurePosixPath) -> Path:
 
 
 def to_rel(root: Path, full: Path) -> str:
-    return full.resolve().relative_to(root.resolve()).as_posix()
+    return plain_path(full).resolve().relative_to(plain_path(root).resolve()).as_posix()
+
+
+# Windows limits ordinary paths to 260 characters (MAX_PATH) unless long paths are enabled
+# system-wide, which they usually aren't. Libraries often sit deep inside OneDrive folders, so all
+# storage I/O goes through the extended-length form, which allows ~32,000 characters (#13).
+_EXTENDED = "\\\\?\\"
+_EXTENDED_UNC = _EXTENDED + "UNC\\"
+
+
+def long_path(path: Path) -> Path:
+    """The path to use for file I/O: extended-length on Windows (for absolute paths)."""
+    if os.name != "nt" or not path.is_absolute():
+        return path
+    s = str(path)
+    if s.startswith(_EXTENDED):
+        return path
+    if s.startswith("\\\\"):  # network share: \\server\share -> \\?\UNC\server\share
+        return Path(_EXTENDED_UNC + s[2:])
+    return Path(_EXTENDED + s)
+
+
+def plain_path(path: Path) -> Path:
+    """Undo `long_path` (for display and for comparing paths)."""
+    s = str(path)
+    if s.startswith(_EXTENDED_UNC):
+        return Path("\\\\" + s[len(_EXTENDED_UNC) :])
+    if s.startswith(_EXTENDED):
+        return Path(s[len(_EXTENDED) :])
+    return path

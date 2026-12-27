@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import logging
 from collections.abc import AsyncIterator
 from typing import Annotated, Any
 
@@ -16,6 +17,7 @@ from .storage.errors import InvalidDocument, LibraryReadOnly, RevisionConflict
 from .storage.library import LIBRARY_FORMAT_VERSION
 
 router = APIRouter(prefix="/api")
+log = logging.getLogger(__name__)
 
 KEEPALIVE_SECONDS = 15
 
@@ -56,6 +58,20 @@ def library_info(library: Library) -> dict[str, Any]:
         # null, "newer_format" (update Waystone) or "upgrade_required" (snapshot + upgrade first)
         "readOnly": library.read_only,
     }
+
+
+def os_error_response(_: Request, exc: Exception) -> JSONResponse:
+    """A file-system failure (disk full, permission denied, locked by a sync tool...).
+
+    Reported as JSON like every storage error, so the UI can show what went wrong.
+    """
+    assert isinstance(exc, OSError)
+    log.exception("Storage I/O failed", exc_info=exc)
+    reason = exc.strerror or type(exc).__name__
+    return JSONResponse(
+        {"error": "storage_error", "message": f"Couldn't access the file: {reason}"},
+        status_code=500,
+    )
 
 
 # --- Libraries ---------------------------------------------------------------------------------

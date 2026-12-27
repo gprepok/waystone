@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -18,7 +19,7 @@ from waystone_server.storage.errors import (
 from waystone_server.storage.events import EventLog
 from waystone_server.storage.ids import MonotonicUlids, new_ulid
 from waystone_server.storage.migrations import MigrationRegistry
-from waystone_server.storage.paths import validate_rel_path
+from waystone_server.storage.paths import long_path, plain_path, validate_rel_path
 
 NPC = {"kind": "npc", "schemaVersion": 1, "name": "Mira"}
 
@@ -326,3 +327,40 @@ def test_library_path_must_be_absolute() -> None:
 
 def test_revision_is_content_hash() -> None:
     assert revision(b"a") == revision(b"a") != revision(b"b")
+
+
+def test_paths_longer_than_windows_max_path_work(tmp_path: Path) -> None:
+    # Deep library folders (OneDrive) + nested world/campaign folders exceed 260 characters (#13).
+    deep = tmp_path / ("d" * 60) / ("e" * 60)
+    library = create_library(deep / "library", "Deep")
+    names = ("world-folder", "campaigns", "a-campaign")
+    folder = "/".join(f"{name}-{new_ulid()}" for name in names)
+    rel = f"worlds/{folder}/campaign-notes/{'n' * 40}.json"
+    assert len(str(library.root / rel)) > 260
+
+    doc = {"kind": "note", "schemaVersion": 1, "text": "deep"}
+    rev = library.documents.write(rel, doc, None)
+    assert library.documents.read(rel).data == doc
+    assert [d.path for d in library.documents.list("worlds")] == [rel]
+    library.documents.write(rel, {**doc, "text": "deeper"}, rev)
+    stream = rel.rsplit("/", 1)[0]
+    library.events.append(stream, "roll", {"total": 20})
+    assert [e["type"] for e in library.events.read(stream)] == ["roll"]
+    assert find_conflict_copies(library.root) == []
+    library.documents.delete(rel, ANY_REV)
+    assert library.documents.list("worlds") == []
+
+
+@pytest.mark.skipif(os.name != "nt", reason="extended-length paths are Windows-only")
+@pytest.mark.parametrize(
+    ("plain", "long"),
+    [
+        (r"C:\Users\me\OneDrive\Waystone", r"\\?\C:\Users\me\OneDrive\Waystone"),
+        (r"\\server\share\Waystone", r"\\?\UNC\server\share\Waystone"),
+    ],
+)
+def test_long_path_round_trip(plain: str, long: str) -> None:
+    assert str(long_path(Path(plain))) == long
+    assert str(long_path(Path(long))) == long  # idempotent
+    assert str(plain_path(Path(long))) == plain
+    assert long_path(Path("relative")) == Path("relative")

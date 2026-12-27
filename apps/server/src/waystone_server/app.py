@@ -37,6 +37,7 @@ def create_app(static_dir: Path | None = None, settings: Settings | None = None)
     )
     app.state.session = session
     app.add_exception_handler(StorageError, api_storage.storage_error_response)
+    app.add_exception_handler(OSError, api_storage.os_error_response)
     app.include_router(api)
     app.include_router(api_storage.router)
 

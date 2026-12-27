@@ -7,7 +7,8 @@ export const WORLDS_DIR = "worlds";
 export const WORLD_FILE = /^worlds\/[^/]+\/world\.json$/;
 export const CAMPAIGN_FILE = /^worlds\/[^/]+\/campaigns\/[^/]+\/campaign\.json$/;
 
-const SLUG_MAX = 40;
+// Short: folder names add up, and Windows tools struggle with paths over 260 characters (#13).
+const SLUG_MAX = 24;
 
 /** A file-name-safe, lowercase ASCII slug of `name` (or `fallback` if nothing is left). */
 export function slugify(name: string, fallback: string): string {

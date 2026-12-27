@@ -13,7 +13,7 @@ from typing import Any
 
 from .errors import InvalidDocument, LibraryReadOnly
 from .ids import MonotonicUlids
-from .paths import resolve_in, validate_rel_path
+from .paths import long_path, resolve_in, validate_rel_path
 
 EVENT_SCHEMA_VERSION = 1
 EVENTS_DIR = "events"
@@ -27,7 +27,7 @@ class EventLog:
         self.read_only: str | None = None  # see DocumentStore.read_only
 
     def _dir(self, stream: str) -> Path:
-        return resolve_in(self.root, validate_rel_path(stream)) / EVENTS_DIR
+        return long_path(resolve_in(self.root, validate_rel_path(stream)) / EVENTS_DIR)
 
     def append(self, stream: str, type_: str, data: dict[str, Any] | None = None) -> dict[str, Any]:
         if self.read_only is not None:

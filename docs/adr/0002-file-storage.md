@@ -27,3 +27,4 @@ Libraries live in plain folders, often synced by OneDrive or similar tools. Edit
 - Listing documents does not hash files, so it stays fast. Revisions come from reads.
 - Deleting uses the same revision check, so a delete can't remove a version the user hasn't seen.
 - The UI depends only on the `StorageAdapter` interface (`apps/web/src/storage`), so the server can be replaced later.
+- Windows path length (2026-12-27, #13): libraries often sit deep inside OneDrive folders, and world/campaign folders nest. All storage I/O therefore uses Windows' extended-length path form, so paths over the 260-character MAX_PATH limit work without the system-wide long-path setting. Folder slugs are capped at 24 characters and temp files use a short random suffix, so paths stay readable in Explorer and sync tools. Unexpected file-system errors are returned as JSON `storage_error` responses rather than a bare 500.

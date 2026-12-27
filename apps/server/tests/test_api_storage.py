@@ -89,6 +89,21 @@ def test_bad_paths_are_rejected(client: TestClient, library: Path) -> None:
     assert not (library.parent / "escape.json").exists()
 
 
+def test_file_system_errors_are_reported_as_json(
+    client: TestClient, library: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def disk_full(*_: object) -> None:
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr("waystone_server.storage.documents.atomic_write_bytes", disk_full)
+    res = client.put("/api/docs/npcs/mira.json", json={"data": NPC, "expectedRev": None})
+    assert res.status_code == 500
+    assert res.json() == {
+        "error": "storage_error",
+        "message": "Couldn't access the file: No space left on device",
+    }
+
+
 def test_conflicts_endpoint(client: TestClient, library: Path) -> None:
     (library / "library-LAPTOP.json").write_text("{}", encoding="utf-8")
     assert client.get("/api/conflicts").json() == [

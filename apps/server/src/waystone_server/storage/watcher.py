@@ -10,7 +10,7 @@ from watchfiles import Change, awatch
 
 from .atomic import is_temp_file, revision
 from .conflicts import conflict_original
-from .paths import CACHE_DIR, to_rel
+from .paths import CACHE_DIR, long_path, to_rel
 
 _CHANGE_NAMES = {Change.added: "added", Change.modified: "modified", Change.deleted: "deleted"}
 
@@ -59,7 +59,7 @@ def describe_change(root: Path, change: Change, full: Path) -> dict[str, Any] | 
     }
     if change != Change.deleted:
         try:
-            event["rev"] = revision(full.read_bytes())
+            event["rev"] = revision(long_path(full).read_bytes())
         except (FileNotFoundError, IsADirectoryError, PermissionError):
             return None  # gone again, or still locked by the sync tool (a later event follows)
         original = conflict_original(full)

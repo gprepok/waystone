@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any
 from .atomic import atomic_write_bytes, encode_json, is_temp_file, revision
 from .errors import InvalidDocument, LibraryReadOnly, NewerSchema, NotFound, RevisionConflict
 from .migrations import Document, MigrationRegistry
-from .paths import CACHE_DIR, resolve_in, to_rel, validate_rel_path
+from .paths import CACHE_DIR, long_path, resolve_in, to_rel, validate_rel_path
 
 if TYPE_CHECKING:
     from .schemas import SchemaSet
@@ -69,7 +69,7 @@ class DocumentStore:
             raise LibraryReadOnly(self.read_only)
 
     def _full(self, rel: str) -> Path:
-        return resolve_in(self.root, validate_rel_path(rel, suffix=".json"))
+        return long_path(resolve_in(self.root, validate_rel_path(rel, suffix=".json")))
 
     def _current_rev(self, full: Path) -> str | None:
         try:
@@ -135,12 +135,13 @@ class DocumentStore:
 
     def list(self, prefix: str = "") -> list[DocumentInfo]:
         """All documents under `prefix` (a folder path, '' for the whole library)."""
-        base = resolve_in(self.root, validate_rel_path(prefix)) if prefix else self.root
+        base = long_path(resolve_in(self.root, validate_rel_path(prefix)) if prefix else self.root)
+        root = long_path(self.root)
         if not base.is_dir():
             return []
         out = []
         for full in base.rglob("*.json"):
-            rel_parts = full.relative_to(self.root).parts
+            rel_parts = full.relative_to(root).parts
             if rel_parts[0] == CACHE_DIR or is_temp_file(full):
                 continue
             try:

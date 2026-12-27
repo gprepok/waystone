@@ -27,7 +27,8 @@ describe("paths", () => {
   it("makes readable, file-safe slugs", () => {
     expect(slugify("Faerûn: The Sword Coast!", "world")).toBe("faerun-the-sword-coast");
     expect(slugify("Ἀθῆναι", "world")).toBe("world");
-    expect(slugify("a".repeat(60), "world")).toHaveLength(40);
+    expect(slugify("a".repeat(60), "world")).toHaveLength(24);
+    expect(slugify("The Very Long Name of the Sunken Realms", "world")).toBe("the-very-long-name-of-th");
   });
 
   it("puts campaigns inside their world's folder", () => {
