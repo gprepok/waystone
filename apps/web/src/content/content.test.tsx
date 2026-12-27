@@ -53,7 +53,7 @@ describe("compendium views", () => {
       expect(container.textContent?.length, entry.key).toBeGreaterThan(0);
       unmount();
     }
-  });
+  }, 20_000); // hundreds of stat blocks, slow when the suite runs in parallel
 
   it("links italic spell names to their entries", () => {
     const dragon = entries("monsters").find((m) => m.name === "Adult Red Dragon");

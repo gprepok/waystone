@@ -56,6 +56,11 @@ const routeTree = rootRoute.addChildren([
     validateSearch: stringParams,
     component: gated(lazyRouteComponent(() => import("./pages/characters/builder/BuilderPage"), "BuilderPage")),
   }),
+  createRoute({
+    getParentRoute,
+    path: "/characters/$characterId/level-up",
+    component: gated(lazyRouteComponent(() => import("./pages/characters/levelup/LevelUpPage"), "LevelUpPage")),
+  }),
   createRoute({ getParentRoute, path: "/bestiary", component: gated(lazy(() => import("./pages/npcs/NpcsPage"), "NpcsPage")) }),
   createRoute({ getParentRoute, path: "/bestiary/$npcId", component: gated(lazy(() => import("./pages/npcs/NpcPage"), "NpcPage")) }),
   // Code-split: the compendium's views are only needed once it is opened.

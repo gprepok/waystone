@@ -642,7 +642,8 @@
     "deleteTitle": "Delete “{{name}}”?",
     "deleteBody": "The character moves to the trash. You can restore them from there.",
     "species": "Species (race)",
-    "chooseSpeciesLater": "Choose in the builder"
+    "chooseSpeciesLater": "Choose in the builder",
+    "levelUp": "Level up"
   },
   "builder": {
     "steps": {
@@ -1130,6 +1131,72 @@
       "lore": "Lore",
       "quest": "Quest",
       "character": "Character"
+    }
+  },
+  "levelUp": {
+    "title": "Level up {{name}}",
+    "subtitle": "From level {{from}} to level {{to}}.",
+    "maxLevel": "This character is level 20, the highest level.",
+    "changedElsewhere": "The character was changed somewhere else while you were levelling up, so the level wasn’t saved. Open the sheet to see the changes, then level up again.",
+    "steps": "Level-up steps",
+    "stepNames": {
+      "class": "Class",
+      "hitPoints": "Hit Points",
+      "choices": "Choices",
+      "spells": "Spells",
+      "summary": "Summary"
+    },
+    "confirm": "Reach level {{level}}",
+    "classIntro": "Gain a level in a class you have, or take a first level in a new class (multiclassing).",
+    "classLabel": "Class to gain a level in",
+    "continueClass": "{{name}} (level {{level}})",
+    "multiclass": "{{name}} (new class, level 1)",
+    "prerequisitesTitle": "Multiclassing prerequisites not met",
+    "prerequisitesBody": "Multiclassing needs a score of 13 or more in the primary ability of each of your classes and the new one. Missing: {{needs}}.",
+    "featuresAt": "{{name}} level {{level}} features",
+    "noNewFeatures": "No new features at this level.",
+    "subclassFeature": "subclass",
+    "hitPointsIntro": "Each level adds Hit Points: roll a d{{die}}, or take the fixed {{fixed}}. Your Constitution modifier is added either way.",
+    "hitPointsMethod": "Hit Points",
+    "fixed": "Take the fixed value ({{fixed}})",
+    "rolled": "Roll a d{{die}}",
+    "roll": "Your d{{die}} roll",
+    "rollRange": "Enter a number from 1 to {{die}}.",
+    "gain": "Hit Point maximum +{{gain}} (Constitution {{con}}).",
+    "choicesIntro": "What {{name}} level {{level}} asks you to choose.",
+    "subclass": "Subclass",
+    "improvement": "Ability Score Improvement",
+    "improvementHint": "Increase one score by 2 or two scores by 1 (to at most 20), or take a General feat instead.",
+    "improvementMode": "Take",
+    "asi": "Ability Score Improvement",
+    "feat": "A General feat",
+    "epicBoon": "Epic Boon",
+    "epicBoonAbility": "Ability to increase by 1",
+    "masteriesHint": "Choose {{count}} more weapon(s) to use the mastery property of.",
+    "invocations": "Eldritch Invocations",
+    "metamagic": "Metamagic",
+    "pickN": "Choose {{count}}.",
+    "multiclassSkill": "Skill proficiency",
+    "summaryIntro": "Check the level before saving: {{name}} level {{level}}.",
+    "level": "Level",
+    "slots": "Spell slots",
+    "before": "Before",
+    "after": "After",
+    "newFeatures": "New features",
+    "ready": "Everything is chosen. Ready to level up.",
+    "todo": {
+      "hitPoints": "enter the Hit Point roll",
+      "subclass": "choose a subclass",
+      "improvement": "finish the Ability Score Improvement or choose a feat",
+      "epicBoon": "choose an Epic Boon and the ability it increases",
+      "fightingStyle": "choose a Fighting Style",
+      "expertise": "choose skills for Expertise",
+      "masteries": "choose weapon masteries",
+      "invocations": "choose Eldritch Invocations",
+      "metamagic": "choose Metamagic options",
+      "skills": "choose a skill proficiency",
+      "classChoice": "make the class’s choices",
+      "spells": "finish choosing spells"
     }
   }
 }

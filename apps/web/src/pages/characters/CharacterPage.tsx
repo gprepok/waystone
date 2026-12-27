@@ -2,7 +2,7 @@ import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
 import type { CharacterState, SkillId } from "@waystone/schema";
 import { Badge, Button, Card, TextField, cn, playMoment } from "@waystone/ui";
 import { ABILITIES, type CharacterSheet, SKILLS, type Value } from "@waystone/system-dnd5e-2024";
-import { Hammer, HeartPulse, Shield, Sparkles, Trash2, UserRound } from "lucide-react";
+import { ArrowUpCircle, Hammer, HeartPulse, Shield, Sparkles, Trash2, UserRound } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RulesText } from "../../content/views/parts";
@@ -79,11 +79,21 @@ function Sheet({ context }: { context: Extract<CharacterContext, { status: "read
             <Link
               to="/characters/$characterId/build"
               params={{ characterId: c.id }}
-              className="inline-flex h-10 items-center gap-2 rounded-md bg-linear-135 from-arcane-strong to-arcane-deep px-4 text-white shadow-glow [&_svg]:size-4.5"
+              className="inline-flex h-10 items-center gap-2 rounded-md border border-line px-4 text-ink hover:bg-raised [&_svg]:size-4.5"
             >
               <Hammer />
               {t("characters.editBuild")}
             </Link>
+            {sheet.level < 20 && (
+              <Link
+                to="/characters/$characterId/level-up"
+                params={{ characterId: c.id }}
+                className="inline-flex h-10 items-center gap-2 rounded-md bg-linear-135 from-arcane-strong to-arcane-deep px-4 text-white shadow-glow [&_svg]:size-4.5"
+              >
+                <ArrowUpCircle />
+                {t("characters.levelUp")}
+              </Link>
+            )}
           </div>
         )}
       </header>

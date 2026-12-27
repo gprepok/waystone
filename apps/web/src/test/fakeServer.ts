@@ -22,6 +22,7 @@ export function fakeServer(library: LibraryInfo | null = TEST_LIBRARY) {
   const trash = new Map<string, { item: Record<string, unknown>; files: Map<string, { rev: string; data: Record<string, unknown> }> }>();
   let trashIds = 0;
   const published: string[] = [];
+  const events: { stream: string; type: string; data: Record<string, unknown> }[] = [];
   const emit = (event: Record<string, unknown>) => {
     for (const s of sources) s.onmessage?.(new MessageEvent("message", { data: JSON.stringify(event) }));
   };
@@ -68,6 +69,11 @@ export function fakeServer(library: LibraryInfo | null = TEST_LIBRARY) {
         }
         published.push(folder);
         return Response.json({ folder, publishedAt: "2026-12-27T12:00:00Z", published: 3, removed: 0, hidden: 2 });
+      }
+      if (url.pathname === "/api/events" && method === "POST") {
+        const event = JSON.parse(String(init?.body)) as (typeof events)[number];
+        events.push(event);
+        return Response.json({ id: `event${events.length}`, ts: "2026-12-27T12:00:00.000Z", schemaVersion: 1, ...event }, { status: 201 });
       }
       if (url.pathname === "/api/trash" && method === "GET") {
         return Response.json([...trash.values()].map((t) => t.item).reverse());
@@ -153,6 +159,7 @@ export function fakeServer(library: LibraryInfo | null = TEST_LIBRARY) {
     files,
     trash,
     published,
+    events,
     /** Write a file as if another device did it (and the watcher reported it). */
     externalWrite(path: string, data: Record<string, unknown>) {
       const existed = files.has(path);
