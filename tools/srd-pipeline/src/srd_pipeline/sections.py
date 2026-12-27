@@ -13,10 +13,14 @@ class Section:
     last_page: int  # inclusive
 
 
-def find_section(toc: list[tuple[int, str, int]], title: str) -> Section:
-    """The section with this bookmark title, ending where the next same-or-higher entry begins."""
-    for i, (level, t, page) in enumerate(toc):
-        if t == title:
+def find_section(toc: list[tuple[int, str, int]], title: str, level: int | None = None) -> Section:
+    """The section with this bookmark title, ending where the next same-or-higher entry begins.
+
+    `level` picks between bookmarks with the same title ("Magic Items" is both a chapter and a
+    section of "Equipment")."""
+    for i, (lvl, t, page) in enumerate(toc):
+        if t == title and (level is None or lvl == level):
+            level = lvl
             end = next((p for lv, _, p in toc[i + 1 :] if lv <= level), None)
             # Bookmarks can point a page early (e.g. "Character Origins" → p82, printed on p83),
             # so include one extra page; lines_between() trims by heading text.

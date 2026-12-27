@@ -63,6 +63,11 @@
       "file": "monsters.json",
       "kind": "dnd5e.monster",
       "count": 330
+    },
+    "magic-items": {
+      "file": "magic-items.json",
+      "kind": "dnd5e.magic-item",
+      "count": 258
     }
   }
 }

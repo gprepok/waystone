@@ -14,6 +14,7 @@ from referencing import Registry, Resource
 from .classes import check_class, parse_class, take_table
 from .equipment import parse_equipment
 from .layout import extract_lines, table_of_contents
+from .magic_items import parse_magic_items
 from .monsters import Rules, cr_value, parse_monsters, parse_stat_block
 from .origins import parse_backgrounds, parse_feats, parse_species
 from .outline import Node, build_outline
@@ -234,6 +235,25 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
     report.errata += monsters.errata
     for key, message in monsters.checks:
         conflicts[key].append(message)
+    # Magic items: categories and rarities from the chapter's own rules, base items from Equipment
+    magic_chapter = build_outline(
+        lines_between(
+            lines, find_section(toc, "Magic Items", level=2), "Magic Items", "Monsters", 26
+        )
+    ).children[0]
+    categories = {
+        c.title if c.title == "Armor" else c.title.removesuffix("s")
+        for c in magic_chapter.child("Magic Item Categories").children
+    }
+    rarity_table = take_table(magic_chapter, "Magic Item Rarities and Values", dehyph)
+    if rarity_table is None:
+        raise SystemExit("Magic Item Rarities and Values table not found")
+    rarities = {r[0] for r in rarity_table.rows} | {r[2] for r in rarity_table.rows if r[2]}
+    magic_items = parse_magic_items(
+        magic_chapter.child("Magic Items A–Z"), categories, rarities,
+        {i["name"] for i in equipment.items}, dehyph, pack, monsters.errata,
+    )  # fmt: skip
+    report.problems += magic_items.problems
     resolve_conflicts(conflicts, reviewed, report)
     for parsed_part in (backgrounds, species, feats, equipment):
         report.problems += parsed_part.problems
@@ -249,6 +269,7 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
         "equipment": equipment.items,
         "weapon-properties": equipment.properties,
         "monsters": monsters.monsters,
+        "magic-items": magic_items.items,
     }
     schemas = {
         "spells": "dnd5e.spell",
@@ -260,6 +281,7 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
         "equipment": "dnd5e.item",
         "weapon-properties": "dnd5e.weapon-property",
         "monsters": "dnd5e.monster",
+        "magic-items": "dnd5e.magic-item",
     }
     for name, items in content.items():
         validator = _validator(f"{schemas[name]}.schema.json")
@@ -288,6 +310,11 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
                 Counter(m["challenge"].get("rating", "?") for m in monsters.monsters).items(),
                 key=lambda kv: cr_value(kv[0]) if kv[0] != "?" else -1,
             )
+        ),
+        "magicItemsByRarity": dict(
+            Counter(
+                r["rarity"] for i in magic_items.items for r in i.get("rarities", [])
+            ).most_common()
         ),
         "featsByCategory": {
             cat: sum(f["category"] == cat for f in feats.items)

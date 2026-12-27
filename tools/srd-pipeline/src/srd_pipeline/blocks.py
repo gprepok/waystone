@@ -1,5 +1,6 @@
 """Body text → Markdown blocks (paragraphs, lists, tables, sidebars), shared by all parsers."""
 
+import re
 from dataclasses import dataclass, field
 
 from .layout import Line, is_table_text, is_table_title
@@ -21,6 +22,12 @@ def _indent(line: Line) -> float:
 
 def is_body(line: Line) -> bool:
     return line.first.family in ("Cambria", "Optima")  # Optima: stat block text
+
+
+def is_table_note(line: Line) -> bool:
+    """Footnotes under tables ("*Halve the value…") are set in 8 pt GillSans."""
+    f = line.first
+    return f.family == "GillSans" and "-SC" not in f.font and 7.5 <= f.size <= 8.5
 
 
 def is_sidebar_title(line: Line) -> bool:
@@ -92,7 +99,7 @@ def _hanging(first: Line) -> bool:
 def starts_paragraph(para: list[Line], line: Line) -> bool:
     if line.text.startswith("•"):
         return True
-    if _label(line) and _ends_sentence(para[-1]):
+    if _label(line) and (_ends_sentence(para[-1]) or para[0].text.startswith("•")):
         return True  # run-in labels start a paragraph when the previous one has ended
     if line.page != para[-1].page or line.column != para[-1].column:
         # Continuing into the next column or page: only a first-line indent starts a new one.
@@ -149,6 +156,15 @@ def to_blocks(lines: list[Line], dehyph: Dehyphenator) -> Blocks:
             else:
                 out.skipped.append(line)
             i = max(j, i + 1)
+            continue
+        if is_table_note(line):
+            j = i
+            while j < len(lines) and is_table_note(lines[j]):
+                j += 1
+            note = join_lines(lines[i:j], dehyph)
+            # The footnote marker is a literal asterisk, not Markdown emphasis.
+            place(re.sub(r"^\*", lambda _: "\\*", note))
+            i = j
             continue
         if is_sidebar_title(line):
             # Sidebar: small-caps title + 9 pt text, rendered as a quoted note.

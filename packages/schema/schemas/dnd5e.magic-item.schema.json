@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/dnd5e.magic-item.schema.json",
+  "title": "Dnd5eMagicItem",
+  "description": "A D&D 5e magic item (2024 rules). metaText is the printed category line; the fields beside it are derived from it.",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "dnd5e.magic-item" },
+    "schemaVersion": { "const": 1 },
+    "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*:magic-item:[a-z0-9-]+$" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "metaText": { "description": "e.g. 'Weapon (Any Sword), Rare (Requires Attunement)'.", "type": "string" },
+    "category": {
+      "enum": ["Armor", "Potion", "Ring", "Rod", "Scroll", "Staff", "Wand", "Weapon", "Wondrous Item"]
+    },
+    "subtype": {
+      "description": "Base item or restriction in brackets, e.g. 'Longsword', 'Any Medium or Heavy, Except Hide Armor'.",
+      "type": "string"
+    },
+    "rarityText": { "type": "string" },
+    "rarities": {
+      "description": "One entry per rarity; variant says which version has it ('+1', 'Silver or Brass').",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rarity": { "enum": ["Common", "Uncommon", "Rare", "Very Rare", "Legendary", "Artifact", "Varies"] },
+          "variant": { "type": "string" }
+        },
+        "required": ["rarity"],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "attunement": {
+      "type": "object",
+      "properties": {
+        "required": { "type": "boolean" },
+        "by": { "description": "Restriction, e.g. 'a Wizard', 'a Sorcerer, Warlock, or Wizard'.", "type": "string" }
+      },
+      "required": ["required"],
+      "additionalProperties": false
+    },
+    "description": { "description": "Markdown, including tables.", "type": "string", "minLength": 1 },
+    "statBlocks": {
+      "description": "Creatures the item creates or summons.",
+      "type": "array",
+      "items": { "$ref": "dnd5e.monster.schema.json" }
+    },
+    "source": { "$ref": "dnd5e.spell.schema.json#/properties/source" },
+    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": ["kind", "schemaVersion", "key", "name", "metaText", "category", "rarityText", "rarities", "attunement", "description", "source"],
+  "additionalProperties": false
+}
