@@ -48,7 +48,7 @@ def test_content_counts():
     }
     assert counts == {
         "spells": 339, "classes": 12, "subclasses": 12, "species": 9, "backgrounds": 4, "feats": 17,
-        "equipment": 247, "weapon-properties": 18, "monsters": 330, "magic-items": 258, "rules": 155, "traps": 8, "tables": 4, "references": 8,
+        "equipment": 247, "weapon-properties": 18, "monsters": 330, "magic-items": 258, "rules": 155, "traps": 8, "tables": 5, "references": 53,
     }  # fmt: skip
 
 

@@ -47,6 +47,7 @@ def test_known_toolbox_content_matches_the_srd():
     assert traps["Collapsing Roof"]["trigger"] == "A creature crosses a trip wire"
     assert [s["severity"] for s in traps["Rolling Stone"]["severities"]] == ["Deadly", "Nuisance"]
     assert {p["name"] for p in traps["Spiked Pit"]["otherParts"]} == {"Escape"}
+    assert ["Waterborne", "Special†", "6d6 × 10 feet"] in load("tables")["Travel Terrain"]["rows"]
 
     tables = load("tables")
     xp = tables["XP Budget per Character"]
@@ -66,7 +67,7 @@ def test_known_toolbox_content_matches_the_srd():
     assert poisons["Assassin’s Blood"]["poison"]["type"] == "Ingested"
     assert poisons["Assassin’s Blood"]["cost"]["cp"] == 15_000
 
-    refs = load("references")
+    refs = {n: r for n, r in load("references").items() if r["chapter"] == "Gameplay Toolbox"}
     assert set(refs) == {
         "Travel Pace", "Creating a Background", "Curses and Magical Contagions", "Environmental Effects",
         "Fear and Mental Stress", "Poison", "Traps", "Combat Encounters",

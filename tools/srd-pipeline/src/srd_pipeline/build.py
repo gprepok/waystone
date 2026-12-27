@@ -20,11 +20,12 @@ from .magic_items import parse_magic_items
 from .monsters import Rules, cr_value, dice_average, parse_monsters, parse_stat_block
 from .origins import parse_backgrounds, parse_feats, parse_species
 from .outline import Node, build_outline
+from .reference import references
 from .sections import find_section, lines_between
 from .spell_lists import ListedSpell, parse_spell_list
-from .spells import parse_spells
+from .spells import parse_spells, slug
 from .text import Dehyphenator
-from .toolbox import parse_toolbox
+from .toolbox import find_table, parse_toolbox
 
 REPO = Path(__file__).resolve().parents[4]
 SCHEMAS = REPO / "packages" / "schema" / "schemas"
@@ -319,11 +320,80 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
     report.problems += toolbox.problems
     equipment.items.extend(toolbox.poisons)
 
+    # Rules chapters as reference text (structured parts are skipped: they're extracted above)
+    def chapter(title: str, stop: str | None, level: int | None = None) -> Node:
+        return build_outline(
+            lines_between(lines, find_section(toc, title, level), title, stop, 26)
+        ).children[0]
+
+    legal = build_outline([ln for ln in lines if ln.page == 1])
+    gear_and_lifestyles = {
+        c.title for c in equipment_chapter.child("Adventuring Gear").children
+    } | {c.title for c in equipment_chapter.child("Lifestyle Expenses").children}
+    rule_refs = references(legal, dehyph, pack, sections=legal.children)
+    rule_refs += references(chapter("Playing the Game", "Character Creation"), dehyph, pack)
+    rule_refs += references(chapter("Character Creation", "Classes"), dehyph, pack)
+    rule_refs += references(
+        origins.children[0], dehyph, pack,
+        skip=frozenset({"Background Descriptions", "Species Descriptions"}),
+    )  # fmt: skip
+    feat_categories = {"Origin Feats", "General Feats", "Fighting Style Feats", "Epic Boon Feats"}
+    rule_refs += references(feat_chapter.children[0], dehyph, pack, skip=frozenset(feat_categories))
+    rule_refs += references(
+        chapter("Equipment", "Spells"), dehyph, pack,
+        skip=frozenset({"Properties", "Mastery Properties", "Artisan’s Tools", "Other Tools"})
+        | gear_and_lifestyles,
+    )  # fmt: skip
+    rule_refs += references(
+        chapter("Spells", "Rules Glossary", 2), dehyph, pack,
+        skip=frozenset(s["name"] for s in spells),
+    )  # fmt: skip
+    rule_refs += references(
+        chapter("Magic Items", "Monsters", 2), dehyph, pack, skip=frozenset({"Magic Items A–Z"})
+    )
+    rule_refs += references(chapter("Monsters", "Monsters A–Z"), dehyph, pack)
+    all_references = rule_refs + toolbox.references
+
+    # Multiclass spell slots: a table for the builder, and it must equal a full caster's slots
+    # (the Wizard's level table) at every level.
+    title = "Multiclass Spellcaster: Spell Slots per Spell Level"
+    multiclass = find_table(chapter("Character Creation", "Classes"), title, dehyph)
+    if multiclass is None:
+        report.problems.append(f"Table {title!r} not found")
+    else:
+        toolbox.tables.append(
+            {
+                "kind": "dnd5e.table",
+                "schemaVersion": 1,
+                "key": f"{pack}:table:{slug(title)}",
+                "name": title,
+                "columns": [{"name": c} for c in multiclass.columns],
+                "rows": multiclass.rows,
+                "source": {"pack": pack, "page": multiclass.page},
+            }
+        )
+        wizard = next(c for c in classes if c["name"] == "Wizard")["featuresTable"]
+        slot_cols = [
+            k
+            for k, c in enumerate(wizard["columns"])
+            if c.get("group") == "Spell Slots per Spell Level"
+        ]
+        for row, wizard_row in zip(multiclass.rows, wizard["rows"], strict=False):
+            if row[1:] != [wizard_row[k] for k in slot_cols]:
+                report.problems.append(
+                    f"{title}: level {row[0]} slots {row[1:]} differ from the Wizard's"
+                )
+
+    # The attribution we ship must be exactly the statement the Legal Information page requires.
+    legal_text = re.sub(r"\s+", " ", rule_refs[0]["description"])
+    if re.sub(r"\s+", " ", source["attribution"]) not in legal_text:
+        report.problems.append("source.json attribution differs from the SRD's required statement")
+
     content_for_check = {
         "spells": spells, "monsters": monsters.monsters, "magic-items": magic_items.items,
         "traps": toolbox.traps, "equipment": equipment.items, "rules": glossary.rules,
         "classes": classes, "subclasses": subclasses, "species": species.items,
-        "references": toolbox.references,
+        "references": all_references,
     }  # fmt: skip
     for key, message in check_printed_damage(content_for_check):
         conflicts[key].append(message)
@@ -346,7 +416,7 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
         "rules": glossary.rules,
         "traps": toolbox.traps,
         "tables": toolbox.tables,
-        "references": toolbox.references,
+        "references": all_references,
     }
     schemas = {
         "spells": "dnd5e.spell",

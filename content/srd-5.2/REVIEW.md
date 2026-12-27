@@ -19,8 +19,8 @@ SHA-256: `8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87`
 | magic-items | 258 |
 | rules | 155 |
 | traps | 8 |
-| tables | 4 |
-| references | 8 |
+| tables | 5 |
+| references | 53 |
 | spellsByLevel | {'0': 27, '1': 57, '2': 57, '3': 42, '4': 34, '5': 38, '6': 31, '7': 20, '8': 17, '9': 16} |
 | classListEntries | 875 |
 | classFeatures | 174 |

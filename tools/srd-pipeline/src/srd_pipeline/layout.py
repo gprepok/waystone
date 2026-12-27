@@ -60,7 +60,7 @@ class Line:
         )
 
 
-def _page_lines(page: pymupdf.Page, page_no: int) -> list[Line]:
+def _page_lines(page: pymupdf.Page, page_no: int, two_columns: bool = True) -> list[Line]:
     raw: list[tuple[int, float, float, Span]] = []
     for block in page.get_text("dict", flags=pymupdf.TEXT_PRESERVE_WHITESPACE)["blocks"]:
         for line in block.get("lines", []):
@@ -68,9 +68,10 @@ def _page_lines(page: pymupdf.Page, page_no: int) -> list[Line]:
                 x, y = s["origin"]
                 if y > FOOTER_BASELINE:
                     continue
-                column = 0 if s["bbox"][0] < COLUMN_SPLIT else 1
+                column = 1 if two_columns and s["bbox"][0] >= COLUMN_SPLIT else 0
                 # Non-breaking and zero-width spaces are typesetting, not content.
                 text = s["text"].replace("\u00a0", " ").replace("\u200b", "")
+                text = "".join(ch for ch in text if ch >= " " or ch == "\t")  # stray BEL etc.
                 span = Span(text, s["font"], round(s["size"], 2), x, s["bbox"][2])
                 raw.append((column, y, x, span))
 
@@ -110,7 +111,34 @@ def _page_lines(page: pymupdf.Page, page_no: int) -> list[Line]:
             # line's position is where its first visible text starts.
             line.x = line.spans[0].x
             out.append(line)
-    return _merge_full_width_tables(out)
+    return _merge_full_width_tables(_attach_superscripts(out))
+
+
+SUPERSCRIPT_SIZE = 7.0
+
+
+def _attach_superscripts(lines: list[Line]) -> list[Line]:
+    """Footnote markers ("†") are set small and raised, so they land on a line of their own.
+    Merge such a line into the nearest line of normal text in its column."""
+    out: list[Line] = []
+    # Only marker-sized text: the stat blocks' 6 pt "MOD SAVE" header is a real line.
+    tiny = [
+        ln for ln in lines if all(s.size < SUPERSCRIPT_SIZE for s in ln.spans) and len(ln.text) <= 2
+    ]
+    for line in lines:
+        if line not in tiny:
+            out.append(line)
+    for line in tiny:
+        candidates = [
+            ln for ln in out if ln.column == line.column and abs(ln.baseline - line.baseline) < 10
+        ]
+        if not candidates:
+            out.append(line)  # nothing nearby: keep it rather than lose it
+            continue
+        target = min(candidates, key=lambda ln: abs(ln.baseline - line.baseline))
+        target.spans = sorted(target.spans + line.spans, key=lambda s: s.x)
+        target.x = target.spans[0].x
+    return out
 
 
 def is_table_text(line: Line) -> bool:
@@ -209,13 +237,17 @@ def _merge_full_width_tables(lines: list[Line]) -> list[Line]:
     return lines
 
 
+# Pages set as one full-width column (the Legal Information page).
+SINGLE_COLUMN_PAGES = {1}
+
+
 def extract_lines(pdf: Path, first_page: int = 1, last_page: int | None = None) -> list[Line]:
     """All visual lines from first_page..last_page (1-based, inclusive) in reading order."""
     doc = pymupdf.open(pdf)
     last = last_page or doc.page_count
     lines: list[Line] = []
     for page_no in range(first_page, last + 1):
-        lines.extend(_page_lines(doc[page_no - 1], page_no))
+        lines.extend(_page_lines(doc[page_no - 1], page_no, page_no not in SINGLE_COLUMN_PAGES))
     return lines
 
 

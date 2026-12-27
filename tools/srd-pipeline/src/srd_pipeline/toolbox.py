@@ -15,6 +15,7 @@ from .equipment import parse_cost
 from .layout import is_table_text, is_table_title
 from .origins import labelled
 from .outline import Node
+from .reference import references
 from .spells import slug
 from .tables import read_table
 from .text import Dehyphenator
@@ -41,29 +42,21 @@ def _md(node: Node, dehyph: Dehyphenator) -> str:
     return "\n\n".join(to_blocks(node.body, dehyph).blocks)
 
 
-def section_markdown(
-    node: Node, dehyph: Dehyphenator, depth: int = 2, skip: set[str] = frozenset()
-) -> str:
-    """A section and its sub-sections as Markdown, sub-headings as ##/### (entries in `skip` are
-    left out because they are extracted as their own content)."""
-    parts = [_md(node, dehyph)] if node.body else []
-    for child in node.children:
-        if child.title in skip:
-            continue
-        parts.append(f"{'#' * min(depth, 6)} {child.title}")
-        parts.append(section_markdown(child, dehyph, depth + 1, skip))
-    return "\n\n".join(p for p in parts if p)
-
-
 def find_table(node: Node, title: str, dehyph: Dehyphenator):
     """Like classes.take_table, but leaves the table in the text (reference sections keep it)."""
     for n in node.walk():
         for i, line in enumerate(n.body):
-            if is_table_title(line) and line.text == title:
-                j = i + 1
+            if not is_table_title(line):
+                continue
+            # The title may wrap over several title-styled lines.
+            text, start = line.text, i + 1
+            while text != title and start < len(n.body) and is_table_title(n.body[start]):
+                text, start = f"{text} {n.body[start].text}", start + 1
+            if text == title:
+                j = start
                 while j < len(n.body) and is_table_text(n.body[j]):
                     j += 1
-                return read_table(title, n.body[i + 1 : j], dehyph)
+                return read_table(title, n.body[start:j], dehyph)
     return None
 
 
@@ -205,17 +198,7 @@ def parse_toolbox(chapter: Node, dehyph: Dehyphenator, pack: str) -> Parsed:
 
     parse_traps(chapter.child("Traps"), dehyph, pack, out)
     parse_poisons(chapter.child("Poison"), dehyph, pack, out)
-    for node in chapter.children:
-        skip = {"Example Traps", "Sample Poisons"}
-        out.references.append(
-            {
-                "kind": "dnd5e.reference",
-                "schemaVersion": 1,
-                "key": f"{pack}:reference:{slug(node.title)}",
-                "name": node.title,
-                "chapter": chapter.title,
-                "description": section_markdown(node, dehyph, 2, skip),
-                "source": {"pack": pack, "page": node.page},
-            }
-        )
+    out.references = references(
+        chapter, dehyph, pack, skip=frozenset({"Example Traps", "Sample Poisons"})
+    )
     return out

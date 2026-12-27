@@ -106,7 +106,7 @@ def join_lines(lines: list[Line], dehyph: Dehyphenator) -> str:
             elif left.endswith("-") and not left.endswith(" -"):
                 if not dehyph.keep_hyphen(left, right):
                     left = left[:-1]
-            elif not (left.endswith("—") or right.startswith("—")):
+            elif not (left.endswith(("—", "/")) or right.startswith("—")):  # em dash, wrapped URL
                 left += " "  # em dashes are set without spaces
             spans[-1] = replace(prev, text=left)
             incoming[0] = replace(nxt, text=right)

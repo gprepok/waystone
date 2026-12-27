@@ -26,8 +26,9 @@ def is_body(line: Line) -> bool:
 
 
 def is_table_note(line: Line) -> bool:
-    """Footnotes under tables ("*Halve the value…") are set in 8 pt GillSans."""
-    f = line.first
+    """Footnotes under tables ("*Halve the value…") are set in 8 pt GillSans (judged by the
+    line's main text: it may start with a tiny "†" marker)."""
+    f = max(line.spans, key=lambda s: len(s.text.strip()))
     return f.family == "GillSans" and "-SC" not in f.font and 7.5 <= f.size <= 8.5
 
 
@@ -37,7 +38,42 @@ def is_sidebar_title(line: Line) -> bool:
 
 def is_sidebar_text(line: Line) -> bool:
     f = line.first
-    return f.family == "GillSans" and "-SC" not in f.font and 8.5 <= f.size < 9.2
+    # ScalaSans: a labelled list inside one sidebar ("Running a Monster").
+    return (f.family == "GillSans" and "-SC" not in f.font and 8.5 <= f.size < 9.2) or (
+        f.family == "ScalaSansOffc"
+    )
+
+
+def is_formula_or_grid(line: Line) -> bool:
+    """10 pt GillSans: formula boxes ("Passive Perception = 10 + …") and term grids
+    (the senses, the hazards…)."""
+    f = line.first
+    return (
+        f.family == "GillSans"
+        and "-SC" not in f.font
+        and "Light" not in f.font
+        and abs(f.size - 10) < 0.2
+    )
+
+
+def formula_or_grid(lines: list[Line], dehyph: Dehyphenator) -> str:
+    """Formulas (first run bold) become one paragraph each; grids become a list, read down
+    each column (terms are alphabetical that way)."""
+    if lines[0].first.bold:
+        formulas: list[list[Line]] = []
+        for ln in lines:
+            if ln.first.bold or not formulas:
+                formulas.append([ln])
+            else:
+                formulas[-1].append(ln)
+        return "\n\n".join(join_lines(f, dehyph) for f in formulas)
+    cells = sorted(
+        (round(s.x), ln.baseline, s.text.strip())
+        for ln in lines
+        for s in ln.spans
+        if s.text.strip()
+    )
+    return "\n".join(f"- {text}" for _, _, text in cells)
 
 
 @dataclass
@@ -146,15 +182,32 @@ def to_blocks(lines: list[Line], dehyph: Dehyphenator) -> Blocks:
             para.append(line)
             i += 1
             continue
+        table_follows = i + 1 < len(lines) and is_table_text(lines[i + 1])
+        if is_formula_or_grid(line) and not (is_table_title(line) and table_follows):
+            # 10 pt GillSans formulas share the table-title style; only a following table row
+            # makes the line a table title.
+            j = i
+            while j < len(lines) and is_formula_or_grid(lines[j]):
+                j += 1
+            place(formula_or_grid(lines[i:j], dehyph))
+            i = j
+            continue
         if is_table_title(line) or is_table_text(line):
             start = i + 1 if is_table_title(line) else i
+            title_text = line.text
+            # A wrapped title ("Multiclass Spellcaster:" / "Spell Slots per Spell Level").
+            while start > i and start < len(lines) and is_table_title(lines[start]):
+                title_text = f"{title_text} {lines[start].text}"
+                start += 1
             j = start
             while j < len(lines) and is_table_text(lines[j]):
                 j += 1
             if j > start:
-                title = line.text if start > i else None
+                title = title_text if start > i else None
                 place(read_table(title, lines[start:j], dehyph).markdown())
             else:
+                # A table title without a table: keep the text, and report it.
+                out.blocks.append(f"**{line.text}**")
                 out.skipped.append(line)
             i = max(j, i + 1)
             continue
@@ -172,10 +225,19 @@ def to_blocks(lines: list[Line], dehyph: Dehyphenator) -> Blocks:
             j = i + 1
             while j < len(lines) and is_sidebar_text(lines[j]):
                 j += 1
-            # Paragraphs inside the box start with a first-line indent.
+            # Paragraphs inside the box start with a first-line indent; labelled list items
+            # ("**Special Abilities.** …") start at the margin and indent their continuation.
+            box = lines[i + 1 : j]
+            margin = min((ln.x for ln in box), default=0.0)
             paras: list[list[Line]] = []
-            for ln in lines[i + 1 : j]:
-                if not paras or ln.x - paras[0][0].x > INDENT:
+            for ln in box:
+                hanging = bool(paras) and paras[-1][0].x - margin <= INDENT and _label(paras[-1][0])
+                new = (
+                    not paras
+                    or (_label(ln) and ln.x - margin <= INDENT and _ends_sentence(paras[-1][-1]))
+                    or (ln.x - margin > INDENT and not hanging)
+                )
+                if new:
                     paras.append([ln])
                 else:
                     paras[-1].append(ln)
