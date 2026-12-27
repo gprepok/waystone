@@ -14,6 +14,15 @@ import { WorldPage } from "./pages/worlds/WorldPage";
 import { WorldsPage } from "./pages/worlds/WorldsPage";
 import { AppShell } from "./shell/AppShell";
 
+/** Search params as strings (the router parses "?level=3" as a number). */
+function stringParams(search: Record<string, unknown>): Record<string, string | undefined> {
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(search)) {
+    if (typeof value === "string" || typeof value === "number") out[key] = String(value);
+  }
+  return out;
+}
+
 const rootRoute = createRootRoute({ component: AppShell });
 const getParentRoute = () => rootRoute;
 
@@ -33,10 +42,23 @@ const routeTree = rootRoute.addChildren([
     path: "/bestiary",
     component: () => <ComingSoonPage section="nav.bestiary" />,
   }),
+  // Code-split: the compendium's views are only needed once it is opened.
   createRoute({
     getParentRoute,
     path: "/compendium",
-    component: () => <ComingSoonPage section="nav.compendium" />,
+    component: lazyRouteComponent(() => import("./pages/compendium/CompendiumPage"), "CompendiumPage"),
+  }),
+  createRoute({
+    getParentRoute,
+    path: "/compendium/$kind",
+    // Filters live in the URL, so Back returns to the same filtered list.
+    validateSearch: stringParams,
+    component: lazyRouteComponent(() => import("./pages/compendium/CategoryPage"), "CategoryPage"),
+  }),
+  createRoute({
+    getParentRoute,
+    path: "/compendium/$kind/$slug",
+    component: lazyRouteComponent(() => import("./pages/compendium/EntryPage"), "EntryPage"),
   }),
   createRoute({ getParentRoute, path: "/trash", component: TrashPage }),
   createRoute({ getParentRoute, path: "/settings", component: SettingsPage }),

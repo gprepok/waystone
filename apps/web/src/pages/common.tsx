@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Badge, type BadgeTone, Banner, Button, Card, Dialog } from "@waystone/ui";
+import { Badge, type BadgeTone, Banner, Button, Card, Dialog, Markdown } from "@waystone/ui";
 import { ChevronLeft, CircleAlert, Eye, EyeOff } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -32,7 +32,7 @@ export function PageHeader({
   );
 }
 
-export function BackLink({ to, children }: { to: "/worlds" | "/campaigns"; children: ReactNode }) {
+export function BackLink({ to, children }: { to: "/worlds" | "/campaigns" | "/compendium"; children: ReactNode }) {
   return (
     <Link
       to={to}
@@ -118,9 +118,9 @@ export function StatusBadge({ status }: { status: CampaignStatus }) {
   return <Badge tone={STATUS_TONES[status]}>{t(`campaigns.statuses.${status}`)}</Badge>;
 }
 
-/** Long user text. Markdown is shown as written until rich rendering arrives. */
+/** Long user text, as Markdown. */
 export function Prose({ text }: { text: string }) {
-  return <div className="max-w-[70ch] leading-relaxed whitespace-pre-wrap text-ink/90">{text}</div>;
+  return <Markdown text={text} />;
 }
 
 /** A titled block of a detail page. */
