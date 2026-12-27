@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { Banner, Button, Card, Dialog, TextField, playMoment } from "@waystone/ui";
+import { Banner, Button, Card } from "@waystone/ui";
 import { FolderOpen, FolderPlus, Globe, Plus, PlugZap } from "lucide-react";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCampaigns, useWorlds } from "../data/worlds";
 import { useCanEdit, useLibrary } from "../library";
-import { type RecentLibrary, StorageError, storage } from "../storage";
+import { LibraryDialog } from "../shell/LibraryDialog";
+import { type RecentLibrary, storage } from "../storage";
 import { CampaignCard } from "./campaigns/components";
 import { CardGrid, CardGridSkeleton, EmptyState, LoadError, PageHeader, Section } from "./common";
 import { CreateWorldDialog, WorldCard } from "./worlds/components";
@@ -144,78 +145,5 @@ function NoLibrary() {
 
       {mode && <LibraryDialog mode={mode} onClose={() => setMode(null)} />}
     </section>
-  );
-}
-
-function LibraryDialog({ mode, onClose }: { mode: "create" | "open"; onClose: () => void }) {
-  const { t } = useTranslation();
-  const { setLibrary } = useLibrary();
-  const [path, setPath] = useState("");
-  const [name, setName] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const submitRef = useRef<HTMLButtonElement>(null);
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      const library =
-        mode === "create"
-          ? await storage.createLibrary(path.trim(), name.trim())
-          : await storage.openLibrary(path.trim());
-      if (mode === "create") playMoment("triumph", { origin: submitRef.current ?? undefined });
-      setLibrary(library);
-      onClose();
-    } catch (err) {
-      setError(err instanceof StorageError ? err.message : String(err));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <Dialog
-      open
-      onOpenChange={(open) => !open && onClose()}
-      title={t(mode === "create" ? "libraryDialog.createTitle" : "libraryDialog.openTitle")}
-      description={t(
-        mode === "create" ? "libraryDialog.createDescription" : "libraryDialog.openDescription",
-      )}
-    >
-      <form id="library-form" onSubmit={submit} className="grid gap-4">
-        <TextField
-          id="library-path"
-          label={t("libraryDialog.path")}
-          hint={t("libraryDialog.pathHint")}
-          error={error ?? undefined}
-          value={path}
-          onChange={(e) => setPath(e.target.value)}
-          required
-          autoFocus
-          spellCheck={false}
-        />
-        {mode === "create" && (
-          <TextField
-            id="library-name"
-            label={t("libraryDialog.name")}
-            placeholder={t("libraryDialog.namePlaceholder")}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            maxLength={200}
-          />
-        )}
-        <div className="flex flex-wrap justify-end gap-2 pt-2">
-          <Button variant="ghost" onClick={onClose}>
-            {t("libraryDialog.cancel")}
-          </Button>
-          <Button ref={submitRef} type="submit" variant="primary" disabled={busy}>
-            {t(mode === "create" ? "libraryDialog.submitCreate" : "libraryDialog.submitOpen")}
-          </Button>
-        </div>
-      </form>
-    </Dialog>
   );
 }

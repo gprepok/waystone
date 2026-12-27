@@ -32,6 +32,13 @@
         "title": "Player view",
         "body": "Published by your DM on {{when}}. This is what the DM shares with players, so it can’t be edited here."
       }
+    },
+    "switcher": {
+      "button": "Library: {{name}}. Switch library",
+      "recent": "Recent libraries",
+      "open": "Open another library…",
+      "create": "Create a library…",
+      "close": "Close library"
     }
   },
   "server": {
@@ -54,7 +61,9 @@
     "campaign": "Campaign",
     "quest": "Quest · {{status}}",
     "faction": "Faction",
-    "lore": "Lore · {{category}}"
+    "lore": "Lore · {{category}}",
+    "switchLibrary": "Open another library",
+    "closeLibrary": "Close library"
   },
   "home": {
     "title": "Welcome to Waystone",

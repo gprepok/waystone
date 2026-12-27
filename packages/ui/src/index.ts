@@ -12,6 +12,7 @@ export {
 } from "./components/CommandPalette";
 export { Dialog, DialogClose, type DialogProps } from "./components/Dialog";
 export { Kbd } from "./components/Kbd";
+export { Menu, MenuItem, MenuLabel, MenuSeparator, type MenuItemProps, type MenuProps } from "./components/Menu";
 export { Markdown, type MarkdownProps, type Mention, parseMarkdown } from "./components/Markdown";
 export { Select, type SelectOption, type SelectProps } from "./components/Select";
 export { Starfield, type StarfieldProps } from "./components/Starfield";

@@ -6,16 +6,22 @@ import {
   Kbd,
   Starfield,
   TooltipProvider,
+  Menu,
+  MenuItem,
+  MenuLabel,
+  MenuSeparator,
   useCommandPaletteShortcut,
 } from "@waystone/ui";
-import { BookOpenText, Eye, Flag, FolderOpen, Globe, Map as MapIcon, MapPin, Rows3, ScrollText, Search, Send, ShieldAlert, Skull, UserRound } from "lucide-react";
+import { BookOpenText, ChevronDown, Eye, Flag, FolderClosed, FolderOpen, FolderPlus, Globe, Map as MapIcon, MapPin, Rows3, ScrollText, Search, Send, ShieldAlert, Skull, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type HealthResponse, fetchHealth } from "../api";
 import { usePaletteContent } from "../content/palette";
 import { EntitiesProvider, type EntityKind, entityLink, useEntities } from "../data/entities";
 import { LibraryProvider, useLibrary } from "../library";
+import { type RecentLibrary, storage } from "../storage";
+import { LibraryDialog } from "./LibraryDialog";
 import { updatePreferences, usePreferences } from "../preferences";
 import { WaystoneGlyph } from "./Logo";
 import { PublishDialog } from "./PublishDialog";
@@ -50,12 +56,26 @@ function Shell() {
   const prefs = usePreferences();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [libraryDialog, setLibraryDialog] = useState<{ mode: "create" | "open"; path?: string } | null>(null);
   const [paletteSearch, setPaletteSearch] = useState("");
   const togglePalette = useCallback(() => setPaletteOpen((o) => !o), []);
   useCommandPaletteShortcut(togglePalette);
   const contentItems = usePaletteContent(paletteOpen, paletteSearch);
-  const { state: library } = useLibrary();
+  const { state: library, setLibrary } = useLibrary();
   const libraryOpen = library.status === "open";
+  const closeLibrary = useCallback(() => {
+    void storage.closeLibrary().then(() => setLibrary(null), () => {});
+  }, [setLibrary]);
+
+  // Another library (or none) means the current page's documents are gone: start again from Home.
+  const libraryId = libraryOpen ? library.library.id : library.status === "none" ? null : undefined;
+  const lastLibraryId = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (libraryId === undefined) return; // still loading, or offline
+    const last = lastLibraryId.current;
+    lastLibraryId.current = libraryId;
+    if (last !== undefined && last !== libraryId) void navigate({ to: "/" });
+  }, [libraryId, navigate]);
   // Only a DM library that can be edited publishes a player view.
   const canPublish = libraryOpen && library.library.readOnly === null;
   const entities = useEntities();
@@ -88,12 +108,16 @@ function Shell() {
         onSelect: () =>
           updatePreferences({ density: prefs.density === "compact" ? "comfortable" : "compact" }),
       },
+      { id: "action:open-library", label: t("palette.switchLibrary"), group: t("palette.groups.actions"), icon: <FolderOpen />, onSelect: () => setLibraryDialog({ mode: "open" }) },
+      ...(libraryOpen
+        ? [{ id: "action:close-library", label: t("palette.closeLibrary"), group: t("palette.groups.actions"), icon: <FolderClosed />, onSelect: closeLibrary }]
+        : []),
       ...(canPublish
         ? [{ id: "action:publish", label: t("publish.title"), group: t("palette.groups.actions"), icon: <Send />, onSelect: () => setPublishing(true) }]
         : []),
       ...contentItems,
     ],
-    [t, navigate, prefs.density, contentItems, canPublish],
+    [t, navigate, prefs.density, contentItems, canPublish, libraryOpen, closeLibrary],
   );
 
   return (
@@ -107,7 +131,11 @@ function Shell() {
       <Sidebar onSearch={() => setPaletteOpen(true)} />
 
       <div className="relative flex min-w-0 flex-1 flex-col">
-        <TopBar onPublish={canPublish ? () => setPublishing(true) : undefined} />
+        <TopBar
+          onPublish={canPublish ? () => setPublishing(true) : undefined}
+          onLibraryDialog={(mode, path) => setLibraryDialog({ mode, ...(path ? { path } : {}) })}
+          onCloseLibrary={closeLibrary}
+        />
         <main className="min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 md:px-8 md:py-8">
             <ReadOnlyBanner />
@@ -126,6 +154,7 @@ function Shell() {
         emptyText={t("palette.empty")}
       />
       {publishing && <PublishDialog onClose={() => setPublishing(false)} />}
+      {libraryDialog && <LibraryDialog mode={libraryDialog.mode} initialPath={libraryDialog.path} onClose={() => setLibraryDialog(null)} />}
     </div>
   );
 }
@@ -192,20 +221,29 @@ function NavLink({ item }: { item: NavItem }) {
   );
 }
 
-function TopBar({ onPublish }: { onPublish?: () => void }) {
+function TopBar({
+  onPublish,
+  onLibraryDialog,
+  onCloseLibrary,
+}: {
+  onPublish?: () => void;
+  onLibraryDialog: (mode: "create" | "open", path?: string) => void;
+  onCloseLibrary: () => void;
+}) {
   const { t } = useTranslation();
   const { state } = useLibrary();
   const name = state.status === "open" ? state.library.name : t("shell.noLibrary");
   return (
     <header className="relative z-10 flex h-14 shrink-0 items-center gap-3 border-b border-line bg-night/70 px-4 backdrop-blur md:px-8">
-      <FolderOpen className="size-4.5 text-faint" aria-hidden />
-      <span className="sr-only">{t("shell.libraryLabel")}</span>
-      <span
-        className="truncate text-sm text-muted"
-        title={state.status === "open" ? state.library.path : undefined}
-      >
-        {name}
-      </span>
+      {state.status === "open" ? (
+        <LibrarySwitcher current={state.library.path} name={name} onLibraryDialog={onLibraryDialog} onClose={onCloseLibrary} />
+      ) : (
+        <>
+          <FolderOpen className="size-4.5 text-faint" aria-hidden />
+          <span className="sr-only">{t("shell.libraryLabel")}</span>
+          <span className="truncate text-sm text-muted">{name}</span>
+        </>
+      )}
       {onPublish && (
         <button
           type="button"
@@ -217,6 +255,67 @@ function TopBar({ onPublish }: { onPublish?: () => void }) {
         </button>
       )}
     </header>
+  );
+}
+
+/** The open library's name; its menu switches to a recent library, opens or creates one, or closes it. */
+function LibrarySwitcher({
+  current,
+  name,
+  onLibraryDialog,
+  onClose,
+}: {
+  current: string;
+  name: string;
+  onLibraryDialog: (mode: "create" | "open", path?: string) => void;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const { setLibrary } = useLibrary();
+  const [recent, setRecent] = useState<RecentLibrary[]>([]);
+  const others = recent.filter((r) => r.path !== current);
+  const load = () => storage.recentLibraries().then(setRecent, () => setRecent([]));
+  // A library that was moved or deleted opens the dialog with its path, to correct it.
+  const open = (path: string) => storage.openLibrary(path).then(setLibrary, () => onLibraryDialog("open", path));
+
+  return (
+    <Menu
+      onOpenChange={(isOpen) => isOpen && void load()}
+      trigger={
+        <button
+          type="button"
+          aria-label={t("shell.switcher.button", { name })}
+          title={current}
+          className="-ml-2 inline-flex h-9 min-w-0 cursor-pointer items-center gap-2 rounded-md px-2 text-sm text-muted transition-colors hover:bg-raised hover:text-ink data-[state=open]:bg-raised data-[state=open]:text-ink [&_svg]:size-4.5 [&_svg]:shrink-0"
+        >
+          <FolderOpen className="text-faint" aria-hidden />
+          <span className="truncate">{name}</span>
+          <ChevronDown className="text-faint" aria-hidden />
+        </button>
+      }
+    >
+      {others.length > 0 && (
+        <>
+          <MenuLabel>{t("shell.switcher.recent")}</MenuLabel>
+          {others.map((r) => (
+            <MenuItem key={r.path} icon={<FolderOpen />} description={r.path} onSelect={() => void open(r.path)}>
+              {r.name}
+            </MenuItem>
+          ))}
+          <MenuSeparator />
+        </>
+      )}
+      <MenuItem icon={<FolderOpen />} onSelect={() => onLibraryDialog("open")}>
+        {t("shell.switcher.open")}
+      </MenuItem>
+      <MenuItem icon={<FolderPlus />} onSelect={() => onLibraryDialog("create")}>
+        {t("shell.switcher.create")}
+      </MenuItem>
+      <MenuSeparator />
+      <MenuItem icon={<FolderClosed />} onSelect={onClose}>
+        {t("shell.switcher.close")}
+      </MenuItem>
+    </Menu>
   );
 }
 
