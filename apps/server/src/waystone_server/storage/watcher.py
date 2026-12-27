@@ -68,15 +68,36 @@ def describe_change(root: Path, change: Change, full: Path) -> dict[str, Any] | 
     return event
 
 
+def settle(changes: set[tuple[Change, str]]) -> list[tuple[Change, Path]]:
+    """One change per file, by the state it is in now, in path order.
+
+    A batch can hold several changes to one file in no particular order: an atomic save on
+    Windows (write a temp file, then replace the original) reports the file as both added and
+    deleted. Reporting "deleted" for a file that is there would make the UI drop it, so what
+    counts is whether the file exists once the batch is over.
+    """
+    by_path: dict[str, set[Change]] = {}
+    for change, raw_path in changes:
+        by_path.setdefault(raw_path, set()).add(change)
+    out: list[tuple[Change, Path]] = []
+    for raw_path in sorted(by_path):
+        kinds, full = by_path[raw_path], Path(raw_path)
+        if long_path(full).is_file():
+            out.append((Change.added if kinds == {Change.added} else Change.modified, full))
+        else:
+            out.append((Change.deleted, full))
+    return out
+
+
 async def watch_library(root: Path, hub: ChangeHub, stop: asyncio.Event) -> None:
     # Our own writes are reported too; the UI ignores events whose `rev` it already has.
     async for changes in awatch(root, stop_event=stop, debounce=200, recursive=True):
         trash_changed = False
-        for change, raw_path in sorted(changes, key=lambda c: c[1]):
-            event = describe_change(root, change, Path(raw_path))
+        for change, full in settle(changes):
+            event = describe_change(root, change, full)
             if event is not None:
                 hub.publish(event)
-            trash_changed = trash_changed or _in_trash(root, Path(raw_path))
+            trash_changed = trash_changed or _in_trash(root, full)
         if trash_changed:  # e.g. something deleted or restored on another device
             hub.publish({"type": "trash-changed"})
 

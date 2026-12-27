@@ -9,7 +9,7 @@ from watchfiles import Change
 from waystone_server.app import create_app
 from waystone_server.settings import Settings
 from waystone_server.storage import ChangeHub
-from waystone_server.storage.watcher import describe_change, watch_library
+from waystone_server.storage.watcher import describe_change, settle, watch_library
 
 NPC = {"kind": "note", "schemaVersion": 1, "name": "Mira"}  # a kind without a schema
 
@@ -140,6 +140,52 @@ def test_describe_change_filters_and_flags_conflicts(tmp_path: Path) -> None:
     assert describe_change(tmp_path, Change.added, tmp_path / ".waystone" / "x.json") is None
     assert describe_change(tmp_path, Change.added, tmp_path / ".a.json.1.tmp") is None
     assert describe_change(tmp_path, Change.added, tmp_path / "image.png") is None
+
+
+def test_a_replaced_file_is_reported_as_changed_not_deleted(tmp_path: Path) -> None:
+    # An atomic save on Windows reports the file as added *and* deleted, in no fixed order.
+    (tmp_path / "npc.json").write_text("{}", encoding="utf-8")
+    saved, gone = str(tmp_path / "npc.json"), str(tmp_path / "gone.json")
+    temp = str(tmp_path / ".npc.json.1.tmp")
+    batch = {
+        (Change.added, temp),
+        (Change.deleted, temp),
+        (Change.added, saved),
+        (Change.deleted, saved),
+        (Change.deleted, gone),
+    }
+    assert settle(batch) == [
+        (Change.deleted, tmp_path / ".npc.json.1.tmp"),
+        (Change.deleted, tmp_path / "gone.json"),
+        (Change.modified, tmp_path / "npc.json"),
+    ]
+    assert settle({(Change.added, saved)}) == [(Change.added, tmp_path / "npc.json")]
+
+
+def test_watcher_reports_a_saved_document_as_still_there(tmp_path: Path) -> None:
+    from waystone_server.storage.atomic import atomic_write_bytes
+
+    (tmp_path / "npc.json").write_text("{}", encoding="utf-8")
+
+    async def scenario() -> list[dict]:
+        hub, stop = ChangeHub(), asyncio.Event()
+        async with hub.subscribe() as queue:
+            task = asyncio.create_task(watch_library(tmp_path, hub, stop))
+            await asyncio.sleep(0.5)  # let the OS watcher start
+            atomic_write_bytes(tmp_path / "npc.json", b'{"n": 1}')
+            try:
+                first = await asyncio.wait_for(queue.get(), timeout=10)
+                await asyncio.sleep(0.6)  # anything else from the same save
+                events = [first]
+                while not queue.empty():
+                    events.append(queue.get_nowait())
+                return events
+            finally:
+                stop.set()
+                await task
+
+    events = [e for e in asyncio.run(scenario()) if e["path"] == "npc.json"]
+    assert events and all(e["type"] != "deleted" for e in events)
 
 
 def test_watcher_reports_external_changes(tmp_path: Path) -> None:
