@@ -21,7 +21,8 @@ def _indent(line: Line) -> float:
 
 
 def is_body(line: Line) -> bool:
-    return line.first.family in ("Cambria", "Optima")  # Optima: stat block text
+    # Optima: stat block text; GillSans-Light: the bullet list in "Difficult Terrain".
+    return line.first.family in ("Cambria", "Optima") or line.first.font == "GillSans-Light"
 
 
 def is_table_note(line: Line) -> bool:

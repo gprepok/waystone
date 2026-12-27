@@ -13,6 +13,7 @@ from referencing import Registry, Resource
 
 from .classes import check_class, parse_class, take_table
 from .equipment import parse_equipment
+from .glossary import check_glossary, parse_glossary
 from .layout import extract_lines, table_of_contents
 from .magic_items import parse_magic_items
 from .monsters import Rules, cr_value, parse_monsters, parse_stat_block
@@ -254,6 +255,21 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
         {i["name"] for i in equipment.items}, dehyph, pack, monsters.errata,
     )  # fmt: skip
     report.problems += magic_items.problems
+
+    # Rules Glossary (conditions included), checked against itself, the document's sections and
+    # the creature types the monsters use
+    glossary_chapter = build_outline(
+        lines_between(
+            lines, find_section(toc, "Rules Glossary"), "Rules Glossary", "Gameplay Toolbox", 26
+        )
+    ).children[0]
+    glossary = parse_glossary(glossary_chapter, dehyph, pack)
+    report.problems += glossary.problems
+    report.problems += check_glossary(
+        glossary,
+        {title for _, title, _ in toc},
+        {m["meta"]["type"] for m in monsters.monsters if "type" in m["meta"]},
+    )
     resolve_conflicts(conflicts, reviewed, report)
     for parsed_part in (backgrounds, species, feats, equipment):
         report.problems += parsed_part.problems
@@ -270,6 +286,7 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
         "weapon-properties": equipment.properties,
         "monsters": monsters.monsters,
         "magic-items": magic_items.items,
+        "rules": glossary.rules,
     }
     schemas = {
         "spells": "dnd5e.spell",
@@ -282,6 +299,7 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
         "weapon-properties": "dnd5e.weapon-property",
         "monsters": "dnd5e.monster",
         "magic-items": "dnd5e.magic-item",
+        "rules": "dnd5e.rule",
     }
     for name, items in content.items():
         validator = _validator(f"{schemas[name]}.schema.json")
@@ -316,6 +334,9 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
                 r["rarity"] for i in magic_items.items for r in i.get("rarities", [])
             ).most_common()
         ),
+        "rulesByTag": dict(
+            Counter(t for r in glossary.rules for t in r.get("tags", ["(none)"])).most_common()
+        ),
         "featsByCategory": {
             cat: sum(f["category"] == cat for f in feats.items)
             for cat in ("Origin", "General", "Fighting Style", "Epic Boon")
@@ -333,6 +354,7 @@ def build_pack(pack_dir: Path) -> tuple[dict[str, str], Report]:
         "licenseUrl": source["licenseUrl"],
         "attribution": source["attribution"],
         "generatedBy": "tools/srd-pipeline",
+        "abbreviations": glossary.abbreviations,
         "contents": {
             name: {"file": f"{name}.json", "kind": schemas[name], "count": len(items)}
             for name, items in content.items()

@@ -37,6 +37,7 @@ export type {
   StatBlockAttack,
   StatBlockEntry,
 } from "./generated/dnd5e.monster";
+export type { Dnd5ERule as Dnd5eRule } from "./generated/dnd5e.rule";
 export type { Dnd5ESpecies as Dnd5eSpecies, SpeciesTrait } from "./generated/dnd5e.species";
 export type { Dnd5ESubclass as Dnd5eSubclass } from "./generated/dnd5e.subclass";
 export type { Dnd5EWeaponProperty as Dnd5eWeaponProperty } from "./generated/dnd5e.weapon-property";

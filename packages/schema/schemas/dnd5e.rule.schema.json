@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/dnd5e.rule.schema.json",
+  "title": "Dnd5eRule",
+  "description": "A Rules Glossary entry (2024 rules): a term, action, condition, hazard, area of effect…",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "dnd5e.rule" },
+    "schemaVersion": { "const": 1 },
+    "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*:rule:[a-z0-9-]+$" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "tags": {
+      "description": "The glossary's family tags, e.g. 'Action', 'Condition', 'Hazard'.",
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "description": { "description": "Markdown.", "type": "string", "minLength": 1 },
+    "lists": {
+      "description": "Terms the entry lists, e.g. the fifteen conditions for 'Condition'.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "seeAlso": {
+      "description": "Referenced glossary entries or document sections, as printed.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "source": { "$ref": "dnd5e.spell.schema.json#/properties/source" },
+    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": ["kind", "schemaVersion", "key", "name", "description", "source"],
+  "additionalProperties": false
+}

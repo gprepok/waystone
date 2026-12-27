@@ -339,7 +339,8 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 - [x] **Equipment** (233 items: 38 weapons, 13 armor, 25 tools, 82 gear, ammunition, focuses, mounts, tack, vessels, lifestyles, food, lodging, services) + 18 weapon property/mastery definitions. Gear table cross-checked against gear descriptions, coin values against the Coin Values table — 2026-12-27
 - [x] **Monsters**: 330 stat blocks (235 A–Z in 177 groups + 95 animals) with structured AC, initiative, HP, speeds, abilities and saves, skills, senses, CR/XP/PB, traits, actions (420 attacks, 142 saves, usage limits), legendary actions; plus the 4 summoned creatures' stat blocks inside spells. Arithmetic cross-checks against the Monsters chapter's XP, PB and Hit Die tables — 2026-12-27
 - [x] **Magic items**: 258 (category, base item, rarities with variants, attunement and who can attune, description with tables, stat blocks of creatures they create). Categories and rarities checked against the chapter's own rules, specific base items against Equipment — 2026-12-27
-- [ ] SRD content, remaining: conditions & rules glossary (incl. the rules sections of Equipment and Magic Items), gameplay toolbox
+- [x] **Rules Glossary**: 155 rules (15 conditions, 12 actions, 6 areas of effect, 5 hazards, 3 attitudes, 114 general terms) and 33 abbreviations. Tags, term lists, “See also” references and creature types cross-checked — 2026-12-27
+- [ ] SRD content, remaining: gameplay toolbox; the rules chapters (Playing the Game, Character Creation, spellcasting rules, equipment and magic-item rules sections) as reference text
 - [x] Library format version + library-wide read-only (§6.5) — 2026-12-26
 - [ ] Data safety, remaining (§6.5): pre-upgrade snapshots + restore, trash, migration fixture corpus + upgrade tests in CI
 
@@ -383,7 +384,7 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 | # | Risk / question | Mitigation / next step |
 |---|---|---|
 | R1 | Packaging Python + web UI on 3 OSes (code signing, macOS notarisation, antivirus false positives on PyInstaller exes) | Packaging spike in Phase 0. **Manual testing on Windows first**; CI builds macOS/Linux too, but they are untested until later. Plan for code signing before public release |
-| R2 | Getting SRD 5.2 into clean structured JSON from the official PDF is laborious | Pipeline driven by the PDF's own structure, with automatic cross-checks and a review report (ADR 0004). Spells, classes, subclasses, species, backgrounds and feats done (everything the character builder needs); equipment, monsters and magic items done; next the rules glossary |
+| R2 | Getting SRD 5.2 into clean structured JSON from the official PDF is laborious | Pipeline driven by the PDF's own structure, with automatic cross-checks and a review report (ADR 0004). Spells, classes, subclasses, species, backgrounds and feats done (everything the character builder needs); equipment, monsters, magic items and the rules glossary done; next the gameplay toolbox and rules chapters |
 | R3 | 2024 rules complexity (choices, feature interactions) in the rules engine | Modifiers pipeline with strong tests; start with a vertical slice (one class end-to-end) |
 | R4 | OneDrive sync conflicts / partial syncs | One file per entity, atomic writes, conflict detection UI |
 | R5 | Players reading secrets from shared folders | Publish a separate stripped player folder (§6.4) |

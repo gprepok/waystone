@@ -49,7 +49,7 @@ Run it and the app opens in your default browser. Close the console window to qu
 apps/web        React + TypeScript UI (Vite, Tailwind, i18next)
 apps/server     Python local server (FastAPI) + launcher
 packages/       Shared TS packages (schema, core, system modules, ui) — coming in Phase 0/1
-content/        Rules content packs (SRD 5.2.1: spells, classes, subclasses, species, backgrounds, feats, equipment, monsters, magic items), built by tools/srd-pipeline
+content/        Rules content packs (SRD 5.2.1: spells, classes, subclasses, species, backgrounds, feats, equipment, monsters, magic items, rules glossary), built by tools/srd-pipeline
 locales/        UI translations
 packaging/      Executable/installer build scripts
 tools/          Build-time tools (srd-pipeline: official SRD PDF → content pack)

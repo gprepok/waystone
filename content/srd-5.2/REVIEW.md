@@ -17,6 +17,7 @@ SHA-256: `8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87`
 | weapon-properties | 18 |
 | monsters | 330 |
 | magic-items | 258 |
+| rules | 155 |
 | spellsByLevel | {'0': 27, '1': 57, '2': 57, '3': 42, '4': 34, '5': 38, '6': 31, '7': 20, '8': 17, '9': 16} |
 | classListEntries | 875 |
 | classFeatures | 174 |
@@ -24,6 +25,7 @@ SHA-256: `8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87`
 | equipmentByCategory | {'ammunition': 5, 'arcane-focus': 5, 'armor': 13, 'druidic-focus': 3, 'food': 11, 'gear': 82, 'holy-symbol': 3, 'lifestyle': 7, 'lodging': 6, 'mount': 8, 'service': 10, 'tack': 10, 'tool': 25, 'vessel': 7, 'weapon': 38} |
 | monstersByCR | {'0': 29, '1/8': 19, '1/4': 32, '1/2': 27, '1': 27, '2': 42, '3': 25, '4': 16, '5': 25, '6': 11, '7': 6, '8': 10, '9': 8, '10': 6, '11': 7, '12': 2, '13': 6, '14': 3, '15': 4, '16': 5, '17': 4, '19': 1, '20': 3, '21': 4, '22': 2, '23': 3, '24': 2, '30': 1} |
 | magicItemsByRarity | {'Rare': 88, 'Uncommon': 77, 'Very Rare': 61, 'Legendary': 34, 'Varies': 7, 'Common': 2, 'Artifact': 1} |
+| rulesByTag | {'(none)': 114, 'Condition': 15, 'Action': 12, 'Area of Effect': 6, 'Hazard': 5, 'Attitude': 3} |
 | featsByCategory | {'Origin': 4, 'General': 2, 'Fighting Style': 4, 'Epic Boon': 7} |
 
 ## Problems (must be empty) (0)

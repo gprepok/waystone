@@ -18,6 +18,140 @@
   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/legalcode",
   "attribution": "This work includes material from the System Reference Document 5.2.1 (\"SRD 5.2.1\") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.",
   "generatedBy": "tools/srd-pipeline",
+  "abbreviations": [
+    {
+      "abbreviation": "AC",
+      "meaning": "Armor Class"
+    },
+    {
+      "abbreviation": "C",
+      "meaning": "Concentration"
+    },
+    {
+      "abbreviation": "CE",
+      "meaning": "Chaotic Evil"
+    },
+    {
+      "abbreviation": "CG",
+      "meaning": "Chaotic Good"
+    },
+    {
+      "abbreviation": "Cha.",
+      "meaning": "Charisma"
+    },
+    {
+      "abbreviation": "CN",
+      "meaning": "Chaotic Neutral"
+    },
+    {
+      "abbreviation": "Con.",
+      "meaning": "Constitution"
+    },
+    {
+      "abbreviation": "CP",
+      "meaning": "Copper Piece(s)"
+    },
+    {
+      "abbreviation": "CR",
+      "meaning": "Challenge Rating"
+    },
+    {
+      "abbreviation": "DC",
+      "meaning": "Difficulty Class"
+    },
+    {
+      "abbreviation": "Dex.",
+      "meaning": "Dexterity"
+    },
+    {
+      "abbreviation": "EP",
+      "meaning": "Electrum Piece(s)"
+    },
+    {
+      "abbreviation": "GM",
+      "meaning": "Game Master"
+    },
+    {
+      "abbreviation": "GP",
+      "meaning": "Gold Piece(s)"
+    },
+    {
+      "abbreviation": "HP",
+      "meaning": "Hit Point(s)"
+    },
+    {
+      "abbreviation": "Int.",
+      "meaning": "Intelligence"
+    },
+    {
+      "abbreviation": "LE",
+      "meaning": "Lawful Evil"
+    },
+    {
+      "abbreviation": "LG",
+      "meaning": "Lawful Good"
+    },
+    {
+      "abbreviation": "LN",
+      "meaning": "Lawful Neutral"
+    },
+    {
+      "abbreviation": "M",
+      "meaning": "Material component"
+    },
+    {
+      "abbreviation": "N",
+      "meaning": "Neutral"
+    },
+    {
+      "abbreviation": "NE",
+      "meaning": "Neutral Evil"
+    },
+    {
+      "abbreviation": "NG",
+      "meaning": "Neutral Good"
+    },
+    {
+      "abbreviation": "NPC",
+      "meaning": "Nonplayer character"
+    },
+    {
+      "abbreviation": "PB",
+      "meaning": "Proficiency Bonus"
+    },
+    {
+      "abbreviation": "PP",
+      "meaning": "Platinum Piece(s)"
+    },
+    {
+      "abbreviation": "R",
+      "meaning": "Ritual"
+    },
+    {
+      "abbreviation": "S",
+      "meaning": "Somatic component"
+    },
+    {
+      "abbreviation": "SP",
+      "meaning": "Silver Piece(s)"
+    },
+    {
+      "abbreviation": "Str.",
+      "meaning": "Strength"
+    },
+    {
+      "abbreviation": "V",
+      "meaning": "Verbal component"
+    },
+    {
+      "abbreviation": "Wis.",
+      "meaning": "Wisdom"
+    },
+    {
+      "abbreviation": "XP",
+      "meaning": "Experience Point(s)"
+    }
+  ],
   "contents": {
     "spells": {
       "file": "spells.json",
@@ -68,6 +202,11 @@
       "file": "magic-items.json",
       "kind": "dnd5e.magic-item",
       "count": 258
+    },
+    "rules": {
+      "file": "rules.json",
+      "kind": "dnd5e.rule",
+      "count": 155
     }
   }
 }
