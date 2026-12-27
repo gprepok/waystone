@@ -344,15 +344,21 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 - [x] **Gameplay Toolbox**: 8 reference sections (travel, creating a background, curses and contagions, environmental effects, fear and stress, poison, traps, combat encounters), 8 traps, 14 poisons (as items), 4 DM tables incl. XP Budget per Character. Plus a pack-wide check of all 1,112 printed damage averages — 2026-12-27
 - [x] **Rules chapters as reference text**: 45 sections (Legal Information, Playing the Game, Character Creation, the rules parts of Character Origins, Feats, Equipment, Spells, Magic Items and Monsters) + the Multiclass Spellcaster spell-slot table (checked against the Wizard's). Attribution checked word for word against the Legal Information page. **The SRD 5.2.1 is now fully extracted.** — 2026-12-27
 - [x] Library format version + library-wide read-only (§6.5) — 2026-12-26
-- [ ] Data safety, remaining (§6.5): pre-upgrade snapshots + restore, trash, migration fixture corpus + upgrade tests in CI
+- [ ] Data safety, remaining (§6.5): pre-upgrade snapshots + restore (#1), trash (#2), migration fixture corpus + upgrade tests in CI (#3)
+
+Outstanding work is tracked as GitHub issues. **Before the first public release** (label `release-blocker`): #1 snapshots + restore, #2 trash, #3 fixture corpus + upgrade tests, #4 release checklist + CHANGELOG + versioning, #5 code signing, #7 name/trademark check, #8 CONTRIBUTING + code of conduct. Also open: #6 macOS/Linux packaging and testing, #9 e2e smoke test, #10 performance budget in CI, #11 lint rule against raw JSX strings, #12 first test locale.
 
 ### Phase 1 — MVP
-- Library / world / campaign creation and management
-- Players + full 2024 character builder + character sheet with calculations
-- NPC & monster light sheets (from compendium or scratch)
-- Compendium browser + global search
-- DM/player visibility + publish player view + read-only player mode
-- Installers for all 3 OSes
+Order of work (each step ends green, committed and pushed):
+- [ ] **1.1 Worlds & campaigns:** create, browse and edit worlds and campaigns in the open library. Saves merge into the loaded document (§6.5 rule 6), name the revision they replace and offer reload/overwrite on conflict (rule 7); views refresh live from the change stream
+- [ ] **1.2 Trash (#2):** delete worlds/campaigns (and later any document) into a library-level trash; restore and empty from the UI
+- [ ] **1.3 Compendium:** serve the bundled SRD 5.2.1 pack read-only, search index in a Web Worker, browsers for spells, monsters, equipment, magic items, classes, species, backgrounds, feats and rules; compendium search in Ctrl+K
+- [ ] **1.4 Players:** the real people in a campaign (name, contact note, characters)
+- [ ] **1.5 Rules engine** (`packages/system-dnd5e-2024`): character document schema and a memoised modifiers pipeline (abilities, proficiency, saves, skills, AC, HP, attacks, spellcasting). Vertical slice first: one class end to end (R3)
+- [ ] **1.6 Character builder + sheet:** full step-by-step 2024 builder (class, origin, abilities, equipment, spells) and a character sheet with live calculations
+- [ ] **1.7 NPC & monster light sheets:** from the compendium or from scratch
+- [ ] **1.8 Visibility + publish player view + read-only player mode** (§6.4)
+- [ ] **1.9 Installers for macOS and Linux (#6)**
 
 ### Phase 2 — Progression & homebrew
 - Level-up wizard (HP, features, subclass, ASI/feats, spells learned/prepared)
@@ -392,10 +398,10 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 | R5 | Players reading secrets from shared folders | Publish a separate stripped player folder (§6.4) |
 | R6 | "Flashy" UI vs performance | Performance budget in CI; animation guidelines in design system |
 | R7 | An app update loses or corrupts user data (bad migration, installer, downgrade) | §6.5 rules: snapshots before upgrades, library-wide read-only for newer formats, fixture corpus + upgrade tests in CI, release checklist |
-| Q1 | Name "Waystone": check availability (GitHub, npm, PyPI, domains, existing TTRPG tools) and trademark conflicts | Before the GitHub repo goes public |
-| Q2 | Local port & browser: open default browser vs `--app` mode window (Chromium) | Decide in packaging spike |
+| Q1 | Name "Waystone": check availability (GitHub, npm, PyPI, domains, existing TTRPG tools) and trademark conflicts | Before the GitHub repo goes public (#7) |
+| Q2 | ~~Local port & browser~~ Decided: free local port, opens the default browser; the installed app runs from a tray icon with a single instance per user | ADR 0001 |
 | Q3 | ~~Visual direction~~ Decided: **Arcane Night** (dark only for now) | docs/design/README.md |
-| Q4 | Which test locale to ship with first (e.g. Hungarian) | Decide in Phase 0 |
+| Q4 | Which test locale to ship with first (e.g. Hungarian) | #12 |
 
 ---
 
