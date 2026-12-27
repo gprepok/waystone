@@ -414,9 +414,15 @@ function SpellsSection({
       if (!used) delete next[key as "1"];
       return { ...s, spellSlotsSpent: next };
     });
+  // A Wizard's unprepared spellbook spells are listed apart.
+  const bookOnly = new Set(
+    (character.data.build.spells ?? [])
+      .filter((s) => s.class && sheet.spellcasting.some((c) => c.class === s.class && c.spellbook !== undefined) && !s.prepared && (rules.spells.get(s.key)?.level ?? 0) > 0)
+      .map((s) => s.key),
+  );
   const spells = (character.data.build.spells ?? []).flatMap((s) => {
     const spell = rules.spells.get(s.key);
-    return spell ? [spell] : [];
+    return spell && !bookOnly.has(s.key) ? [spell] : [];
   });
   const byLevel = [...new Set(spells.map((s) => s.level))].sort((a, b) => a - b);
 
@@ -463,6 +469,12 @@ function SpellsSection({
               );
             })}
           </div>
+        )}
+        {bookOnly.size > 0 && (
+          <p className="text-sm text-muted">
+            <span className="font-bold text-ink">{t("sheet.spellbookOnly")}:</span>{" "}
+            {[...bookOnly].map((k) => rules.spells.get(k)?.name ?? k).join(", ")}
+          </p>
         )}
         {byLevel.map((level) => (
           <div key={level} className="grid gap-1">

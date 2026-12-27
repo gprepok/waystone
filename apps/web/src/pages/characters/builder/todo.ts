@@ -25,6 +25,7 @@ export interface Todo {
     | "startingEquipment"
     | "cantrips"
     | "preparedSpells"
+    | "spellbook"
     | "featSpells"
     | "name";
   params?: Record<string, string | number>;
@@ -78,8 +79,11 @@ export function todos(draft: Draft, rules: StepProps["rules"], sheet: StepProps[
   for (const casting of sheet.spellcasting) {
     const forClass = (b.spells ?? []).filter((s) => s.class === casting.class);
     const cantrips = forClass.filter((s) => rules.spells.get(s.key)?.level === 0).length;
-    const prepared = forClass.length - cantrips;
+    const inBook = forClass.length - cantrips;
+    // A Wizard prepares from the spellbook; other classes' chosen spells are all prepared.
+    const prepared = casting.spellbook !== undefined ? forClass.filter((s) => s.prepared && (rules.spells.get(s.key)?.level ?? 0) > 0).length : inBook;
     const name = rules.classes.get(casting.class)?.name ?? "";
+    if (casting.spellbook !== undefined && inBook < casting.spellbook) out.push({ step: "spells", key: "spellbook", params: { left: casting.spellbook - inBook } });
     if (casting.cantrips && cantrips < casting.cantrips) out.push({ step: "spells", key: "cantrips", params: { name, left: casting.cantrips - cantrips } });
     if (casting.preparedSpells && prepared < casting.preparedSpells) out.push({ step: "spells", key: "preparedSpells", params: { name, left: casting.preparedSpells - prepared } });
   }

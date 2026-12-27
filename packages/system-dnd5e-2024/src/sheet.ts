@@ -40,6 +40,12 @@ export interface Issue {
     | "species-size"
     | "untrained-armor"
     | "attunement-limit"
+    | "spell-not-on-list"
+    | "spell-level-too-high"
+    | "spell-class-cannot-cast"
+    | "too-many-cantrips"
+    | "too-many-prepared"
+    | "feat-spell-count"
     | "duplicate-proficiency";
   /** Where in the build, as a JSON Pointer, e.g. "/classes/0/skills". */
   path: string;
@@ -85,6 +91,8 @@ export interface Spellcasting {
   attack: Value;
   cantrips?: number;
   preparedSpells?: number;
+  /** Wizard: spells the spellbook holds at least (6 at level 1, +2 per Wizard level). */
+  spellbook?: number;
 }
 
 /** A number from the class table that the sheet tracks or shows, e.g. Rages "3", Sneak Attack "2d6". */

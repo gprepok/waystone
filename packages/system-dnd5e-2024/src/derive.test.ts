@@ -415,3 +415,54 @@ describe("magic items, attunement and play state", () => {
     expect(coins.carrying.weight).toBe(2);
   });
 });
+
+describe("spell choices", () => {
+  const wizard = (spells: Dnd5eCharacterBuild["spells"], level = 1): Dnd5eCharacterBuild => ({
+    abilityScores: { method: "manual", base: { str: 8, dex: 14, con: 13, int: 16, wis: 12, cha: 10 } },
+    classes: [{ key: K("class", "wizard"), level, skills: ["arcana", "history"] }],
+    spells,
+  });
+  const S = (slug: string, extra: object = {}) => ({ key: K("spell", slug), class: K("class", "wizard"), ...extra });
+
+  it("knows the Wizard's spellbook size", () => {
+    expect(sheet(wizard([])).spellcasting[0]?.spellbook).toBe(6);
+    expect(sheet(wizard([], 5)).spellcasting[0]?.spellbook).toBe(14); // 6 + 2 × 4
+    const cleric = sheet({ abilityScores: { method: "manual", base: { str: 10, dex: 10, con: 10, int: 10, wis: 16, cha: 10 } }, classes: [{ key: K("class", "cleric"), level: 1, skills: ["insight", "religion"], choices: { "divine-order": "Protector" } }] });
+    expect(cleric.spellcasting[0]?.spellbook).toBeUndefined();
+  });
+
+  it("accepts a legal level 1 Wizard: 3 cantrips, a 6-spell book with 4 prepared", () => {
+    const book = ["magic-missile", "shield", "detect-magic", "sleep", "mage-armor", "find-familiar"];
+    const s = sheet(wizard([
+      ...["fire-bolt", "mage-hand", "light"].map((c) => S(c)),
+      ...book.map((b, i) => S(b, { prepared: i < 4 })),
+    ])); // prettier-ignore
+    expect(s.issues).toEqual([]);
+  });
+
+  it("flags spells off the class list, too high, or too many", () => {
+    const s = sheet(wizard([
+      S("cure-wounds"), // not a Wizard spell
+      S("fireball", { prepared: true }), // level 3 at Wizard 1
+      ...["fire-bolt", "mage-hand", "light", "ray-of-frost"].map((c) => S(c)), // 4 cantrips, max 3
+      ...["magic-missile", "shield", "detect-magic", "sleep", "mage-armor"].map((b) => S(b, { prepared: true })), // 6 prepared with Fireball, max 4
+    ])); // prettier-ignore
+    expect(s.issues.map((i) => i.code).sort()).toEqual(["spell-level-too-high", "spell-not-on-list", "too-many-cantrips", "too-many-prepared"]);
+    expect(s.issues.find((i) => i.code === "too-many-prepared")?.params).toMatchObject({ count: 6, max: 4 });
+  });
+
+  it("checks Magic Initiate against its list", () => {
+    const s = sheet({
+      ...wizard([]),
+      background: { key: K("background", "acolyte"), abilityIncreases: { int: 2, wis: 1 } }, // Magic Initiate (Cleric)
+      feats: [{ key: K("feat", "magic-initiate"), source: "background" }],
+      spells: [
+        { key: K("spell", "guidance"), feat: K("feat", "magic-initiate") },
+        { key: K("spell", "fire-bolt"), feat: K("feat", "magic-initiate") }, // not Cleric
+        { key: K("spell", "bless"), feat: K("feat", "magic-initiate") },
+        { key: K("spell", "cure-wounds"), feat: K("feat", "magic-initiate") }, // a second level 1 spell
+      ],
+    });
+    expect(s.issues.map((i) => i.code).sort()).toEqual(["feat-spell-count", "spell-not-on-list"]);
+  });
+});

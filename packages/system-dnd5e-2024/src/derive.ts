@@ -10,6 +10,7 @@ import {
   MAGIC_ITEM_EFFECTS,
   ORDER_SKILL_BONUS,
   SPEED_ZERO_CONDITIONS,
+  SPELLBOOK_CLASSES,
   SKILLS,
   SPECIES_EFFECTS,
   SPELLCASTING,
@@ -537,6 +538,7 @@ export function deriveSheet(build: Dnd5eCharacterBuild, rules: Rules, state?: Ch
         ? { cantrips: cellNumber(row.Cantrips) + (EXTRA_CANTRIP_ORDERS.has(c.choices?.["divine-order"] ?? c.choices?.["primal-order"] ?? "") ? 1 : 0) }
         : {}),
       ...(row["Prepared Spells"] !== undefined ? { preparedSpells: cellNumber(row["Prepared Spells"]) } : {}),
+      ...(hasFeature(cls, "Spellcasting", c.level) && SPELLBOOK_CLASSES.has(slugOf(cls.key)) ? { spellbook: 6 + 2 * (c.level - 1) } : {}),
     });
     if (casting.progression === "pact") {
       pactMagic = { slots: cellNumber(row["Spell Slots"]), slotLevel: cellNumber(row["Slot Level"]) };
@@ -555,6 +557,60 @@ export function deriveSheet(build: Dnd5eCharacterBuild, rules: Rules, state?: Ch
     const row = rules.multiclassSlots.find((r) => cellNumber(r[0]) === casterLevel) ?? [];
     spellSlots = spellSlots.map((_, i) => cellNumber(row[i + 1]));
   }
+
+  // --- Spell choices --------------------------------------------------------------------------
+  // Each class prepares from its own list, up to the highest level its own table gives slots for.
+  const highestSpellLevel = (cls: Dnd5eClass, classLevel: number) => {
+    const row = tableRow(cls, classLevel);
+    let highest = cellNumber(row["Slot Level"]);
+    for (let l = 1; l <= 9; l++) if (cellNumber(row[`Spell Slots per Spell Level:${l}`]) > 0) highest = Math.max(highest, l);
+    return highest;
+  };
+  const spellsOf = (build.spells ?? []).map((sp, index) => ({ sp, index, spell: rules.spells.get(sp.key) }));
+  for (const { sp, index, spell } of spellsOf) {
+    const path = `/spells/${index}`;
+    if (!spell) {
+      unknown(`${path}/key`, sp.key);
+      continue;
+    }
+    if (sp.class) {
+      const entry = classes.find((c) => c.cls.key === sp.class);
+      const casting = spellcasting.find((c) => c.class === sp.class);
+      if (!entry || !casting) {
+        issues.push({ code: "spell-class-cannot-cast", path, params: { spell: spell.key, class: sp.class } });
+      } else if (!spell.classes.includes(entry.cls.name)) {
+        issues.push({ code: "spell-not-on-list", path, params: { spell: spell.key, list: entry.cls.name } });
+      } else if (spell.level > highestSpellLevel(entry.cls, entry.build.level)) {
+        issues.push({ code: "spell-level-too-high", path, params: { spell: spell.key, level: spell.level } });
+      }
+    }
+  }
+  for (const casting of spellcasting) {
+    const mine = spellsOf.filter((x) => x.sp.class === casting.class && x.spell);
+    const cantrips = mine.filter((x) => x.spell?.level === 0).length;
+    const wizard = casting.spellbook !== undefined;
+    // A Wizard prepares from their spellbook (prepared: true); other classes from their whole list.
+    const prepared = mine.filter((x) => (x.spell?.level ?? 0) > 0 && (!wizard || x.sp.prepared)).length;
+    if (casting.cantrips !== undefined && cantrips > casting.cantrips) {
+      issues.push({ code: "too-many-cantrips", path: "/spells", params: { class: casting.class, count: cantrips, max: casting.cantrips } });
+    }
+    if (casting.preparedSpells !== undefined && prepared > casting.preparedSpells) {
+      issues.push({ code: "too-many-prepared", path: "/spells", params: { class: casting.class, count: prepared, max: casting.preparedSpells } });
+    }
+  }
+  // Magic Initiate: two cantrips and one level 1 spell from one list.
+  feats.forEach(({ build: f, feat }) => {
+    if (slugOf(feat.key) !== "magic-initiate") return;
+    const list = f.source === "background" ? background?.feat.option : f.choices?.["spell-list"];
+    const mine = spellsOf.filter((x) => x.sp.feat === feat.key && x.spell);
+    for (const { index, spell } of mine) {
+      if (list && !spell?.classes.includes(list)) issues.push({ code: "spell-not-on-list", path: `/spells/${index}`, params: { spell: spell!.key, list } });
+      else if ((spell?.level ?? 0) > 1) issues.push({ code: "spell-level-too-high", path: `/spells/${index}`, params: { spell: spell!.key, level: spell!.level } });
+    }
+    const cantrips = mine.filter((x) => x.spell?.level === 0).length;
+    const levelOne = mine.length - cantrips;
+    if (cantrips > 2 || levelOne > 1) issues.push({ code: "feat-spell-count", path: "/spells", params: { feat: feat.key } });
+  });
 
   // --- Speed in play, and what the character carries --------------------------------------------
   const walking = value(speedParts).total;

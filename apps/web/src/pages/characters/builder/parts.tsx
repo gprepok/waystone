@@ -151,6 +151,7 @@ export function IssueList({ issues }: { issues: Issue[] }) {
             ...(typeof p.skill === "string" ? { skill: labels.skill(p.skill as SkillId) } : {}),
             ...(typeof p.item === "string" ? { item: KEY_NAMES.get(p.item) ?? p.item } : {}),
             ...(typeof p.key === "string" ? { key: KEY_NAMES.get(p.key) ?? p.key } : {}),
+            ...(typeof p.spell === "string" ? { spell: KEY_NAMES.get(p.spell) ?? p.spell } : {}),
           };
           return <li key={i}>{t(`builder.issues.${issue.code}`, params)}</li>;
         })}

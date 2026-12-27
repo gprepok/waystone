@@ -74,7 +74,39 @@ export function SpellsStep({ draft, setBuild, rules, sheet }: StepProps) {
                 />
               </Block>
             ) : null}
-            {casting.preparedSpells ? (
+            {casting.spellbook !== undefined && casting.preparedSpells ? (
+              <>
+                {/* A Wizard copies spells into a spellbook, then prepares some of them each day. */}
+                <Block title={t("builder.spells.spellbook")} hint={t("builder.spells.spellbookHint", { count: casting.spellbook, level: maxSlot })}>
+                  <SpellPick
+                    spells={list.filter((s) => s.level > 0 && s.level <= maxSlot)}
+                    selected={prepared}
+                    max={casting.spellbook}
+                    onChange={(keys) =>
+                      setGroup(
+                        (s) => forClass(s) && (rules.spells.get(s.key)?.level ?? 0) > 0,
+                        keys,
+                        // Keep "prepared" on spells that stay in the book.
+                        (key) => ({ key, class: cls.key, prepared: chosen.some((s) => s.key === key && s.class === cls.key && s.prepared) }),
+                      )
+                    }
+                  />
+                </Block>
+                <Block title={t("builder.spells.prepared", { class: cls.name })} hint={t("builder.spells.preparedFromBook")}>
+                  <SpellPick
+                    spells={list.filter((s) => prepared.includes(s.key))}
+                    selected={chosen.filter((s) => forClass(s) && s.prepared).map((s) => s.key)}
+                    max={casting.preparedSpells}
+                    onChange={(keys) =>
+                      setBuild((b) => ({
+                        ...b,
+                        spells: (b.spells ?? []).map((s) => (forClass(s) && (rules.spells.get(s.key)?.level ?? 0) > 0 ? { ...s, prepared: keys.includes(s.key) } : s)),
+                      }))
+                    }
+                  />
+                </Block>
+              </>
+            ) : casting.preparedSpells ? (
               <Block title={t("builder.spells.prepared", { class: cls.name })} hint={t("builder.spells.preparedHint", { level: maxSlot })}>
                 <SpellPick
                   spells={list.filter((s) => s.level > 0 && s.level <= maxSlot)}

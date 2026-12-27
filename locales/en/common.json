@@ -676,7 +676,13 @@
       "species-size": "The species can’t be {{size}}.",
       "untrained-armor": "No training with {{item}}: Disadvantage on Strength and Dexterity checks and saves, and no spellcasting.",
       "duplicate-proficiency": "{{skill}} is granted twice; choose another skill instead.",
-      "attunement-limit": "Attuned to {{count}} magic items; the limit is {{limit}}."
+      "attunement-limit": "Attuned to {{count}} magic items; the limit is {{limit}}.",
+      "spell-not-on-list": "{{spell}} isn’t on the {{list}} spell list.",
+      "spell-level-too-high": "{{spell}} is a level {{level}} spell; it can’t be prepared yet.",
+      "spell-class-cannot-cast": "{{spell}} is listed for a class that can’t cast spells yet.",
+      "too-many-cantrips": "{{count}} cantrips chosen; this class knows {{max}}.",
+      "too-many-prepared": "{{count}} spells prepared; this class prepares {{max}}.",
+      "feat-spell-count": "Magic Initiate gives two cantrips and one level 1 spell."
     },
     "class": {
       "intro": "Your class sets your Hit Points, proficiencies and level 1 features.",
@@ -758,7 +764,10 @@
       "magicInitiateHint": "Two cantrips and one level 1 spell from that list.",
       "spellList": "Spell list",
       "featCantrips": "Cantrips",
-      "featLevelOne": "Level 1 spell"
+      "featLevelOne": "Level 1 spell",
+      "spellbook": "Spellbook",
+      "spellbookHint": "Your spellbook starts with {{count}} spells, up to level {{level}}. You prepare some of them each day.",
+      "preparedFromBook": "Choose from the spells in your spellbook."
     },
     "details": {
       "intro": "Name, player and the story around the numbers.",
@@ -791,7 +800,8 @@
       "cantrips": "choose {{left}} more {{name}} cantrip(s)",
       "preparedSpells": "choose {{left}} more {{name}} spell(s)",
       "featSpells": "choose the Magic Initiate spells",
-      "name": "give the character a name"
+      "name": "give the character a name",
+      "spellbook": "copy {{left}} more spell(s) into the spellbook"
     }
   },
   "sheet": {
@@ -853,7 +863,8 @@
     "carrying": "Carrying",
     "carryingValue": "{{weight}} lb of {{capacity}} lb",
     "attunement": "Attunement",
-    "attunementValue": "{{count}} of {{limit}} magic items"
+    "attunementValue": "{{count}} of {{limit}} magic items",
+    "spellbookOnly": "Also in the spellbook"
   },
   "npcs": {
     "title": "NPCs & monsters",

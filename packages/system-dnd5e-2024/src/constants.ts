@@ -123,3 +123,6 @@ export const CARRY_MULTIPLIER: Record<string, number> = { Tiny: 0.5, Small: 1, M
 
 /** Coins weigh 1 lb per 50; named inventory entries with these names count as coins. */
 export const COIN_NAMES = new Set(["CP", "SP", "EP", "GP", "PP"]);
+
+/** Classes that keep a spellbook and prepare from it (6 level 1 spells, +2 per class level). */
+export const SPELLBOOK_CLASSES = new Set(["wizard"]);

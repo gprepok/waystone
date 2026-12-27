@@ -255,4 +255,30 @@ describe("characters", () => {
       }),
     );
   });
+
+  it("fills a Wizard's spellbook, then prepares from it", async () => {
+    const server = seed();
+    const id = "01ARYZ6S41041061050R3GG28G";
+    const path = `${CAMPAIGN_DIR}/characters/${id}.json`;
+    server.put(path, {
+      kind: "character", schemaVersion: 1, id, campaignId: CAMPAIGN_ID, name: "Bryn",
+      system: { id: "dnd5e", ruleset: "2024" }, visibility: "dm", createdAt: TS, updatedAt: TS,
+      build: {
+        abilityScores: { method: "manual", base: { str: 10, dex: 14, con: 14, int: 15, wis: 12, cha: 8 } },
+        classes: [{ key: "srd-5.2:class:wizard", level: 1, skills: ["arcana", "history"] }],
+      },
+    }); // prettier-ignore
+    renderApp(`/characters/${id}/build?step=spells`);
+    expect(await screen.findByRole("group", { name: "Spellbook" })).toBeInTheDocument();
+    for (const spell of ["Magic Missile", "Shield", "Detect Magic", "Sleep", "Mage Armor", "Find Familiar"]) check(spell);
+    const prepared = screen.getByRole("group", { name: "Wizard prepared spells" });
+    for (const spell of ["Magic Missile", "Shield", "Sleep", "Mage Armor"]) fireEvent.click(within(prepared).getByLabelText(spell));
+    expect(within(prepared).getByText("4 of 4 chosen")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await vi.waitFor(() => {
+      const spells = server.files.get(path)?.data.build.spells as { key: string; prepared?: boolean }[] | undefined;
+      expect(spells?.filter((x) => x.prepared).map((x) => x.key.split(":")[2]).sort()).toEqual(["mage-armor", "magic-missile", "shield", "sleep"]);
+      expect(spells).toHaveLength(6);
+    });
+  });
 });
