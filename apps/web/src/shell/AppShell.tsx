@@ -8,12 +8,13 @@ import {
   TooltipProvider,
   useCommandPaletteShortcut,
 } from "@waystone/ui";
-import { Eye, FolderOpen, Globe, Map as MapIcon, MapPin, Rows3, Search, Send, ShieldAlert } from "lucide-react";
+import { Eye, FolderOpen, Globe, Map as MapIcon, MapPin, Rows3, ScrollText, Search, Send, ShieldAlert } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type HealthResponse, fetchHealth } from "../api";
 import { usePaletteContent } from "../content/palette";
 import { useLocations } from "../data/locations";
+import { useQuests } from "../data/quests";
 import { useCampaigns, useWorlds } from "../data/worlds";
 import { LibraryProvider, useLibrary } from "../library";
 import { updatePreferences, usePreferences } from "../preferences";
@@ -48,6 +49,7 @@ function Shell() {
   const worlds = useWorlds();
   const campaigns = useCampaigns();
   const locations = useLocations();
+  const quests = useQuests();
   const libraryItems = useMemo<CommandItem[]>(() => {
     const group = t("palette.groups.library");
     return [
@@ -75,8 +77,16 @@ function Shell() {
         icon: <MapPin />,
         onSelect: () => void navigate({ to: "/locations/$locationId", params: { locationId: l.data.id } }),
       })),
+      ...(quests.status === "ready" ? quests.docs : []).map((q) => ({
+        id: `quest:${q.data.id}`,
+        label: q.data.name,
+        description: t("palette.quest", { status: t(`quests.statuses.${q.data.status}`) }),
+        group,
+        icon: <ScrollText />,
+        onSelect: () => void navigate({ to: "/quests/$questId", params: { questId: q.data.id } }),
+      })),
     ];
-  }, [worlds, campaigns, locations, t, navigate]);
+  }, [worlds, campaigns, locations, quests, t, navigate]);
 
   const commands = useMemo<CommandItem[]>(
     () => [

@@ -71,21 +71,25 @@ def player_copy(doc: dict[str, Any]) -> dict[str, Any]:
         for k, v in doc.items()
         if k != "dmNotes" and k not in _DM_ONLY_FIELDS.get(doc.get("kind", ""), ())
     }
-    if isinstance(out.get("links"), list):
-        out["links"] = [
-            link
-            for link in out["links"]
-            if not (isinstance(link, dict) and link.get("visibility") == "dm")
-        ]
+    # Lists whose entries carry their own visibility: links, and a quest's objectives and rewards.
+    for field in ("links", "objectives", "rewards"):
+        if isinstance(out.get(field), list):
+            out[field] = [
+                entry
+                for entry in out[field]
+                if not (isinstance(entry, dict) and entry.get("visibility") == "dm")
+            ]
     return out
 
 
 def drop_hidden_refs(doc: dict[str, Any], shared_ids: set[str]) -> dict[str, Any]:
     """Remove references to documents that aren't in the player view, so they leak nothing."""
     out = dict(doc)
-    for field in ("parentId", "locationId"):
+    for field in ("parentId", "locationId", "giverId"):
         if field in out and out[field] not in shared_ids:
             del out[field]
+    if isinstance(out.get("locationIds"), list):
+        out["locationIds"] = [i for i in out["locationIds"] if i in shared_ids]
     involves = out.get("involves")
     if isinstance(involves, dict):
         out["involves"] = {

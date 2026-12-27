@@ -65,5 +65,6 @@ export type { LibraryDocument } from "./generated/library";
 export type { LocationDocument } from "./generated/location";
 export type { LightStatBlock, NpcDocument } from "./generated/npc";
 export type { PlayerDocument } from "./generated/player";
+export type { CoinReward, ItemReward, OtherReward, QuestDocument, QuestObjective, QuestReward, XpReward } from "./generated/quest";
 export type { WorldDocument } from "./generated/world";
 export * from "./validate";

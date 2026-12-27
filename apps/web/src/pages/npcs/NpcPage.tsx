@@ -12,6 +12,7 @@ import { saveChanges } from "../../data/save";
 import { useWorlds } from "../../data/worlds";
 import { useCanEdit } from "../../library";
 import { BackLink, CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, PageHeader, Prose, Section, Tags, VisibilityBadge } from "../common";
+import { LinkedQuests } from "../quests/components";
 import { AttitudeBadge, NpcForm, useMonsters } from "./components";
 
 const route = getRouteApi("/bestiary/$npcId");
@@ -151,6 +152,8 @@ export function NpcPage() {
           </Card>
         )
       )}
+
+      <LinkedQuests title={t("quests.givesQuests")} filter={(q) => q.data.giverId === n.id} />
 
       {n.dmNotes && (
         <Section title={t("fields.dmNotes")} badge={<Badge>{t("common.dmOnly")}</Badge>}>

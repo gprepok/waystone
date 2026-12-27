@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/quest.schema.json",
+  "title": "QuestDocument",
+  "description": "`worlds/<world>/campaigns/<campaign>/quests/<id>.json`: a quest or objective of a campaign, with a checklist of objectives and its possible rewards (PLANNING.md Phase 1b).",
+  "type": "object",
+  "$defs": {
+    "itemId": {
+      "description": "Short id, unique within the quest, so edits made in two places can be merged.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,32}$"
+    },
+    "objective": {
+      "title": "QuestObjective",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/itemId" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "done": { "type": "boolean" },
+        "visibility": {
+          "description": "DM-only objectives are secret steps the players don't know about yet.",
+          "$ref": "common.schema.json#/$defs/visibility"
+        }
+      },
+      "required": ["id", "text", "done", "visibility"],
+      "additionalProperties": false
+    },
+    "note": { "description": "A condition or remark, e.g. 'if the captain survives'.", "type": "string", "maxLength": 200 }
+  },
+  "properties": {
+    "kind": { "const": "quest" },
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "common.schema.json#/$defs/ulid" },
+    "campaignId": { "$ref": "common.schema.json#/$defs/ulid" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "status": { "type": "string", "enum": ["rumoured", "active", "completed", "failed", "abandoned"] },
+    "summary": { "type": "string", "maxLength": 500 },
+    "description": { "$ref": "common.schema.json#/$defs/richText" },
+    "giverId": { "description": "The NPC who gives the quest.", "$ref": "common.schema.json#/$defs/ulid" },
+    "locationIds": {
+      "description": "World locations the quest takes place in.",
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/ulid" },
+      "uniqueItems": true
+    },
+    "objectives": { "type": "array", "items": { "$ref": "#/$defs/objective" }, "maxItems": 100 },
+    "rewards": {
+      "description": "Possible rewards: what the quest may bring (handing them out is not tracked).",
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "title": "QuestReward",
+        "oneOf": [
+          {
+            "title": "ItemReward",
+            "type": "object",
+            "properties": {
+              "id": { "$ref": "#/$defs/itemId" },
+              "type": { "const": "item" },
+              "item": { "description": "Compendium key of an item or magic item.", "type": "string", "maxLength": 200 },
+              "quantity": { "type": "integer", "minimum": 1, "maximum": 100000 },
+              "note": { "$ref": "#/$defs/note" },
+              "visibility": { "$ref": "common.schema.json#/$defs/visibility" }
+            },
+            "required": ["id", "type", "item", "quantity", "visibility"],
+            "additionalProperties": false
+          },
+          {
+            "title": "CoinReward",
+            "type": "object",
+            "properties": {
+              "id": { "$ref": "#/$defs/itemId" },
+              "type": { "const": "coins" },
+              "amount": { "type": "integer", "minimum": 1, "maximum": 100000000 },
+              "unit": { "type": "string", "enum": ["cp", "sp", "ep", "gp", "pp"] },
+              "note": { "$ref": "#/$defs/note" },
+              "visibility": { "$ref": "common.schema.json#/$defs/visibility" }
+            },
+            "required": ["id", "type", "amount", "unit", "visibility"],
+            "additionalProperties": false
+          },
+          {
+            "title": "XpReward",
+            "type": "object",
+            "properties": {
+              "id": { "$ref": "#/$defs/itemId" },
+              "type": { "const": "xp" },
+              "amount": { "type": "integer", "minimum": 1, "maximum": 10000000 },
+              "note": { "$ref": "#/$defs/note" },
+              "visibility": { "$ref": "common.schema.json#/$defs/visibility" }
+            },
+            "required": ["id", "type", "amount", "visibility"],
+            "additionalProperties": false
+          },
+          {
+            "title": "OtherReward",
+            "type": "object",
+            "properties": {
+              "id": { "$ref": "#/$defs/itemId" },
+              "type": { "const": "other" },
+              "text": { "description": "e.g. 'A favour from the Harbourmaster'.", "type": "string", "minLength": 1, "maxLength": 500 },
+              "note": { "$ref": "#/$defs/note" },
+              "visibility": { "$ref": "common.schema.json#/$defs/visibility" }
+            },
+            "required": ["id", "type", "text", "visibility"],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "tags": { "$ref": "common.schema.json#/$defs/tags" },
+    "visibility": { "$ref": "common.schema.json#/$defs/visibility" },
+    "dmNotes": { "$ref": "common.schema.json#/$defs/dmNotes" },
+    "links": { "$ref": "common.schema.json#/$defs/links" },
+    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "updatedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": ["kind", "schemaVersion", "id", "campaignId", "name", "status", "visibility", "createdAt", "updatedAt"],
+  "additionalProperties": false
+}

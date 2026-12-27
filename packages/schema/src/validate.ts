@@ -8,6 +8,7 @@ import librarySchema from "../schemas/library.schema.json" with { type: "json" }
 import locationSchema from "../schemas/location.schema.json" with { type: "json" };
 import npcSchema from "../schemas/npc.schema.json" with { type: "json" };
 import playerSchema from "../schemas/player.schema.json" with { type: "json" };
+import questSchema from "../schemas/quest.schema.json" with { type: "json" };
 import worldSchema from "../schemas/world.schema.json" with { type: "json" };
 import type { CampaignDocument } from "./generated/campaign";
 import type { CharacterDocument } from "./generated/character";
@@ -16,6 +17,7 @@ import type { LibraryDocument } from "./generated/library";
 import type { LocationDocument } from "./generated/location";
 import type { NpcDocument } from "./generated/npc";
 import type { PlayerDocument } from "./generated/player";
+import type { QuestDocument } from "./generated/quest";
 import type { WorldDocument } from "./generated/world";
 
 /** Every core document kind, keyed by its `kind` value. */
@@ -27,6 +29,7 @@ export interface CoreDocuments {
   character: CharacterDocument;
   npc: NpcDocument;
   location: LocationDocument;
+  quest: QuestDocument;
 }
 export type CoreKind = keyof CoreDocuments;
 export type CoreDocument = CoreDocuments[CoreKind];
@@ -39,6 +42,7 @@ const documentSchemas = {
   character: characterSchema,
   npc: npcSchema,
   location: locationSchema,
+  quest: questSchema,
 } as const;
 
 /** Current schemaVersion of each core kind (read from the schemas' `schemaVersion.const`). */

@@ -10,6 +10,7 @@ import { useCampaigns, useWorlds } from "../../data/worlds";
 import { useCanEdit } from "../../library";
 import { CardGrid, CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, PageHeader, Prose, Section, Tags, VisibilityBadge } from "../common";
 import { NpcCard } from "../npcs/components";
+import { LinkedQuests } from "../quests/components";
 import { CreateLocationDialog, LocationForm, LocationTree, LocationTypeBadge } from "./components";
 
 const route = getRouteApi("/locations/$locationId");
@@ -124,6 +125,8 @@ export function LocationPage() {
           <p className="text-faint">{t("locations.noNpcsHere")}</p>
         )}
       </Section>
+
+      <LinkedQuests title={t("quests.questsHere")} filter={(q) => q.data.locationIds?.includes(l.id) ?? false} />
 
       {involvedIn.length > 0 && (
         <Section title={t("locations.inCampaigns")}>

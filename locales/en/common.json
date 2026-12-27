@@ -46,12 +46,13 @@
     "groups": {
       "navigate": "Go to",
       "actions": "Actions",
-      "library": "Worlds, campaigns & places",
+      "library": "Worlds, campaigns, places & quests",
       "compendium": "Compendium"
     },
     "toggleDensity": "Toggle compact density",
     "world": "World",
-    "campaign": "Campaign"
+    "campaign": "Campaign",
+    "quest": "Quest · {{status}}"
   },
   "home": {
     "title": "Welcome to Waystone",
@@ -269,7 +270,8 @@
       "overview": "Overview",
       "locations": "Locations",
       "npcs": "NPCs",
-      "party": "Players & characters"
+      "party": "Players & characters",
+      "quests": "Quests"
     },
     "involves": {
       "locations": "Locations in this campaign",
@@ -312,7 +314,8 @@
       "player": "Player",
       "character": "Character",
       "npc": "NPC or creature",
-      "location": "Location"
+      "location": "Location",
+      "quest": "Quest"
     },
     "unnamed": "Untitled",
     "restore": "Restore",
@@ -945,5 +948,72 @@
     "deleteTitle": "Delete “{{name}}”?",
     "deleteBody": "It moves to the trash. You can restore it from there.",
     "deleteBodyChildren": "It moves to the trash; the places inside it move up to the top level until you restore it."
+  },
+  "quests": {
+    "title": "Quests",
+    "new": "New quest",
+    "create": "Add quest",
+    "createTitle": "Add a quest",
+    "createDescription": "A job, a mystery, a promise to keep. Add objectives and rewards on its page.",
+    "namePlaceholder": "Raise the Drowned Crown",
+    "empty": {
+      "title": "No quests yet",
+      "body": "Record what the party is after: objectives to tick off and the rewards they may earn."
+    },
+    "notFound": "This quest doesn’t exist, or it was deleted.",
+    "status": "Status",
+    "statuses": {
+      "active": "Active",
+      "rumoured": "Rumoured",
+      "completed": "Completed",
+      "failed": "Failed",
+      "abandoned": "Abandoned"
+    },
+    "giver": "Quest giver",
+    "noGiver": "No one in particular",
+    "givenBy": "From {{name}}",
+    "locations": "Where it takes place",
+    "progress": "{{done}}/{{total}} done",
+    "rewardCount_one": "{{count}} possible reward",
+    "rewardCount_other": "{{count}} possible rewards",
+    "objectives": "Objectives",
+    "noObjectives": "No objectives yet.",
+    "objectiveN": "Objective {{n}}",
+    "addObjective": "Add objective",
+    "removeObjective": "Remove objective {{n}}",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "secret": "Secret",
+    "secretHint": "Players don’t see this in the player view.",
+    "rewards": "Possible rewards",
+    "rewardsHint": "What this quest may bring. New rewards start secret, so players learn about them when you choose.",
+    "noRewards": "No rewards recorded.",
+    "rewardType": "Reward",
+    "rewardTypes": {
+      "item": "Item",
+      "coins": "Coins",
+      "xp": "XP",
+      "other": "Other"
+    },
+    "addReward": {
+      "item": "Item",
+      "coins": "Coins",
+      "xp": "XP",
+      "other": "Something else"
+    },
+    "removeReward": "Remove reward {{n}}",
+    "item": "Item",
+    "quantity": "Quantity",
+    "amount": "Amount",
+    "unit": "Unit",
+    "rewardText": "Reward",
+    "rewardTextPlaceholder": "A favour from the Harbourmaster",
+    "coins": "{{amount}} {{unit}}",
+    "xp": "{{amount}} XP",
+    "visibilityHint": "Included when you publish the player view, without its secret objectives and rewards. DM notes are never published.",
+    "givesQuests": "Quests they give",
+    "questsHere": "Quests here",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBody": "The quest moves to the trash. You can restore it from there."
   }
 }

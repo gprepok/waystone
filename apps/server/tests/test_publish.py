@@ -266,3 +266,50 @@ def test_references_to_hidden_things_are_left_out(dm: Library, tmp_path: Path) -
         "locations": [port],
         "npcs": [vex.data["id"]],
     }
+
+
+def test_quests_keep_their_secrets(dm: Library, tmp_path: Path) -> None:
+    port, hideout = new_ulid(), new_ulid()
+    d = dm.documents
+    d.write(f"{SHOWN}/entities/locations/port.json", location(port, "Port", "players"), None)
+    d.write(f"{SHOWN}/entities/locations/hideout.json", location(hideout, "Hideout", "dm"), None)
+    spy = d.read(f"{SHOWN}/entities/npcs/spy.json")  # a DM-only NPC
+    quest = {
+        "kind": "quest",
+        "schemaVersion": 1,
+        "id": new_ulid(),
+        "campaignId": C_SHOWN,
+        "name": "The Drowned Crown",
+        "status": "active",
+        "giverId": spy.data["id"],
+        "locationIds": [port, hideout],
+        "objectives": [
+            {"id": "a", "text": "Find the crown", "done": False, "visibility": "players"},
+            {"id": "b", "text": "Betray the guild", "done": False, "visibility": "dm"},
+        ],
+        "rewards": [
+            {"id": "r1", "type": "coins", "amount": 500, "unit": "gp", "visibility": "players"},
+            {
+                "id": "r2",
+                "type": "item",
+                "item": "srd-5.2:magic-item:trident-of-fish-command",
+                "quantity": 1,
+                "visibility": "dm",
+            },
+        ],
+        "visibility": "players",
+        "dmNotes": "the crown is cursed",
+        "createdAt": TS,
+        "updatedAt": TS,
+    }
+    d.write(f"{CAMPAIGN}/quests/crown.json", quest, None)
+    d.write(f"{SECRET_CAMPAIGN}/quests/other.json", {**quest, "id": new_ulid()}, None)
+
+    target = tmp_path / "players"
+    publish_player_view(dm, target)
+    shared = json.loads((target / f"{CAMPAIGN}/quests/crown.json").read_text("utf-8"))
+    assert [o["text"] for o in shared["objectives"]] == ["Find the crown"]
+    assert [r["id"] for r in shared["rewards"]] == ["r1"]
+    assert shared["locationIds"] == [port]
+    assert "giverId" not in shared and "dmNotes" not in shared
+    assert not (target / f"{SECRET_CAMPAIGN}/quests/other.json").exists()  # its campaign is hidden
