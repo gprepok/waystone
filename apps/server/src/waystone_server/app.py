@@ -25,12 +25,17 @@ def create_app(
     static_dir: Path | None = None,
     settings: Settings | None = None,
     packs: PackRegistry | None = None,
+    *,
+    reopen_last: bool = True,
 ) -> FastAPI:
     """Build the app. When `static_dir` holds a built web UI, it is served at `/`."""
     session = Session(settings or Settings())
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        # Pick up where the user left off (issue #18).
+        if reopen_last:
+            await session.reopen_last()
         yield
         await session.close()
 

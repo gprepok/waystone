@@ -2,11 +2,14 @@
 
 import asyncio
 import contextlib
+import logging
 from pathlib import Path
 
 from .settings import Settings
 from .storage import ChangeHub, Library, create_library, open_library, watch_library
-from .storage.errors import NoLibraryOpen
+from .storage.errors import NoLibraryOpen, StorageError
+
+log = logging.getLogger(__name__)
 
 
 class Session:
@@ -31,6 +34,21 @@ class Session:
         library = await asyncio.to_thread(open_library, path)
         await self._activate(library)
         return library
+
+    async def reopen_last(self) -> Library | None:
+        """Reopen the most recently used library, if it is still there (opening never writes).
+
+        Anything wrong with it (moved, deleted, not a library any more) just leaves no library
+        open: the UI then offers to open or create one.
+        """
+        recent = self.settings.recent_libraries()
+        if not recent:
+            return None
+        try:
+            return await self.open(recent[0]["path"])
+        except (StorageError, OSError) as e:
+            log.info("Not reopening %s: %s", recent[0]["path"], e)
+            return None
 
     async def create(self, path: str | Path, name: str) -> Library:
         library = await asyncio.to_thread(create_library, path, name)
