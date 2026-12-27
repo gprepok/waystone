@@ -268,7 +268,8 @@
     "kinds": {
       "world": "World",
       "campaign": "Campaign",
-      "other": "Document"
+      "other": "Document",
+      "player": "Player"
     },
     "unnamed": "Untitled",
     "restore": "Restore",
@@ -489,5 +490,23 @@
       "body": "{{attribution}}",
       "license": "Licensed under {{license}}."
     }
+  },
+  "players": {
+    "title": "Players",
+    "empty": "No players yet. Add the people at your table.",
+    "add": "Add player",
+    "addTitle": "Add a player",
+    "addDescription": "A real person at your table. Their characters come with the character builder.",
+    "edit": "Edit {{name}}",
+    "pronouns": "Pronouns",
+    "pronounsPlaceholder": "e.g. she/her, he/him, they/them",
+    "active": "Plays in this campaign",
+    "activeHint": "Untick for someone who has left or is taking a break; their history stays.",
+    "inactive": "Inactive",
+    "notes": "Notes",
+    "notesHint": "Contact details, availability, things to remember. Only you see these.",
+    "remove": "Remove player",
+    "removeTitle": "Remove {{name}}?",
+    "removeBody": "The player moves to the trash. You can restore them from there."
   }
 }

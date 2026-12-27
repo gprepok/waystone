@@ -21,6 +21,7 @@ import {
   VisibilityBadge,
 } from "../common";
 import { CampaignForm } from "./components";
+import { PlayersSection } from "./players";
 
 const route = getRouteApi("/campaigns/$campaignId");
 
@@ -132,6 +133,8 @@ export function CampaignPage() {
       </Card>
 
       {c.description && <Prose text={c.description} />}
+
+      <PlayersSection campaign={campaign} editable={editable} />
 
       {c.dmNotes && (
         <Section title={t("fields.dmNotes")} badge={<Badge>{t("common.dmOnly")}</Badge>}>
