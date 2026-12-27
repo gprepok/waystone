@@ -21,3 +21,9 @@ def web_dist_dir() -> Path | None:
 def schema_dir() -> Path:
     bundle = _bundle_dir()
     return bundle / "schemas" if bundle else _repo_root() / "packages" / "schema" / "schemas"
+
+
+def content_dir() -> Path:
+    """Content packs (`<pack>/pack.json` + entry files), e.g. the SRD 5.2.1."""
+    bundle = _bundle_dir()
+    return bundle / "content" if bundle else _repo_root() / "content"

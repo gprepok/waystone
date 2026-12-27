@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WEB_DIST = ROOT / "apps" / "web" / "dist"
 SCHEMAS = ROOT / "packages" / "schema" / "schemas"
+CONTENT = ROOT / "content"
 OUT = ROOT / "packaging" / "out"
 WORK = OUT / "work"
 ISS = ROOT / "packaging" / "windows" / "waystone.iss"
@@ -52,6 +53,14 @@ def find_iscc() -> str:
     )
 
 
+def content_data() -> list[str]:
+    args = []
+    for pack in sorted(CONTENT.glob("*/pack.json")):
+        name = pack.parent.name
+        args += ["--add-data", f"{pack.parent / '*.json'}{os.pathsep}content/{name}"]
+    return args
+
+
 def pyinstaller(onedir: bool, icon: Path) -> None:
     shutil.rmtree(WORK, ignore_errors=True)
     mode = ["--onedir", "--windowed"] if onedir else ["--onefile"]
@@ -65,6 +74,8 @@ def pyinstaller(onedir: bool, icon: Path) -> None:
             "--icon", str(icon),
             "--add-data", f"{WEB_DIST}{os.pathsep}web",
             "--add-data", f"{SCHEMAS}{os.pathsep}schemas",
+            # Content packs: only the entry files, never the downloaded source PDF.
+            *content_data(),
             # pystray picks its backend at runtime; make sure the Windows one is bundled.
             "--hidden-import", "pystray._win32",
             # Dist metadata lets importlib.metadata report the real version inside the bundle.
