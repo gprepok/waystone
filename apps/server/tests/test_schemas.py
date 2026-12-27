@@ -39,6 +39,7 @@ def test_core_kinds_and_versions_come_from_the_schemas() -> None:
         "world": 1,
         "campaign": 1,
         "character": 1,
+        "npc": 1,
         "player": 1,
         "dnd5e.spell": 1,
         "dnd5e.class": 1,

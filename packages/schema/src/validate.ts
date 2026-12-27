@@ -5,12 +5,14 @@ import commonSchema from "../schemas/common.schema.json" with { type: "json" };
 import characterBuildSchema from "../schemas/dnd5e.character-build.schema.json" with { type: "json" };
 import eventSchema from "../schemas/event.schema.json" with { type: "json" };
 import librarySchema from "../schemas/library.schema.json" with { type: "json" };
+import npcSchema from "../schemas/npc.schema.json" with { type: "json" };
 import playerSchema from "../schemas/player.schema.json" with { type: "json" };
 import worldSchema from "../schemas/world.schema.json" with { type: "json" };
 import type { CampaignDocument } from "./generated/campaign";
 import type { CharacterDocument } from "./generated/character";
 import type { LoggedEventRecord } from "./generated/event";
 import type { LibraryDocument } from "./generated/library";
+import type { NpcDocument } from "./generated/npc";
 import type { PlayerDocument } from "./generated/player";
 import type { WorldDocument } from "./generated/world";
 
@@ -21,6 +23,7 @@ export interface CoreDocuments {
   campaign: CampaignDocument;
   player: PlayerDocument;
   character: CharacterDocument;
+  npc: NpcDocument;
 }
 export type CoreKind = keyof CoreDocuments;
 export type CoreDocument = CoreDocuments[CoreKind];
@@ -31,6 +34,7 @@ const documentSchemas = {
   campaign: campaignSchema,
   player: playerSchema,
   character: characterSchema,
+  npc: npcSchema,
 } as const;
 
 /** Current schemaVersion of each core kind (read from the schemas' `schemaVersion.const`). */

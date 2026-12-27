@@ -7,7 +7,7 @@ import { categoryOf } from "../../content/categories";
 import { EntryView } from "../../content/views/EntryView";
 import { LinksProvider } from "../../content/views/parts";
 import { CardGridSkeleton, EmptyState, PageHeader } from "../common";
-import { ContentError } from "./parts";
+import { AddToWorld, ContentError } from "./parts";
 
 const route = getRouteApi("/compendium/$kind/$slug");
 
@@ -55,6 +55,7 @@ export function EntryPage() {
           title={entry.name}
           subtitle={indexEntry && category.subtitle(indexEntry, t, (k) => names.get(k))}
         />
+        {kind === "monsters" && <AddToWorld monster={entry} />}
         <EntryView kind={kind} entry={entry} />
         {entry.source?.page !== undefined && (
           <p className="border-t border-line pt-3 text-sm text-faint">

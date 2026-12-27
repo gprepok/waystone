@@ -33,7 +33,7 @@ export function PageHeader({
   );
 }
 
-export function BackLink({ to, children }: { to: "/worlds" | "/campaigns" | "/compendium"; children: ReactNode }) {
+export function BackLink({ to, children }: { to: "/worlds" | "/campaigns" | "/compendium" | "/bestiary"; children: ReactNode }) {
   return (
     <Link
       to={to}

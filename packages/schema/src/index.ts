@@ -62,6 +62,7 @@ export type { Dnd5ETrap as Dnd5eTrap } from "./generated/dnd5e.trap";
 export type { Dnd5EWeaponProperty as Dnd5eWeaponProperty } from "./generated/dnd5e.weapon-property";
 export type { LoggedEventRecord } from "./generated/event";
 export type { LibraryDocument } from "./generated/library";
+export type { LightStatBlock, NpcDocument } from "./generated/npc";
 export type { PlayerDocument } from "./generated/player";
 export type { WorldDocument } from "./generated/world";
 export * from "./validate";

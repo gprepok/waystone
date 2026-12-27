@@ -11,7 +11,7 @@ from waystone_server.settings import Settings
 from waystone_server.storage import ChangeHub
 from waystone_server.storage.watcher import describe_change, watch_library
 
-NPC = {"kind": "npc", "schemaVersion": 1, "name": "Mira"}
+NPC = {"kind": "note", "schemaVersion": 1, "name": "Mira"}  # a kind without a schema
 
 
 @pytest.fixture
@@ -68,7 +68,7 @@ def test_document_lifecycle_with_conflict(client: TestClient, library: Path) -> 
     assert got.headers["etag"] == f'"{rev}"'
 
     # File changes on disk behind our back.
-    (library / "worlds/w/npcs/a.json").write_text('{"kind":"npc","schemaVersion":1}', "utf-8")
+    (library / "worlds/w/npcs/a.json").write_text('{"kind":"note","schemaVersion":1}', "utf-8")
     stale = client.put(url, json={"data": NPC, "expectedRev": rev})
     assert stale.status_code == 412
     assert stale.json()["error"] == "revision_conflict" and stale.json()["currentRev"]

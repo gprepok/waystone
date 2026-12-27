@@ -4,12 +4,13 @@ import {
   createRouter,
   lazyRouteComponent,
 } from "@tanstack/react-router";
-import { ComingSoonPage } from "./pages/ComingSoon";
 import { CampaignPage } from "./pages/campaigns/CampaignPage";
 import { CampaignsPage } from "./pages/campaigns/CampaignsPage";
 import { CharactersPage } from "./pages/characters/CharactersPage";
 import { HomePage } from "./pages/Home";
 import { SettingsPage } from "./pages/Settings";
+import { NpcPage } from "./pages/npcs/NpcPage";
+import { NpcsPage } from "./pages/npcs/NpcsPage";
 import { TrashPage } from "./pages/TrashPage";
 import { WorldPage } from "./pages/worlds/WorldPage";
 import { WorldsPage } from "./pages/worlds/WorldsPage";
@@ -57,11 +58,8 @@ const routeTree = rootRoute.addChildren([
     validateSearch: stringParams,
     component: gated(lazyRouteComponent(() => import("./pages/characters/builder/BuilderPage"), "BuilderPage")),
   }),
-  createRoute({
-    getParentRoute,
-    path: "/bestiary",
-    component: () => <ComingSoonPage section="nav.bestiary" />,
-  }),
+  createRoute({ getParentRoute, path: "/bestiary", component: gated(NpcsPage) }),
+  createRoute({ getParentRoute, path: "/bestiary/$npcId", component: gated(NpcPage) }),
   // Code-split: the compendium's views are only needed once it is opened.
   createRoute({
     getParentRoute,

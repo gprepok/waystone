@@ -22,6 +22,7 @@ import {
   VisibilityBadge,
 } from "../common";
 import { WorldForm } from "./components";
+import { NpcsSection } from "./npcs";
 
 const route = getRouteApi("/worlds/$worldId");
 
@@ -122,6 +123,8 @@ export function WorldPage() {
             </CardGrid>
           ))}
       </Section>
+
+      <NpcsSection world={world} editable={editable} />
 
       {creating && <CreateCampaignDialog worlds={[world]} onClose={() => setCreating(false)} />}
       {deleting && (

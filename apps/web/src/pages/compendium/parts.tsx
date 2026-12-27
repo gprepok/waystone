@@ -1,9 +1,13 @@
 import { Link } from "@tanstack/react-router";
-import { Badge, Banner } from "@waystone/ui";
-import { CircleAlert } from "lucide-react";
-import { useMemo } from "react";
+import type { Dnd5eMonster } from "@waystone/schema";
+import { Badge, Banner, Button } from "@waystone/ui";
+import { CircleAlert, UserRoundPlus } from "lucide-react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type IndexEntry, entrySlug } from "../../content/api";
+import { type ContentEntry, type IndexEntry, entrySlug } from "../../content/api";
+import { useWorlds } from "../../data/worlds";
+import { useCanEdit } from "../../library";
+import { CreateNpcDialog } from "../npcs/components";
 import { categoryOf } from "../../content/categories";
 
 export function ContentError({ error }: { error: Error }) {
@@ -55,5 +59,23 @@ export function EntryList({
         );
       })}
     </ul>
+  );
+}
+
+/** On a monster's page: copy its stat block into one of the library's worlds as an NPC or creature. */
+export function AddToWorld({ monster }: { monster: ContentEntry }) {
+  const { t } = useTranslation();
+  const canEdit = useCanEdit();
+  const worlds = useWorlds();
+  const [open, setOpen] = useState(false);
+  if (!canEdit || worlds.status !== "ready" || worlds.docs.length === 0) return null;
+  return (
+    <div>
+      <Button onClick={() => setOpen(true)}>
+        <UserRoundPlus />
+        {t("npcs.addToWorld")}
+      </Button>
+      {open && <CreateNpcDialog worlds={worlds.docs} monster={monster as unknown as Dnd5eMonster} onClose={() => setOpen(false)} />}
+    </div>
   );
 }

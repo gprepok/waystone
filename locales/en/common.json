@@ -270,7 +270,8 @@
       "campaign": "Campaign",
       "other": "Document",
       "player": "Player",
-      "character": "Character"
+      "character": "Character",
+      "npc": "NPC or creature"
     },
     "unnamed": "Untitled",
     "restore": "Restore",
@@ -768,5 +769,80 @@
       "expertise": "expertise",
       "minimum": "minimum per level"
     }
+  },
+  "npcs": {
+    "title": "NPCs & monsters",
+    "intro": "The people and creatures of your worlds, with stat blocks you can copy from the compendium and change.",
+    "new": "New NPC or creature",
+    "all": "All",
+    "search": "Filter by name, place, faction or tag",
+    "category": "Kind",
+    "categories": {
+      "npc": "NPC",
+      "creature": "Creature"
+    },
+    "categoriesPlural": {
+      "npc": "NPCs",
+      "creature": "Creatures"
+    },
+    "empty": {
+      "title": "No NPCs or creatures yet",
+      "body": "Add the people your party meets, or the monsters they fight. Start one from a compendium stat block or from scratch."
+    },
+    "emptyWorld": "No NPCs or creatures in this world yet.",
+    "needWorld": "NPCs and creatures belong to a world. Create a world first.",
+    "browseMonsters": "Browse the compendium’s monsters",
+    "createTitle": "Add an NPC or creature",
+    "createDescription": "Copy a stat block from the compendium, or leave it out and write one later.",
+    "namePlaceholder": "Captain Vex",
+    "fromMonster": "Start from a monster",
+    "fromMonsterHint": "Its stat block is copied; you can change it afterwards.",
+    "noStatBlock": "No stat block",
+    "create": "Add",
+    "addToWorld": "Add to a world as an NPC or creature",
+    "cr": "CR {{cr}}",
+    "attitude": "Attitude",
+    "attitudes": {
+      "friendly": "Friendly",
+      "indifferent": "Indifferent",
+      "hostile": "Hostile"
+    },
+    "status": "Status",
+    "statuses": {
+      "alive": "Alive",
+      "dead": "Dead",
+      "missing": "Missing",
+      "unknown": "Unknown"
+    },
+    "notSet": "Not set",
+    "location": "Location",
+    "faction": "Faction",
+    "at": "at {{location}}",
+    "of": "of {{faction}}",
+    "statBlock": "Stat block",
+    "statBlockOf": "Stat block of {{name}}",
+    "statsMarkdownHint": "One entry per paragraph, e.g. ***Multiattack.*** The captain makes two attacks.",
+    "stats": {
+      "creature": "Size, type and alignment",
+      "armorClass": "Armor Class",
+      "initiative": "Initiative",
+      "hitPoints": "Hit Points",
+      "speed": "Speed",
+      "skills": "Skills",
+      "senses": "Senses",
+      "languages": "Languages",
+      "challenge": "Challenge rating",
+      "vulnerabilities": "Vulnerabilities",
+      "resistances": "Resistances",
+      "immunities": "Immunities",
+      "gear": "Gear"
+    },
+    "noStatsYet": "No stat block yet. Copy one from a compendium monster, or write your own.",
+    "copy": "Copy stat block",
+    "writeOwn": "Write my own",
+    "copiedFrom": "Stat block copied from",
+    "notFound": "This NPC or creature doesn’t exist, or it was deleted.",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBody": "It moves to the trash. You can restore it from there."
   }
 }

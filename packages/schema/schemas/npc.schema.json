@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/npc.schema.json",
+  "title": "NpcDocument",
+  "description": "`worlds/<world>/entities/npcs/<id>.json`: a non-player character or creature of a world, with an optional light stat block the DM edits freely (copied from a compendium monster or written from scratch).",
+  "type": "object",
+  "$defs": {
+    "text": { "type": "string", "maxLength": 500 },
+    "abilityScore": { "type": "integer", "minimum": 1, "maximum": 30 },
+    "saveBonus": { "type": "integer", "minimum": -20, "maximum": 40 }
+  },
+  "properties": {
+    "kind": { "const": "npc" },
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "common.schema.json#/$defs/ulid" },
+    "worldId": { "$ref": "common.schema.json#/$defs/ulid" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "category": {
+      "description": "A named person (npc) or a kind of creature (e.g. 'Sahuagin raiders').",
+      "type": "string",
+      "enum": ["npc", "creature"]
+    },
+    "summary": { "type": "string", "maxLength": 500 },
+    "description": { "$ref": "common.schema.json#/$defs/richText" },
+    "attitude": {
+      "description": "Toward the party, as in the 2024 rules' Influence action.",
+      "type": "string",
+      "enum": ["friendly", "indifferent", "hostile"]
+    },
+    "status": { "type": "string", "enum": ["alive", "dead", "missing", "unknown"] },
+    "location": { "type": "string", "maxLength": 200 },
+    "faction": { "type": "string", "maxLength": 200 },
+    "source": {
+      "description": "The compendium monster the stat block was copied from, e.g. 'srd-5.2:monster:bandit-captain'.",
+      "type": "string",
+      "maxLength": 200
+    },
+    "stats": {
+      "title": "LightStatBlock",
+      "description": "A stat block as the DM reads it: short texts plus ability scores. Saves default to the ability modifier.",
+      "type": "object",
+      "properties": {
+        "creature": { "description": "Size, type and alignment, e.g. 'Medium Humanoid, Neutral'.", "$ref": "#/$defs/text" },
+        "armorClass": { "$ref": "#/$defs/text" },
+        "initiative": { "$ref": "#/$defs/text" },
+        "hitPoints": { "$ref": "#/$defs/text" },
+        "speed": { "$ref": "#/$defs/text" },
+        "abilities": {
+          "type": "object",
+          "properties": {
+            "str": { "$ref": "#/$defs/abilityScore" },
+            "dex": { "$ref": "#/$defs/abilityScore" },
+            "con": { "$ref": "#/$defs/abilityScore" },
+            "int": { "$ref": "#/$defs/abilityScore" },
+            "wis": { "$ref": "#/$defs/abilityScore" },
+            "cha": { "$ref": "#/$defs/abilityScore" }
+          },
+          "required": ["str", "dex", "con", "int", "wis", "cha"],
+          "additionalProperties": false
+        },
+        "saves": {
+          "description": "Saving throw bonuses that differ from the ability modifier.",
+          "type": "object",
+          "properties": {
+            "str": { "$ref": "#/$defs/saveBonus" },
+            "dex": { "$ref": "#/$defs/saveBonus" },
+            "con": { "$ref": "#/$defs/saveBonus" },
+            "int": { "$ref": "#/$defs/saveBonus" },
+            "wis": { "$ref": "#/$defs/saveBonus" },
+            "cha": { "$ref": "#/$defs/saveBonus" }
+          },
+          "additionalProperties": false
+        },
+        "skills": { "$ref": "#/$defs/text" },
+        "vulnerabilities": { "$ref": "#/$defs/text" },
+        "resistances": { "$ref": "#/$defs/text" },
+        "immunities": { "$ref": "#/$defs/text" },
+        "gear": { "$ref": "#/$defs/text" },
+        "senses": { "$ref": "#/$defs/text" },
+        "languages": { "$ref": "#/$defs/text" },
+        "challenge": { "$ref": "#/$defs/text" },
+        "traits": { "$ref": "common.schema.json#/$defs/richText" },
+        "actions": { "$ref": "common.schema.json#/$defs/richText" },
+        "bonusActions": { "$ref": "common.schema.json#/$defs/richText" },
+        "reactions": { "$ref": "common.schema.json#/$defs/richText" },
+        "legendaryActions": { "$ref": "common.schema.json#/$defs/richText" }
+      },
+      "required": ["abilities"],
+      "additionalProperties": false
+    },
+    "tags": { "$ref": "common.schema.json#/$defs/tags" },
+    "visibility": { "$ref": "common.schema.json#/$defs/visibility" },
+    "dmNotes": { "$ref": "common.schema.json#/$defs/dmNotes" },
+    "links": { "$ref": "common.schema.json#/$defs/links" },
+    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "updatedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": ["kind", "schemaVersion", "id", "worldId", "name", "category", "visibility", "createdAt", "updatedAt"],
+  "additionalProperties": false
+}

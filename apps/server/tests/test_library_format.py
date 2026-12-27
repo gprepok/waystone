@@ -14,7 +14,7 @@ from waystone_server.storage import ANY_REV, create_library, open_library
 from waystone_server.storage import library as library_module
 from waystone_server.storage.errors import InvalidDocument, InvalidLibrary, LibraryReadOnly
 
-NPC = {"kind": "npc", "schemaVersion": 1, "name": "Mira"}
+NPC = {"kind": "note", "schemaVersion": 1, "name": "Mira"}  # a kind without a schema
 
 
 def snapshot(root: Path) -> dict[str, bytes]:
