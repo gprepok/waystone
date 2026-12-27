@@ -40,9 +40,10 @@ Review `content/srd-5.2/REVIEW.md` after every rebuild. CI runs `srd-pipeline bu
 
 ### Build the executable
 ```sh
-pnpm package      # -> packaging/out/Waystone(.exe)
+pnpm package              # single-file executable -> packaging/out/Waystone(.exe)
+pnpm package:installer    # Windows installer       -> packaging/out/Waystone-<version>-setup.exe
 ```
-Run it and the app opens in your default browser. Close the console window to quit.
+The single-file executable opens the app in your default browser; close its console window to quit. The installer needs [Inno Setup 6](https://jrsoftware.org/isinfo.php). It installs per user (no admin rights), and the installed app runs from a tray icon ("Open Waystone" / "Quit Waystone"). Installing, upgrading and uninstalling only touch the program folder, never your libraries or settings.
 
 ## Repository layout
 ```

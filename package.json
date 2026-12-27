@@ -12,6 +12,7 @@
     "build": "pnpm --filter @waystone/web build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "package": "uv run --project apps/server --group packaging python packaging/build.py"
+    "package": "uv run --project apps/server --group packaging python packaging/build.py",
+    "package:installer": "uv run --project apps/server --group packaging python packaging/build.py --installer"
   }
 }

@@ -88,3 +88,13 @@ jobs:
             packaging/out/Waystone
             packaging/out/Waystone.exe
           if-no-files-found: error
+      # Inno Setup 6 is preinstalled on GitHub's Windows images.
+      - name: Windows installer
+        if: runner.os == 'Windows'
+        run: pnpm package:installer --skip-web
+      - if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v7
+        with:
+          name: waystone-windows-installer
+          path: packaging/out/Waystone-*-setup.exe
+          if-no-files-found: error

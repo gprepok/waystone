@@ -133,7 +133,7 @@ flowchart LR
 
 **Packaging & CI**
 - PyInstaller (one-file/one-dir) per OS, bundling the built React assets.
-- Installers: Windows **MSI** (WiX), macOS **.dmg** (+ notarisation later), Linux **AppImage** (+ .deb later).
+- Installers: Windows **.exe setup** (Inno Setup; WiX 6+ needs an extra EULA), macOS **.dmg** (+ notarisation later), Linux **AppImage** (+ .deb later).
 - GitHub Actions matrix (windows/macos/ubuntu) — PyInstaller can't cross-compile, so each OS builds itself.
 - Later: `pipx install waystone` / `uvx waystone` for command-line install.
 
@@ -153,7 +153,7 @@ Waystone/
     srd-5.2/              # content pack (JSON) + LICENSE/attribution
   locales/
     en/ ...               # translation files
-  packaging/              # PyInstaller specs, WiX, dmg, AppImage configs
+  packaging/              # PyInstaller build script, Inno Setup, dmg, AppImage configs
   docs/
     PLANNING.md
     adr/                  # Architecture Decision Records
@@ -243,8 +243,9 @@ Later options: per-player visibility (e.g. "only Alice knows this"), player edit
 
 **Status (2026-12-26)**
 - Already in place: atomic writes, revision checks, schema validation before writes, migrate-on-read, read-only for documents from newer versions (ADR 0002, ADR 0003).
+- Already in place: the Windows installer only writes and removes files in the program folder; upgrade and uninstall were verified to leave settings and logs untouched.
 - Already in place: **library format version** (`formatVersion` + `formatWrittenBy` in `library.json`). A newer-format library opens fully read-only (`newer_format`). An older-format library also opens fully read-only (`upgrade_required`) until pre-upgrade snapshots exist. Opening a library never writes to it, and the server owns the format fields (ADR 0002).
-- To build before the first public release: pre-upgrade snapshots + restore (then `upgrade_required` becomes "snapshot, then upgrade"), trash, fixture corpus + upgrade tests, installer that never touches user data.
+- To build before the first public release: pre-upgrade snapshots + restore (then `upgrade_required` becomes "snapshot, then upgrade"), trash, fixture corpus + upgrade tests.
 
 ---
 
@@ -329,7 +330,7 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 ### Phase 0 — Foundations
 - [x] Repo scaffold (monorepo, tooling, lint/format, CI) — 2026-12-26
 - [x] **Packaging spike:** React + FastAPI → single `Waystone.exe` on Windows (16 MB, ~1.8 s to first response; see ADR 0001). CI builds macOS/Linux (untested)
-- [ ] Windows installer (MSI, one-dir layout for faster start-up) + quit/tray control
+- [x] Windows installer (Inno Setup, per-user, one-dir layout for faster start-up) + tray control and single instance
 - [x] i18n plumbing (i18next, typed keys, pseudo-locale) — 2026-12-26
 - [x] Storage service (library open/create, atomic writes, revisions, watcher + live change stream, conflict-copy detection, schema versioning, event log) + TS storage adapter — 2026-12-26, see ADR 0002
 - [x] JSON Schema package (core kinds: library, world, campaign, player; event record) + generated TS types, Ajv validators, server-side validation — 2026-12-26, see ADR 0003
@@ -422,3 +423,4 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 | 2026-12-26 | **User data must never be lost, corrupted or overwritten between app versions.** Release-blocking rules in §6.5 (snapshots before upgrades, library format version, fail-safe migrations, trash, fixture corpus + upgrade tests). |
 | 2026-12-26 | Visual direction **Arcane Night** (chosen from 3 explored directions); dark only for now; rich but purposeful motion with "moments" for critical points; comfortable density with a compact toggle. |
 | 2026-12-27 | SRD content is built by a reproducible pipeline from the hash-pinned official PDF. Inconsistencies inside the PDF are recorded as reviewed errata; the spell's own description wins over the class lists (ADR 0004). |
+| 2026-12-27 | Windows installer built with **Inno Setup** (per-user by default, no admin) instead of WiX/MSI, because WiX 6+ requires accepting an extra EULA. |

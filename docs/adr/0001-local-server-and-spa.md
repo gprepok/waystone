@@ -15,5 +15,7 @@ Waystone must be offline, store data as files on the user's disk (including sync
 
 ## Consequences
 - Spike results (Windows, 2026-12-26): one-file `Waystone.exe` is ~16 MB; launch → first API response ≈ 1.8 s, most of it one-file self-extraction. Installers should ship PyInstaller's one-dir layout to get well under the 2 s budget.
-- The app runs in a browser tab; closing the tab does not stop the server. A tray icon / quit control is needed before release.
+- The app runs in a browser tab; closing the tab does not stop the server. The installed (windowed) app therefore shows a tray icon with "Open Waystone" / "Quit Waystone", and logs to the user log folder.
+- One instance per user: the running app records its URL in `instance.json` in the config folder, and a second launch just opens the browser at it. It also holds a named mutex so the installer can ask to close it before an upgrade.
+- Installer results (Windows, 2026-12-27): Inno Setup, one-dir layout, ~20 MB download, ~50 MB installed; launch → first API response ≈ 1.2 s.
 - Unsigned PyInstaller executables can trigger SmartScreen/antivirus warnings; code signing is required before public release.
