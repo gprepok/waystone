@@ -1,7 +1,7 @@
-import type { Dnd5eClass, Dnd5eItem, Dnd5eSpecies } from "@waystone/schema";
+import type { Dnd5eClass, Dnd5eFeat, Dnd5eItem, Dnd5eSpecies } from "@waystone/schema";
 import { describe, expect, it } from "vitest";
 import type { Dnd5eMagicItem } from "@waystone/schema";
-import { baseItemOptions, classLevelOneChoices, magicVariants, parseStartingEquipment, pointBuySpent, speciesChoices } from "./builder";
+import { baseItemOptions, classLevelOneChoices, featChoices, magicVariants, parseStartingEquipment, pointBuySpent, speciesChoices } from "./builder";
 
 const files = import.meta.glob<{ default: unknown }>("../../../content/srd-5.2/*.json", { eager: true });
 const kind = <T>(name: string) => Object.entries(files).find(([p]) => p.endsWith(`/${name}.json`))?.[1].default as T[];
@@ -122,5 +122,16 @@ describe("homebrew species", () => {
 
   it("isn't mistaken for the SRD species of the same name", () => {
     expect(speciesChoices({ ...base, key: "homebrew:species:elf" })).toEqual({ choices: [] });
+  });
+});
+
+describe("feat choices", () => {
+  const feats = kind<Dnd5eFeat>("feats");
+  it("asks Skilled for three skills, and a homebrew feat for what its rules say", () => {
+    expect(featChoices(feats.find((f) => f.name === "Skilled") as Dnd5eFeat).skills?.count).toBe(3);
+    expect(featChoices(feats.find((f) => f.name === "Alert") as Dnd5eFeat)).toEqual({});
+    const homebrew = { ...(feats[0] as Dnd5eFeat), key: "homebrew:feat:skilled", rules: { skills: { count: 2, options: ["arcana", "history"] } } } as Dnd5eFeat;
+    expect(featChoices(homebrew)).toEqual({ skills: { count: 2, options: ["arcana", "history"] } });
+    expect(featChoices({ ...homebrew, rules: undefined })).toEqual({}); // named like the SRD's, but not it
   });
 });

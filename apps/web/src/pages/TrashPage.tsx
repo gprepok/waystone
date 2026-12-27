@@ -10,8 +10,10 @@ import { CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, PageHeader } fr
 type Notice = { tone: "info" | "danger"; text: string } | null;
 
 
-const HOMEBREW_TRASH_KINDS: Record<string, "trash.kinds.species" | "trash.kinds.spell" | "trash.kinds.item" | "trash.kinds.magicItem" | "trash.kinds.monster"> = {
+const HOMEBREW_TRASH_KINDS: Record<string, "trash.kinds.species" | "trash.kinds.background" | "trash.kinds.feat" | "trash.kinds.spell" | "trash.kinds.item" | "trash.kinds.magicItem" | "trash.kinds.monster"> = {
   "dnd5e.species": "trash.kinds.species",
+  "dnd5e.background": "trash.kinds.background",
+  "dnd5e.feat": "trash.kinds.feat",
   "dnd5e.spell": "trash.kinds.spell",
   "dnd5e.item": "trash.kinds.item",
   "dnd5e.magic-item": "trash.kinds.magicItem",

@@ -1,4 +1,4 @@
-import type { Dnd5eMagicItem, SkillId } from "@waystone/schema";
+import type { Dnd5eFeat, Dnd5eMagicItem, SkillId } from "@waystone/schema";
 
 /**
  * Rules knowledge the content doesn't spell out as data: which ability each skill uses, which
@@ -76,8 +76,15 @@ export const SPECIES_EFFECTS: Record<string, { hitPointsPerLevel?: number }> = {
   dwarf: { hitPointsPerLevel: 1 }, // Dwarven Toughness
 };
 
+export interface FeatEffect {
+  initiativeAddsProficiency?: boolean;
+  armoredAcBonus?: number;
+  rangedAttackBonus?: number;
+  hitPointsPerLevel?: number;
+}
+
 /** Feats that change numbers, by feat slug. Ability increases come from the build itself. */
-export const FEAT_EFFECTS: Record<string, { initiativeAddsProficiency?: boolean; armoredAcBonus?: number; rangedAttackBonus?: number }> = {
+export const FEAT_EFFECTS: Record<string, FeatEffect> = {
   alert: { initiativeAddsProficiency: true },
   defense: { armoredAcBonus: 1 },
   archery: { rangedAttackBonus: 2 },
@@ -99,6 +106,15 @@ export function magicItemEffect(item: Dnd5eMagicItem): MagicItemEffect {
     };
   }
   return item.key.startsWith("srd-5.2:magic-item:") ? (MAGIC_ITEM_EFFECTS[slugOf(item.key)] ?? {}) : {};
+}
+
+/** What a feat changes on the sheet: a homebrew feat's `rules`, or the SRD table above (by full key). */
+export function featEffect(feat: Dnd5eFeat): FeatEffect {
+  if (feat.rules) {
+    const { skills: _choices, ...effect } = feat.rules;
+    return effect;
+  }
+  return feat.key.startsWith("srd-5.2:feat:") ? (FEAT_EFFECTS[slugOf(feat.key)] ?? {}) : {};
 }
 
 /** "srd-5.2:class:wizard" -> "wizard". */

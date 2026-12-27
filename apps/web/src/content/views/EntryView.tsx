@@ -194,7 +194,7 @@ function FeatView({ feat }: { feat: Dnd5eFeat }) {
         {t("compendium.feats.category", { category: feat.category })}
         {feat.prerequisite && ` (${t("compendium.feats.prerequisite")}: ${feat.prerequisite})`}
       </p>
-      <RulesText text={feat.description} />
+      {feat.description && <RulesText text={feat.description} />}
       {feat.repeatable && feat.repeatableText && (
         <RulesText text={`***${t("compendium.feats.repeatable")}.*** ${feat.repeatableText}`} />
       )}

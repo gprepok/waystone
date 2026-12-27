@@ -348,7 +348,9 @@
       "spell": "Homebrew spell",
       "item": "Homebrew equipment",
       "monster": "Homebrew creature",
-      "magicItem": "Homebrew magic item"
+      "magicItem": "Homebrew magic item",
+      "background": "Homebrew background",
+      "feat": "Homebrew feat"
     },
     "unnamed": "Untitled",
     "restore": "Restore",
@@ -725,7 +727,9 @@
       "speciesFacts": "{{type}} · {{size}} · Speed {{speed}}",
       "size": "Size",
       "originFeat": "{{feature}}: Origin feat",
-      "traits": "Species traits"
+      "traits": "Species traits",
+      "featSkills_one": "{{feat}}: choose a skill proficiency",
+      "featSkills_other": "{{feat}}: choose {{count}} skill proficiencies"
     },
     "abilities": {
       "intro": "Choose how to set your six ability scores. Background increases are added on top.",
@@ -809,7 +813,7 @@
       "speciesSkills": "choose a skill ({{name}})",
       "speciesChoice": "choose your {{name}}",
       "originFeat": "choose an Origin feat",
-      "featSkills": "choose the Skilled feat’s three skills",
+      "featSkills": "choose {{name}}’s skills ({{count}})",
       "standardArray": "use each Standard Array value once",
       "pointBuy": "keep to 27 points, scores 8–15",
       "startingEquipment": "choose starting equipment",
@@ -1216,7 +1220,7 @@
   },
   "homebrew": {
     "title": "Homebrew",
-    "intro": "Your own rules content, shared by every world in this library: species, spells, equipment, magic items and creatures. It shows in the compendium, the character builder and on character sheets next to the SRD.",
+    "intro": "Your own rules content, shared by every world in this library: species, backgrounds, feats, spells, equipment, magic items and creatures. It shows in the compendium, the character builder and on character sheets next to the SRD.",
     "badge": "Homebrew",
     "inCompendium": "View in the compendium",
     "editInHomebrew": "Edit in Homebrew",
@@ -1550,6 +1554,62 @@
         "spellAttack": "{{bonus}} to spell attack rolls.",
         "setScore": "{{ability}} becomes {{score}}, unless it is already higher.",
         "attuned": "Only while attuned."
+      }
+    },
+    "backgrounds": {
+      "title": "Backgrounds",
+      "new": "New background",
+      "none": "No homebrew backgrounds yet. The SRD has four (Acolyte, Criminal, Sage, Soldier); others, such as those in the Player’s Handbook, can be entered here.",
+      "namePlaceholder": "Farmer",
+      "deleteBody": "It goes to the Trash and can be restored from there. Characters with this background show it as unknown until then.",
+      "abilities": "Ability scores (choose three)",
+      "threeAbilities": "Choose exactly three abilities.",
+      "feat": "Origin feat",
+      "featHint": "Homebrew Origin feats are listed too.",
+      "spellList": "Magic Initiate spell list",
+      "skills": "Skill proficiencies (choose two)",
+      "twoSkills": "Choose exactly two skills.",
+      "tool": "Tool proficiency",
+      "equipment": "Equipment",
+      "equipmentHint": "Option A is a list of items (separated by commas, quantities first); option B is gold. The builder turns the items into the character’s equipment.",
+      "itemsA": "Option A: items",
+      "goldB": "Option B: gold (GP)"
+    },
+    "feats": {
+      "title": "Feats",
+      "new": "New feat",
+      "none": "No homebrew feats yet. Origin feats can be given by homebrew backgrounds; General feats are offered at Ability Score Improvements.",
+      "namePlaceholder": "Tough",
+      "deleteBody": "It goes to the Trash and can be restored from there. Characters who took it show it as unknown until then.",
+      "category": "Category",
+      "categories": {
+        "Origin": "Origin",
+        "General": "General",
+        "Fighting Style": "Fighting Style",
+        "Epic Boon": "Epic Boon"
+      },
+      "prerequisite": "Prerequisite",
+      "prerequisiteHint": "“Level N+” is checked when levelling up.",
+      "description": "What it does",
+      "descriptionHint": "Markdown works; name benefits like ***Ability Score Increase.***",
+      "repeatable": "Can be taken more than once",
+      "rules": "In the builder and on the sheet",
+      "rulesHint": "What the builder asks for and the sheet adds. Anything else stays as text.",
+      "noRules": "Nothing the sheet adds by itself; its benefits are text.",
+      "grantsSkills": "Grants skill proficiencies of the player’s choice",
+      "initiative": "Adds the Proficiency Bonus to Initiative (like Alert)",
+      "hitPointsPerLevel": "Extra Hit Points per level",
+      "armoredAcBonus": "AC bonus while wearing armor",
+      "rangedAttackBonus": "Bonus to ranged weapon attacks",
+      "increasesNote": "Ability score increases are chosen by the player when the feat is taken, as for SRD feats.",
+      "summary": {
+        "skills_one": "One skill proficiency from {{options}}.",
+        "skills_other": "{{count}} skill proficiencies from {{options}}.",
+        "initiative": "Proficiency Bonus added to Initiative.",
+        "hitPoints_one": "Hit Point maximum +1 per level.",
+        "hitPoints_other": "Hit Point maximum +{{count}} per level.",
+        "armoredAc": "{{bonus}} to Armor Class while wearing armor.",
+        "ranged": "{{bonus}} to attack rolls with Ranged weapons."
       }
     }
   }

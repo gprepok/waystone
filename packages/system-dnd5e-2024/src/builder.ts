@@ -1,4 +1,4 @@
-import type { Dnd5eClass, Dnd5eItem, Dnd5eMagicItem, Dnd5eSpecies, SkillId } from "@waystone/schema";
+import type { Dnd5eClass, Dnd5eFeat, Dnd5eItem, Dnd5eMagicItem, Dnd5eSpecies, SkillId } from "@waystone/schema";
 import { type Ability, SKILLS, magicItemEffect, slugOf } from "./constants";
 
 /**
@@ -60,6 +60,14 @@ const SPECIES: Record<string, Omit<SpeciesChoices, "choices"> & { choices?: Name
 
 /** The SRD's own species, by full key, so a homebrew species of the same name isn't mistaken for one. */
 const srdSpecies = (key: string) => (key.startsWith("srd-5.2:species:") ? SPECIES[slugOf(key)] : undefined);
+
+/** What taking a feat asks for: skill proficiencies to choose (Skilled, or a homebrew feat's `rules`). */
+export function featChoices(feat: Dnd5eFeat): { skills?: { count: number; options: SkillId[] } } {
+  if (feat.rules?.skills) return { skills: feat.rules.skills };
+  // Skilled: three skills or tools; the builder offers skills.
+  if (feat.key === "srd-5.2:feat:skilled") return { skills: { count: 3, options: SKILLS.map((s) => s.id) } };
+  return {};
+}
 
 export function speciesChoices(species: Dnd5eSpecies): SpeciesChoices {
   // A homebrew species says what it offers in its `rules`.

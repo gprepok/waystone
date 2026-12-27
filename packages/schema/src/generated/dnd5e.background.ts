@@ -4,6 +4,14 @@
 export type Name = string;
 export type Ability =
   "Strength" | "Dexterity" | "Constitution" | "Intelligence" | "Wisdom" | "Charisma";
+/**
+ * Who can see this: only the DM, or also players (included in the published player view).
+ */
+export type Visibility = "dm" | "players";
+/**
+ * UTC date-time in ISO 8601, e.g. 2026-12-26T21:00:00Z.
+ */
+export type Timestamp = string;
 
 /**
  * A D&D 5e background (2024 rules): ability scores, an Origin feat, skills, a tool and equipment.
@@ -37,10 +45,16 @@ export interface Dnd5EBackground {
    * @maxItems 2
    */
   skills: [string, string];
-  tool: string;
+  tool?: string;
   equipment: EquipmentChoice;
   description?: string;
   source: ContentSource;
+  /**
+   * Homebrew only: whether the published player view includes it (DM-only by default).
+   */
+  visibility?: Visibility;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
   ext?: Extensions;
 }
 export interface EquipmentChoice {

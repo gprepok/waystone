@@ -1,4 +1,4 @@
-import { POINT_BUY_BUDGET, STANDARD_ARRAY, classLevelOneChoices, pointBuySpent, slugOf, speciesChoices } from "@waystone/system-dnd5e-2024";
+import { POINT_BUY_BUDGET, STANDARD_ARRAY, classLevelOneChoices, pointBuySpent, slugOf, featChoices, speciesChoices } from "@waystone/system-dnd5e-2024";
 import type { Draft, StepProps } from "./parts";
 
 export type TodoStep = "class" | "origin" | "abilities" | "equipment" | "spells" | "details";
@@ -62,7 +62,12 @@ export function todos(draft: Draft, rules: StepProps["rules"], sheet: StepProps[
     for (const choice of sc.choices) if (!b.species?.choices?.[choice.id]) out.push({ step: "origin", key: "speciesChoice", params: { name: choice.feature } });
     const originFeat = (b.feats ?? []).find((f) => f.source === "species");
     if (sc.originFeat && !originFeat) out.push({ step: "origin", key: "originFeat" });
-    if (originFeat && slugOf(originFeat.key) === "skilled" && (originFeat.skills ?? []).length < 3) out.push({ step: "origin", key: "featSkills" });
+  }
+  // Feats that ask for skills (Skilled, homebrew), from the background or the species.
+  for (const f of (b.feats ?? []).filter((x) => x.source === "background" || x.source === "species")) {
+    const entry = rules.feats.get(f.key);
+    const skills = entry && featChoices(entry).skills;
+    if (entry && skills && (f.skills ?? []).length < skills.count) out.push({ step: "origin", key: "featSkills", params: { name: entry.name, count: skills.count } });
   }
 
   const { method, base } = b.abilityScores;

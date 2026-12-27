@@ -35,7 +35,7 @@ export type {
   EquipmentChoice,
 } from "./generated/dnd5e.class";
 export type { Dnd5EBackground as Dnd5eBackground } from "./generated/dnd5e.background";
-export type { Dnd5EFeat as Dnd5eFeat } from "./generated/dnd5e.feat";
+export type { Dnd5EFeat as Dnd5eFeat, FeatRules } from "./generated/dnd5e.feat";
 export type {
   ArmorStats,
   Dnd5EItem as Dnd5eItem,

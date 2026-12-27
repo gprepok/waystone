@@ -1,4 +1,4 @@
-import type { Dnd5eCharacterBuild, Dnd5eMagicItem, Dnd5eSpecies } from "@waystone/schema";
+import type { Dnd5eBackground, Dnd5eCharacterBuild, Dnd5eFeat, Dnd5eMagicItem, Dnd5eSpecies } from "@waystone/schema";
 import { describe, expect, it } from "vitest";
 import { createCalculator, deriveSheet, proficiencyBonus } from "./derive";
 import { type RulesContent, makeRules } from "./rules";
@@ -534,5 +534,51 @@ describe("homebrew magic items", () => {
   it("does nothing until attuned", () => {
     const s = deriveSheet({ ...fighter, equipment: [use("moon-ward", { attuned: false })] }, withHomebrew);
     expect(s.armorClass.total).toBe(11);
+  });
+});
+
+describe("homebrew feats and backgrounds", () => {
+  const feat = (slug: string, fields: Partial<Dnd5eFeat>): Dnd5eFeat => ({
+    kind: "dnd5e.feat", schemaVersion: 1, key: `homebrew:feat:${slug}`, name: slug, category: "Origin", repeatable: false,
+    source: { pack: "homebrew" }, ...fields,
+  }); // prettier-ignore
+  const tough = feat("tough", { name: "Tough", rules: { hitPointsPerLevel: 2 } });
+  const lookout = feat("lookout", { name: "Lookout", rules: { initiativeAddsProficiency: true, skills: { count: 1, options: ["perception", "survival"] } } });
+  const fakeAlert = feat("alert", { name: "Alert" }); // the SRD's name, but no rules of its own
+  const farmer: Dnd5eBackground = {
+    kind: "dnd5e.background", schemaVersion: 1, key: "homebrew:background:farmer", name: "Farmer",
+    abilityScores: ["Strength", "Constitution", "Wisdom"], feat: { text: "Tough", name: "Tough", key: tough.key },
+    skills: ["Animal Handling", "Nature"], tool: "Carpenter’s Tools", equipment: { text: "50 GP" }, source: { pack: "homebrew" },
+  }; // prettier-ignore
+  const withHomebrew = makeRules({
+    ...(Object.fromEntries(["classes", "subclasses", "species", "backgrounds", "feats", "equipment", "magic-items", "spells", "tables"].map((k) => [k, kind(k)])) as RulesContent),
+    feats: [...(kind("feats") as Dnd5eFeat[]), tough, lookout, fakeAlert],
+    backgrounds: [...(kind("backgrounds") as Dnd5eBackground[]), farmer],
+  }); // prettier-ignore
+  const base: Dnd5eCharacterBuild = {
+    abilityScores: { method: "manual", base: { str: 14, dex: 12, con: 14, int: 8, wis: 12, cha: 10 } },
+    background: { key: farmer.key, abilityIncreases: { str: 2, con: 1 } },
+    classes: [{ key: K("class", "fighter"), level: 3, skills: ["athletics", "intimidation"] }],
+    feats: [{ key: tough.key, source: "background" }],
+  };
+
+  it("gives a homebrew background's scores, skills and tool, and its feat's Hit Points", () => {
+    const s = deriveSheet(base, withHomebrew);
+    expect(s.issues).toEqual([]);
+    expect(s.abilities.str.score.total).toBe(16);
+    expect(s.skills["animal-handling"].proficiency).toBe("proficient");
+    expect(s.skills.nature.proficiency).toBe("proficient");
+    expect(s.proficiencies.tools).toContain("Carpenter’s Tools");
+    // Fighter 3: 10 + 6 + 6, Con +2 per level, Tough +2 per level.
+    expect(s.hitPoints.total).toBe(22 + 6 + 6);
+    expect(s.hitPoints.parts).toContainEqual({ source: { type: "feat", key: tough.key }, amount: 6 });
+  });
+
+  it("reads a homebrew feat's effects from its rules only", () => {
+    const lookoutSheet = deriveSheet({ ...base, feats: [...base.feats!, { key: lookout.key, source: "species", skills: ["survival"] }] }, withHomebrew);
+    expect(lookoutSheet.initiative.total).toBe(1 + 2); // Dex 1 + PB 2
+    expect(lookoutSheet.skills.survival.proficiency).toBe("proficient");
+    const alertSheet = deriveSheet({ ...base, feats: [...base.feats!, { key: fakeAlert.key, source: "species" }] }, withHomebrew);
+    expect(alertSheet.initiative.total).toBe(1);
   });
 });

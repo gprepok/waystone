@@ -20,6 +20,8 @@ import {
 import { useCanEdit } from "../../library";
 import { StorageError } from "../../storage";
 import { CardGrid, CardGridSkeleton, ConfirmDialog, EmptyState, PageHeader, Section, VisibilityBadge } from "../common";
+import { BackgroundForm } from "./BackgroundForm";
+import { FeatForm, FeatSummary } from "./FeatForm";
 import { ItemForm } from "./ItemForm";
 import { MagicItemForm, MagicItemSummary } from "./MagicItemForm";
 import { MonsterForm } from "./MonsterForm";
@@ -30,7 +32,7 @@ const entryRoute = getRouteApi("/homebrew/$kind/$slug");
 
 const isHomebrewKind = (kind: string): kind is HomebrewKind => (HOMEBREW_KINDS as string[]).includes(kind);
 
-/** The library's homebrew (ADR 0008): its own species, spells, equipment, magic items and creatures. */
+/** The library's homebrew (ADR 0008): its own species, backgrounds, feats, spells, equipment, magic items and creatures. */
 export function HomebrewPage() {
   const { t } = useTranslation();
   const canEdit = useCanEdit();
@@ -143,6 +145,10 @@ function EntryForm({ kind, entry, onClose }: { kind: HomebrewKind; entry: Stored
   switch (kind) {
     case "species":
       return <SpeciesForm entry={entry as StoredEntry<"species">} onClose={onClose} />;
+    case "backgrounds":
+      return <BackgroundForm entry={entry as StoredEntry<"backgrounds">} onClose={onClose} />;
+    case "feats":
+      return <FeatForm entry={entry as StoredEntry<"feats">} onClose={onClose} />;
     case "spells":
       return <SpellForm entry={entry as StoredEntry<"spells">} onClose={onClose} />;
     case "equipment":
@@ -194,6 +200,7 @@ export function HomebrewEntryPage() {
   const subtitle = indexEntry && categoryOf(kind)?.subtitle(indexEntry, t, () => undefined);
   let extra: ReactNode = null;
   if (kind === "species") extra = <SpeciesSummary entry={s as StoredEntry<"species">["data"]} />;
+  if (kind === "feats") extra = <FeatSummary entry={s as StoredEntry<"feats">["data"]} />;
   if (kind === "magic-items") extra = <MagicItemSummary entry={s as StoredEntry<"magic-items">["data"]} />;
   return (
     <article className="grid gap-6">

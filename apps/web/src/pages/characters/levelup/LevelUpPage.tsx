@@ -1,7 +1,7 @@
 import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
 import type { Dnd5eCharacterBuild, SkillId } from "@waystone/schema";
 import { Banner, Button, Card, Select, TextField, cn, playMoment } from "@waystone/ui";
-import { ABILITIES, type Ability, type CharacterSheet, type LevelUpPlan, levelUpPlan, proficientWeapons } from "@waystone/system-dnd5e-2024";
+import { ABILITIES, type Ability, type CharacterSheet, type LevelUpPlan, featChoices, levelUpPlan, proficientWeapons } from "@waystone/system-dnd5e-2024";
 import { ChevronLeft, ChevronRight, CircleAlert, Sparkles, TriangleAlert, UserRound } from "lucide-react";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,6 +13,7 @@ import { CardGridSkeleton, EmptyState, LoadError } from "../../common";
 import { SpellsStep } from "../builder/SpellsStep";
 import { Block, type Draft, IssueList, KEY_NAMES, PickMany, StepHeader, rememberNames, signed, useLabels } from "../builder/parts";
 import { todos as builderTodos } from "../builder/todo";
+import { contentLabel } from "../components";
 import { type CharacterContext, useCharacter } from "../useCharacter";
 import { type LevelChoices, composeLevelUp, emptyChoices, levelTodos } from "./compose";
 
@@ -327,10 +328,19 @@ function LevelChoicesStep({
                 onChange={(e) => set("improvement", { mode: "feat", feat: e.target.value, increases: {} })}
                 options={[
                   { value: "", label: t("builder.choose") },
-                  ...plan.generalFeats.filter((f) => !f.key.endsWith(":ability-score-improvement")).map((f) => ({ value: f.key, label: f.name })),
+                  ...plan.generalFeats.filter((f) => !f.key.endsWith(":ability-score-improvement")).map((f) => ({ value: f.key, label: contentLabel(f, t) })),
                 ]}
               />
-              {feat && <RulesText text={feat.description} />}
+              {feat?.description && <RulesText text={feat.description} />}
+              {feat && featChoices(feat).skills && (
+                <PickMany
+                  options={featChoices(feat).skills!.options}
+                  selected={choices.improvement.skills ?? []}
+                  max={featChoices(feat).skills!.count}
+                  label={labels.skill}
+                  onChange={(skills) => set("improvement", { ...choices.improvement, skills })}
+                />
+              )}
             </>
           )}
           {(choices.improvement.mode === "asi" || feat) && (
@@ -355,7 +365,7 @@ function LevelChoicesStep({
             label={t("levelUp.epicBoon")}
             value={choices.epicBoon.feat}
             onChange={(e) => set("epicBoon", { ...choices.epicBoon, feat: e.target.value })}
-            options={[{ value: "", label: t("builder.choose") }, ...plan.epicBoons.map((f) => ({ value: f.key, label: f.name }))]}
+            options={[{ value: "", label: t("builder.choose") }, ...plan.epicBoons.map((f) => ({ value: f.key, label: contentLabel(f, t) }))]}
           />
           <Select
             label={t("levelUp.epicBoonAbility")}
@@ -372,7 +382,7 @@ function LevelChoicesStep({
             label={t("builder.class.fightingStyle")}
             value={choices.fightingStyle}
             onChange={(e) => set("fightingStyle", e.target.value)}
-            options={[{ value: "", label: t("builder.choose") }, ...fightingStyles.map((f) => ({ value: f.key, label: f.name }))]}
+            options={[{ value: "", label: t("builder.choose") }, ...fightingStyles.map((f) => ({ value: f.key, label: contentLabel(f, t) }))]}
           />
         </Block>
       )}

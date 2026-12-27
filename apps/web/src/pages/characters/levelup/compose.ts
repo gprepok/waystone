@@ -1,12 +1,12 @@
 import type { BuildFeat, BuildSpell, Dnd5eCharacterBuild, SkillId } from "@waystone/schema";
-import { type Ability, type LevelUpPlan, applyLevelUp } from "@waystone/system-dnd5e-2024";
+import { type Ability, type LevelUpPlan, applyLevelUp, featChoices } from "@waystone/system-dnd5e-2024";
 
 /** The player's answers to a level's choices (see `LevelUpPlan`). */
 export interface LevelChoices {
   hitPoints: { mode: "fixed" | "rolled"; roll: string };
   subclass: string;
   /** Ability Score Improvement as such ("asi"), or a feat instead ("feat"). */
-  improvement: { mode: "asi" | "feat"; feat: string; increases: Partial<Record<Ability, number>> };
+  improvement: { mode: "asi" | "feat"; feat: string; increases: Partial<Record<Ability, number>>; skills?: SkillId[] };
   epicBoon: { feat: string; ability: Ability | "" };
   fightingStyle: string;
   expertise: SkillId[];
@@ -67,17 +67,18 @@ export function composeLevelUp(original: Dnd5eCharacterBuild, plan: LevelUpPlan,
     };
   }) as Dnd5eCharacterBuild["classes"];
 
-  const feat = (key: string, abilityIncreases?: Partial<Record<Ability, number>>): BuildFeat => ({
+  const feat = (key: string, abilityIncreases?: Partial<Record<Ability, number>>, skills?: SkillId[]): BuildFeat => ({
     key,
     source: "class",
     class: plan.classKey,
     level: plan.classLevel,
     ...(abilityIncreases && Object.keys(abilityIncreases).length ? { abilityIncreases } : {}),
+    ...(skills?.length ? { skills } : {}),
   });
   const newFeats: BuildFeat[] = [];
   if (plan.abilityScoreImprovement) {
     if (c.improvement.mode === "asi") newFeats.push(feat(ASI_FEAT, c.improvement.increases));
-    else if (c.improvement.feat) newFeats.push(feat(c.improvement.feat, c.improvement.increases));
+    else if (c.improvement.feat) newFeats.push(feat(c.improvement.feat, c.improvement.increases, c.improvement.skills));
   }
   if (plan.epicBoon && c.epicBoon.feat) newFeats.push(feat(c.epicBoon.feat, c.epicBoon.ability ? { [c.epicBoon.ability]: 1 } : {}));
   if (plan.fightingStyle && c.fightingStyle) newFeats.push(feat(c.fightingStyle));
@@ -100,7 +101,11 @@ export function levelTodos(plan: LevelUpPlan, c: LevelChoices): string[] {
   if (plan.subclass && !c.subclass) out.push("subclass");
   if (plan.abilityScoreImprovement) {
     const total = Object.values(c.improvement.increases).reduce<number>((n, v) => n + (v ?? 0), 0);
-    if (c.improvement.mode === "asi" ? total !== 2 : !c.improvement.feat) out.push("improvement");
+    // A feat that grants skills (a homebrew one) asks for them too.
+    const chosen = plan.generalFeats.find((f) => f.key === c.improvement.feat);
+    const skills = chosen && featChoices(chosen).skills;
+    const skillsLeft = c.improvement.mode === "feat" && skills && (c.improvement.skills ?? []).length < skills.count;
+    if ((c.improvement.mode === "asi" ? total !== 2 : !c.improvement.feat) || skillsLeft) out.push("improvement");
   }
   if (plan.epicBoon && (!c.epicBoon.feat || !c.epicBoon.ability)) out.push("epicBoon");
   if (plan.fightingStyle && !c.fightingStyle) out.push("fightingStyle");

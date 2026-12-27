@@ -11,12 +11,45 @@
     "name": { "$ref": "common.schema.json#/$defs/name" },
     "category": { "enum": ["Origin", "General", "Fighting Style", "Epic Boon"] },
     "prerequisite": { "description": "As printed, e.g. 'Level 4+, Strength or Dexterity 13+'.", "type": "string" },
-    "description": { "description": "Markdown.", "type": "string", "minLength": 1 },
+    "description": { "description": "Markdown.", "type": "string" },
+    "rules": {
+      "title": "FeatRules",
+      "description": "What a homebrew feat changes in the builder and on the sheet. The SRD's feats are described by the engine itself; other benefits stay as text.",
+      "type": "object",
+      "properties": {
+        "skills": {
+          "description": "Skill proficiencies the player chooses (Skilled: three of any).",
+          "type": "object",
+          "properties": {
+            "count": { "type": "integer", "minimum": 1, "maximum": 18 },
+            "options": {
+              "type": "array",
+              "items": { "$ref": "dnd5e.character-build.schema.json#/$defs/skill" },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": ["count", "options"],
+          "additionalProperties": false
+        },
+        "initiativeAddsProficiency": { "description": "Add the Proficiency Bonus to Initiative (Alert).", "type": "boolean" },
+        "hitPointsPerLevel": { "description": "Extra Hit Points for every character level.", "type": "integer", "minimum": 1, "maximum": 10 },
+        "armoredAcBonus": { "description": "Bonus to Armor Class while wearing armor (Defense: 1).", "type": "integer", "minimum": 1, "maximum": 5 },
+        "rangedAttackBonus": { "description": "Bonus to attack rolls with Ranged weapons (Archery: 2).", "type": "integer", "minimum": 1, "maximum": 5 }
+      },
+      "additionalProperties": false
+    },
     "repeatable": { "type": "boolean" },
     "repeatableText": { "type": "string" },
     "source": { "$ref": "dnd5e.spell.schema.json#/properties/source" },
+    "visibility": {
+      "description": "Homebrew only: whether the published player view includes it (DM-only by default).",
+      "$ref": "common.schema.json#/$defs/visibility"
+    },
+    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "updatedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
     "ext": { "$ref": "common.schema.json#/$defs/extensions" }
   },
-  "required": ["kind", "schemaVersion", "key", "name", "category", "description", "repeatable", "source"],
+  "required": ["kind", "schemaVersion", "key", "name", "category", "repeatable", "source"],
   "additionalProperties": false
 }

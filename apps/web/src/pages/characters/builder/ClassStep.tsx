@@ -4,6 +4,7 @@ import { classLevelOneChoices, proficientWeapons } from "@waystone/system-dnd5e-
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { RulesText } from "../../../content/views/parts";
+import { contentLabel } from "../components";
 import { Block, PickMany, type StepProps, StepHeader, useLabels } from "./parts";
 
 export function ClassStep({ draft, setBuild, rules, sheet }: StepProps) {
@@ -101,7 +102,7 @@ export function ClassStep({ draft, setBuild, rules, sheet }: StepProps) {
                     ],
                   }))
                 }
-                options={[{ value: "", label: t("builder.choose") }, ...fightingStyles.map((f) => ({ value: f.key, label: f.name }))]}
+                options={[{ value: "", label: t("builder.choose") }, ...fightingStyles.map((f) => ({ value: f.key, label: contentLabel(f, t) }))]}
               />
               {styleFeat && <RulesText text={rules.feats.get(styleFeat.key)?.description ?? ""} />}
             </Block>

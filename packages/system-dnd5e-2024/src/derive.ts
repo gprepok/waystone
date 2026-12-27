@@ -6,7 +6,7 @@ import {
   CARRY_MULTIPLIER,
   COIN_NAMES,
   EXTRA_CANTRIP_ORDERS,
-  FEAT_EFFECTS,
+  featEffect,
   magicItemEffect,
   ORDER_SKILL_BONUS,
   SPEED_ZERO_CONDITIONS,
@@ -197,7 +197,7 @@ export function deriveSheet(build: Dnd5eCharacterBuild, rules: Rules, state?: Ch
     }
     return [{ build: f, feat }];
   });
-  const featEffects = feats.map((f) => FEAT_EFFECTS[slugOf(f.feat.key)] ?? {});
+  const featEffects = feats.map((f) => featEffect(f.feat));
 
   const level = build.classes.reduce((sum, c) => sum + c.level, 0);
   if (level < 1 || level > 20) issues.push({ code: "level-out-of-range", path: "/classes", params: { level } });
@@ -392,6 +392,10 @@ export function deriveSheet(build: Dnd5eCharacterBuild, rules: Rules, state?: Ch
   if (species && speciesEffect?.hitPointsPerLevel) {
     hpParts.push({ source: { type: "species", key: species.key }, amount: speciesEffect.hitPointsPerLevel * level });
   }
+  feats.forEach((f, i) => {
+    const perLevel = featEffects[i]?.hitPointsPerLevel;
+    if (perLevel) hpParts.push({ source: { type: "feat", key: f.feat.key }, amount: perLevel * level });
+  });
   // Draconic Resilience (Draconic Sorcery, level 3): +1 Hit Point per Sorcerer level.
   const draconic = classes.find(({ build: c, subclass }) => subclass?.features.some((f) => f.name === "Draconic Resilience" && f.level <= c.level));
   if (draconic?.subclass) {
@@ -655,7 +659,7 @@ export function deriveSheet(build: Dnd5eCharacterBuild, rules: Rules, state?: Ch
     }
   }
   for (const t of species?.traits ?? []) features.push({ source: { type: "species", key: species!.key }, name: t.name, description: t.description });
-  for (const { feat } of feats) features.push({ source: { type: "feat", key: feat.key }, name: feat.name, description: feat.description });
+  for (const { feat } of feats) features.push({ source: { type: "feat", key: feat.key }, name: feat.name, description: feat.description ?? "" });
 
   const armorNames = { light: "Light armor", medium: "Medium armor", heavy: "Heavy armor", shields: "Shields" } as const;
   const weapons = [

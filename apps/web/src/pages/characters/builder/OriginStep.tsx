@@ -1,6 +1,6 @@
 import type { BuildFeat, Dnd5eCharacterBuild, SkillId } from "@waystone/schema";
 import { Select } from "@waystone/ui";
-import { type Ability, SKILLS, abilityFromName, speciesChoices } from "@waystone/system-dnd5e-2024";
+import { type Ability, abilityFromName, featChoices, speciesChoices } from "@waystone/system-dnd5e-2024";
 import { useTranslation } from "react-i18next";
 import { RulesText } from "../../../content/views/parts";
 import { contentLabel } from "../components";
@@ -22,6 +22,22 @@ export function OriginStep({ draft, setBuild, rules }: StepProps) {
   const plusOne = (Object.entries(increases).find(([, v]) => v === 1)?.[0] ?? "") as Ability | "";
   const originFeat = (build.feats ?? []).find((f) => f.source === "species");
   const originFeatEntry = originFeat ? rules.feats.get(originFeat.key) : undefined;
+  const backgroundFeat = (build.feats ?? []).find((f) => f.source === "background");
+  const backgroundFeatEntry = backgroundFeat ? rules.feats.get(backgroundFeat.key) : undefined;
+  const setFeatSkills = (feat: BuildFeat, skills: SkillId[]) =>
+    setBuild((b) => ({ ...b, feats: (b.feats ?? []).map((f) => (f === feat ? { ...f, skills } : f)) }));
+
+  /** The skills a feat asks for (Skilled, a homebrew feat), if any. */
+  const featSkills = (feat: BuildFeat | undefined, entry: typeof originFeatEntry) => {
+    const skills = entry && featChoices(entry).skills;
+    if (!feat || !skills) return null;
+    return (
+      <div className="grid gap-2">
+        <p className="font-medium text-ink">{t("builder.origin.featSkills", { feat: entry.name, count: skills.count })}</p>
+        <PickMany options={skills.options} selected={feat.skills ?? []} max={skills.count} label={(s: SkillId) => labels.skill(s)} onChange={(v) => setFeatSkills(feat, v)} />
+      </div>
+    );
+  };
 
   const chooseBackground = (key: string) => {
     const bg = rules.backgrounds.get(key);
@@ -52,12 +68,12 @@ export function OriginStep({ draft, setBuild, rules }: StepProps) {
           label={t("builder.origin.background")}
           value={build.background?.key ?? ""}
           onChange={(e) => chooseBackground(e.target.value)}
-          options={[{ value: "", label: t("builder.choose") }, ...[...rules.backgrounds.values()].map((b) => ({ value: b.key, label: b.name }))]}
+          options={[{ value: "", label: t("builder.choose") }, ...[...rules.backgrounds.values()].map((b) => ({ value: b.key, label: contentLabel(b, t) }))]}
         />
         {background && (
           <>
             <p className="text-muted">
-              {t("builder.origin.backgroundGrants", { skills: background.skills.join(", "), tool: background.tool, feat: background.feat.text })}
+              {t("builder.origin.backgroundGrants", { skills: background.skills.join(", "), tool: background.tool ?? "—", feat: background.feat.text })}
             </p>
             <Select
               label={t("builder.origin.increaseMode")}
@@ -86,6 +102,7 @@ export function OriginStep({ draft, setBuild, rules }: StepProps) {
                 />
               </div>
             )}
+            {featSkills(backgroundFeat, backgroundFeatEntry)}
           </>
         )}
       </Block>
@@ -148,21 +165,11 @@ export function OriginStep({ draft, setBuild, rules }: StepProps) {
                   }
                   options={[
                     { value: "", label: t("builder.choose") },
-                    ...[...rules.feats.values()].filter((f) => f.category === "Origin").map((f) => ({ value: f.key, label: f.name })),
+                    ...[...rules.feats.values()].filter((f) => f.category === "Origin").map((f) => ({ value: f.key, label: contentLabel(f, t) })),
                   ]}
                 />
-                {originFeatEntry && <RulesText text={originFeatEntry.description} />}
-                {originFeat && originFeatEntry?.name === "Skilled" && (
-                  <PickMany
-                    options={SKILLS.map((s) => s.id)}
-                    selected={originFeat.skills ?? []}
-                    max={3}
-                    label={(s: SkillId) => labels.skill(s)}
-                    onChange={(skills) =>
-                      setBuild((b) => ({ ...b, feats: (b.feats ?? []).map((f) => (f === originFeat ? { ...f, skills } : f)) }))
-                    }
-                  />
-                )}
+                {originFeatEntry?.description && <RulesText text={originFeatEntry.description} />}
+                {featSkills(originFeat, originFeatEntry)}
               </div>
             )}
             <details className="text-sm">

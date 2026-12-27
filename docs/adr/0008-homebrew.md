@@ -15,9 +15,10 @@ DMs add their own rules content: a species from another book, a house-rule ances
 - **DM-only by default.** Entries have `visibility` (`dm` when created). Publishing the player view (ADR 0006) copies shared entries to the player view's `packs/homebrew/`, where players see them in the compendium and on their characters.
 - **Spells, equipment and creatures** (2026-12-27) follow the same pattern in `packs/homebrew/spells|equipment|monsters/`. Their editors ask for numbers and choices and write both the structured fields and the printed text the SRD would show ("Concentration, up to 1 minute", "30 (4d10 + 8)", "Ammunition (Range 80/320; Bolt), Loading"); a test checks the text functions against every SRD entry. Homebrew spells reach the classes they list, homebrew weapons and armor the character sheet, and homebrew creatures the NPC tools.
 - **Magic items** (2026-12-27) live in `packs/homebrew/magic-items/`. Like species, they carry their sheet effects as `rules` (a weapon's or armor's `bonus`, `armorClass`, `unarmoredArmorClass`, `saves`, `spellAttack`, `setScore`); the engine reads them first and keeps its own table for the SRD's items, matched by full key.
+- **Feats and backgrounds** (2026-12-27) live in `packs/homebrew/feats|backgrounds/`. A feat's `rules` give skill choices and the sheet effects the engine knows for the SRD's feats (Initiative, AC while armored, ranged attacks) plus Hit Points per level; `featChoices` tells the builder what a feat asks for, for SRD and homebrew feats alike. Backgrounds are plain data already (abilities, feat key, skills, tool, equipment), so they need no `rules`.
 
 ## Consequences
-- Further kinds (feats, backgrounds, classes) follow the same pattern: a folder under `packs/homebrew/`, the kind's schema, an editor, and a merge in the provider.
+- Further kinds (classes, subclasses) follow the same pattern: a folder under `packs/homebrew/`, the kind's schema, an editor, and a merge in the provider.
 - Several homebrew packs (e.g. one per source book, or one shared between libraries) can come later; the key already names the pack.
 - A character whose homebrew species is deleted shows it as unknown content (a sheet issue) until it is restored from the Trash.
 - More rules (resistances, Darkvision, innate spells) are added as fields of `rules` when the sheet can use them.
