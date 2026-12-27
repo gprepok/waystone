@@ -34,9 +34,6 @@ export type BuildItem = (
       item: ContentKey;
     }
   | {
-      /**
-       * For items that aren't in a content pack.
-       */
       name: string;
     }
 ) & {
@@ -388,9 +385,13 @@ export interface BuildFeat {
 export interface BuildSpell {
   key: ContentKey;
   /**
-   * The class it is prepared or known for (absent: e.g. from a feat).
+   * The class it is prepared or known for.
    */
   class?: ContentKey;
+  /**
+   * The feat it comes from (e.g. Magic Initiate), instead of a class.
+   */
+  feat?: ContentKey;
   prepared?: boolean;
 }
 /**

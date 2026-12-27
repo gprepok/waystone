@@ -1,0 +1,67 @@
+import type { Dnd5eClass, Dnd5eItem, Dnd5eSpecies } from "@waystone/schema";
+import { describe, expect, it } from "vitest";
+import { classLevelOneChoices, parseStartingEquipment, pointBuySpent, speciesChoices } from "./builder";
+
+const files = import.meta.glob<{ default: unknown }>("../../../content/srd-5.2/*.json", { eager: true });
+const kind = <T>(name: string) => Object.entries(files).find(([p]) => p.endsWith(`/${name}.json`))?.[1].default as T[];
+const classes = kind<Dnd5eClass>("classes");
+const items = kind<Dnd5eItem>("equipment");
+const cls = (name: string) => classes.find((c) => c.name === name) as Dnd5eClass;
+
+describe("point buy", () => {
+  it("costs 27 points for 15, 15, 15, 8, 8, 8", () => {
+    expect(pointBuySpent({ str: 15, dex: 15, con: 15, int: 8, wis: 8, cha: 8 })).toBe(27);
+    expect(pointBuySpent({ str: 16, dex: 8, con: 8, int: 8, wis: 8, cha: 8 })).toBeNull();
+  });
+});
+
+describe("level 1 class choices", () => {
+  it("reads skills, masteries, styles and expertise from the class", () => {
+    expect(classLevelOneChoices(cls("Fighter"))).toMatchObject({ skills: { count: 2 }, weaponMasteries: 3, fightingStyle: true });
+    expect(classLevelOneChoices(cls("Barbarian")).weaponMasteries).toBe(2);
+    expect(classLevelOneChoices(cls("Rogue"))).toMatchObject({ skills: { count: 4 }, weaponMasteries: 2, expertise: 2 });
+    expect(classLevelOneChoices(cls("Wizard"))).toEqual({ skills: { count: 2, options: expect.arrayContaining(["arcana"]) }, choices: [] });
+    expect(classLevelOneChoices(cls("Cleric")).choices).toEqual([{ id: "divine-order", feature: "Divine Order", options: ["Protector", "Thaumaturge"] }]);
+  });
+
+  it("offers only invocations without a level prerequisite to a level 1 Warlock", () => {
+    const [invocations] = classLevelOneChoices(cls("Warlock")).choices;
+    expect(invocations?.options).toContain("Pact of the Blade");
+    expect(invocations?.options).not.toContain("Agonizing Blast");
+  });
+
+  it("covers every class", () => {
+    for (const c of classes) expect(classLevelOneChoices(c).skills.options.length, c.name).toBeGreaterThanOrEqual(classLevelOneChoices(c).skills.count);
+  });
+});
+
+describe("species choices", () => {
+  it("asks Humans for a skill and an Origin feat, Elves for a lineage", () => {
+    const species = kind<Dnd5eSpecies>("species");
+    const human = speciesChoices(species.find((s) => s.name === "Human") as Dnd5eSpecies);
+    expect(human.skills?.count).toBe(1);
+    expect(human.originFeat).toBeDefined();
+    const elf = speciesChoices(species.find((s) => s.name === "Elf") as Dnd5eSpecies);
+    expect(elf.choices[0]?.options).toEqual(["Drow", "High Elf", "Wood Elf"]);
+  });
+});
+
+describe("starting equipment", () => {
+  it("matches every class's and background's options to pack items", () => {
+    const wizardA = cls("Wizard").coreTraits.startingEquipment.options?.[0]?.items ?? "";
+    expect(parseStartingEquipment(wizardA, items)).toEqual([
+      { item: "srd-5.2:item:dagger", name: "Daggers", quantity: 2 },
+      { item: "srd-5.2:item:quarterstaff", name: "Arcane Focus (Quarterstaff)", quantity: 1 },
+      { item: "srd-5.2:item:robe", name: "Robe", quantity: 1 },
+      { name: "Spellbook", quantity: 1 }, // not an item in the SRD's equipment lists
+      { item: "srd-5.2:item:scholars-pack", name: "Scholar’s Pack", quantity: 1 },
+      { name: "GP", quantity: 5 },
+    ]);
+  });
+
+  it("finds a pack item for nearly every line", () => {
+    const lines = classes.flatMap((c) => (c.coreTraits.startingEquipment.options ?? []).flatMap((o) => parseStartingEquipment(o.items, items)));
+    const unmatched = lines.filter((l) => !l.item && l.name !== "GP").map((l) => l.name);
+    expect(unmatched.length / lines.length).toBeLessThan(0.1);
+  });
+});

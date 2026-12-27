@@ -172,7 +172,10 @@
           "attuned": { "type": "boolean" }
         },
         "required": ["quantity"],
-        "anyOf": [{ "required": ["item"] }, { "required": ["name"] }],
+        "anyOf": [
+          { "properties": { "item": { "$ref": "#/$defs/contentKey" } }, "required": ["item"] },
+          { "properties": { "name": { "type": "string" } }, "required": ["name"] }
+        ],
         "additionalProperties": false
       }
     },
@@ -183,7 +186,8 @@
         "type": "object",
         "properties": {
           "key": { "$ref": "#/$defs/contentKey" },
-          "class": { "description": "The class it is prepared or known for (absent: e.g. from a feat).", "$ref": "#/$defs/contentKey" },
+          "class": { "description": "The class it is prepared or known for.", "$ref": "#/$defs/contentKey" },
+          "feat": { "description": "The feat it comes from (e.g. Magic Initiate), instead of a class.", "$ref": "#/$defs/contentKey" },
           "prepared": { "type": "boolean" }
         },
         "required": ["key"],

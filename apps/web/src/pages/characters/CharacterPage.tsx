@@ -1,0 +1,434 @@
+import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
+import type { CharacterState, SkillId } from "@waystone/schema";
+import { Badge, Button, Card, TextField, cn, playMoment } from "@waystone/ui";
+import { ABILITIES, type CharacterSheet, SKILLS, type Value } from "@waystone/system-dnd5e-2024";
+import { Hammer, HeartPulse, Shield, Sparkles, Trash2, UserRound } from "lucide-react";
+import { type ReactNode, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { RulesText } from "../../content/views/parts";
+import { type StoredCharacter, trashCharacter } from "../../data/characters";
+import { deleteErrorText } from "../../data/deleteErrors";
+import { saveChanges } from "../../data/save";
+import { useCanEdit } from "../../library";
+import { StorageError } from "../../storage";
+import { CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, Section } from "../common";
+import { IssueList, KEY_NAMES, rememberNames, signed, useExplain, useLabels } from "./builder/parts";
+import { useCharacterSummary } from "./components";
+import { usePlayerNames } from "./players";
+import { type CharacterContext, useCharacter } from "./useCharacter";
+
+const route = getRouteApi("/characters/$characterId");
+
+export function CharacterPage() {
+  const { characterId } = route.useParams();
+  const context = useCharacter(characterId);
+  const { t } = useTranslation();
+  if (context.status === "loading") return <CardGridSkeleton count={2} />;
+  if (context.status === "error") return <LoadError error={context.error instanceof StorageError ? context.error : new StorageError("storage_error", context.error.message)} />;
+  if (context.status === "missing") return <EmptyState icon={<UserRound />} title={t("characters.title")} body={t("characters.notFound")} />;
+  return <Sheet context={context} />;
+}
+
+/** A number with the explanation of its parts on hover/focus (and for screen readers). */
+function Explained({ value, children, className }: { value: Value; children?: ReactNode; className?: string }) {
+  const explain = useExplain();
+  return (
+    <span className={className} title={explain(value)}>
+      {children ?? value.total}
+      <span className="sr-only"> ({explain(value)})</span>
+    </span>
+  );
+}
+
+function Sheet({ context }: { context: Extract<CharacterContext, { status: "ready" }> }) {
+  const { t } = useTranslation();
+  const labels = useLabels();
+  const navigate = useNavigate();
+  const summary = useCharacterSummary();
+  const canEdit = useCanEdit() && !context.character.readOnly;
+  const [deleting, setDeleting] = useState(false);
+  rememberNames(context.rules);
+  const c = context.character.data;
+  const sheet = context.calculate(c.build);
+  const playerName = context.campaign ? <PlayerName campaign={context.campaign} id={c.playerId} /> : null;
+
+  return (
+    <article className="grid gap-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="grid gap-1">
+          <Link to="/characters" className="w-fit text-sm text-muted hover:text-arcane-ink">
+            {t("characters.title")}
+          </Link>
+          <h1 className="text-4xl break-words text-ink">{c.name}</h1>
+          <p className="text-lg text-muted">
+            {summary(c)}
+            {c.details?.alignment && ` · ${c.details.alignment}`}
+          </p>
+          {playerName}
+        </div>
+        {canEdit && (
+          <div className="flex flex-wrap gap-2">
+            <Button variant="ghost" onClick={() => setDeleting(true)}>
+              <Trash2 />
+              {t("common.delete")}
+            </Button>
+            <Link
+              to="/characters/$characterId/build"
+              params={{ characterId: c.id }}
+              className="inline-flex h-10 items-center gap-2 rounded-md bg-linear-135 from-arcane-strong to-arcane-deep px-4 text-white shadow-glow [&_svg]:size-4.5"
+            >
+              <Hammer />
+              {t("characters.editBuild")}
+            </Link>
+          </div>
+        )}
+      </header>
+
+      <IssueList issues={sheet.issues} />
+
+      <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <Stat icon={<Shield />} label={t("sheet.ac")} value={sheet.armorClass} />
+        <Stat label={t("sheet.initiative")} value={sheet.initiative} signed />
+        <Stat label={t("sheet.speed")} value={sheet.speed} suffix={t("sheet.feet")} />
+        <Stat label={t("sheet.proficiency")} value={{ total: sheet.proficiencyBonus, parts: [] }} signed />
+        <Stat label={t("sheet.passive")} value={sheet.passivePerception} />
+        <Card className="grid justify-items-center gap-0.5 py-3">
+          <span className="text-xs font-bold tracking-[0.08em] text-faint uppercase">{t("sheet.size")}</span>
+          <span className="font-display text-xl text-ink">{sheet.size ?? "—"}</span>
+        </Card>
+      </div>
+
+      <HitPoints character={context.character} sheet={sheet} editable={canEdit} />
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+        <div className="grid content-start gap-6">
+          <Section title={t("sheet.abilities")}>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2">
+              {ABILITIES.map((a) => {
+                const line = sheet.abilities[a];
+                return (
+                  <Card key={a} className="grid justify-items-center gap-0.5 py-3">
+                    <span className="text-xs font-bold tracking-[0.1em] text-arcane-ink uppercase">{labels.ability(a)}</span>
+                    <Explained value={line.score} className="font-mono text-2xl text-ink" />
+                    <span className="font-mono text-sm text-muted">
+                      {signed(line.modifier)} · {t("sheet.save")}{" "}
+                      <Explained value={line.save} className={line.saveProficient ? "text-arcane-ink" : undefined}>
+                        {signed(line.save.total)}
+                      </Explained>
+                    </span>
+                  </Card>
+                );
+              })}
+            </div>
+          </Section>
+          <Section title={t("sheet.skills")}>
+            <ul className="grid divide-y divide-line rounded-lg border border-line bg-surface/70">
+              {SKILLS.map((s) => {
+                const line = sheet.skills[s.id as SkillId];
+                return (
+                  <li key={s.id} className="flex items-center gap-2 px-3 py-1.5">
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "size-2.5 shrink-0 rounded-full border border-arcane/60",
+                        line.proficiency === "proficient" && "bg-arcane",
+                        line.proficiency === "expertise" && "bg-ember shadow-[0_0_6px] shadow-ember",
+                      )}
+                    />
+                    <span className="flex-1 text-ink">
+                      {labels.skill(s.id)} <span className="text-xs text-faint">({labels.abilityShort(s.ability)})</span>
+                    </span>
+                    <Explained value={line.bonus} className="font-mono text-ink">
+                      {signed(line.bonus.total)}
+                    </Explained>
+                  </li>
+                );
+              })}
+            </ul>
+          </Section>
+        </div>
+
+        <div className="grid content-start gap-6">
+          <Section title={t("sheet.attacks")}>
+            <div className="max-w-full overflow-x-auto rounded-lg border border-line">
+              <table className="w-full text-left">
+                <thead className="bg-raised/70 text-sm text-muted">
+                  <tr>
+                    <th scope="col" className="px-3 py-2">{t("sheet.weapon")}</th>
+                    <th scope="col" className="px-3 py-2">{t("sheet.toHit")}</th>
+                    <th scope="col" className="px-3 py-2">{t("sheet.damage")}</th>
+                    <th scope="col" className="px-3 py-2">{t("sheet.notes")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sheet.attacks.map((a, i) => (
+                    <tr key={i} className="border-t border-line">
+                      <td className="px-3 py-2 text-ink">{a.name}</td>
+                      <td className="px-3 py-2 font-mono">
+                        <Explained value={a.toHit}>{signed(a.toHit.total)}</Explained>
+                      </td>
+                      <td className="px-3 py-2">
+                        {a.damage}
+                        {a.versatileDamage && <span className="text-muted"> ({t("sheet.twoHanded", { damage: a.versatileDamage })})</span>}
+                      </td>
+                      <td className="px-3 py-2 text-sm text-muted">
+                        {[...a.properties, ...(a.mastery ? [t("sheet.mastery", { mastery: a.mastery })] : []), ...(a.proficient ? [] : [t("sheet.notProficient")])].join(", ")}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Section>
+
+          {(sheet.spellcasting.length > 0 || (c.build.spells ?? []).length > 0) && (
+            <SpellsSection character={context.character} sheet={sheet} editable={canEdit} rules={context.rules} />
+          )}
+
+          <Section title={t("sheet.features")}>
+            <div className="grid gap-3">
+              {sheet.features.map((f, i) => (
+                <details key={i} className="rounded-lg border border-line bg-surface/70 px-4 py-2">
+                  <summary className="cursor-pointer text-ink">
+                    {f.name}
+                    <span className="ml-2 text-sm text-faint">
+                      {"key" in f.source ? KEY_NAMES.get(f.source.key) : ""}
+                      {f.level ? ` · ${t("sheet.levelShort", { level: f.level })}` : ""}
+                    </span>
+                  </summary>
+                  <div className="pt-2">
+                    <RulesText text={f.description} />
+                  </div>
+                </details>
+              ))}
+            </div>
+          </Section>
+
+          <Section title={t("sheet.proficiencies")}>
+            <Card className="grid gap-1">
+              <p><span className="font-bold text-ink">{t("sheet.armorTraining")}:</span> {sheet.proficiencies.armor.join(", ") || "—"}</p>
+              <p><span className="font-bold text-ink">{t("sheet.weapons")}:</span> {sheet.proficiencies.weapons.join(", ") || "—"}</p>
+              <p><span className="font-bold text-ink">{t("sheet.tools")}:</span> {sheet.proficiencies.tools.join(", ") || "—"}</p>
+            </Card>
+          </Section>
+
+          {(c.details?.appearance || c.details?.personality || c.details?.backstory) && (
+            <Section title={t("sheet.story")}>
+              <div className="grid gap-4">
+                {c.details?.appearance && <RulesText text={c.details.appearance} />}
+                {c.details?.personality && <RulesText text={c.details.personality} />}
+                {c.details?.backstory && <RulesText text={c.details.backstory} />}
+              </div>
+            </Section>
+          )}
+        </div>
+      </div>
+
+      {deleting && (
+        <ConfirmDialog
+          title={t("characters.deleteTitle", { name: c.name })}
+          body={t("characters.deleteBody")}
+          confirmLabel={t("common.delete")}
+          busyLabel={t("common.deleting")}
+          onConfirm={async () => {
+            await trashCharacter(context.character);
+            void navigate({ to: "/characters" });
+          }}
+          onClose={() => setDeleting(false)}
+          errorText={(err) => deleteErrorText(err, t)}
+        />
+      )}
+    </article>
+  );
+}
+
+function PlayerName({ campaign, id }: { campaign: NonNullable<Extract<CharacterContext, { status: "ready" }>["campaign"]>; id?: string }) {
+  const { t } = useTranslation();
+  const name = usePlayerNames(campaign)(id);
+  return (
+    <p className="text-sm text-faint">
+      {campaign.data.name}
+      {name && ` · ${t("characters.playedBy", { name })}`}
+    </p>
+  );
+}
+
+function Stat({ icon, label, value, signed: isSigned, suffix }: { icon?: ReactNode; label: string; value: Value; signed?: boolean; suffix?: string }) {
+  return (
+    <Card className="grid justify-items-center gap-0.5 py-3">
+      <span className="flex items-center gap-1 text-xs font-bold tracking-[0.08em] text-faint uppercase [&_svg]:size-3.5">
+        {icon}
+        {label}
+      </span>
+      <Explained value={value} className="font-mono text-2xl text-ink">
+        {isSigned ? signed(value.total) : value.total}
+        {suffix && <span className="ml-1 text-sm text-muted">{suffix}</span>}
+      </Explained>
+    </Card>
+  );
+}
+
+/** Save a change to the character's play state (HP, slots...), on top of the latest version. */
+async function saveState(character: StoredCharacter, state: CharacterState) {
+  const result = await saveChanges(character, { state });
+  if (result.status === "conflict") await saveChanges(result.latest as StoredCharacter, { state });
+}
+
+function HitPoints({ character, sheet, editable }: { character: StoredCharacter; sheet: CharacterSheet; editable: boolean }) {
+  const { t } = useTranslation();
+  const state = character.data.state ?? {};
+  const max = sheet.hitPoints.total;
+  const current = Math.min(state.hitPoints ?? max, max);
+  const temp = state.tempHitPoints ?? 0;
+  const [amount, setAmount] = useState("");
+  const n = Math.max(0, Number.parseInt(amount, 10) || 0);
+
+  const apply = (kind: "damage" | "heal" | "temp") => {
+    let next: CharacterState = { ...state };
+    if (kind === "heal") next.hitPoints = Math.min(max, current + n);
+    if (kind === "temp") next.tempHitPoints = Math.max(temp, n); // temporary HP don't stack
+    if (kind === "damage") {
+      const fromTemp = Math.min(temp, n);
+      next = { ...next, tempHitPoints: temp - fromTemp, hitPoints: Math.max(0, current - (n - fromTemp)) };
+    }
+    if (next.hitPoints === max) delete next.hitPoints;
+    if (!next.tempHitPoints) delete next.tempHitPoints;
+    if (kind === "heal" && current === 0 && n > 0) playMoment("triumph");
+    setAmount("");
+    void saveState(character, next);
+  };
+
+  const pct = max ? Math.round((current / max) * 100) : 0;
+  return (
+    <Card className="grid gap-3">
+      <div className="flex flex-wrap items-center gap-4">
+        <span className="flex items-center gap-2 font-display text-xl text-ink [&_svg]:size-5 [&_svg]:text-danger">
+          <HeartPulse />
+          {t("sheet.hitPoints")}
+        </span>
+        <span className="font-mono text-2xl text-ink" title={sheet.hitPoints.parts.map((p) => p.amount).join(" + ")}>
+          {current} / <Explained value={sheet.hitPoints} />
+        </span>
+        {temp > 0 && <Badge tone="arcane">{t("sheet.temp", { temp })}</Badge>}
+        <span className="text-sm text-faint">
+          {t("sheet.hitDice", { dice: sheet.hitDice.map((d) => `${d.count}d${d.die}`).join(" + ") })}
+        </span>
+      </div>
+      <div className="h-2 overflow-hidden rounded-full bg-night" aria-hidden>
+        <div
+          className={cn("h-full rounded-full transition-[width] duration-(--dur-base)", pct > 50 ? "bg-success" : pct > 25 ? "bg-warning" : "bg-danger")}
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+      {editable && (
+        <div className="flex flex-wrap items-end gap-2">
+          <TextField label={t("sheet.amount")} type="number" min={0} className="w-28" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <Button variant="danger" disabled={!n} onClick={() => apply("damage")}>{t("sheet.damageButton")}</Button>
+          <Button disabled={!n || current >= max} onClick={() => apply("heal")}>{t("sheet.heal")}</Button>
+          <Button variant="ghost" disabled={!n} onClick={() => apply("temp")}>{t("sheet.addTemp")}</Button>
+          {(state.hitPoints !== undefined || temp > 0 || state.spellSlotsSpent) && (
+            <Button variant="ghost" onClick={() => void saveState(character, {})}>{t("sheet.longRest")}</Button>
+          )}
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function SpellsSection({
+  character,
+  sheet,
+  editable,
+  rules,
+}: {
+  character: StoredCharacter;
+  sheet: CharacterSheet;
+  editable: boolean;
+  rules: Extract<CharacterContext, { status: "ready" }>["rules"];
+}) {
+  const { t } = useTranslation();
+  const state = character.data.state ?? {};
+  const spent = state.spellSlotsSpent ?? {};
+  const slots: { key: string; level: number; total: number }[] = [
+    ...sheet.spellSlots.flatMap((total, i) => (total ? [{ key: String(i + 1), level: i + 1, total }] : [])),
+    ...(sheet.pactMagic?.slots ? [{ key: "pact", level: sheet.pactMagic.slotLevel, total: sheet.pactMagic.slots }] : []),
+  ];
+  const toggle = (key: string, used: number) => {
+    const next = { ...spent, [key]: used };
+    if (!used) delete next[key as "1"];
+    const { spellSlotsSpent: _old, ...rest } = state;
+    void saveState(character, Object.keys(next).length ? { ...rest, spellSlotsSpent: next } : rest);
+  };
+  const spells = (character.data.build.spells ?? []).flatMap((s) => {
+    const spell = rules.spells.get(s.key);
+    return spell ? [spell] : [];
+  });
+  const byLevel = [...new Set(spells.map((s) => s.level))].sort((a, b) => a - b);
+
+  return (
+    <Section title={t("sheet.spells")}>
+      <div className="grid gap-4">
+        {sheet.spellcasting.map((c) => (
+          <p key={c.class} className="text-muted">
+            <Sparkles className="mr-1 inline size-4 text-arcane" aria-hidden />
+            {t("sheet.casting", { class: KEY_NAMES.get(c.class) ?? c.class, ability: c.ability.toUpperCase() })}{" "}
+            <Explained value={c.saveDc}>{t("sheet.saveDc", { dc: c.saveDc.total })}</Explained> ·{" "}
+            <Explained value={c.attack}>{t("sheet.spellAttack", { attack: signed(c.attack.total) })}</Explained>
+          </p>
+        ))}
+        {slots.length > 0 && (
+          <div className="flex flex-wrap gap-4">
+            {slots.map((s) => {
+              const used = Math.min(spent[s.key as "1"] ?? 0, s.total);
+              return (
+                <div key={s.key} className="grid gap-1">
+                  <span className="text-xs font-bold tracking-[0.08em] text-faint uppercase">
+                    {s.key === "pact" ? t("sheet.pactSlots", { level: s.level }) : t("sheet.slotLevel", { level: s.level })}
+                  </span>
+                  <div className="flex gap-1">
+                    {Array.from({ length: s.total }, (_, i) => {
+                      const isUsed = i < used;
+                      return (
+                        <button
+                          key={i}
+                          type="button"
+                          disabled={!editable}
+                          aria-label={t(isUsed ? "sheet.slotUsed" : "sheet.slotFree", { level: s.level, n: i + 1 })}
+                          aria-pressed={isUsed}
+                          onClick={() => toggle(s.key, isUsed ? i : i + 1)}
+                          className={cn(
+                            "size-5 cursor-pointer rounded-full border transition-colors",
+                            isUsed ? "border-line bg-night" : "border-arcane bg-arcane/70 shadow-glow-sm",
+                          )}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {byLevel.map((level) => (
+          <div key={level} className="grid gap-1">
+            <h3 className="text-sm font-bold text-muted">{level === 0 ? t("compendium.spells.cantrip") : t("sheet.slotLevel", { level })}</h3>
+            <p className="flex flex-wrap gap-x-3 gap-y-1">
+              {spells
+                .filter((s) => s.level === level)
+                .map((s) => (
+                  <Link
+                    key={s.key}
+                    to="/compendium/$kind/$slug"
+                    params={{ kind: "spells", slug: s.key.slice(s.key.lastIndexOf(":") + 1) }}
+                    className="text-arcane-ink underline decoration-arcane/40 underline-offset-3 hover:decoration-arcane"
+                  >
+                    {s.name}
+                  </Link>
+                ))}
+            </p>
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}

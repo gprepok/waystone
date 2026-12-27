@@ -75,7 +75,7 @@ function armorFromText(text: string, into: Training["armor"]) {
 }
 
 /** Weapon and armor training: all of the starting class's, the multiclassing subset of the others. */
-function training(classes: { cls: Dnd5eClass }[]): Training {
+function training(classes: { cls: Dnd5eClass; choices?: Record<string, string | undefined> }[]): Training {
   const result: Training = { armor: new Set(), simple: false, martial: false, martialProperties: [] };
   classes.forEach(({ cls }, i) => {
     if (i === 0) {
@@ -96,6 +96,16 @@ function training(classes: { cls: Dnd5eClass }[]): Training {
       if (armor?.[1]) armorFromText(armor[1], result.armor);
     }
   });
+  // Cleric Protector and Druid Warden (level 1 orders) add training.
+  const first = classes[0];
+  const order = first?.choices?.["divine-order"] ?? first?.choices?.["primal-order"];
+  if (order === "Protector") {
+    result.martial = true;
+    result.armor.add("heavy");
+  } else if (order === "Warden") {
+    result.martial = true;
+    result.armor.add("medium");
+  }
   if (result.martial) result.martialProperties = null;
   return result;
 }
@@ -107,6 +117,16 @@ function weaponProficient(item: Dnd5eItem, t: Training): boolean {
   if (t.martial) return true;
   const props = (w.properties ?? []).map((p) => p.name);
   return (t.martialProperties ?? []).some((p) => props.includes(p));
+}
+
+/** Keys of the weapons (in `rules`) the build is proficient with, e.g. for choosing masteries. */
+export function proficientWeapons(build: Dnd5eCharacterBuild, rules: Rules): Set<string> {
+  const classes = build.classes.flatMap((c) => {
+    const cls = rules.classes.get(c.key);
+    return cls ? [{ cls, ...(c.choices ? { choices: c.choices } : {}) }] : [];
+  });
+  const train = training(classes);
+  return new Set([...rules.items.values()].filter((i) => weaponProficient(i, train)).map((i) => i.key));
 }
 
 /** Calculate the character sheet for `build` against `rules`. Pure: same inputs, same sheet. */
@@ -274,7 +294,7 @@ export function deriveSheet(build: Dnd5eCharacterBuild, rules: Rules): Character
   const speed = value(species ? [{ source: { type: "species", key: species.key }, amount: species.speed.feet ?? 30 }] : [{ source: { type: "base" }, amount: 30 }]);
 
   // --- Equipment, armor and Armor Class -----------------------------------------------------------
-  const train = training(classes);
+  const train = training(classes.map((c) => ({ cls: c.cls, ...(c.build.choices ? { choices: c.build.choices } : {}) })));
   const equipped = (build.equipment ?? []).flatMap((e, i) => {
     if (!e.item || !e.equipped) return [];
     const item = rules.items.get(e.item);

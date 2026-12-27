@@ -100,3 +100,28 @@ describe("kinds", () => {
     expect(isCoreKind("toString")).toBe(false);
   });
 });
+
+describe("character documents", () => {
+  const character = {
+    kind: "character",
+    schemaVersion: 1,
+    id: "01ARYZ6S41041061050R3GG28D",
+    campaignId: "01ARYZ6S41041061050R3GG28B",
+    name: "Bryn",
+    system: { id: "dnd5e", ruleset: "2024" },
+    visibility: "dm",
+    createdAt: "2026-12-27T10:00:00.000Z",
+    updatedAt: "2026-12-27T10:00:00.000Z",
+    build: {
+      abilityScores: { method: "manual", base: { str: 10, dex: 14, con: 14, int: 15, wis: 12, cha: 8 } },
+      classes: [{ key: "srd-5.2:class:wizard", level: 1 }],
+      equipment: [{ item: "srd-5.2:item:dagger", quantity: 2, equipped: true }, { name: "GP", quantity: 5 }],
+    },
+  };
+
+  it("validates builds, including items by key or by name", () => {
+    expect(validateDocument("character", character)).toMatchObject({ ok: true });
+    const bad = { ...character, build: { ...character.build, equipment: [{ quantity: 1 }] } };
+    expect(validateDocument("character", bad)).toMatchObject({ ok: false });
+  });
+});

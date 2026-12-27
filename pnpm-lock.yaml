@@ -16,6 +16,9 @@ importers:
       '@waystone/schema':
         specifier: workspace:*
         version: link:../../packages/schema
+      '@waystone/system-dnd5e-2024':
+        specifier: workspace:*
+        version: link:../../packages/system-dnd5e-2024
       '@waystone/ui':
         specifier: workspace:*
         version: link:../../packages/ui

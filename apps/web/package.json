@@ -14,6 +14,7 @@
   "dependencies": {
     "@tanstack/react-router": "^1.172.1",
     "@waystone/schema": "workspace:*",
+    "@waystone/system-dnd5e-2024": "workspace:*",
     "@waystone/ui": "workspace:*",
     "i18next": "^27.2.17",
     "lucide-react": "^1.96.0",

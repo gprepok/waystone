@@ -7,6 +7,7 @@ import {
 import { ComingSoonPage } from "./pages/ComingSoon";
 import { CampaignPage } from "./pages/campaigns/CampaignPage";
 import { CampaignsPage } from "./pages/campaigns/CampaignsPage";
+import { CharactersPage } from "./pages/characters/CharactersPage";
 import { HomePage } from "./pages/Home";
 import { SettingsPage } from "./pages/Settings";
 import { TrashPage } from "./pages/TrashPage";
@@ -14,10 +15,10 @@ import { WorldPage } from "./pages/worlds/WorldPage";
 import { WorldsPage } from "./pages/worlds/WorldsPage";
 import { AppShell } from "./shell/AppShell";
 import { LibraryGate } from "./pages/common";
-import type { ReactNode } from "react";
+import type { ComponentType } from "react";
 
 /** Wraps a page that needs an open library. */
-function gated(Page: () => ReactNode) {
+function gated(Page: ComponentType) {
   return () => (
     <LibraryGate>
       <Page />
@@ -43,10 +44,18 @@ const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute, path: "/worlds/$worldId", component: gated(WorldPage) }),
   createRoute({ getParentRoute, path: "/campaigns", component: gated(CampaignsPage) }),
   createRoute({ getParentRoute, path: "/campaigns/$campaignId", component: gated(CampaignPage) }),
+  createRoute({ getParentRoute, path: "/characters", component: gated(CharactersPage) }),
+  // Code-split: the sheet, the builder and the rules engine load with the first character.
   createRoute({
     getParentRoute,
-    path: "/characters",
-    component: () => <ComingSoonPage section="nav.characters" />,
+    path: "/characters/$characterId",
+    component: gated(lazyRouteComponent(() => import("./pages/characters/CharacterPage"), "CharacterPage")),
+  }),
+  createRoute({
+    getParentRoute,
+    path: "/characters/$characterId/build",
+    validateSearch: stringParams,
+    component: gated(lazyRouteComponent(() => import("./pages/characters/builder/BuilderPage"), "BuilderPage")),
   }),
   createRoute({
     getParentRoute,

@@ -1,5 +1,6 @@
 import { vi } from "vitest";
 import type { LibraryInfo } from "../storage";
+import { packInfo, srdEntries, srdKinds } from "./srdPack";
 
 export const TEST_LIBRARY: LibraryInfo = {
   id: "01MAT744PTQMYV53X5KB9X7ASN",
@@ -39,6 +40,13 @@ export function fakeServer(library: LibraryInfo | null = TEST_LIBRARY) {
       if (url.pathname === "/api/health") return Response.json({ status: "ok", app: "waystone", version: "0.0.1" });
       if (url.pathname === "/api/library") return Response.json({ open: !!library, library });
       if (url.pathname === "/api/library/recent") return Response.json([]);
+      // The real SRD pack, as /api/packs serves it.
+      if (url.pathname === "/api/packs")
+        return Response.json([{ ...packInfo, kinds: Object.fromEntries(srdKinds.map((k) => [k, srdEntries(k).length])) }]);
+      if (url.pathname === "/api/packs/srd-5.2/index")
+        return Response.json(srdKinds.flatMap((kind) => srdEntries(kind).map((e) => ({ key: e.key, kind, name: e.name }))));
+      const kindMatch = /^\/api\/packs\/srd-5\.2\/kinds\/([a-z-]+)$/.exec(url.pathname);
+      if (kindMatch) return Response.json(srdEntries(kindMatch[1] ?? ""));
       if (url.pathname === "/api/docs" && method === "GET") {
         const prefix = url.searchParams.get("prefix") ?? "";
         return Response.json(

@@ -246,3 +246,17 @@ describe("createCalculator", () => {
     expect((Date.now() - start) / 200).toBeLessThan(16); // one frame (PLANNING.md §8.2)
   });
 });
+
+describe("level 1 orders", () => {
+  it("trains a Protector Cleric in Heavy armor and Martial weapons", () => {
+    const base = { str: 14, dex: 10, con: 14, int: 10, wis: 15, cha: 12 };
+    const s = sheet({
+      abilityScores: { method: "manual", base },
+      classes: [{ key: K("class", "cleric"), level: 1, skills: ["insight", "religion"], choices: { "divine-order": "Protector" } }],
+      equipment: [item("chain-mail"), item("longsword")],
+    });
+    expect(s.issues).toEqual([]);
+    expect(s.proficiencies.armor).toContain("Heavy armor");
+    expect(s.attacks[0]?.proficient).toBe(true);
+  });
+});
