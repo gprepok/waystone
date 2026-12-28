@@ -288,7 +288,8 @@
       "quests": "Quests",
       "factions": "Factions",
       "lore": "Lore",
-      "sessions": "Sessions"
+      "sessions": "Sessions",
+      "encounters": "Encounters"
     },
     "involves": {
       "locations": "Locations in this campaign",
@@ -354,7 +355,8 @@
       "feat": "Homebrew feat",
       "class": "Homebrew class",
       "subclass": "Homebrew subclass",
-      "session": "Session"
+      "session": "Session",
+      "encounter": "Encounter"
     },
     "unnamed": "Untitled",
     "restore": "Restore",
@@ -1932,5 +1934,58 @@
     "spendHitDieOf": "{{name}}: spend a d{{die}} ({{left}} left)",
     "hitDieLabel": "{{name}}: Hit Point Die",
     "finishShortRest": "Finish the rest (+1 hour)"
+  },
+  "encounters": {
+    "title": "Encounters",
+    "new": "New encounter",
+    "newName": "New encounter",
+    "empty": {
+      "title": "No encounters yet",
+      "body": "Prepare fights ahead of the session: pick the monsters, see how hard they are for the party, and note the treasure."
+    },
+    "notFound": "This encounter doesn’t exist, or it was deleted.",
+    "forParty_one": "Difficulty for a party of {{count}} (level {{levels}}).",
+    "forParty_other": "Difficulty for a party of {{count}} (levels {{levels}}).",
+    "forParty_zero": "Add characters to the party to see how hard encounters are.",
+    "difficulty": {
+      "trivial": "Trivial",
+      "low": "Low",
+      "moderate": "Moderate",
+      "high": "High",
+      "beyond": "Beyond High"
+    },
+    "meter": "{{xp}} XP against budgets of Low {{low}}, Moderate {{moderate}} and High {{high}}",
+    "xp": "{{xp}} XP",
+    "xpEach": "{{xp}} XP each",
+    "xpUnknown": "XP unknown",
+    "cr": "CR {{cr}}",
+    "unknownNote_one": "{{count}} creature has no challenge rating, so it isn’t counted.",
+    "unknownNote_other": "{{count}} creatures have no challenge rating, so they aren’t counted.",
+    "done": "Fought",
+    "markDone": "Already fought",
+    "noMonsters": "No monsters yet.",
+    "monsters": "Monsters",
+    "addMonster": "Add a monster or NPC",
+    "add": "Add monster",
+    "npcOption": "{{name}} (NPC)",
+    "monsterOption": "{{name}} (CR {{cr}})",
+    "fewer": "One fewer {{name}}",
+    "more": "One more {{name}}",
+    "countOf": "{{count}} × {{name}}",
+    "remove": "Remove {{name}}",
+    "place": "Where",
+    "anywhere": "Anywhere",
+    "treasure": "Treasure",
+    "treasureHint": "What the party can win. New treasure starts secret.",
+    "noTreasure": "No treasure recorded.",
+    "tactics": "Tactics & DM notes",
+    "visibilityHint": "Players see this encounter in the player view.",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBody": "It goes to the trash, where you can restore it.",
+    "ready": "Ready encounters",
+    "readyEmpty": "No encounters ready for this campaign.",
+    "here": "Here",
+    "open": "Open {{name}}",
+    "prepare": "Prepare one"
   }
 }

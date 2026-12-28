@@ -1,0 +1,59 @@
+import { Link } from "@tanstack/react-router";
+import { Badge, Card } from "@waystone/ui";
+import { useTranslation } from "react-i18next";
+import { type StoredEncounter, useEncounters } from "../../data/encounters";
+import type { StoredCampaign } from "../../data/worlds";
+import { DifficultyBadge, monsterLine, useRating } from "../encounters/components";
+
+/**
+ * The campaign's prepared encounters in play (PLANNING.md Phase 3.7): those at the party's place
+ * first, each with its difficulty for the party as it is now.
+ */
+export function EncountersPanel({ campaign, here }: { campaign: StoredCampaign; here?: string }) {
+  const { t } = useTranslation();
+  const encounters = useEncounters(campaign.data.id);
+  const rating = useRating(campaign);
+  if (encounters.status !== "ready") return null;
+  const isHere = (e: StoredEncounter) => Boolean(here && e.data.locationId === here);
+  const ready = encounters.docs.filter((e) => e.data.status === "ready").sort((a, b) => Number(isHere(b)) - Number(isHere(a)));
+
+  return (
+    <section aria-labelledby="play-encounters">
+      <Card className="grid gap-3">
+        <h2 id="play-encounters" className="text-xs font-bold tracking-[0.08em] text-faint uppercase">
+          {t("encounters.ready")}
+        </h2>
+        {ready.length === 0 && (
+          <p className="text-sm text-faint">
+            {t("encounters.readyEmpty")}{" "}
+            <Link to="/campaigns/$campaignId" params={{ campaignId: campaign.data.id }} search={{ tab: "encounters" }} className="text-arcane-ink underline-offset-4 hover:underline">
+              {t("encounters.prepare")}
+            </Link>
+          </p>
+        )}
+        {ready.map((e) => {
+          const r = rating.rate(e.data);
+          return (
+            <article key={e.path} aria-label={e.data.name} className="grid gap-1 rounded-lg bg-raised px-3 py-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  to="/encounters/$encounterId"
+                  params={{ encounterId: e.data.id }}
+                  aria-label={t("encounters.open", { name: e.data.name })}
+                  className="min-w-0 flex-1 truncate font-bold text-ink hover:text-arcane-ink"
+                >
+                  {e.data.name}
+                </Link>
+                {isHere(e) && <Badge tone="arcane">{t("encounters.here")}</Badge>}
+                <DifficultyBadge difficulty={r.difficulty} />
+              </div>
+              <p className="text-sm text-muted">
+                {monsterLine(e.data, rating.monsters, rating.npcs) || t("encounters.noMonsters")} · <span className="font-mono">{t("encounters.xp", { xp: r.xp.toLocaleString() })}</span>
+              </p>
+            </article>
+          );
+        })}
+      </Card>
+    </section>
+  );
+}

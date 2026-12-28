@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/encounter.schema.json",
+  "title": "EncounterDocument",
+  "description": "`worlds/<world>/campaigns/<campaign>/encounters/<id>.json`: a prepared fight: which monsters and how many, where, and its treasure (PLANNING.md Phase 3.7). Its difficulty is worked out from the party when it is shown, not stored.",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "encounter" },
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "common.schema.json#/$defs/ulid" },
+    "campaignId": { "$ref": "common.schema.json#/$defs/ulid" },
+    "name": { "$ref": "common.schema.json#/$defs/name" },
+    "summary": { "type": "string", "maxLength": 500 },
+    "locationId": { "description": "Where it is meant to happen.", "$ref": "common.schema.json#/$defs/ulid" },
+    "status": {
+      "description": "Ready to run, or already fought.",
+      "type": "string",
+      "enum": ["ready", "done"]
+    },
+    "monsters": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "title": "EncounterMonster",
+        "description": "A group of the same creature: a compendium monster (SRD or homebrew) by key, or one of the world's NPCs.",
+        "type": "object",
+        "properties": {
+          "id": { "description": "Short id, unique within the encounter.", "type": "string", "pattern": "^[A-Za-z0-9_-]{1,32}$" },
+          "monster": { "description": "Compendium key, e.g. 'srd-5.2:monster:sahuagin'.", "type": "string", "minLength": 1, "maxLength": 200 },
+          "npcId": { "$ref": "common.schema.json#/$defs/ulid" },
+          "count": { "type": "integer", "minimum": 1, "maximum": 100 }
+        },
+        "required": ["id", "count"],
+        "oneOf": [
+          { "properties": { "monster": { "type": "string" } }, "required": ["monster"] },
+          { "properties": { "npcId": { "type": "string" } }, "required": ["npcId"] }
+        ],
+        "additionalProperties": false
+      }
+    },
+    "treasure": {
+      "description": "What the party can win, in the same form as a quest's possible rewards.",
+      "type": "array",
+      "maxItems": 100,
+      "items": { "$ref": "quest.schema.json#/properties/rewards/items" }
+    },
+    "tags": { "$ref": "common.schema.json#/$defs/tags" },
+    "visibility": { "$ref": "common.schema.json#/$defs/visibility" },
+    "dmNotes": { "description": "Tactics, terrain, what happens if they flee.", "$ref": "common.schema.json#/$defs/dmNotes" },
+    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "updatedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": ["kind", "schemaVersion", "id", "campaignId", "name", "status", "visibility", "createdAt", "updatedAt"],
+  "additionalProperties": false
+}

@@ -162,16 +162,12 @@ export function QuestForm({ quest, worldId, onClose }: { quest: StoredQuest; wor
   const { t } = useTranslation();
   const npcs = useNpcs(worldId);
   const locations = useLocations(worldId);
-  const names = useItemNames();
-  const itemOptions = useMemo(() => [...names].sort((a, b) => a[1].localeCompare(b[1])).map(([value, label]) => ({ value, label })), [names]);
   const [draft, setDraft] = useState(() => draftOf(quest.data));
   const set = <K extends keyof typeof draft>(key: K, value: (typeof draft)[K]) => setDraft((d) => ({ ...d, [key]: value }));
   const setObjective = (i: number, o: QuestObjective | null) =>
     set("objectives", draft.objectives.flatMap((x, j) => (j === i ? (o ? [o] : []) : [x])));
-  const setReward = (i: number, r: QuestReward | null) => set("rewards", draft.rewards.flatMap((x, j) => (j === i ? (r ? [r] : []) : [x])));
 
   const objectives = draft.objectives.filter((o) => o.text.trim()).map((o) => ({ ...o, text: o.text.trim() }));
-  const rewardsValid = draft.rewards.every((r) => (r.type === "item" ? !!r.item : r.type === "other" ? !!r.text.trim() : true));
   const changes = diff<Quest>(quest.data, {
     name: draft.name.trim(),
     status: draft.status,
@@ -188,7 +184,7 @@ export function QuestForm({ quest, worldId, onClose }: { quest: StoredQuest; wor
   const labels: Record<string, string> = { objectives: t("quests.objectives"), rewards: t("quests.rewards"), status: t("quests.status") };
 
   return (
-    <DocumentEditor stored={quest} changes={changes} onClose={onClose} fieldLabel={(f) => labels[f] ?? f} invalid={!draft.name.trim() || !rewardsValid}>
+    <DocumentEditor stored={quest} changes={changes} onClose={onClose} fieldLabel={(f) => labels[f] ?? f} invalid={!draft.name.trim() || !rewardsValid(draft.rewards)}>
       <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
         <TextField label={t("fields.name")} value={draft.name} onChange={(e) => set("name", e.target.value)} required maxLength={200} autoFocus />
         <Select label={t("quests.status")} value={draft.status} onChange={(e) => set("status", e.target.value as QuestStatus)} options={QUEST_STATUSES.map((s) => ({ value: s, label: t(`quests.statuses.${s}`) }))} />
@@ -241,46 +237,7 @@ export function QuestForm({ quest, worldId, onClose }: { quest: StoredQuest; wor
         </div>
       </fieldset>
 
-      <fieldset className="grid gap-3 rounded-lg border border-line bg-surface/60 p-4">
-        <legend className="px-1 font-display text-lg text-arcane-ink">{t("quests.rewards")}</legend>
-        <p className="-mt-1 text-sm text-muted">{t("quests.rewardsHint")}</p>
-        {draft.rewards.map((r, i) => (
-          <div key={r.id} className="grid items-end gap-2 sm:grid-cols-[10rem_minmax(0,1fr)_auto_auto]">
-            <Select
-              label={t("quests.rewardType")}
-              value={r.type}
-              onChange={(e) => setReward(i, { ...newReward(e.target.value as QuestReward["type"]), id: r.id, visibility: r.visibility })}
-              options={(["item", "coins", "xp", "other"] as const).map((type) => ({ value: type, label: t(`quests.rewardTypes.${type}`) }))}
-            />
-            {r.type === "item" && (
-              <div className="grid grid-cols-[minmax(0,1fr)_5rem] gap-2">
-                <Select label={t("quests.item")} value={r.item} onChange={(e) => setReward(i, { ...r, item: e.target.value })} options={[{ value: "", label: t("builder.choose") }, ...itemOptions]} />
-                <TextField label={t("quests.quantity")} type="number" min={1} value={r.quantity} onChange={(e) => setReward(i, { ...r, quantity: Math.max(1, Number(e.target.value) || 1) })} />
-              </div>
-            )}
-            {r.type === "coins" && (
-              <div className="grid grid-cols-[minmax(0,1fr)_5rem] gap-2">
-                <TextField label={t("quests.amount")} type="number" min={1} value={r.amount} onChange={(e) => setReward(i, { ...r, amount: Math.max(1, Number(e.target.value) || 1) })} />
-                <Select label={t("quests.unit")} value={r.unit} onChange={(e) => setReward(i, { ...r, unit: e.target.value as (typeof COIN_UNITS)[number] })} options={COIN_UNITS.map((u) => ({ value: u, label: u.toUpperCase() }))} />
-              </div>
-            )}
-            {r.type === "xp" && <TextField label={t("quests.amount")} type="number" min={1} value={r.amount} onChange={(e) => setReward(i, { ...r, amount: Math.max(1, Number(e.target.value) || 1) })} />}
-            {r.type === "other" && <TextField label={t("quests.rewardText")} placeholder={t("quests.rewardTextPlaceholder")} value={r.text} onChange={(e) => setReward(i, { ...r, text: e.target.value })} maxLength={500} />}
-            <Checkbox label={t("quests.secret")} checked={r.visibility === "dm"} onChange={(e) => setReward(i, { ...r, visibility: e.target.checked ? "dm" : "players" })} />
-            <Button variant="ghost" size="icon" aria-label={t("quests.removeReward", { n: i + 1 })} onClick={() => setReward(i, null)}>
-              <Trash2 />
-            </Button>
-          </div>
-        ))}
-        <div className="flex flex-wrap gap-2">
-          {(["item", "coins", "xp", "other"] as const).map((type) => (
-            <Button key={type} size="sm" onClick={() => set("rewards", [...draft.rewards, newReward(type)])}>
-              <Plus />
-              {t(`quests.addReward.${type}`)}
-            </Button>
-          ))}
-        </div>
-      </fieldset>
+      <RewardsEditor rewards={draft.rewards} onChange={(rewards) => set("rewards", rewards)} />
 
       <TextField label={t("fields.tags")} hint={t("fields.tagsHint")} value={draft.tags} onChange={(e) => set("tags", e.target.value)} />
       <Checkbox label={t("fields.visibility")} hint={t("quests.visibilityHint")} checked={draft.players} onChange={(e) => set("players", e.target.checked)} />
@@ -288,6 +245,68 @@ export function QuestForm({ quest, worldId, onClose }: { quest: StoredQuest; wor
     </DocumentEditor>
   );
 }
+
+/** Rewards (a quest's possible rewards, an encounter's treasure): items, coins, XP or anything else. */
+export function RewardsEditor({
+  rewards,
+  onChange,
+  legend,
+  hint,
+}: {
+  rewards: QuestReward[];
+  onChange: (rewards: QuestReward[]) => void;
+  legend?: string;
+  hint?: string;
+}) {
+  const { t } = useTranslation();
+  const names = useItemNames();
+  const itemOptions = useMemo(() => [...names].sort((a, b) => a[1].localeCompare(b[1])).map(([value, label]) => ({ value, label })), [names]);
+  const setReward = (i: number, r: QuestReward | null) => onChange(rewards.flatMap((x, j) => (j === i ? (r ? [r] : []) : [x])));
+  return (
+  <fieldset className="grid gap-3 rounded-lg border border-line bg-surface/60 p-4">
+    <legend className="px-1 font-display text-lg text-arcane-ink">{legend ?? t("quests.rewards")}</legend>
+    <p className="-mt-1 text-sm text-muted">{hint ?? t("quests.rewardsHint")}</p>
+    {rewards.map((r, i) => (
+      <div key={r.id} className="grid items-end gap-2 sm:grid-cols-[10rem_minmax(0,1fr)_auto_auto]">
+        <Select
+          label={t("quests.rewardType")}
+          value={r.type}
+          onChange={(e) => setReward(i, { ...newReward(e.target.value as QuestReward["type"]), id: r.id, visibility: r.visibility })}
+          options={(["item", "coins", "xp", "other"] as const).map((type) => ({ value: type, label: t(`quests.rewardTypes.${type}`) }))}
+        />
+        {r.type === "item" && (
+          <div className="grid grid-cols-[minmax(0,1fr)_5rem] gap-2">
+            <Select label={t("quests.item")} value={r.item} onChange={(e) => setReward(i, { ...r, item: e.target.value })} options={[{ value: "", label: t("builder.choose") }, ...itemOptions]} />
+            <TextField label={t("quests.quantity")} type="number" min={1} value={r.quantity} onChange={(e) => setReward(i, { ...r, quantity: Math.max(1, Number(e.target.value) || 1) })} />
+          </div>
+        )}
+        {r.type === "coins" && (
+          <div className="grid grid-cols-[minmax(0,1fr)_5rem] gap-2">
+            <TextField label={t("quests.amount")} type="number" min={1} value={r.amount} onChange={(e) => setReward(i, { ...r, amount: Math.max(1, Number(e.target.value) || 1) })} />
+            <Select label={t("quests.unit")} value={r.unit} onChange={(e) => setReward(i, { ...r, unit: e.target.value as (typeof COIN_UNITS)[number] })} options={COIN_UNITS.map((u) => ({ value: u, label: u.toUpperCase() }))} />
+          </div>
+        )}
+        {r.type === "xp" && <TextField label={t("quests.amount")} type="number" min={1} value={r.amount} onChange={(e) => setReward(i, { ...r, amount: Math.max(1, Number(e.target.value) || 1) })} />}
+        {r.type === "other" && <TextField label={t("quests.rewardText")} placeholder={t("quests.rewardTextPlaceholder")} value={r.text} onChange={(e) => setReward(i, { ...r, text: e.target.value })} maxLength={500} />}
+        <Checkbox label={t("quests.secret")} checked={r.visibility === "dm"} onChange={(e) => setReward(i, { ...r, visibility: e.target.checked ? "dm" : "players" })} />
+        <Button variant="ghost" size="icon" aria-label={t("quests.removeReward", { n: i + 1 })} onClick={() => setReward(i, null)}>
+          <Trash2 />
+        </Button>
+      </div>
+    ))}
+    <div className="flex flex-wrap gap-2">
+      {(["item", "coins", "xp", "other"] as const).map((type) => (
+        <Button key={type} size="sm" onClick={() => onChange([...rewards, newReward(type)])}>
+          <Plus />
+          {t(`quests.addReward.${type}`)}
+        </Button>
+      ))}
+    </div>
+  </fieldset>  );
+}
+
+/** Whether every reward is filled in (an item chosen, a text written). */
+export const rewardsValid = (rewards: QuestReward[]) => rewards.every((r) => (r.type === "item" ? !!r.item : r.type === "other" ? !!r.text.trim() : true));
 
 /** "Secret" marker for objectives and rewards players don't see. */
 export function SecretMark() {
