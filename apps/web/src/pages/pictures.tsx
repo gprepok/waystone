@@ -13,8 +13,7 @@ import { StorageError, storage } from "../storage";
 /** The smaller copies the server makes (storage/assets.py), for the browser to choose from. */
 const WIDTHS = [256, 1024, 2048];
 
-/** The world folder a document lives in: `worlds/<world>`. */
-export const worldFolder = (documentPath: string) => documentPath.split("/").slice(0, 2).join("/");
+export { worldFolder } from "../data/paths";
 
 export function PictureView({ picture, alt, className, sizes = "(min-width: 768px) 24rem, 100vw" }: { picture: Picture; alt: string; className?: string; sizes?: string }) {
   const srcSet = [...WIDTHS.filter((w) => w < picture.width).map((w) => `${storage.assetUrl(picture.asset, w)} ${w}w`), `${storage.assetUrl(picture.asset)} ${picture.width}w`].join(", ");

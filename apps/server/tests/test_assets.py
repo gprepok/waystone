@@ -165,3 +165,35 @@ def test_api_uploads_serves_and_deletes_pictures(lib: Library, tmp_path: Path) -
         assert client.delete(f"/api/assets/{info['path']}").status_code == 204
         assert client.get(f"/api/assets/{info['path']}").status_code == 404
         assert client.get("/api/trash").json()[0]["documentKind"] == "asset"
+
+
+def test_shared_maps_reach_the_player_view_with_their_pictures(
+    lib: Library, tmp_path: Path
+) -> None:
+    def a_map(name: str, visibility: str, asset: str) -> dict[str, object]:
+        return {
+            "kind": "map",
+            "schemaVersion": 1,
+            "id": new_ulid(),
+            "worldId": W,
+            "name": name,
+            "picture": {"asset": asset, "width": 600, "height": 400},
+            "order": 0,
+            "visibility": visibility,
+            "dmNotes": "the cellar hides a tunnel",
+            "createdAt": TS,
+            "updatedAt": TS,
+        }
+
+    coast = lib.assets.put(WORLD, picture())
+    lair = lib.assets.put(WORLD, picture(300, 200))
+    lib.documents.write(f"{WORLD}/maps/coast.json", a_map("Coast", "players", coast.path), None)
+    lib.documents.write(f"{WORLD}/maps/lair.json", a_map("Lair", "dm", lair.path), None)
+
+    target = tmp_path / "players"
+    publish_player_view(lib, target)
+    shared = (target / f"{WORLD}/maps/coast.json").read_text("utf-8")
+    assert "tunnel" not in shared
+    assert (target / coast.path).is_file()
+    assert not (target / f"{WORLD}/maps/lair.json").exists()
+    assert not (target / lair.path).exists()

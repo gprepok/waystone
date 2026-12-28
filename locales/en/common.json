@@ -238,7 +238,8 @@
       "locations": "Locations",
       "npcs": "NPCs & monsters",
       "factions": "Factions",
-      "lore": "Lore"
+      "lore": "Lore",
+      "maps": "Maps"
     }
   },
   "campaigns": {
@@ -357,7 +358,8 @@
       "subclass": "Homebrew subclass",
       "session": "Session",
       "encounter": "Encounter",
-      "asset": "Picture"
+      "asset": "Picture",
+      "map": "Map"
     },
     "unnamed": "Untitled",
     "restore": "Restore",
@@ -2357,5 +2359,46 @@
     "altHint": "For screen readers; leave empty to use the name.",
     "ofPlace": "Picture",
     "portrait": "Portrait"
+  },
+  "maps": {
+    "title": "Maps",
+    "intro": "Maps follow the places they show: a city's map with its region's, a building's with its city's.",
+    "new": "New map",
+    "newTitle": "New map",
+    "newDescription": "Upload a picture of a place: a region, a city, a building's floor. Drawing maps comes later.",
+    "create": "Add map",
+    "of": "Map of",
+    "wholeWorld": "{{name}}, the whole world",
+    "wholeWorldShort": "The whole world",
+    "namePlaceholder": "Ground floor",
+    "nameHint": "Leave empty to name it after the place.",
+    "picture": "Picture",
+    "default": "Default",
+    "size": "{{width}} × {{height}} px",
+    "ofThisPlace": "Maps of this place",
+    "noneHere": "No map of this place yet.",
+    "moveUp": "Move {{name}} earlier",
+    "moveDown": "Move {{name}} later",
+    "empty": {
+      "title": "No maps yet",
+      "body": "Upload a map of a region, a city or a building. A place can have several, such as the floors of a house."
+    },
+    "notFound": "This map doesn't exist, or it was deleted.",
+    "where": "Where this map is",
+    "mapOf": "A map of {{name}}",
+    "otherMaps": "The place's maps",
+    "noPicture": "This map has no picture yet.",
+    "visibilityHint": "Players see this map in the player view.",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBody": "The map moves to the trash with its picture. You can restore it from there.",
+    "viewer": {
+      "role": "map",
+      "label": "Map: {{name}}",
+      "hint": "Drag to move the map, scroll or pinch to zoom. With the keyboard: arrow keys move it, + and - zoom, 0 fits it to the view.",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fit": "Fit the map to the view",
+      "zoom": "{{percent}}%"
+    }
   }
 }

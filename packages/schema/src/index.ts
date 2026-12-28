@@ -71,5 +71,6 @@ export type { PlayerDocument } from "./generated/player";
 export type { CoinReward, ItemReward, OtherReward, QuestDocument, QuestObjective, QuestReward, XpReward } from "./generated/quest";
 export type { CheckItem, Combatant, SessionAward, SessionDocument, SessionFight, SessionScene } from "./generated/session";
 export type { EncounterDocument, EncounterMonster } from "./generated/encounter";
+export type { MapDocument } from "./generated/map";
 export type { WorldDocument } from "./generated/world";
 export * from "./validate";

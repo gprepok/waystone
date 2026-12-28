@@ -1,0 +1,77 @@
+import type { MapDocument, Picture } from "@waystone/schema";
+import { useMemo } from "react";
+import { type StoredDocument, type TrashItem, storage } from "../storage";
+import { type CollectionState, announceWrite, useCollection } from "./collection";
+import { newId, nowTimestamp } from "./ids";
+import { saveChanges } from "./save";
+
+/**
+ * A world's maps (PLANNING.md Phase 3b, M2): each a picture of one location (or of the whole
+ * world), several per location allowed (floors, later versions), the first by `order` its default.
+ */
+
+export type WorldMap = MapDocument & { [key: string]: unknown };
+export type StoredWorldMap = StoredDocument<WorldMap>;
+
+/** `worlds/<world>/maps/<id>.json`. */
+export const MAP_FILE = /^worlds\/[^/]+\/maps\/[^/]+\.json$/;
+
+/** A place's maps in their order (the first is its default), then by name. */
+export const byOrder = (a: StoredWorldMap, b: StoredWorldMap) =>
+  (a.data.order ?? 0) - (b.data.order ?? 0) || a.data.name.localeCompare(b.data.name, undefined, { sensitivity: "base" });
+
+/** Every map in the library (or one world's). */
+export function useMaps(worldId?: string): CollectionState<WorldMap> {
+  const state = useCollection<WorldMap>("worlds", MAP_FILE, "map");
+  return useMemo(() => {
+    if (state.status !== "ready") return state;
+    return { status: "ready", docs: state.docs.filter((m) => !worldId || m.data.worldId === worldId).sort(byOrder) };
+  }, [state, worldId]);
+}
+
+/** The maps of one place (`undefined`: of the whole world), its default first. */
+export function mapsOf(maps: StoredWorldMap[], locationId: string | undefined): StoredWorldMap[] {
+  return maps.filter((m) => m.data.locationId === locationId).sort(byOrder);
+}
+
+export async function createMap(
+  world: { folder: string; id: string },
+  fields: { name: string; locationId?: string; picture: Picture },
+  existing: StoredWorldMap[],
+): Promise<StoredWorldMap> {
+  const now = nowTimestamp();
+  const siblings = mapsOf(existing, fields.locationId);
+  const data: WorldMap = {
+    kind: "map",
+    schemaVersion: 1,
+    id: newId(),
+    worldId: world.id,
+    name: fields.name,
+    ...(fields.locationId ? { locationId: fields.locationId } : {}),
+    picture: fields.picture,
+    order: siblings.length ? Math.max(...siblings.map((m) => m.data.order ?? 0)) + 1 : 0,
+    visibility: "dm",
+    createdAt: now,
+    updatedAt: now,
+  };
+  const path = `${world.folder}/maps/${data.id}.json`;
+  const rev = await storage.writeDocument(path, data, null);
+  announceWrite(path);
+  return { path, rev, data, migrated: false, readOnly: false };
+}
+
+/** Move a map one step earlier or later among its place's maps (the first is the default). */
+export async function moveMap(map: StoredWorldMap, siblings: StoredWorldMap[], by: -1 | 1): Promise<void> {
+  const list = [...siblings].sort(byOrder);
+  const i = list.findIndex((m) => m.path === map.path);
+  const j = i + by;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j]!, list[i]!];
+  // Renumber 0, 1, 2…: only the maps whose number changes are saved.
+  await Promise.all(list.map((m, order) => (m.data.order === order ? null : saveChanges(m, { order }))));
+}
+
+/** Trashing a map keeps its picture, so restoring the map brings it back whole. */
+export function trashMap(map: StoredWorldMap): Promise<TrashItem> {
+  return storage.trashDocument(map.path, map.rev);
+}

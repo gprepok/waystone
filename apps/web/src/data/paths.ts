@@ -22,6 +22,9 @@ export function slugify(name: string, fallback: string): string {
   return slug || fallback;
 }
 
+/** The world folder a document lives in: `worlds/<world>`. */
+export const worldFolder = (documentPath: string) => documentPath.split("/").slice(0, 2).join("/");
+
 export function worldPath(name: string, id: string): string {
   return `${WORLDS_DIR}/${slugify(name, "world")}-${id}/world.json`;
 }

@@ -13,6 +13,7 @@ import playerSchema from "../schemas/player.schema.json" with { type: "json" };
 import questSchema from "../schemas/quest.schema.json" with { type: "json" };
 import sessionSchema from "../schemas/session.schema.json" with { type: "json" };
 import encounterSchema from "../schemas/encounter.schema.json" with { type: "json" };
+import mapSchema from "../schemas/map.schema.json" with { type: "json" };
 import worldSchema from "../schemas/world.schema.json" with { type: "json" };
 import type { CampaignDocument } from "./generated/campaign";
 import type { CharacterDocument } from "./generated/character";
@@ -26,6 +27,7 @@ import type { PlayerDocument } from "./generated/player";
 import type { QuestDocument } from "./generated/quest";
 import type { SessionDocument } from "./generated/session";
 import type { EncounterDocument } from "./generated/encounter";
+import type { MapDocument } from "./generated/map";
 import type { WorldDocument } from "./generated/world";
 
 /** Every core document kind, keyed by its `kind` value. */
@@ -40,6 +42,7 @@ export interface CoreDocuments {
   quest: QuestDocument;
   session: SessionDocument;
   encounter: EncounterDocument;
+  map: MapDocument;
   faction: FactionDocument;
   lore: LoreDocument;
 }
@@ -57,6 +60,7 @@ const documentSchemas = {
   quest: questSchema,
   session: sessionSchema,
   encounter: encounterSchema,
+  map: mapSchema,
   faction: factionSchema,
   lore: loreSchema,
 } as const;

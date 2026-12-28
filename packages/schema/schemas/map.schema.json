@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waystone.invalid/schemas/map.schema.json",
+  "title": "MapDocument",
+  "description": "`worlds/<world>/maps/<id>.json`: a map of one location, or of the whole world when it names none (PLANNING.md Phase 3b). A location can have several maps (floors, later versions); the one with the lowest `order` is shown first. Pins, placement on the parent location's map, scale and drawings come in later steps.",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "map" },
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "common.schema.json#/$defs/ulid" },
+    "worldId": { "$ref": "common.schema.json#/$defs/ulid" },
+    "locationId": { "description": "The place it shows; none for a map of the whole world.", "$ref": "common.schema.json#/$defs/ulid" },
+    "name": { "description": "e.g. 'Ground floor', 'After the fire'.", "$ref": "common.schema.json#/$defs/name" },
+    "summary": { "type": "string", "maxLength": 500 },
+    "picture": { "description": "The map's picture.", "$ref": "common.schema.json#/$defs/picture" },
+    "order": { "description": "Among the place's maps, lowest first: the first is the place's default map.", "type": "integer", "minimum": 0, "maximum": 10000 },
+    "tags": { "$ref": "common.schema.json#/$defs/tags" },
+    "visibility": { "$ref": "common.schema.json#/$defs/visibility" },
+    "dmNotes": { "$ref": "common.schema.json#/$defs/dmNotes" },
+    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "updatedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "required": ["kind", "schemaVersion", "id", "worldId", "name", "visibility", "createdAt", "updatedAt"],
+  "additionalProperties": false
+}

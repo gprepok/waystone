@@ -3,6 +3,7 @@ import { Badge, Button, Card, TabPanel, Tabs } from "@waystone/ui";
 import { Map as MapIcon, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { WorldMapsSection } from "../maps/components";
 import { deleteErrorText } from "../../data/deleteErrors";
 import { trashFolderOf } from "../../data/trash";
 import { useLocations } from "../../data/locations";
@@ -35,7 +36,7 @@ export function WorldPage() {
   const { worldId } = route.useParams();
   const navigate = useNavigate();
   const { tab: tabParam } = route.useSearch();
-  const tab = (["overview", "locations", "npcs", "factions", "lore"] as const).find((x) => x === tabParam) ?? "overview";
+  const tab = (["overview", "locations", "maps", "npcs", "factions", "lore"] as const).find((x) => x === tabParam) ?? "overview";
   const setTab = (next: string) => void navigate({ to: "/worlds/$worldId", params: { worldId }, search: next === "overview" ? {} : { tab: next }, replace: true });
   const locations = useLocations(worldId);
   const canEdit = useCanEdit();
@@ -105,6 +106,7 @@ export function WorldPage() {
         tabs={[
           { id: "overview", label: t("worlds.tabs.overview") },
           { id: "locations", label: t("worlds.tabs.locations"), ...(locations.status === "ready" ? { count: locations.docs.length } : {}) },
+          { id: "maps", label: t("worlds.tabs.maps") },
           { id: "npcs", label: t("worlds.tabs.npcs") },
           { id: "factions", label: t("worlds.tabs.factions") },
           { id: "lore", label: t("worlds.tabs.lore") },
@@ -112,6 +114,7 @@ export function WorldPage() {
       />
       <TabPanel idPrefix="world" tabId={tab}>
       {tab === "locations" && <LocationsSection world={world} editable={editable} />}
+      {tab === "maps" && <WorldMapsSection world={world} editable={editable} />}
       {tab === "npcs" && <NpcsSection world={world} editable={editable} />}
       {tab === "factions" && <FactionsSection world={world} editable={editable} />}
       {tab === "lore" && <LoreSection world={world} editable={editable} />}

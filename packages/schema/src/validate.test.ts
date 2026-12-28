@@ -91,7 +91,7 @@ describe("validateEvent", () => {
 
 describe("kinds", () => {
   it("exposes current schema versions", () => {
-    expect(CURRENT_SCHEMA_VERSIONS).toEqual({ library: 1, world: 1, campaign: 1, player: 1, character: 1, npc: 1, location: 1, quest: 1, faction: 1, lore: 1, session: 1, encounter: 1 });
+    expect(CURRENT_SCHEMA_VERSIONS).toEqual({ library: 1, world: 1, campaign: 1, player: 1, character: 1, npc: 1, location: 1, quest: 1, faction: 1, lore: 1, session: 1, encounter: 1, map: 1 });
   });
 
   it("recognises core kinds only", () => {
