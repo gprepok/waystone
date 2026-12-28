@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import { useLibrary } from "../library";
 import { type BaseDocument, StorageError, type StoredDocument, storage } from "../storage";
 
-/** Saves made by this window: reloaded at once instead of waiting for the file watcher. */
-const localWrites = new Set<(path: string) => void>();
+/** Saves made by this window: shown at once instead of waiting for the file watcher. */
+const localWrites = new Set<(path: string, saved?: StoredDocument) => void>();
 
-export function announceWrite(path: string): void {
-  for (const listener of localWrites) listener(path);
+/** A document this window just wrote: `saved` (when known) shows as is, otherwise it's read again. */
+export function announceWrite(path: string, saved?: StoredDocument): void {
+  for (const listener of localWrites) listener(path, saved);
 }
 
 export type CollectionState<T extends BaseDocument> =
@@ -64,12 +65,20 @@ function open(key: string, libraryId: string, prefix: string, source: string, ki
   const publish = () => {
     if (!cancelled && ready) set({ status: "ready", docs: [...docs.values()] });
   };
+  // Reads of one document can finish out of order (a save brings both its own reload and the
+  // watcher's): only the latest one started counts, so an older copy never replaces a newer one.
+  const latest = new Map<string, number>();
+  let reads = 0;
   const load = async (path: string, first = false) => {
+    const read = ++reads;
+    latest.set(path, read);
     try {
       const doc = first ? await shared(`${libraryId} read ${path}`, () => storage.readDocument(path)) : await storage.readDocument(path);
+      if (latest.get(path) !== read) return;
       if (doc.data.kind === kind) docs.set(path, doc);
       else docs.delete(path);
     } catch (err) {
+      if (latest.get(path) !== read) return;
       docs.delete(path);
       // A broken or half-synced file must not take the whole list down.
       if (!(err instanceof StorageError && err.code === "not_found")) console.warn(path, err);
@@ -84,8 +93,13 @@ function open(key: string, libraryId: string, prefix: string, source: string, ki
       void load(event.path).then(publish);
     }
   });
-  const onLocalWrite = (path: string) => {
-    if (matches.test(path)) void load(path).then(publish);
+  const onLocalWrite = (path: string, saved?: StoredDocument) => {
+    if (!matches.test(path)) return;
+    if (!saved) return void load(path).then(publish);
+    latest.set(path, ++reads); // reads already on their way are older than this
+    if (saved.data.kind === kind) docs.set(path, saved);
+    else docs.delete(path);
+    publish();
   };
   localWrites.add(onLocalWrite);
   shared(`${libraryId} list ${prefix}`, () => storage.listDocuments(prefix))

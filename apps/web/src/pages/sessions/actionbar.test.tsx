@@ -107,6 +107,8 @@ describe("the action bar", () => {
     fireEvent.change(await screen.findByLabelText("Initiative: Mira"), { target: { value: "25" } });
     fireEvent.click(screen.getByRole("button", { name: "Begin round 1" }));
     await screen.findByRole("region", { name: "Round 1" });
+    // The fight panel itself running the round (the log's "Round 1" shows first).
+    await vi.waitFor(() => expect(document.getElementById("fight-initiative")).toBeNull());
     expect(within(bar).getByRole("button", { name: /Next turn/ })).toBeInTheDocument();
     const turn = () => (server.files.get(SESSION_PATH)?.data.fight as { turn?: string; combatants: { id: string; characterId?: string }[] } | undefined);
     await vi.waitFor(() => expect(turn()?.combatants.find((c) => c.id === turn()?.turn)?.characterId).toBe(MIRA));

@@ -22,8 +22,10 @@ export async function saveChanges<T extends BaseDocument>(
   let target = base;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const rev = await storage.writeDocument(base.path, applyChanges(target.data, changes), target.rev);
-      announceWrite(base.path);
+      const data = applyChanges(target.data, changes);
+      const rev = await storage.writeDocument(base.path, data, target.rev);
+      // What was written is what's on disk now: show it without reading it back.
+      announceWrite(base.path, { ...target, data, rev, migrated: false } as StoredDocument);
       return { status: "saved", rev };
     } catch (err) {
       if (!(err instanceof StorageError && err.code === "revision_conflict")) throw err;

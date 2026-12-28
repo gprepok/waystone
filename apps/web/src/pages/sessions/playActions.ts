@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 /**
  * The action bar's reach into Play's panels (PLANNING.md Phase 3.11). Each panel keeps its own
@@ -29,7 +29,8 @@ export function runPlayAction(action: PlayAction, detail?: string): void {
 export function usePlayAction(action: PlayAction, handler: (detail?: string) => void, enabled = true): void {
   const latest = useRef(handler);
   latest.current = handler;
-  useEffect(() => {
+  // With the render that shows the panel, so a key pressed the moment it appears reaches it.
+  useLayoutEffect(() => {
     if (!enabled) return;
     const run = (e: Event) => latest.current((e as CustomEvent<string | undefined>).detail);
     channel.addEventListener(action, run);
