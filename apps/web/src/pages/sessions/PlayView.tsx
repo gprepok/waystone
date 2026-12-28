@@ -16,6 +16,7 @@ import type { StoredCampaign } from "../../data/worlds";
 import { campaignStream, useDice } from "../../dice/DiceTray";
 import { useCanEdit } from "../../library";
 import { useCharacterSummary } from "../characters/components";
+import { QuestsPanel } from "./QuestsPanel";
 import { ScenePanel } from "./ScenePanel";
 import { SessionLog } from "./components";
 
@@ -106,6 +107,7 @@ export function PlayView({ session, campaign }: { session: StoredSession; campai
 
       <div className="flex min-w-0 flex-[999_1_32rem] flex-col gap-4">
         <ScenePanel campaign={campaign} editable={canEdit} onLog={log} />
+        <QuestsPanel campaign={campaign} {...(campaign.data.partyLocationId ? { here: campaign.data.partyLocationId } : {})} editable={canEdit} onLog={log} />
       </div>
 
       <aside aria-label={t("play.table")} className="flex min-w-0 flex-[1_1_18rem] flex-col gap-3 md:max-w-[24rem]">

@@ -8,6 +8,7 @@ import type { RollEvent } from "../../dice/DiceTray";
 import { useCharacters } from "../../data/characters";
 import { useLocations } from "../../data/locations";
 import { useNpcs } from "../../data/npcs";
+import { useQuests } from "../../data/quests";
 import { useEventsChanged } from "../../data/events";
 import { diff, parseList } from "../../data/merge";
 import { usePlayers } from "../../data/players";
@@ -190,6 +191,8 @@ export function SessionLog({ session, stream, filters, compact }: { session: Ses
   const npcs = useNpcs();
   const placeNames = useMemo(() => new Map(locations.status === "ready" ? locations.docs.map((l) => [l.data.id, l.data.name]) : []), [locations]);
   const npcNames = useMemo(() => new Map(npcs.status === "ready" ? npcs.docs.map((n) => [n.data.id, n.data.name]) : []), [npcs]);
+  const quests = useQuests(session.campaignId);
+  const questNames = useMemo(() => new Map(quests.status === "ready" ? quests.docs.map((q) => [q.data.id, q.data.name]) : []), [quests]);
   const classNames = useMemo(() => new Map(index.status === "ready" ? index.value.filter((e) => e.kind === "classes").map((e) => [e.key, e.name]) : []), [index]);
 
   if (!startedAt) return <p className="text-faint">{t("sessions.log.notStarted")}</p>;
@@ -249,6 +252,19 @@ export function SessionLog({ session, stream, filters, compact }: { session: Ses
         };
       case "secret.found":
         return { text: t("sessions.log.secretFound", { text: d.text }), group: "story" };
+      case "quest.status":
+        return {
+          text: t(`sessions.log.quest.${d.to === "active" || d.to === "completed" || d.to === "failed" ? d.to : "other"}`, {
+            name: questNames.get(String(d.questId)) ?? d.name ?? "",
+            status: t(`quests.statuses.${d.to as "active"}`),
+          }),
+          group: "story",
+        };
+      case "quest.objective":
+        return {
+          text: t(d.done ? "sessions.log.objectiveDone" : "sessions.log.objectiveUndone", { text: d.text, name: questNames.get(String(d.questId)) ?? d.name ?? "" }),
+          group: "story",
+        };
       default:
         return { text: e.type, group: "table" };
     }

@@ -1803,7 +1803,15 @@
       "entered": "The party entered {{place}}",
       "met": "Met {{name}}",
       "attitude": "{{name}} is now {{to}}",
-      "secretFound": "Found: {{text}}"
+      "secretFound": "Found: {{text}}",
+      "quest": {
+        "active": "Quest taken on: {{name}}",
+        "completed": "Quest completed: {{name}}",
+        "failed": "Quest failed: {{name}}",
+        "other": "{{name}} is now {{status}}"
+      },
+      "objectiveDone": "Done: {{text}} ({{name}})",
+      "objectiveUndone": "Not done after all: {{text}} ({{name}})"
     },
     "modes": {
       "label": "Session mode",
@@ -1849,6 +1857,16 @@
       "enter": "Full screen",
       "exit": "Exit full screen",
       "label": "{{name}}: full screen"
+    },
+    "quests": {
+      "title": "Quests",
+      "none": "No active or rumoured quests in this campaign.",
+      "here": "Here",
+      "complete": "Complete",
+      "fail": "Fail",
+      "rumoured": "Rumoured: not taken on yet",
+      "activate": "Activate",
+      "activateNamed": "Activate {{name}}"
     }
   },
   "scene": {

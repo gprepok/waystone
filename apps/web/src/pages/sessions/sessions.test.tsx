@@ -303,4 +303,42 @@ describe("Play mode", () => {
       ]),
     );
   });
+
+  it("takes on quests, ticks objectives and completes them", async () => {
+    const server = seedRunning();
+    const quest = (id: string, name: string, status: string, extra: object = {}) =>
+      server.put(`${CAMPAIGN_DIR}/quests/${id}.json`, { kind: "quest", schemaVersion: 1, id, campaignId: CAMPAIGN_ID, name, status, visibility: "players", createdAt: TS, updatedAt: TS, ...extra });
+    const FOG = "01ARYZ6S41041061050R3GG2Q1";
+    const CROWN = "01ARYZ6S41041061050R3GG2Q2";
+    quest(FOG, "Into the Fog", "active", {
+      objectives: [
+        { id: "who", text: "Find who left the note", done: false, visibility: "players" },
+        { id: "lamp", text: "Learn who lights the lamp", done: false, visibility: "dm" },
+      ],
+    });
+    quest(CROWN, "The Drowned Crown", "rumoured", { summary: "Vex mentions a crown" });
+    renderApp(`/sessions/${SESSION_ID}`);
+
+    const fog = await screen.findByRole("article", { name: "Into the Fog" });
+    expect(within(fog).getByText("Secret")).toBeInTheDocument(); // the DM-only objective is marked
+    fireEvent.click(within(fog).getByLabelText(/Find who left the note/));
+    await vi.waitFor(() => expect(server.files.get(`${CAMPAIGN_DIR}/quests/${FOG}.json`)?.data.objectives).toMatchObject([{ id: "who", done: true }, { id: "lamp", done: false }]));
+
+    fireEvent.click(screen.getByRole("button", { name: "Activate The Drowned Crown" }));
+    await vi.waitFor(() => expect(server.files.get(`${CAMPAIGN_DIR}/quests/${CROWN}.json`)?.data.status).toBe("active"));
+    expect(await screen.findByRole("article", { name: "The Drowned Crown" })).toBeInTheDocument();
+
+    fireEvent.click(within(screen.getByRole("article", { name: "Into the Fog" })).getByRole("button", { name: "Complete" }));
+    await vi.waitFor(() => expect(server.files.get(`${CAMPAIGN_DIR}/quests/${FOG}.json`)?.data.status).toBe("completed"));
+    await vi.waitFor(() => expect(screen.queryByRole("article", { name: "Into the Fog" })).not.toBeInTheDocument());
+
+    const log = screen.getByRole("list", { name: "Session log" });
+    await vi.waitFor(() =>
+      expect(within(log).getAllByRole("listitem").map((li) => li.textContent?.replace(/^\d\d?:\d\d(\s?[AP]M)?/, ""))).toEqual([
+        "Quest completed: Into the Fog",
+        "Quest taken on: The Drowned Crown",
+        "Done: Find who left the note (Into the Fog)",
+      ]),
+    );
+  });
 });
