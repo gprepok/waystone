@@ -152,8 +152,8 @@ export function SessionForm({ session, campaign, onClose }: { session: StoredSes
   );
 }
 
-type LogGroup = "story" | "rolls" | "party" | "notes" | "table";
-const GROUPS: LogGroup[] = ["story", "rolls", "party", "notes", "table"];
+type LogGroup = "story" | "combat" | "rolls" | "party" | "notes" | "table";
+const GROUPS: LogGroup[] = ["story", "combat", "rolls", "party", "notes", "table"];
 
 /**
  * What happened in play: the campaign's logged events between the session's start and end (rolls,
@@ -229,6 +229,38 @@ export function SessionLog({ session, stream, filters, compact }: { session: Ses
         return {
           text: t(`sessions.log.hp.${d.kind === "heal" ? "heal" : d.kind === "temp" ? "temp" : "damage"}`, { name, amount: d.amount }),
           extra: d.kind === "temp" ? undefined : t("sessions.log.hpNow", { hp: d.hp }),
+          group: "party",
+        };
+      case "fight.started":
+        return {
+          text: t("sessions.log.fightStarted", { name: d.name }),
+          ...(d.xp !== undefined ? { extra: t("sessions.log.fightStartedXp", { xp: Number(d.xp).toLocaleString(), difficulty: t(`encounters.difficulty.${String(d.difficulty)}` as "encounters.difficulty.low") }) } : {}),
+          group: "combat",
+        };
+      case "fight.round":
+        return { text: t("sessions.log.fightRound", { round: d.round, name: d.name }), group: "combat" };
+      case "fight.ended":
+        return {
+          text: t(d.outcome === "won" ? "sessions.log.fightEnded.won" : "sessions.log.fightEnded.ended", { name: d.name }),
+          extra: t("sessions.log.fightEndedExtra", { xp: Number(d.xp ?? 0).toLocaleString(), count: Number(d.rounds ?? 0) }),
+          group: "combat",
+        };
+      case "fight.cancelled":
+        return { text: t("sessions.log.fightCancelled", { name: d.name }), group: "combat" };
+      case "fight.hp":
+        return {
+          text: t(`sessions.log.hp.${d.kind === "heal" ? "heal" : d.kind === "temp" ? "temp" : "damage"}`, { name: d.name, amount: d.amount }),
+          extra: d.kind === "temp" ? undefined : t("sessions.log.hpNow", { hp: d.hp }),
+          group: "combat",
+        };
+      case "fight.condition":
+        return { text: t(d.on ? "sessions.log.conditionOn" : "sessions.log.conditionOff", { name: d.name, condition: d.condition }), group: "combat" };
+      case "fight.defeated":
+        return { text: t("sessions.log.defeated", { name: d.name }), group: "combat" };
+      case "character.deathSave":
+        return {
+          text: t(`sessions.log.deathSave.${String(d.result)}` as "sessions.log.deathSave.success", { name }),
+          extra: t("sessions.log.deathSaveTally", { successes: d.successes ?? 0, failures: d.failures ?? 0 }),
           group: "party",
         };
       case "character.condition":

@@ -67,6 +67,7 @@ export interface SessionDocument {
    * What happened, for the players too (Markdown, with @mentions).
    */
   recap?: RichText;
+  fight?: SessionFight;
   tags?: Tags;
   visibility: Visibility;
   /**
@@ -76,6 +77,53 @@ export interface SessionDocument {
   createdAt: Timestamp;
   updatedAt: Timestamp;
   ext?: Extensions;
+}
+/**
+ * The fight being run, if any (PLANNING.md Phase 3.8): the turn order and the monsters' state. Characters' Hit Points, conditions, concentration and death saves stay on their sheets. A finished fight is kept in the log, not here.
+ */
+export interface SessionFight {
+  /**
+   * The prepared encounter it was started from.
+   */
+  encounterId?: Ulid;
+  name: Name;
+  startedAt: Timestamp;
+  /**
+   * 0 while initiative is being rolled.
+   */
+  round: number;
+  /**
+   * The id of the combatant whose turn it is.
+   */
+  turn?: string;
+  /**
+   * @maxItems 200
+   */
+  combatants: Combatant[];
+}
+/**
+ * A character of the campaign, a compendium monster (SRD or homebrew) by key, one of the world's NPCs, or a creature with only a name.
+ */
+export interface Combatant {
+  id: string;
+  characterId?: Ulid;
+  monster?: string;
+  npcId?: Ulid;
+  name: Name;
+  initiative?: number;
+  /**
+   * A creature's current HP (a character's are on its sheet).
+   */
+  hitPoints?: number;
+  maxHitPoints?: number;
+  tempHitPoints?: number;
+  armorClass?: number;
+  conditions?: string[];
+  concentration?: string;
+  /**
+   * Out of the fight (dead, fled, surrendered): its turns are skipped.
+   */
+  defeated?: boolean;
 }
 /**
  * Free-form data for plug-ins and future features, keyed by namespace. Preserved as-is.

@@ -1,28 +1,67 @@
 import { Link } from "@tanstack/react-router";
-import { Badge, Card } from "@waystone/ui";
+import { Badge, Button, Card } from "@waystone/ui";
+import { Swords } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { type StoredEncounter, useEncounters } from "../../data/encounters";
+import { type Combatant, encounterCombatants, newFight, updateFight } from "../../data/fights";
+import type { StoredSession } from "../../data/sessions";
 import type { StoredCampaign } from "../../data/worlds";
 import { DifficultyBadge, monsterLine, useRating } from "../encounters/components";
+import { silentD20 } from "./FightPanel";
+import type { Member } from "./PlayView";
+
+type Log = (type: string, data: Record<string, unknown>) => void;
 
 /**
- * The campaign's prepared encounters in play (PLANNING.md Phase 3.7): those at the party's place
- * first, each with its difficulty for the party as it is now.
+ * The campaign's prepared encounters in play (PLANNING.md Phases 3.7, 3.8): those at the party's
+ * place first, each with its difficulty for the party as it is now, ready to start as a fight.
  */
-export function EncountersPanel({ campaign, here }: { campaign: StoredCampaign; here?: string }) {
+export function EncountersPanel({
+  session,
+  campaign,
+  party,
+  here,
+  editable,
+  onLog,
+}: {
+  session: StoredSession;
+  campaign: StoredCampaign;
+  party: Member[];
+  here?: string;
+  editable: boolean;
+  onLog: Log;
+}) {
   const { t } = useTranslation();
   const encounters = useEncounters(campaign.data.id);
   const rating = useRating(campaign);
   if (encounters.status !== "ready") return null;
   const isHere = (e: StoredEncounter) => Boolean(here && e.data.locationId === here);
   const ready = encounters.docs.filter((e) => e.data.status === "ready").sort((a, b) => Number(isHere(b)) - Number(isHere(a)));
+  const fighting = Boolean(session.data.fight);
+
+  // The party joins without initiative: the players roll their own.
+  const characters = (): Combatant[] => party.map((m) => ({ id: crypto.randomUUID().slice(0, 10), characterId: m.character.data.id, name: m.character.data.name }));
+  const start = (e?: StoredEncounter) => {
+    const creatures = e ? encounterCombatants(e.data, rating.monsters, rating.npcs, silentD20) : [];
+    const name = e?.data.name ?? t("fight.improvised");
+    void updateFight(session, () => newFight(name, [...characters(), ...creatures], e?.data.id));
+    const r = e && rating.rate(e.data);
+    onLog("fight.started", { name, ...(e ? { encounterId: e.data.id } : {}), creatures: creatures.length, ...(r ? { xp: r.xp, difficulty: r.difficulty } : {}) });
+  };
 
   return (
     <section aria-labelledby="play-encounters">
       <Card className="grid gap-3">
-        <h2 id="play-encounters" className="text-xs font-bold tracking-[0.08em] text-faint uppercase">
-          {t("encounters.ready")}
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="play-encounters" className="text-xs font-bold tracking-[0.08em] text-faint uppercase">
+            {t("encounters.ready")}
+          </h2>
+          {editable && !fighting && (
+            <Button size="sm" variant="ghost" onClick={() => start()}>
+              {t("fight.improvise")}
+            </Button>
+          )}
+        </div>
         {ready.length === 0 && (
           <p className="text-sm text-faint">
             {t("encounters.readyEmpty")}{" "}
@@ -47,9 +86,18 @@ export function EncountersPanel({ campaign, here }: { campaign: StoredCampaign; 
                 {isHere(e) && <Badge tone="arcane">{t("encounters.here")}</Badge>}
                 <DifficultyBadge difficulty={r.difficulty} />
               </div>
-              <p className="text-sm text-muted">
-                {monsterLine(e.data, rating.monsters, rating.npcs) || t("encounters.noMonsters")} · <span className="font-mono">{t("encounters.xp", { xp: r.xp.toLocaleString() })}</span>
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm text-muted">
+                  {monsterLine(e.data, rating.monsters, rating.npcs) || t("encounters.noMonsters")} ·{" "}
+                  <span className="font-mono">{t("encounters.xp", { xp: r.xp.toLocaleString() })}</span>
+                </p>
+                {editable && !fighting && (
+                  <Button size="sm" variant="primary" onClick={() => start(e)} aria-label={t("fight.startNamed", { name: e.data.name })}>
+                    <Swords />
+                    {t("fight.start")}
+                  </Button>
+                )}
+              </div>
             </article>
           );
         })}

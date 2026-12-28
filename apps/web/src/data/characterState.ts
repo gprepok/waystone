@@ -21,6 +21,7 @@ export function cleanState(s: CharacterState): CharacterState {
   if (!out.tempHitPoints) delete out.tempHitPoints;
   if (!out.heroicInspiration) delete out.heroicInspiration;
   if (!out.concentration) delete out.concentration;
+  if (out.deathSaves && !out.deathSaves.successes && !out.deathSaves.failures) delete out.deathSaves;
   if (out.spellSlotsSpent && Object.keys(out.spellSlotsSpent).length === 0) delete out.spellSlotsSpent;
   return out;
 }
@@ -48,8 +49,33 @@ export function changeHitPoints(s: CharacterState, max: number, kind: "damage" |
     const fromTemp = Math.min(tmp, amount);
     next = { ...next, tempHitPoints: tmp - fromTemp, hitPoints: Math.max(0, hp - (amount - fromTemp)) };
   }
+  // Back above 0 HP: the death saves are reset. Damage at 0 HP is a failed one (2024).
+  if (hp === 0 && kind === "heal" && amount > 0) delete next.deathSaves;
+  if (hp === 0 && kind === "damage" && amount > 0) next.deathSaves = { ...next.deathSaves, failures: Math.min(3, (next.deathSaves?.failures ?? 0) + 1) };
   if (next.hitPoints === max) delete next.hitPoints;
   return next;
+}
+
+/**
+ * A Death Saving Throw's result (2024): 10 or higher a success, lower a failure; a 1 counts as two
+ * failures and a 20 brings the character back with 1 HP. Three successes: stable; three failures: dead.
+ */
+export function deathSave(s: CharacterState, result: "success" | "failure" | "natural1" | "natural20"): CharacterState {
+  if (result === "natural20") {
+    const { deathSaves: _, ...rest } = s;
+    return { ...rest, hitPoints: Math.max(1, s.hitPoints ?? 1) };
+  }
+  const saves = s.deathSaves ?? {};
+  return result === "success"
+    ? { ...s, deathSaves: { ...saves, successes: Math.min(3, (saves.successes ?? 0) + 1) } }
+    : { ...s, deathSaves: { ...saves, failures: Math.min(3, (saves.failures ?? 0) + (result === "natural1" ? 2 : 1)) } };
+}
+
+/** Where a character at 0 HP stands: still rolling, stable (three successes) or dead (three failures). */
+export function dyingState(s: CharacterState | undefined): "rolling" | "stable" | "dead" {
+  if ((s?.deathSaves?.failures ?? 0) >= 3) return "dead";
+  if ((s?.deathSaves?.successes ?? 0) >= 3) return "stable";
+  return "rolling";
 }
 
 export function toggleCondition(s: CharacterState, name: string): CharacterState {

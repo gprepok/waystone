@@ -21,6 +21,46 @@
       "uniqueItems": true
     },
     "recap": { "description": "What happened, for the players too (Markdown, with @mentions).", "$ref": "common.schema.json#/$defs/richText" },
+    "fight": {
+      "title": "SessionFight",
+      "description": "The fight being run, if any (PLANNING.md Phase 3.8): the turn order and the monsters' state. Characters' Hit Points, conditions, concentration and death saves stay on their sheets. A finished fight is kept in the log, not here.",
+      "type": "object",
+      "properties": {
+        "encounterId": { "description": "The prepared encounter it was started from.", "$ref": "common.schema.json#/$defs/ulid" },
+        "name": { "$ref": "common.schema.json#/$defs/name" },
+        "startedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+        "round": { "description": "0 while initiative is being rolled.", "type": "integer", "minimum": 0, "maximum": 10000 },
+        "turn": { "description": "The id of the combatant whose turn it is.", "type": "string", "pattern": "^[A-Za-z0-9_-]{1,32}$" },
+        "combatants": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "title": "Combatant",
+            "description": "A character of the campaign, a compendium monster (SRD or homebrew) by key, one of the world's NPCs, or a creature with only a name.",
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,32}$" },
+              "characterId": { "$ref": "common.schema.json#/$defs/ulid" },
+              "monster": { "type": "string", "minLength": 1, "maxLength": 200 },
+              "npcId": { "$ref": "common.schema.json#/$defs/ulid" },
+              "name": { "$ref": "common.schema.json#/$defs/name" },
+              "initiative": { "type": "integer", "minimum": -20, "maximum": 100 },
+              "hitPoints": { "description": "A creature's current HP (a character's are on its sheet).", "type": "integer", "minimum": 0, "maximum": 100000 },
+              "maxHitPoints": { "type": "integer", "minimum": 1, "maximum": 100000 },
+              "tempHitPoints": { "type": "integer", "minimum": 0, "maximum": 100000 },
+              "armorClass": { "type": "integer", "minimum": 0, "maximum": 100 },
+              "conditions": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 64 }, "uniqueItems": true },
+              "concentration": { "type": "string", "minLength": 1, "maxLength": 100 },
+              "defeated": { "description": "Out of the fight (dead, fled, surrendered): its turns are skipped.", "type": "boolean" }
+            },
+            "required": ["id", "name"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["name", "startedAt", "round", "combatants"],
+      "additionalProperties": false
+    },
     "tags": { "$ref": "common.schema.json#/$defs/tags" },
     "visibility": { "$ref": "common.schema.json#/$defs/visibility" },
     "dmNotes": { "description": "The DM's preparation and private notes.", "$ref": "common.schema.json#/$defs/dmNotes" },

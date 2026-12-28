@@ -440,6 +440,12 @@ def test_sessions_share_their_recap_but_not_the_dm_notes(dm: Library, tmp_path: 
             "date": "2026-12-27",
             "recap": "The party met Captain Vex.",
             "dmNotes": "Vex is the spy.",
+            "fight": {
+                "name": "Ambush",
+                "startedAt": TS,
+                "round": 2,
+                "combatants": [{"id": "a", "name": "Bandit", "hitPoints": 3}],
+            },
             "visibility": visibility,
             "createdAt": TS,
             "updatedAt": TS,
@@ -453,6 +459,7 @@ def test_sessions_share_their_recap_but_not_the_dm_notes(dm: Library, tmp_path: 
     assert f"{CAMPAIGN}/sessions/two.json" not in files(target)
     shared = json.loads((target / f"{CAMPAIGN}/sessions/one.json").read_text("utf-8"))
     assert shared["recap"] == "The party met Captain Vex." and "dmNotes" not in shared
+    assert "fight" not in shared  # monsters' HP stay with the DM
     # The event log (rolls) never goes to the player view.
     assert not any("/events/" in p for p in files(target))
 
@@ -481,3 +488,29 @@ def test_scene_secrets_and_read_aloud_stay_with_the_dm(dm: Library, tmp_path: Pa
     dm.documents.write(f"{CAMPAIGN}/campaign.json", at_inn, stored.rev)
     publish_player_view(dm, target)
     assert read(f"{CAMPAIGN}/campaign.json")["partyLocationId"] == inn
+
+
+def test_encounters_keep_their_secret_treasure(dm: Library, tmp_path: Path) -> None:
+    encounter = {
+        "kind": "encounter",
+        "schemaVersion": 1,
+        "id": new_ulid(),
+        "campaignId": C_SHOWN,
+        "name": "Bandits on the road",
+        "status": "ready",
+        "monsters": [{"id": "a", "monster": "srd-5.2:monster:bandit", "count": 4}],
+        "treasure": [
+            {"id": "t1", "type": "coins", "amount": 20, "unit": "gp", "visibility": "players"},
+            {"id": "t2", "type": "other", "text": "A map to the hideout", "visibility": "dm"},
+        ],
+        "dmNotes": "They flee at half strength.",
+        "visibility": "players",
+        "createdAt": TS,
+        "updatedAt": TS,
+    }
+    dm.documents.write(f"{CAMPAIGN}/encounters/road.json", encounter, None)
+    target = tmp_path / "players"
+    publish_player_view(dm, target)
+    shared = json.loads((target / f"{CAMPAIGN}/encounters/road.json").read_text("utf-8"))
+    assert [t["id"] for t in shared["treasure"]] == ["t1"]
+    assert "dmNotes" not in shared

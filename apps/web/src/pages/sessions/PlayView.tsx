@@ -17,6 +17,7 @@ import { campaignStream, useDice } from "../../dice/DiceTray";
 import { useCanEdit } from "../../library";
 import { useCharacterSummary } from "../characters/components";
 import { EncountersPanel } from "./EncountersPanel";
+import { FightPanel } from "./FightPanel";
 import { QuestsPanel } from "./QuestsPanel";
 import { ScenePanel } from "./ScenePanel";
 import { WorldPanel } from "./WorldPanel";
@@ -28,15 +29,15 @@ import { SessionLog } from "./components";
  * the table's clock. Everything done here is logged, so Wrap-up can build on it.
  */
 
-interface Member {
+export interface Member {
   character: StoredCharacter;
   sheet: CharacterSheet;
   here: boolean;
   playerName?: string;
 }
 
-const COLORS = ["#a585ff", "#6fdcaa", "#ff9d5c", "#ffc966", "#7cc4ff", "#ff8fb1"];
-const initials = (name: string) =>
+export const COLORS = ["#a585ff", "#6fdcaa", "#ff9d5c", "#ffc966", "#7cc4ff", "#ff8fb1"];
+export const initials = (name: string) =>
   name
     .split(/\s+/)
     .filter((w) => /^[A-Za-z]/.test(w) && !/^(of|the|von|de)$/i.test(w))
@@ -69,6 +70,12 @@ export function PlayView({ session, campaign }: { session: StoredSession; campai
       : [];
   const selected = members.find((m) => m.character.data.id === selectedId) ?? members.find((m) => m.here);
   const log = (type: string, data: Record<string, unknown>) => void logEvent(stream, type, { sessionId: s.id, ...data }).catch(() => {});
+
+  // On a character's turn in a fight, their quick actions come up in the party rail.
+  const turnCharacter = s.fight?.round ? s.fight.combatants.find((c) => c.id === s.fight?.turn)?.characterId : undefined;
+  useEffect(() => {
+    if (turnCharacter) setSelectedId(turnCharacter);
+  }, [turnCharacter]);
 
   const toggleHere = (m: Member) => {
     const playerId = m.character.data.playerId;
@@ -108,9 +115,17 @@ export function PlayView({ session, campaign }: { session: StoredSession; campai
       </aside>
 
       <div className="flex min-w-0 flex-[999_1_32rem] flex-col gap-4">
+        <FightPanel session={session} campaign={campaign} members={members.filter((m) => m.here)} editable={canEdit} onLog={log} />
         <ScenePanel campaign={campaign} editable={canEdit} onLog={log} />
         <QuestsPanel campaign={campaign} {...(campaign.data.partyLocationId ? { here: campaign.data.partyLocationId } : {})} editable={canEdit} onLog={log} />
-        <EncountersPanel campaign={campaign} {...(campaign.data.partyLocationId ? { here: campaign.data.partyLocationId } : {})} />
+        <EncountersPanel
+          session={session}
+          campaign={campaign}
+          party={members.filter((m) => m.here)}
+          {...(campaign.data.partyLocationId ? { here: campaign.data.partyLocationId } : {})}
+          editable={canEdit}
+          onLog={log}
+        />
       </div>
 
       <aside aria-label={t("play.table")} className="flex min-w-0 flex-[1_1_18rem] flex-col gap-3 md:max-w-[24rem]">

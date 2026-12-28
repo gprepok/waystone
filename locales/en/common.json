@@ -1785,7 +1785,8 @@
         "party": "Party",
         "notes": "Notes",
         "table": "Table",
-        "story": "Story"
+        "story": "Story",
+        "combat": "Combat"
       },
       "hp": {
         "damage": "{{name}} takes {{amount}} damage",
@@ -1820,7 +1821,25 @@
       "weatherCleared": "The weather clears",
       "shortRest": "Short rest (1 hour)",
       "longRest": "Long rest (8 hours)",
-      "hitDie": "{{name}} spends a d{{die}} Hit Point Die and heals {{healed}}"
+      "hitDie": "{{name}} spends a d{{die}} Hit Point Die and heals {{healed}}",
+      "fightStarted": "Fight started: {{name}}",
+      "fightStartedXp": "{{xp}} XP · {{difficulty}}",
+      "fightRound": "Round {{round}}: {{name}}",
+      "fightEnded": {
+        "won": "Fight won: {{name}}",
+        "ended": "Fight over: {{name}}"
+      },
+      "fightEndedExtra_one": "{{xp}} XP after {{count}} round",
+      "fightEndedExtra_other": "{{xp}} XP after {{count}} rounds",
+      "fightCancelled": "Fight called off: {{name}}",
+      "defeated": "{{name}} is out of the fight",
+      "deathSave": {
+        "success": "{{name}} succeeds on a death save",
+        "failure": "{{name}} fails a death save",
+        "natural1": "{{name}} rolls a 1 on a death save (two failures)",
+        "natural20": "{{name}} rolls a 20 on a death save and is back with 1 HP"
+      },
+      "deathSaveTally": "{{successes}} successes, {{failures}} failures"
     },
     "modes": {
       "label": "Session mode",
@@ -1987,5 +2006,65 @@
     "here": "Here",
     "open": "Open {{name}}",
     "prepare": "Prepare one"
+  },
+  "fight": {
+    "start": "Start fight",
+    "startNamed": "Start fight: {{name}}",
+    "improvise": "Improvise a fight",
+    "improvised": "A fight",
+    "rollInitiative": "Roll initiative",
+    "initiativeOf": "Initiative: {{name}}",
+    "initiativeRoll": "{{name}}: Initiative",
+    "rollFor": "Roll",
+    "remove": "Remove {{name}} from the fight",
+    "removeShort": "Remove from the fight",
+    "add": "Add to the fight",
+    "addButton": "Add",
+    "cancel": "Call off",
+    "begin": "Begin round 1",
+    "round": "Round {{round}}",
+    "nextTurn": "Next turn",
+    "end": "End fight",
+    "howEnded": "How did the fight end?",
+    "won": "The party won ({{xp}} XP)",
+    "endedOther": "It ended another way ({{xp}} XP)",
+    "endHint_one": "Ending it logs the XP of the creatures defeated after {{count}} round. A won fight counts them all and marks its encounter fought.",
+    "endHint_other": "Ending it logs the XP of the creatures defeated after {{count}} rounds. A won fight counts them all and marks its encounter fought.",
+    "order": "Turn order",
+    "token": "{{name}}, initiative {{initiative}}",
+    "tokenTurn": "{{name}}, initiative {{initiative}}, their turn",
+    "card": "{{name}} in the fight",
+    "turnOf": "{{name}}’s turn",
+    "hp": "HP",
+    "defeated": "Out of the fight",
+    "takeOut": "Out of the fight",
+    "backIn": "Back in the fight",
+    "actions": "Actions",
+    "kinds": {
+      "bonus": "Bonus Action",
+      "reaction": "Reaction",
+      "legendary": "Legendary"
+    },
+    "attackRoll": "{{name}}: {{action}}",
+    "damageRoll": "{{name}}: {{action}} damage",
+    "toHit": "{{bonus}} to hit",
+    "playerTurn": "The player takes their turn; rolls made from the sheet land in the log.",
+    "concentrationSave": "{{name}} makes a Constitution save, DC {{dc}}, to keep concentrating on {{spell}}.",
+    "deathSaves": "Death saves",
+    "successes_one": "{{count}} success",
+    "successes_other": "{{count}} successes",
+    "failures_one": "{{count}} failure",
+    "failures_other": "{{count}} failures",
+    "stable": "Stable",
+    "dead": "Dead",
+    "rollDeathSave": "Roll death save",
+    "deathSaveRoll": "{{name}}: Death save",
+    "success": "Success",
+    "failure": "Failure",
+    "keepAnEye": "Keep an eye on",
+    "nothingToWatch": "Nothing to watch for.",
+    "eyeConcentration": "concentrates on {{spell}}: a save when hit.",
+    "eyeDying": "is dying: death saves on their turn.",
+    "hiddenFromPlayers": "The fight isn’t in the player view."
   }
 }

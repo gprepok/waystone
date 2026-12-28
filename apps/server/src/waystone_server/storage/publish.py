@@ -44,6 +44,7 @@ _DM_ONLY_FIELDS: dict[str, tuple[str, ...]] = {
     "npc": ("stats", "source"),
     "campaign": ("secrets",),  # the party learns them in play
     "location": ("readAloud",),  # read out when they arrive, not before
+    "session": ("fight",),  # monsters' Hit Points and the turn order
 }
 
 
@@ -93,8 +94,9 @@ def player_copy(doc: dict[str, Any]) -> dict[str, Any]:
         for k, v in doc.items()
         if k != "dmNotes" and k not in _DM_ONLY_FIELDS.get(doc.get("kind", ""), ())
     }
-    # Lists whose entries carry their own visibility: links, and a quest's objectives and rewards.
-    for field in ("links", "objectives", "rewards"):
+    # Lists whose entries carry their own visibility: links, a quest's objectives and rewards, and
+    # an encounter's treasure.
+    for field in ("links", "objectives", "rewards", "treasure"):
         if isinstance(out.get(field), list):
             out[field] = [
                 entry
