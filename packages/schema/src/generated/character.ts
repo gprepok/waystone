@@ -426,6 +426,10 @@ export interface CharacterState {
   conditions?: string[];
   exhaustion?: number;
   heroicInspiration?: boolean;
+  /**
+   * The spell (or effect) the character is concentrating on.
+   */
+  concentration?: string;
   deathSaves?: {
     successes?: number;
     failures?: number;

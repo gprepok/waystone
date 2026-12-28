@@ -42,6 +42,7 @@
         },
         "exhaustion": { "type": "integer", "minimum": 0, "maximum": 6 },
         "heroicInspiration": { "type": "boolean" },
+        "concentration": { "description": "The spell (or effect) the character is concentrating on.", "type": "string", "minLength": 1, "maxLength": 100 },
         "deathSaves": {
           "type": "object",
           "properties": {

@@ -1,5 +1,5 @@
 import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
-import type { CharacterState, SkillId } from "@waystone/schema";
+import type { SkillId } from "@waystone/schema";
 import { Badge, Button, Card, TextField, cn, playMoment } from "@waystone/ui";
 import { ABILITIES, type CharacterSheet, SKILLS, type Value } from "@waystone/system-dnd5e-2024";
 import { ArrowUpCircle, Hammer, HeartPulse, Shield, Sparkles, Trash2, UserRound } from "lucide-react";
@@ -8,9 +8,9 @@ import { useTranslation } from "react-i18next";
 import { RulesText } from "../../content/views/parts";
 import { damageDice } from "../../dice/dice";
 import { campaignStream, useDice } from "../../dice/DiceTray";
+import { CONDITIONS, changeHitPoints, toggleCondition, updateState } from "../../data/characterState";
 import { type StoredCharacter, trashCharacter } from "../../data/characters";
 import { deleteErrorText } from "../../data/deleteErrors";
-import { saveChanges } from "../../data/save";
 import { useCanEdit } from "../../library";
 import { StorageError } from "../../storage";
 import { CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, Section, VisibilityBadge } from "../common";
@@ -389,28 +389,6 @@ function Stat({
   );
 }
 
-/** Drop empty entries, so a fresh character's state stays `{}`. */
-function cleanState(s: CharacterState): CharacterState {
-  const out: CharacterState = { ...s };
-  if (!out.conditions?.length) delete out.conditions;
-  if (!out.exhaustion) delete out.exhaustion;
-  if (!out.tempHitPoints) delete out.tempHitPoints;
-  if (out.spellSlotsSpent && Object.keys(out.spellSlotsSpent).length === 0) delete out.spellSlotsSpent;
-  return out;
-}
-
-/**
- * Change the character's play state (HP, slots, conditions...). `update` is applied to the latest
- * saved state: two quick changes (or a change made on another device) both count.
- */
-async function updateState(character: StoredCharacter, update: (state: CharacterState) => CharacterState) {
-  const result = await saveChanges(character, { state: cleanState(update(character.data.state ?? {})) });
-  if (result.status === "conflict") {
-    const latest = result.latest as StoredCharacter;
-    await saveChanges(latest, { state: cleanState(update(latest.data.state ?? {})) });
-  }
-}
-
 function HitPoints({ character, sheet, editable }: { character: StoredCharacter; sheet: CharacterSheet; editable: boolean }) {
   const { t } = useTranslation();
   const state = character.data.state ?? {};
@@ -423,19 +401,7 @@ function HitPoints({ character, sheet, editable }: { character: StoredCharacter;
   const apply = (kind: "damage" | "heal" | "temp") => {
     if (kind === "heal" && current === 0 && n > 0) playMoment("triumph");
     setAmount("");
-    void updateState(character, (s) => {
-      const hp = Math.min(s.hitPoints ?? max, max);
-      const tmp = s.tempHitPoints ?? 0;
-      let next: CharacterState = { ...s };
-      if (kind === "heal") next.hitPoints = Math.min(max, hp + n);
-      if (kind === "temp") next.tempHitPoints = Math.max(tmp, n); // temporary HP don't stack
-      if (kind === "damage") {
-        const fromTemp = Math.min(tmp, n);
-        next = { ...next, tempHitPoints: tmp - fromTemp, hitPoints: Math.max(0, hp - (n - fromTemp)) };
-      }
-      if (next.hitPoints === max) delete next.hitPoints;
-      return next;
-    });
+    void updateState(character, (s) => changeHitPoints(s, max, kind, n));
   };
 
   const pct = max ? Math.round((current / max) * 100) : 0;
@@ -470,7 +436,7 @@ function HitPoints({ character, sheet, editable }: { character: StoredCharacter;
             <Button
               variant="ghost"
               // A Long Rest restores HP and spell slots and removes one Exhaustion level; conditions stay.
-              onClick={() => void updateState(character, (s) => ({ ...(s.conditions ? { conditions: s.conditions } : {}), exhaustion: Math.max(0, (s.exhaustion ?? 0) - 1) }))}
+              onClick={() => void updateState(character, (s) => ({ ...(s.conditions ? { conditions: s.conditions } : {}), ...(s.heroicInspiration ? { heroicInspiration: true } : {}), exhaustion: Math.max(0, (s.exhaustion ?? 0) - 1) }))}
             >
               {t("sheet.longRest")}
             </Button>
@@ -599,8 +565,7 @@ function Conditions({ character, editable }: { character: StoredCharacter; edita
   const state = character.data.state ?? {};
   const active = new Set(state.conditions ?? []);
   const exhaustion = state.exhaustion ?? 0;
-  const toggle = (name: string, on: boolean) =>
-    void updateState(character, (s) => ({ ...s, conditions: on ? (s.conditions ?? []).filter((x) => x !== name) : [...(s.conditions ?? []), name] }));
+  const toggle = (name: string) => void updateState(character, (s) => toggleCondition(s, name));
   const setExhaustion = (level: number) => void updateState(character, (s) => ({ ...s, exhaustion: level }));
   return (
     <Card className="grid gap-3">
@@ -619,7 +584,7 @@ function Conditions({ character, editable }: { character: StoredCharacter; edita
               type="button"
               aria-pressed={on}
               disabled={!editable}
-              onClick={() => toggle(name, on)}
+              onClick={() => toggle(name)}
               className={cn(
                 "cursor-pointer rounded-full border px-3 py-1 text-sm transition-colors",
                 on ? "border-warning/60 bg-warning/15 text-warning" : "border-line text-muted hover:border-arcane/50 hover:text-ink",
@@ -651,8 +616,3 @@ function Conditions({ character, editable }: { character: StoredCharacter; edita
   );
 }
 
-/** The 2024 conditions besides Exhaustion (which has levels). */
-const CONDITIONS = [
-  "Blinded", "Charmed", "Deafened", "Frightened", "Grappled", "Incapacitated", "Invisible",
-  "Paralyzed", "Petrified", "Poisoned", "Prone", "Restrained", "Stunned", "Unconscious",
-]; // prettier-ignore

@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Badge, type BadgeTone, Button, Card, Checkbox, TextField } from "@waystone/ui";
+import { Badge, type BadgeTone, Button, Card, Checkbox, TextField, cn } from "@waystone/ui";
 import { CalendarDays, Plus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -148,12 +148,20 @@ export function SessionForm({ session, campaign, onClose }: { session: StoredSes
   );
 }
 
-/** What happened in play: the campaign's logged rolls and level-ups between the session's start and end. */
-export function SessionLog({ session, stream }: { session: Session; stream: string }) {
+type LogGroup = "rolls" | "party" | "notes" | "table";
+const GROUPS: LogGroup[] = ["rolls", "party", "notes", "table"];
+
+/**
+ * What happened in play: the campaign's logged events between the session's start and end (rolls,
+ * level-ups, the party's HP and conditions, notes). `filters` shows them newest first with filters,
+ * as Play mode does; otherwise in order, as a record.
+ */
+export function SessionLog({ session, stream, filters }: { session: Session; stream: string; filters?: boolean }) {
   const { t, i18n } = useTranslation();
   const characters = useCharacters(session.campaignId);
   const index = useIndex();
   const [events, setEvents] = useState<LoggedEvent[] | null>(null);
+  const [group, setGroup] = useState<LogGroup | "all">("all");
   const { startedAt, endedAt } = session;
 
   const reload = useRef(() => {});
@@ -184,37 +192,79 @@ export function SessionLog({ session, stream }: { session: Session; stream: stri
   const levelUps = events.filter((e) => e.type === "character.levelUp");
   const time = (ts: string) => new Date(ts).toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" });
 
+  /** One event in words, and which filter it belongs to. */
+  const describe = (e: LoggedEvent): { text: string; extra?: string; group: LogGroup } => {
+    const d = e.data as Record<string, unknown>;
+    const name = names.get(String(d.characterId)) ?? t("sessions.log.someone");
+    switch (e.type) {
+      case "roll": {
+        const r = d as RollEvent;
+        return {
+          text: r.label ?? r.expression,
+          extra: `${r.expression} = ${r.total}${r.natural ? ` · ${t(r.natural === 20 ? "dice.natural20" : "dice.natural1")}` : ""}`,
+          group: "rolls",
+        };
+      }
+      case "character.levelUp":
+        return {
+          text: t("sessions.log.levelUp", { name, level: d.level, class: classNames.get(String(d.class)) ?? "", classLevel: d.classLevel }),
+          group: "party",
+        };
+      case "character.hp":
+        return {
+          text: t(`sessions.log.hp.${d.kind === "heal" ? "heal" : d.kind === "temp" ? "temp" : "damage"}`, { name, amount: d.amount }),
+          extra: d.kind === "temp" ? undefined : t("sessions.log.hpNow", { hp: d.hp }),
+          group: "party",
+        };
+      case "character.condition":
+        return { text: t(d.on ? "sessions.log.conditionOn" : "sessions.log.conditionOff", { name, condition: d.condition }), group: "party" };
+      case "character.inspiration":
+        return { text: t(d.on ? "sessions.log.inspirationOn" : "sessions.log.inspirationOff", { name }), group: "party" };
+      case "character.concentration":
+        return { text: t(d.on ? "sessions.log.concentrationOn" : "sessions.log.concentrationOff", { name, spell: d.spell }), group: "party" };
+      case "session.attendance":
+        return { text: t(d.here ? "sessions.log.arrived" : "sessions.log.left", { name }), group: "table" };
+      case "session.break":
+        return { text: t("sessions.log.break"), group: "table" };
+      case "note":
+        return { text: String(d.text ?? ""), group: "notes" };
+      default:
+        return { text: e.type, group: "table" };
+    }
+  };
+  const shown = events.map((e) => ({ e, ...describe(e) })).filter((x) => group === "all" || x.group === group);
+  const ordered = filters ? [...shown].reverse() : shown;
+
   return (
     <div className="grid gap-3">
       <p className="text-muted">{t("sessions.log.summary", { rolls: rolls.length, crits, levelUps: levelUps.length })}</p>
-      {events.length > 0 && (
+      {filters && (
+        <div role="group" aria-label={t("sessions.log.show")} className="flex flex-wrap gap-1">
+          {(["all", ...GROUPS] as const).map((g) => (
+            <button
+              key={g}
+              type="button"
+              aria-pressed={group === g}
+              onClick={() => setGroup(g)}
+              className={cn(
+                "cursor-pointer rounded-full border px-3 py-0.5 text-sm",
+                group === g ? "border-arcane bg-raised text-ink" : "border-line text-muted hover:text-ink",
+              )}
+            >
+              {t(`sessions.log.groups.${g}`)}
+            </button>
+          ))}
+        </div>
+      )}
+      {ordered.length > 0 && (
         <ol className="grid divide-y divide-line rounded-lg border border-line bg-surface/70" aria-label={t("sessions.log.title")}>
-          {events.map((e) => {
-            const d = e.data as Record<string, unknown>;
-            let text: string;
-            let extra: string | undefined;
-            if (e.type === "roll") {
-              const r = d as RollEvent;
-              text = r.label ?? r.expression;
-              extra = `${r.expression} = ${r.total}${r.natural ? ` · ${t(r.natural === 20 ? "dice.natural20" : "dice.natural1")}` : ""}`;
-            } else if (e.type === "character.levelUp") {
-              text = t("sessions.log.levelUp", {
-                name: names.get(String(d.characterId)) ?? t("sessions.log.someone"),
-                level: d.level,
-                class: classNames.get(String(d.class)) ?? "",
-                classLevel: d.classLevel,
-              });
-            } else {
-              text = e.type;
-            }
-            return (
-              <li key={e.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-3 py-1.5">
-                <span className="w-12 shrink-0 font-mono text-xs text-faint">{time(e.ts)}</span>
-                <span className="flex-1 text-ink">{text}</span>
-                {extra && <span className="font-mono text-sm text-muted">{extra}</span>}
-              </li>
-            );
-          })}
+          {ordered.map(({ e, text, extra, group: g }) => (
+            <li key={e.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-3 py-1.5">
+              <span className="w-12 shrink-0 font-mono text-xs text-faint">{time(e.ts)}</span>
+              <span className={cn("flex-1", g === "notes" ? "text-arcane-ink" : "text-ink")}>{text}</span>
+              {extra && <span className="font-mono text-sm text-muted">{extra}</span>}
+            </li>
+          ))}
         </ol>
       )}
     </div>

@@ -401,8 +401,19 @@ World-level items are shared by every campaign in that world; quests belong to o
 ### Phase 3 — Running the game
 - [x] **3.1 Dice roller**: a dice tray from the top bar (and Ctrl+K): quick dice, any expression (`2d6 + 3`, `4d6kh3`, `d%`), Advantage or Disadvantage for the next d20, natural 20s and 1s celebrated. Every value on a character sheet rolls with a click (skills, saves, ability checks, Initiative, attacks and damage, spell attacks; Shift-click for Advantage, Alt-click for Disadvantage). Rolls go to the campaign's event log as `roll` events (expression, total, every die, label, character) and the tray shows the campaign's recent rolls, live across windows; a read-only library rolls without keeping them. Fair dice from the browser's cryptographic random numbers — 2026-12-27
 - [x] **3.2 Sessions**: a campaign's Sessions tab; each session (`<campaign>/sessions/<id>.json`) has a number, name, date, attendance (the campaign's players), a recap for the players (with `@mentions`, so places and people list the sessions that mention them) and DM notes. **Start session** and **End session** mark when it was played; its **session log** shows the campaign's logged rolls and level-ups in between, live while it runs. The player view shares recaps, never DM notes or the event log. Sessions can be mentioned like other entries — 2026-12-27
-- 3.3 Encounter builder (2024 XP budget for the party)
-- 3.4 Combat tracker: initiative, turn order, HP, conditions, concentration, damage/heal shortcuts
+
+**The session dashboard** (design 2026-12-28: a canvas with Play, a fight, Prepare and Wrap-up). A session has three modes: Prepare (before), Play (during, a game-HUD-like dashboard: the party down the left with quick actions, the scene in the centre, the map with time and weather top right, the session log on the right, an action bar at the bottom) and Wrap-up (after). Everything done in Play becomes a log entry, and Wrap-up builds on the log. Delivered in pieces, each usable on its own:
+- 3.3 **Play screen and party**: the three modes on the session page; the party from the real characters (live HP, conditions, concentration, Heroic Inspiration, attendance) with quick actions that write to their sheets; the session log with a quick-note box and filters
+- 3.4 **The scene**: move the party to a location (logged), its read-aloud text, the NPCs here (talk, attitude), clues found
+- 3.5 **Quests in play**: activate quests and tick objectives from the dashboard
+- 3.6 **Time, weather and rests**: the campaign's in-game day and time (stored as day number + minutes, so calendars can name them later), light and weather; short and long rests for the party
+- 3.7 **Encounter builder**: encounters in the campaign (SRD, homebrew or NPC monsters, treasure) with the 2024 XP budget for the party
+- 3.8 **Combat tracker**: from an encounter or improvised; initiative, turns, rounds, monster HP, conditions, concentration, rollable monster actions, death saves; characters' HP and conditions write to their sheets; a fight's log entry records its XP
+- 3.9 **Prepare mode**: planned scenes, the campaign's secrets and clues (campaign-wide, optionally tied to a scene), last session's loose threads, quest hooks, a checklist
+- 3.10 **Wrap-up mode**: milestone level-ups, loot to characters' equipment, the world's changes confirmed from the log, a recap drafted from the log, loose threads, the next session
+- 3.11 **Action bar**: keyboard shortcuts, secret DM rolls, a rules lookup
+
+Deferred (decision 2026-12-28), each addable later without reshaping data: XP tracking (fights already log their XP; milestone levelling until then), handouts (need pictures stored in the library), calendars (in-game time is a day number), the map itself and a player-facing second screen (Phase 4).
 
 ### Phase 4 — Worldbuilding
 - Wiki-style pages with `@mentions`/links between entities

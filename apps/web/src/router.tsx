@@ -40,7 +40,12 @@ const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute, path: "/campaigns", component: gated(lazy(() => import("./pages/campaigns/CampaignsPage"), "CampaignsPage")) }),
   createRoute({ getParentRoute, path: "/campaigns/$campaignId", validateSearch: stringParams, component: gated(lazy(() => import("./pages/campaigns/CampaignPage"), "CampaignPage")) }),
   createRoute({ getParentRoute, path: "/locations/$locationId", component: gated(lazy(() => import("./pages/locations/LocationPage"), "LocationPage")) }),
-  createRoute({ getParentRoute, path: "/sessions/$sessionId", component: gated(lazy(() => import("./pages/sessions/SessionPage"), "SessionPage")) }),
+  createRoute({
+    getParentRoute,
+    path: "/sessions/$sessionId",
+    validateSearch: stringParams,
+    component: gated(lazy(() => import("./pages/sessions/SessionPage"), "SessionPage")),
+  }),
   createRoute({ getParentRoute, path: "/quests/$questId", component: gated(lazy(() => import("./pages/quests/QuestPage"), "QuestPage")) }),
   createRoute({ getParentRoute, path: "/factions/$factionId", component: gated(lazy(() => import("./pages/factions/pages"), "FactionPage")) }),
   createRoute({ getParentRoute, path: "/lore/$loreId", component: gated(lazy(() => import("./pages/factions/pages"), "LorePage")) }),

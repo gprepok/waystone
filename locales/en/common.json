@@ -1755,7 +1755,7 @@
     "visibilityHint": "The recap is included in the player view; DM notes never are.",
     "start": "Start session",
     "end": "End session",
-    "runningHint": "In progress: rolls made in this campaign (in the dice tray or from character sheets) and level-ups go into this session’s log.",
+    "runningHint": "In progress: rolls, the party's changes and notes go into this session's log.",
     "deleteTitle": "Delete {{name}}?",
     "deleteBody": "It goes to the Trash and can be restored from there. Its rolls stay in the campaign’s log.",
     "fields": {
@@ -1773,7 +1773,70 @@
       "notStarted": "The log starts when you start the session.",
       "summary": "{{rolls}} rolls · {{crits}} natural 20s · {{levelUps}} level-ups",
       "levelUp": "{{name}} reached level {{level}} ({{class}} {{classLevel}})",
-      "someone": "A character"
+      "someone": "A character",
+      "show": "Show",
+      "groups": {
+        "all": "All",
+        "rolls": "Rolls",
+        "party": "Party",
+        "notes": "Notes",
+        "table": "Table"
+      },
+      "hp": {
+        "damage": "{{name}} takes {{amount}} damage",
+        "heal": "{{name}} heals {{amount}}",
+        "temp": "{{name}} gains {{amount}} temporary HP"
+      },
+      "hpNow": "HP {{hp}}",
+      "conditionOn": "{{name}} is {{condition}}",
+      "conditionOff": "{{name}} is no longer {{condition}}",
+      "inspirationOn": "{{name}} gains Heroic Inspiration",
+      "inspirationOff": "{{name}} uses Heroic Inspiration",
+      "concentrationOn": "{{name}} concentrates on {{spell}}",
+      "concentrationOff": "{{name}} stops concentrating on {{spell}}",
+      "arrived": "{{name}}'s player is here",
+      "left": "{{name}}'s player is away",
+      "break": "Break"
+    },
+    "modes": {
+      "label": "Session mode",
+      "prepare": "Prepare",
+      "play": "Play",
+      "wrapup": "Wrap-up"
+    },
+    "lastTime": "Last time: {{name}}",
+    "noAttendance": "Not taken yet: tick who's coming when you edit the session, or mark players here or away in Play.",
+    "noDmNotes": "No notes yet. Edit the session to plan it.",
+    "play": {
+      "notStarted": "Start the session when the game begins: Play is the dashboard for running it.",
+      "ended": "This session has ended. Its recap and log are in Wrap-up."
     }
+  },
+  "play": {
+    "party": "Party",
+    "partyCount": "Party · {{here}} of {{count}} here",
+    "noCharacters": "This campaign has no characters yet.",
+    "inspired": "Heroic Inspiration",
+    "ac": "AC",
+    "pp": "PP",
+    "hp": "{{hp}} of {{max}} Hit Points",
+    "away": "Away",
+    "dying": "Dying: death saves",
+    "concentrating": "Concentrating: {{spell}}",
+    "quickActions": "Quick actions for {{name}}",
+    "sheet": "Sheet",
+    "giveInspiration": "Give Inspiration",
+    "useInspiration": "Use Inspiration",
+    "markAway": "Mark away",
+    "markHere": "Mark here",
+    "concentration": "Concentration",
+    "startConcentration": "Concentrate",
+    "endConcentration": "End",
+    "note": "Quick note",
+    "notePlaceholder": "Alex suspects the mayor…",
+    "addNote": "Add",
+    "table": "At the table",
+    "playedFor": "Playing for {{hours}} h {{minutes}} min",
+    "break": "Break"
   }
 }
