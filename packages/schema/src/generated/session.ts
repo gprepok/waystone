@@ -19,6 +19,10 @@ export type Timestamp = string;
  */
 export type RichText = string;
 /**
+ * Short id, unique within its list.
+ */
+export type ItemId = string;
+/**
  * @maxItems 100
  */
 export type Tags = string[];
@@ -67,6 +71,24 @@ export interface SessionDocument {
    * What happened, for the players too (Markdown, with @mentions).
    */
   recap?: RichText;
+  /**
+   * The planned scenes, in the order the DM expects them (PLANNING.md Phase 3.9): a plan, not a script. DM-only.
+   *
+   * @maxItems 100
+   */
+  scenes?: SessionScene[];
+  /**
+   * Loose threads left at the end of this session, to pick up next time. DM-only.
+   *
+   * @maxItems 200
+   */
+  threads?: CheckItem[];
+  /**
+   * What to have ready before the session starts. DM-only.
+   *
+   * @maxItems 100
+   */
+  checklist?: CheckItem[];
   fight?: SessionFight;
   tags?: Tags;
   visibility: Visibility;
@@ -77,6 +99,31 @@ export interface SessionDocument {
   createdAt: Timestamp;
   updatedAt: Timestamp;
   ext?: Extensions;
+}
+export interface SessionScene {
+  id: ItemId;
+  title: string;
+  /**
+   * What is meant to happen.
+   */
+  summary?: string;
+  kinds?: ("social" | "exploration" | "fight" | "puzzle" | "travel" | "rest")[];
+  locationId?: Ulid;
+  /**
+   * @maxItems 50
+   */
+  npcIds?: Ulid[];
+  encounterId?: Ulid;
+  /**
+   * Traps, terrain, what to read out… (Markdown).
+   */
+  notes?: string;
+  done?: boolean;
+}
+export interface CheckItem {
+  id: ItemId;
+  text: string;
+  done?: boolean;
 }
 /**
  * The fight being run, if any (PLANNING.md Phase 3.8): the turn order and the monsters' state. Characters' Hit Points, conditions, concentration and death saves stay on their sheets. A finished fight is kept in the log, not here.

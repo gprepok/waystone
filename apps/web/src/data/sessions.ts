@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { type StoredDocument, type TrashItem, storage } from "../storage";
 import { type CollectionState, announceWrite, useCollection } from "./collection";
 import { newId, nowTimestamp } from "./ids";
+import { saveChanges } from "./save";
 import type { StoredCampaign } from "./worlds";
 
 /**
@@ -72,4 +73,25 @@ export function trashSession(session: StoredSession): Promise<TrashItem> {
 export function idBefore(iso: string): string {
   const ms = Date.parse(iso) - 1;
   return `${newId(ms, new Uint8Array(10).fill(255))}`;
+}
+
+/** The lists a session keeps for the DM's plan (PLANNING.md Phase 3.9). */
+export type SessionList = "scenes" | "threads" | "checklist";
+
+/**
+ * Change one of the session's lists. `update` is applied to the latest saved list, so quick
+ * changes (a second tick before the first has saved, or a change in another window) all count.
+ */
+export async function updateList<K extends SessionList>(
+  session: StoredSession,
+  field: K,
+  update: (list: NonNullable<Session[K]>) => NonNullable<Session[K]>,
+): Promise<void> {
+  let target = session;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const next = update((target.data[field] ?? []) as NonNullable<Session[K]>);
+    const result = await saveChanges(target, { [field]: next } as Partial<Session>);
+    if (result.status !== "conflict") return;
+    target = result.latest as StoredSession;
+  }
 }

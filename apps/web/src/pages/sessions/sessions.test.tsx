@@ -149,7 +149,7 @@ describe("sessions", () => {
       }),
     );
     await screen.findByRole("button", { name: "Edit" }); // back on the session's page, in Prepare
-    expect(await screen.findByText("Alex")).toBeInTheDocument();
+    expect(await screen.findByText("Coming: Alex", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("The mayor is the villain.")).toBeInTheDocument();
     fireEvent.click(tab("Wrap-up"));
     await vi.waitFor(() => expect(screen.getAllByRole("link", { name: "The Drowned Crown" }).length).toBeGreaterThan(1)); // the way back, and the recap's mention
@@ -165,7 +165,7 @@ describe("sessions", () => {
       kind: "session", schemaVersion: 1, id: SESSION_ID, campaignId: CAMPAIGN_ID, number: 2, name: "Session 2", visibility: "players", createdAt: TS, updatedAt: TS,
     }); // prettier-ignore
     renderApp(`/sessions/${SESSION_ID}`);
-    expect(await screen.findByRole("heading", { name: "Last time: Session 1: Arrival" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Last time · Session 1: Arrival" })).toBeInTheDocument();
     expect(screen.getByText("They met Captain Vex.")).toBeInTheDocument();
   });
 });

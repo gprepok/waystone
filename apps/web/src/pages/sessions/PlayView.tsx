@@ -18,6 +18,7 @@ import { useCanEdit } from "../../library";
 import { useCharacterSummary } from "../characters/components";
 import { EncountersPanel } from "./EncountersPanel";
 import { FightPanel } from "./FightPanel";
+import { PlanPanel } from "./PlanPanel";
 import { QuestsPanel } from "./QuestsPanel";
 import { ScenePanel } from "./ScenePanel";
 import { WorldPanel } from "./WorldPanel";
@@ -117,6 +118,7 @@ export function PlayView({ session, campaign }: { session: StoredSession; campai
       <div className="flex min-w-0 flex-[999_1_32rem] flex-col gap-4">
         <FightPanel session={session} campaign={campaign} members={members.filter((m) => m.here)} editable={canEdit} onLog={log} />
         <ScenePanel campaign={campaign} editable={canEdit} onLog={log} />
+        <PlanPanel session={session} campaign={campaign} editable={canEdit} onLog={log} />
         <QuestsPanel campaign={campaign} {...(campaign.data.partyLocationId ? { here: campaign.data.partyLocationId } : {})} editable={canEdit} onLog={log} />
         <EncountersPanel
           session={session}

@@ -15,6 +15,7 @@ import { CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, PageHeader, Pro
 import { MentionedIn } from "../mentions";
 import { FullScreenPlay } from "./FullScreenPlay";
 import { PlayView } from "./PlayView";
+import { PrepareView } from "./PrepareView";
 import { SessionForm, SessionLog, SessionStatusBadge, formatDate } from "./components";
 
 const route = getRouteApi("/sessions/$sessionId");
@@ -145,14 +146,7 @@ function SessionView({ session, campaign, previous }: { session: StoredSession; 
       <TabPanel idPrefix="session" tabId={mode}>
         {mode === "prepare" && (
           <div className="grid gap-6">
-            {previous && (
-              <Section title={t("sessions.lastTime", { name: previous.data.name })}>
-                {previous.data.recap ? <Prose text={previous.data.recap} /> : <p className="text-faint">{t("sessions.noRecap")}</p>}
-              </Section>
-            )}
-            <Section title={t("sessions.attendance")}>
-              {attending.length ? <p className="text-ink">{attending.map((p) => p.data.name).join(", ")}</p> : <p className="text-faint">{t("sessions.noAttendance")}</p>}
-            </Section>
+            <PrepareView session={session} campaign={campaign} {...(previous ? { previous } : {})} editable={editable} />
             <Section title={t("sessions.dmNotes")} badge={<Badge>{t("common.dmOnly")}</Badge>}>
               {s.dmNotes ? (
                 <Card className="border-dashed">

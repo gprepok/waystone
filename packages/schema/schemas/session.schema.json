@@ -21,6 +21,44 @@
       "uniqueItems": true
     },
     "recap": { "description": "What happened, for the players too (Markdown, with @mentions).", "$ref": "common.schema.json#/$defs/richText" },
+    "scenes": {
+      "description": "The planned scenes, in the order the DM expects them (PLANNING.md Phase 3.9): a plan, not a script. DM-only.",
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "title": "SessionScene",
+        "type": "object",
+        "properties": {
+          "id": { "$ref": "#/$defs/itemId" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "summary": { "description": "What is meant to happen.", "type": "string", "maxLength": 2000 },
+          "kinds": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["social", "exploration", "fight", "puzzle", "travel", "rest"] },
+            "uniqueItems": true
+          },
+          "locationId": { "$ref": "common.schema.json#/$defs/ulid" },
+          "npcIds": { "type": "array", "maxItems": 50, "items": { "$ref": "common.schema.json#/$defs/ulid" }, "uniqueItems": true },
+          "encounterId": { "$ref": "common.schema.json#/$defs/ulid" },
+          "notes": { "description": "Traps, terrain, what to read out… (Markdown).", "type": "string", "maxLength": 20000 },
+          "done": { "type": "boolean" }
+        },
+        "required": ["id", "title"],
+        "additionalProperties": false
+      }
+    },
+    "threads": {
+      "description": "Loose threads left at the end of this session, to pick up next time. DM-only.",
+      "type": "array",
+      "maxItems": 200,
+      "items": { "$ref": "#/$defs/checkItem" }
+    },
+    "checklist": {
+      "description": "What to have ready before the session starts. DM-only.",
+      "type": "array",
+      "maxItems": 100,
+      "items": { "$ref": "#/$defs/checkItem" }
+    },
     "fight": {
       "title": "SessionFight",
       "description": "The fight being run, if any (PLANNING.md Phase 3.8): the turn order and the monsters' state. Characters' Hit Points, conditions, concentration and death saves stay on their sheets. A finished fight is kept in the log, not here.",
@@ -67,6 +105,19 @@
     "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
     "updatedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
     "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "$defs": {
+    "itemId": { "description": "Short id, unique within its list.", "type": "string", "pattern": "^[A-Za-z0-9_-]{1,32}$" },
+    "checkItem": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/itemId" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "done": { "type": "boolean" }
+      },
+      "required": ["id", "text"],
+      "additionalProperties": false
+    }
   },
   "required": ["kind", "schemaVersion", "id", "campaignId", "number", "name", "visibility", "createdAt", "updatedAt"],
   "additionalProperties": false
