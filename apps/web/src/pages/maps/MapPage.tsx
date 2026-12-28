@@ -1,6 +1,6 @@
 import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
 import { Badge, Button, Card, cn } from "@waystone/ui";
-import { Brush, Map as MapIcon, Maximize2, Pencil, Trash2 } from "lucide-react";
+import { Brush, Map as MapIcon, Maximize2, Pencil, Printer, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { deleteErrorText } from "../../data/deleteErrors";
@@ -101,6 +101,12 @@ export function MapPage() {
                 <Maximize2 />
                 {t("play.fullScreen.enter")}
               </Button>
+            )}
+            {surfaceOf(m) && (
+              <Link to="/maps/$mapId/print" params={{ mapId: m.id }} className="inline-flex h-10 items-center gap-2 rounded-md px-4 text-ink hover:bg-raised [&_svg]:size-4.5">
+                <Printer />
+                {t("maps.print.print")}
+              </Link>
             )}
             {editable && (
             <>

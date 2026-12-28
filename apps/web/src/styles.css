@@ -3,3 +3,22 @@
 
 /* Let Tailwind see the classes used inside the UI package. */
 @source "../../../packages/ui/src";
+
+/* Printing a map (PLANNING.md Phase 3b, M8): only the print sheet, without the app around it. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-sheet,
+  .print-sheet * {
+    visibility: visible;
+  }
+  .print-sheet {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+  }
+  .print-hide {
+    display: none !important;
+  }
+}

@@ -9,6 +9,7 @@ import { saveChanges } from "../../data/save";
 import { type Level, childGroups, deepestScale, groupRect, levelsAt } from "./atlas";
 import { DrawingView } from "./drawing";
 import { MapViewer, type Overlay, type View } from "./MapViewer";
+import { useIsPlayerView } from "../../library";
 import { scaleFromGrid } from "./measure";
 import { AreaDraftPanel, AreaInspector, AreaOver, AreasList, LineOver, MeasurePanel, ScalePanel, centreOf } from "./measuring";
 import { PlacedMaps, PlacementEditor } from "./nested";
@@ -43,6 +44,7 @@ export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorld
   const [selected, setSelected] = useState<Selected>(search.pin ? { kind: "pin", id: search.pin } : null);
   const [floors, setFloors] = useState<Record<string, string>>({});
   const [asPlayers, setAsPlayers] = useState(false);
+  const playerView = useIsPlayerView();
   const [placing, setPlacing] = useState<Placing | null>(null);
   const [focus, setFocus] = useState<{ x: number; y: number; key: string; width?: number } | undefined>(() => {
     const pin = (m.pins ?? []).find((p) => p.id === search.pin);
@@ -206,7 +208,8 @@ export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorld
             <Ruler />
             {t("maps.measure.button")}
           </Button>
-          <Checkbox label={t("maps.atlas.asPlayers")} checked={asPlayers} onChange={(e) => setAsPlayers(e.target.checked)} />
+          {/* A player view shows only what's shared already. */}
+          {!playerView && <Checkbox label={t("maps.atlas.asPlayers")} checked={asPlayers} onChange={(e) => setAsPlayers(e.target.checked)} />}
         </div>
         {editable && (
           <div className="flex flex-wrap items-center gap-2">

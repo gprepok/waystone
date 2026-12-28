@@ -2666,6 +2666,17 @@
       "area": "Area",
       "editing": "Editing an area",
       "remove": "Remove area"
+    },
+    "print": {
+      "print": "Print",
+      "label": "Map to print: {{name}}",
+      "version": "Which version",
+      "players": "Players' map",
+      "dm": "DM's map",
+      "playersHint": "Only what the players may see: shared pins, labels and areas.",
+      "dmHint": "Everything, DM-only notes included. Keep it behind the screen.",
+      "key": "Key",
+      "scale": "Scale"
     }
   }
 }

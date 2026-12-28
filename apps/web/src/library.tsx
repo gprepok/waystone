@@ -61,3 +61,9 @@ export function useCanEdit(): boolean {
   const { state } = useLibrary();
   return state.status === "open" && state.library.readOnly === null;
 }
+
+/** Whether the open library is a player view the DM published (§6.4): only what players may see. */
+export function useIsPlayerView(): boolean {
+  const { state } = useLibrary();
+  return state.status === "open" && state.library.readOnly === "player_view";
+}
