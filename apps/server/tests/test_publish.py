@@ -5,11 +5,17 @@ import pytest
 from fastapi.testclient import TestClient
 
 from waystone_server.app import create_app
+from waystone_server.resources import schema_dir
 from waystone_server.settings import Settings
 from waystone_server.storage import ANY_REV, Library, create_library, open_library
 from waystone_server.storage.errors import LibraryReadOnly
 from waystone_server.storage.ids import new_ulid
-from waystone_server.storage.publish import PublishRefused, publish_player_view
+from waystone_server.storage.publish import (
+    _FIELDS,
+    PublishRefused,
+    player_copy,
+    publish_player_view,
+)
 
 TS = "2026-12-27T12:00:00.000Z"
 W_SHOWN, W_HIDDEN, C_SHOWN, C_HIDDEN = new_ulid(), new_ulid(), new_ulid(), new_ulid()
@@ -521,3 +527,69 @@ def test_encounters_keep_their_secret_treasure(dm: Library, tmp_path: Path) -> N
     shared = json.loads((target / f"{CAMPAIGN}/encounters/road.json").read_text("utf-8"))
     assert [t["id"] for t in shared["treasure"]] == ["t1"]
     assert "dmNotes" not in shared
+
+
+def _publishable_schemas() -> dict[str, set[str]]:
+    """Each kind that can reach the player view, and its fields: kinds with a visibility of their
+    own, and players (real people), who show with their campaign."""
+    kinds: dict[str, set[str]] = {}
+    for path in sorted(schema_dir().glob("*.schema.json")):
+        schema = json.loads(path.read_text(encoding="utf-8"))
+        props = schema.get("properties", {})
+        kind = props.get("kind", {}).get("const")
+        if kind and ("visibility" in props or kind == "player"):
+            kinds[kind] = set(props)
+    return kinds
+
+
+def test_every_field_is_either_shared_or_dm_only() -> None:
+    """A field added to a schema fails here until someone decides who sees it (issue #20)."""
+    kinds = _publishable_schemas()
+    assert "npc" in kinds and "dnd5e.spell" in kinds and "player" in kinds
+    for kind, fields in kinds.items():
+        assert kind in _FIELDS, f"{kind}: add it to _FIELDS in publish.py"
+        shared, dm_only = (set(f) for f in _FIELDS[kind])
+        assert not shared & dm_only, f"{kind}: both shared and DM only: {sorted(shared & dm_only)}"
+        assert not fields - shared - dm_only, (
+            f"{kind}: decide whether players see {sorted(fields - shared - dm_only)} (_FIELDS)"
+        )
+        assert not (shared | dm_only) - fields, (
+            f"{kind}: not in the schema: {sorted((shared | dm_only) - fields)}"
+        )
+    assert not set(_FIELDS) - set(kinds), f"no such kinds: {sorted(set(_FIELDS) - set(kinds))}"
+
+
+def test_dm_only_entries_are_dropped_at_any_depth() -> None:
+    doc = {
+        "kind": "lore",
+        "id": "01ARYZ6S41041061050R3GG28A",
+        "name": "The Drowned Crown",
+        "visibility": "players",
+        "links": [
+            {
+                "kind": "npc",
+                "id": "a",
+                "visibility": "players",
+                "note": {"visibility": "dm", "x": 1},
+            },
+            {"kind": "npc", "id": "b", "visibility": "dm"},
+            [{"deeper": [{"visibility": "dm"}, {"visibility": "players", "keep": True}]}],
+        ],
+        "dmNotes": "She's the heir.",
+        "ext": {"plugin": {"secret": True}},
+        "surprise": "a field no list names",
+    }
+    assert player_copy(doc) == {
+        "kind": "lore",
+        "id": "01ARYZ6S41041061050R3GG28A",
+        "name": "The Drowned Crown",
+        "visibility": "players",
+        "links": [
+            {"kind": "npc", "id": "a", "visibility": "players"},
+            [{"deeper": [{"visibility": "players", "keep": True}]}],
+        ],
+    }
+
+
+def test_a_kind_nobody_classified_is_never_published() -> None:
+    assert player_copy({"kind": "prophecy", "name": "The end", "visibility": "players"}) is None

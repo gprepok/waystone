@@ -5,7 +5,8 @@ view is a separate library holding only what players may see:
 - documents marked `visibility: "players"` (worlds, campaigns, characters, NPCs...) whose parent
   world and campaign are visible too, plus the players (real people) of visible campaigns;
 - homebrew entries (`packs/`, ADR 0008) marked `visibility: "players"`; they are DM-only by default;
-- without DM notes, DM-only links, and NPC stat blocks (players meet Captain Vex, not her HP);
+- with only the fields each kind shares (`_FIELDS`): no DM notes, NPC stat blocks or session
+  plans, and no entry marked DM only at any depth (links, pins, objectives...);
 - the pictures (`worlds/<world>/assets/`) that shared documents use, and no others;
 - never event logs, the trash or conflict copies.
 
@@ -40,13 +41,135 @@ _IN_PACKS = re.compile(r"^packs/")
 # Top-level folders of a library that the player view may contain.
 _PUBLISHED_FOLDERS = ("worlds", "packs")
 
-# Fields of these kinds that stay with the DM even when the document is shared.
-_DM_ONLY_FIELDS: dict[str, tuple[str, ...]] = {
-    "npc": ("stats", "source"),
-    "campaign": ("secrets",),  # the party learns them in play
-    "location": ("readAloud",),  # read out when they arrive, not before
-    # The fight (monsters' HP, the turn order) and the DM's plan for the session.
-    "session": ("fight", "scenes", "threads", "checklist", "awarded"),
+# Every field of every kind that can be published is one or the other (a test checks the schemas):
+# what players see, and what stays with the DM even when the document is shared. A field in
+# neither, or a kind not listed, never reaches the player view.
+_COMMON = ("kind", "schemaVersion", "id", "name", "tags", "visibility", "createdAt", "updatedAt")
+# DM notes everywhere; `ext` (extension data) because nothing says what it holds.
+_DM_COMMON = ("dmNotes", "ext")
+# Homebrew (ADR 0008): game content, all of it shared once the DM shares the entry.
+_HOMEBREW = (
+    "kind",
+    "schemaVersion",
+    "key",
+    "name",
+    "source",
+    "visibility",
+    "createdAt",
+    "updatedAt",
+)
+
+_FIELDS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    "world": ((*_COMMON, "summary", "description", "links"), _DM_COMMON),
+    "campaign": (
+        (*_COMMON, "worldId", "system", "status", "summary", "description", "levelRange", "tone")
+        + ("themes", "involves", "playerIds", "startDate", "inWorldDate", "clock")
+        + ("partyLocationId", "links"),
+        (*_DM_COMMON, "secrets"),  # the party learns them in play
+    ),
+    "character": (
+        (*_COMMON, "campaignId", "playerId", "system", "build", "state", "details", "links"),
+        _DM_COMMON,
+    ),
+    "player": (
+        ("kind", "schemaVersion", "id", "name", "pronouns", "active", "createdAt", "updatedAt"),
+        _DM_COMMON,
+    ),
+    "npc": (
+        (*_COMMON, "worldId", "category", "summary", "picture", "description", "attitude", "status")
+        + ("location", "locationId", "faction", "factionId", "links"),
+        # Players meet Captain Vex, not her stat block.
+        (*_DM_COMMON, "stats", "source"),
+    ),
+    "location": (
+        (*_COMMON, "worldId", "type", "parentId", "summary", "picture", "description", "links"),
+        (*_DM_COMMON, "readAloud"),  # read out when they arrive, not before
+    ),
+    "faction": (
+        (*_COMMON, "worldId", "summary", "goals", "description", "attitude", "leaderId")
+        + ("headquartersId", "links"),
+        _DM_COMMON,
+    ),
+    "lore": ((*_COMMON, "worldId", "category", "summary", "description", "links"), _DM_COMMON),
+    "map": (
+        (*_COMMON, "worldId", "locationId", "summary", "picture", "drawing", "scale", "areas")
+        + ("pins", "labels", "placement", "order"),
+        _DM_COMMON,
+    ),
+    "quest": (
+        (*_COMMON, "campaignId", "status", "summary", "description", "giverId", "locationIds")
+        + ("objectives", "rewards", "links"),
+        _DM_COMMON,
+    ),
+    "encounter": (
+        (*_COMMON, "campaignId", "summary", "locationId", "status", "monsters", "treasure"),
+        _DM_COMMON,
+    ),
+    "session": (
+        (*_COMMON, "campaignId", "number", "date", "startedAt", "endedAt", "attendance", "recap"),
+        # The fight (monsters' HP, the turn order) and the DM's plan for the session.
+        (*_DM_COMMON, "fight", "scenes", "threads", "checklist", "awarded"),
+    ),
+    "dnd5e.background": (
+        (*_HOMEBREW, "description", "abilityScores", "feat", "skills", "tool", "equipment"),
+        ("ext",),
+    ),
+    "dnd5e.class": (
+        (*_HOMEBREW, "description", "coreTraits", "asLevel1Character", "asMulticlassCharacter")
+        + ("featuresTable", "featuresIntro", "rules", "features", "subclasses", "optionLists"),
+        ("ext",),
+    ),
+    "dnd5e.feat": (
+        (
+            *_HOMEBREW,
+            "description",
+            "category",
+            "prerequisite",
+            "rules",
+            "repeatable",
+            "repeatableText",
+        ),
+        ("ext",),
+    ),
+    "dnd5e.item": (
+        (*_HOMEBREW, "description", "category", "cost", "weight", "weapon", "armor", "tool")
+        + ("ammunition", "mount", "vessel", "poison", "service"),
+        ("ext",),
+    ),
+    "dnd5e.magic-item": (
+        (*_HOMEBREW, "description", "metaText", "category", "subtype", "rarityText", "rarities")
+        + ("attunement", "rules", "statBlocks"),
+        ("ext",),
+    ),
+    "dnd5e.monster": (
+        (*_HOMEBREW, "group", "meta", "armorClass", "initiative", "hitPoints", "speed")
+        + ("abilities", "skills", "resistances", "vulnerabilities", "immunities", "gear")
+        + ("languages", "senses", "challenge", "traits", "actions", "bonusActions", "reactions")
+        + ("legendaryActions",),
+        ("ext",),
+    ),
+    "dnd5e.species": (
+        (*_HOMEBREW, "description", "creatureType", "size", "speed", "traits", "rules"),
+        ("ext",),
+    ),
+    "dnd5e.spell": (
+        (
+            *_HOMEBREW,
+            "description",
+            "level",
+            "school",
+            "classes",
+            "castingTime",
+            "range",
+            "components",
+        )
+        + ("duration", "higherLevels", "cantripUpgrade", "statBlocks"),
+        ("ext",),
+    ),
+    "dnd5e.subclass": (
+        (*_HOMEBREW, "description", "class", "tagline", "features"),
+        ("ext",),
+    ),
 }
 
 
@@ -89,23 +212,26 @@ def _now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
-def player_copy(doc: dict[str, Any]) -> dict[str, Any]:
-    """The document as players see it."""
-    out = {
-        k: v
-        for k, v in doc.items()
-        if k != "dmNotes" and k not in _DM_ONLY_FIELDS.get(doc.get("kind", ""), ())
-    }
-    # Lists whose entries carry their own visibility: links, a quest's objectives and rewards, an
-    # encounter's treasure, and a map's pins, labels and areas.
-    for field in ("links", "objectives", "rewards", "treasure", "pins", "labels", "areas"):
-        if isinstance(out.get(field), list):
-            out[field] = [
-                entry
-                for entry in out[field]
-                if not (isinstance(entry, dict) and entry.get("visibility") == "dm")
-            ]
-    return out
+def player_copy(doc: dict[str, Any]) -> dict[str, Any] | None:
+    """The document as players see it, or None when its kind can't be published."""
+    fields = _FIELDS.get(str(doc.get("kind", "")))
+    if fields is None:
+        return None
+    shared = set(fields[0])
+    return {k: _drop_dm_only(v) for k, v in doc.items() if k in shared}
+
+
+def _drop_dm_only(value: Any) -> Any:
+    """Leave out every entry marked DM only, at any depth: a map's pins, a quest's rewards..."""
+    if isinstance(value, list):
+        return [_drop_dm_only(v) for v in value if not _is_dm_only(v)]
+    if isinstance(value, dict):
+        return {k: _drop_dm_only(v) for k, v in value.items() if not _is_dm_only(v)}
+    return value
+
+
+def _is_dm_only(value: Any) -> bool:
+    return isinstance(value, dict) and value.get("visibility") == "dm"
 
 
 def drop_hidden_refs(doc: dict[str, Any], shared_ids: set[str]) -> dict[str, Any]:
@@ -220,7 +346,8 @@ def publish_player_view(source: Library, folder: str | Path) -> PublishResult:
             return path in visible
         return False
 
-    published = {p: player_copy(d) for p, d in docs.items() if shared(p, d)}
+    copies = {p: player_copy(d) for p, d in docs.items() if shared(p, d)}
+    published = {p: d for p, d in copies.items() if d is not None}
     shared_ids = {str(d["id"]) for d in published.values() if "id" in d}
     published = {p: drop_hidden_refs(d, shared_ids) for p, d in published.items()}
 
