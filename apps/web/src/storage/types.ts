@@ -44,6 +44,23 @@ export interface PublishResult {
   hidden: number;
 }
 
+/** A full backup of a library, kept on this device (PLANNING.md §6.5 rule 3). */
+export interface Snapshot {
+  /** Its file name. */
+  id: string;
+  libraryId: string;
+  libraryName: string;
+  reason: "before-upgrade" | "before-restore" | "manual";
+  takenAt: string;
+  /** The library's format when it was taken. */
+  formatVersion: number;
+  /** The Waystone that took it. */
+  appVersion: string;
+  files: number;
+  /** Of the zip, in bytes. */
+  size: number;
+}
+
 export interface RecentLibrary {
   path: string;
   name: string;
@@ -123,6 +140,15 @@ export interface StorageAdapter {
   openLibrary(path: string): Promise<LibraryInfo>;
   createLibrary(path: string, name: string): Promise<LibraryInfo>;
   closeLibrary(): Promise<void>;
+  /** Back up the open older-format library, then upgrade it (it opens again, editable). */
+  upgradeLibrary(): Promise<{ library: LibraryInfo; snapshot: Snapshot }>;
+
+  /** The open library's snapshots, newest first, and the folder they're kept in. */
+  listSnapshots(): Promise<{ folder: string; snapshots: Snapshot[] }>;
+  takeSnapshot(): Promise<Snapshot>;
+  /** Put the library back as it was; `before` is the snapshot taken of it just before. */
+  restoreSnapshot(id: string): Promise<{ library: LibraryInfo; before: Snapshot }>;
+  deleteSnapshot(id: string): Promise<void>;
 
   listDocuments(prefix?: string): Promise<DocumentInfo[]>;
   readDocument<T extends BaseDocument>(path: string): Promise<StoredDocument<T>>;
@@ -182,6 +208,8 @@ export type StorageErrorCode =
   | "invalid_library"
   | "restore_conflict"
   | "publish_refused"
+  | "snapshot_failed"
+  | "upgrade_refused"
   | "storage_error"
   | "network_error";
 

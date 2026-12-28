@@ -9,6 +9,7 @@ import {
   type LibraryInfo,
   type LoggedEvent,
   type RecentLibrary,
+  type Snapshot,
   type StorageAdapter,
   StorageError,
   type StorageErrorCode,
@@ -79,6 +80,26 @@ export class HttpStorageAdapter implements StorageAdapter {
 
   closeLibrary() {
     return this.request<void>("POST", "/library/close");
+  }
+
+  upgradeLibrary() {
+    return this.request<{ library: LibraryInfo; snapshot: Snapshot }>("POST", "/library/upgrade");
+  }
+
+  listSnapshots() {
+    return this.request<{ folder: string; snapshots: Snapshot[] }>("GET", "/snapshots");
+  }
+
+  takeSnapshot() {
+    return this.request<Snapshot>("POST", "/snapshots");
+  }
+
+  restoreSnapshot(id: string) {
+    return this.request<{ library: LibraryInfo; before: Snapshot }>("POST", `/snapshots/${encodeURIComponent(id)}/restore`);
+  }
+
+  deleteSnapshot(id: string) {
+    return this.request<void>("DELETE", `/snapshots/${encodeURIComponent(id)}`);
   }
 
   listDocuments(prefix = "") {

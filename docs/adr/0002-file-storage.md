@@ -19,7 +19,7 @@ Libraries live in plain folders, often synced by OneDrive or similar tools. Edit
 
 ## Addendum (2026-12-26): library format version
 - `library.json` carries `formatVersion` (library-wide data format) and `formatWrittenBy` (`appVersion`, `at`). These are set only when the library is created or upgraded, never on open, so opening doesn't cause sync churn or conflicts.
-- An app writes only to libraries whose format matches `LIBRARY_FORMAT_VERSION` exactly. A newer format, or a `library.json` with a newer schema, opens fully read-only (`newer_format`): no document writes or deletes, no events. An older format opens read-only (`upgrade_required`) until pre-upgrade snapshots exist (PLANNING.md §6.5 rule 3).
+- An app writes only to libraries whose format matches `LIBRARY_FORMAT_VERSION` exactly. A newer format, or a `library.json` with a newer schema, opens fully read-only (`newer_format`): no document writes or deletes, no events. An older format opens read-only (`upgrade_required`) until the DM chooses **Back up and upgrade**, which snapshots the whole library to a local folder first (PLANNING.md §6.5 rule 3, `storage/snapshots.py`).
 - `kind`, `app`, `id`, `createdAt`, `formatVersion` and `formatWrittenBy` are owned by the server. UI writes to `library.json` can rename it but not change them, and `library.json` can't be deleted through the API.
 - Bump `LIBRARY_FORMAT_VERSION` whenever any document `schemaVersion` or the folder layout changes.
 

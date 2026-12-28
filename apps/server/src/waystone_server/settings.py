@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from platformdirs import user_config_dir
+from platformdirs import user_config_dir, user_data_dir
 
 from .storage.atomic import atomic_write_bytes, encode_json
 
@@ -17,9 +17,19 @@ def config_dir() -> Path:
     return Path(override) if override else Path(user_config_dir("Waystone", appauthor=False))
 
 
+def snapshots_dir() -> Path:
+    """Library snapshots (storage/snapshots.py): on this device, never in a synced folder."""
+    override = os.environ.get("WAYSTONE_CONFIG_DIR")
+    if override:
+        return Path(override) / "snapshots"
+    return Path(user_data_dir("Waystone", appauthor=False, roaming=False)) / "snapshots"
+
+
 class Settings:
     def __init__(self, directory: Path | None = None) -> None:
         self.file = (directory or config_dir()) / "settings.json"
+        # Kept with the settings when they're somewhere chosen (tests, a second instance).
+        self.snapshots = directory / "snapshots" if directory else snapshots_dir()
 
     def _load(self) -> dict[str, Any]:
         try:

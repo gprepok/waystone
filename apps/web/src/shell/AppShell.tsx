@@ -1,6 +1,7 @@
 import { Link, Outlet, useNavigate } from "@tanstack/react-router";
 import {
   Banner,
+  Button,
   CommandPalette,
   type CommandItem,
   Kbd,
@@ -12,7 +13,7 @@ import {
   MenuSeparator,
   useCommandPaletteShortcut,
 } from "@waystone/ui";
-import { BookOpenText, CalendarDays, ChevronDown, Dices, Eye, Flag, FolderClosed, FolderOpen, FolderPlus, Globe, Map as MapIcon, MapPin, Rows3, ScrollText, Search, Send, ShieldAlert, Skull, UserRound } from "lucide-react";
+import { BookOpenText, CalendarDays, ChevronDown, DatabaseBackup, Dices, Eye, Flag, FolderClosed, FolderOpen, FolderPlus, Globe, Map as MapIcon, MapPin, Rows3, ScrollText, Search, Send, ShieldAlert, Skull, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -22,6 +23,7 @@ import { EntitiesProvider, type EntityKind, entityLink, useEntities } from "../d
 import { HomebrewProvider } from "../data/homebrew";
 import { DiceProvider, useDice } from "../dice/DiceTray";
 import { LibraryProvider, useLibrary } from "../library";
+import { page } from "../pages/reload";
 import { type RecentLibrary, storage } from "../storage";
 import { LibraryDialog } from "./LibraryDialog";
 import { updatePreferences, usePreferences } from "../preferences";
@@ -362,9 +364,49 @@ function ReadOnlyBanner() {
     );
   }
   return (
-    <Banner tone="warning" icon={<ShieldAlert />} title={t(`shell.readOnly.${reason}.title`)}>
+    <Banner
+      tone="warning"
+      icon={<ShieldAlert />}
+      title={t(`shell.readOnly.${reason}.title`)}
+      action={reason === "upgrade_required" ? <UpgradeButton /> : undefined}
+    >
       {t(`shell.readOnly.${reason}.body`)}
     </Banner>
+  );
+}
+
+/** Back up an older-format library, then upgrade it (PLANNING.md §6.5 rule 3). */
+function UpgradeButton() {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <div className="grid justify-items-end gap-1">
+      <Button
+        variant="primary"
+        disabled={busy}
+        onClick={() => {
+          setBusy(true);
+          setError(null);
+          storage.upgradeLibrary().then(
+            // Documents read in the old format are read again in the new one.
+            () => page.reload(),
+            (err: unknown) => {
+              setError((err as Error).message);
+              setBusy(false);
+            },
+          );
+        }}
+      >
+        <DatabaseBackup />
+        {busy ? t("shell.readOnly.upgrade_required.busy") : t("shell.readOnly.upgrade_required.action")}
+      </Button>
+      {error && (
+        <p role="alert" className="text-sm text-danger">
+          {t("shell.readOnly.upgrade_required.failed", { message: error })}
+        </p>
+      )}
+    </div>
   );
 }
 

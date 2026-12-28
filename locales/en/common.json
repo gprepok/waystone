@@ -26,8 +26,11 @@
         "body": "It was saved by a newer version of Waystone. Update Waystone to edit it. Nothing has been changed."
       },
       "upgrade_required": {
-        "title": "This library is read-only for now",
-        "body": "It uses an older format. Waystone will back it up before upgrading it; until then nothing is changed."
+        "title": "This library uses an older format",
+        "body": "Nothing has been changed. To edit it, Waystone backs it up on this computer, then upgrades it; you can put the backup back from Settings at any time.",
+        "action": "Back up and upgrade",
+        "busy": "Backing up and upgrading…",
+        "failed": "The upgrade didn't finish: {{message}}. Nothing was lost: the library is still in its old format, and the backup is in Settings."
       },
       "player_view": {
         "title": "Player view",
@@ -2678,5 +2681,28 @@
       "key": "Key",
       "scale": "Scale"
     }
+  },
+  "backups": {
+    "title": "Backups",
+    "intro": "Full copies of this library, kept on this computer rather than in the library's folder, so sync tools don't copy them around. Waystone takes one before upgrading a library and before restoring a backup.",
+    "now": "Back up now",
+    "backingUp": "Backing up…",
+    "none": "No backups of this library yet.",
+    "list": "Backups of this library",
+    "reasons": {
+      "before-upgrade": "Before upgrade",
+      "before-restore": "Before restore",
+      "manual": "Backed up by hand"
+    },
+    "details": "{{files}} files · {{size}} · format {{format}} · Waystone {{app}}",
+    "folder": "Kept in {{folder}}",
+    "restore": "Restore",
+    "restoreOne": "Restore the backup from {{when}}",
+    "restoring": "Restoring…",
+    "restoreTitle": "Restore the backup from {{when}}?",
+    "restoreBody": "The library goes back to exactly how it was then: later changes are undone, and documents added since are removed. Waystone backs up the library as it is now first, so you can undo this by restoring that backup.",
+    "deleteOne": "Delete the backup from {{when}}",
+    "deleteTitle": "Delete the backup from {{when}}?",
+    "deleteBody": "It is deleted from this computer for good. The library itself isn't changed."
   }
 }

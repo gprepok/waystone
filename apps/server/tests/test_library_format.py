@@ -80,11 +80,11 @@ def test_library_file_with_newer_schema_is_read_only(root: Path) -> None:
     assert_fully_read_only(root, "newer_format")
 
 
-def test_older_library_stays_read_only_until_it_can_be_safely_upgraded(
+def test_older_library_stays_read_only_until_the_dm_upgrades_it(
     root: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Simulate a future app (format 2) opening this format-1 library. Until pre-upgrade
-    # snapshots exist, the only safe behaviour is to refuse writes.
+    # Simulate a future app (format 2) opening this format-1 library. Opening never writes:
+    # it stays read-only until the DM upgrades it, which snapshots it first (test_snapshots.py).
     monkeypatch.setattr(library_module, "LIBRARY_FORMAT_VERSION", 2)
     assert_fully_read_only(root, "upgrade_required")
 

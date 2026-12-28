@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SUPPORTED_LANGUAGES, type SupportedLanguage, setLanguage } from "../i18n";
 import { updatePreferences, usePreferences } from "../preferences";
+import { BackupsCard } from "./Backups";
 
 interface Option<T extends string> {
   value: T;
@@ -101,6 +102,7 @@ export function SettingsPage() {
           }))}
         />
       </Card>
+      <BackupsCard />
     </section>
   );
 }

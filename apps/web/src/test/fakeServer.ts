@@ -16,13 +16,32 @@ export const TEST_LIBRARY: LibraryInfo = {
  * An in-memory stand-in for the local server's storage API: documents with content revisions
  * and 412 conflicts, plus a change stream the test can push events into.
  */
-export function fakeServer(library: LibraryInfo | null = TEST_LIBRARY) {
+export function fakeServer(opened: LibraryInfo | null = TEST_LIBRARY) {
+  let library = opened;
   const files = new Map<string, { rev: string; data: Record<string, unknown> }>();
   let revs = 0;
   const sources: { onmessage: ((m: MessageEvent) => void) | null }[] = [];
   const trash = new Map<string, { item: Record<string, unknown>; files: Map<string, { rev: string; data: Record<string, unknown> }> }>();
   let trashIds = 0;
   const published: string[] = [];
+  /** Snapshots (backups) of the library, newest first. */
+  const snapshots: Record<string, unknown>[] = [];
+  let snapshotIds = 0;
+  const snapshot = (reason: string) => {
+    const s = {
+      id: `2026122812000${snapshotIds++}000Z-${reason}.zip`,
+      libraryId: library?.id,
+      libraryName: library?.name,
+      reason,
+      takenAt: new Date(Date.UTC(2026, 11, 28, 12, 0, snapshotIds)).toISOString(),
+      formatVersion: library?.formatVersion,
+      appVersion: "0.0.1",
+      files: files.size,
+      size: 2048 * (files.size + 1),
+    };
+    snapshots.unshift(s);
+    return s;
+  };
   const events: { stream: string; type: string; data: Record<string, unknown> }[] = [];
   /** Each event's id (a ULID, sorting by time) and time, beside `events` so tests can compare those plainly. */
   const eventMeta: { id: string; ts: string }[] = [];
@@ -74,6 +93,26 @@ export function fakeServer(library: LibraryInfo | null = TEST_LIBRARY) {
             .sort()
             .map((p) => ({ path: p, size: 1, modified: 0 })),
         );
+      }
+      if (url.pathname === "/api/library/upgrade" && method === "POST") {
+        if (library?.readOnly !== "upgrade_required") {
+          return Response.json({ error: "upgrade_refused", message: "This library doesn't need upgrading" }, { status: 409 });
+        }
+        const s = snapshot("before-upgrade");
+        library = { ...library, readOnly: null, formatVersion: library.supportedFormatVersion };
+        return Response.json({ library, snapshot: s });
+      }
+      if (url.pathname === "/api/snapshots" && method === "GET") return Response.json({ folder: "C:/Users/dm/AppData/Local/Waystone/snapshots", snapshots });
+      if (url.pathname === "/api/snapshots" && method === "POST") return Response.json(snapshot("manual"), { status: 201 });
+      const snapshotMatch = /^\/api\/snapshots\/([^/]+?)(\/restore)?$/.exec(url.pathname);
+      if (snapshotMatch) {
+        const at = snapshots.findIndex((s) => s.id === decodeURIComponent(snapshotMatch[1]!));
+        if (at < 0) return Response.json({ error: "not_found", message: "no such snapshot" }, { status: 404 });
+        if (method === "DELETE") {
+          snapshots.splice(at, 1);
+          return new Response(null, { status: 204 });
+        }
+        return Response.json({ library, before: snapshot("before-restore") });
       }
       if (url.pathname === "/api/publish" && method === "GET") {
         const folder = published.at(-1);
@@ -211,6 +250,7 @@ export function fakeServer(library: LibraryInfo | null = TEST_LIBRARY) {
     files,
     trash,
     published,
+    snapshots,
     events,
     assets,
     /** Log an event as if play had: e.g. a fight that ended, before Wrap-up reads the log. */

@@ -246,7 +246,8 @@ Later options: per-player visibility (e.g. "only Alice knows this"), player edit
 - Already in place: **trash** (rule 8). Deletes move documents or whole world/campaign folders to `.trash/` inside the library (so it syncs), with the revision check of rule 7; only the DM empties it (ADR 0002).
 - Already in place: the Windows installer only writes and removes files in the program folder; upgrade and uninstall were verified to leave settings and logs untouched.
 - Already in place: **library format version** (`formatVersion` + `formatWrittenBy` in `library.json`). A newer-format library opens fully read-only (`newer_format`). An older-format library also opens fully read-only (`upgrade_required`) until pre-upgrade snapshots exist. Opening a library never writes to it, and the server owns the format fields (ADR 0002).
-- To build before the first public release: pre-upgrade snapshots + restore (then `upgrade_required` becomes "snapshot, then upgrade"), fixture corpus + upgrade tests.
+- Done (2026-12-28, issue #1): **pre-upgrade snapshots + restore** (rule 3). An older-format library still opens read-only and opening never writes; **Back up and upgrade** zips the whole library (all but the `.waystone/` cache) to a local folder outside the library (`%LOCALAPPDATA%\Waystone\snapshots\<library id>\`), checks the zip reads back, then runs any layout steps, rewrites documents still in an older format, and writes the new format to `library.json` last (so an interrupted upgrade is simply run again). Settings lists a library's snapshots; restoring one first snapshots the library as it is, so a restore can be undone too. Snapshots can also be taken by hand.
+- To build before the first public release: fixture corpus + upgrade tests (issue #3).
 
 ---
 

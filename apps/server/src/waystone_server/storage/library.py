@@ -3,7 +3,7 @@
 Data safety across app versions (PLANNING.md §6.5): `library.json` records the library-wide
 `formatVersion`. An app never writes to a library whose format it doesn't match exactly:
 - newer format (written by a newer Waystone): the whole library opens read-only;
-- older format: read-only until it has been snapshotted and upgraded (snapshots: not built yet).
+- older format: read-only until the DM upgrades it, which snapshots it first (storage/snapshots.py).
 """
 
 from dataclasses import dataclass
@@ -74,6 +74,29 @@ def _guard_library_file(new: dict[str, Any], old: dict[str, Any] | None) -> None
     changed = [f for f in _PROTECTED_FIELDS if new.get(f) != old.get(f)]
     if changed:
         raise InvalidDocument(f"{LIBRARY_FILE}: {', '.join(changed)} can't be changed")
+
+
+def write_format(library: Library, version: int) -> None:
+    """Record that the library is now in format `version` (the last step of an upgrade).
+
+    The only write allowed to change the server-owned format fields of `library.json`.
+    """
+    store = library.documents
+    stored = store.read(LIBRARY_FILE)
+    guard = store.guards.pop(LIBRARY_FILE, None)
+    try:
+        store.write(
+            LIBRARY_FILE,
+            {
+                **stored.data,
+                "formatVersion": version,
+                "formatWrittenBy": {"appVersion": __version__, "at": _now()},
+            },
+            stored.rev,
+        )
+    finally:
+        if guard is not None:
+            store.guards[LIBRARY_FILE] = guard
 
 
 def create_library(

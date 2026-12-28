@@ -114,6 +114,44 @@ async def close_library(session: SessionDep) -> None:
     await session.close()
 
 
+@router.post("/library/upgrade")
+async def upgrade_library(session: SessionDep) -> dict[str, Any]:
+    """Snapshot the open older-format library, then upgrade it (PLANNING.md §6.5 rule 3)."""
+    library, snapshot = await session.upgrade()
+    return {"library": library_info(library), "snapshot": snapshot.to_json()}
+
+
+# --- Snapshots ---------------------------------------------------------------------------------
+
+
+@router.get("/snapshots")
+def list_snapshots(session: SessionDep) -> dict[str, Any]:
+    library = session.library
+    return {
+        "folder": str(session.snapshots.folder),
+        "snapshots": [s.to_json() for s in session.snapshots.list(library.id)],
+    }
+
+
+@router.post("/snapshots", status_code=201)
+async def take_snapshot(session: SessionDep) -> dict[str, Any]:
+    snapshot = await asyncio.to_thread(session.snapshots.take, session.library, "manual")
+    return snapshot.to_json()
+
+
+@router.post("/snapshots/{snapshot_id}/restore")
+async def restore_snapshot(snapshot_id: str, session: SessionDep) -> dict[str, Any]:
+    if session.library.read_only in ("newer_format", "player_view"):
+        raise LibraryReadOnly(session.library.read_only)
+    library, before = await session.restore(snapshot_id)
+    return {"library": library_info(library), "before": before.to_json()}
+
+
+@router.delete("/snapshots/{snapshot_id}", status_code=204)
+async def delete_snapshot(snapshot_id: str, session: SessionDep) -> None:
+    await asyncio.to_thread(session.snapshots.delete, session.library.id, snapshot_id)
+
+
 @router.get("/library/recent")
 def recent_libraries(session: SessionDep) -> list[dict[str, str]]:
     return session.settings.recent_libraries()
