@@ -24,7 +24,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   const autoId = useId();
   const inputId = id ?? autoId;
   return (
-    <div className={cn("grid gap-1.5", className)}>
+    <div className={cn("grid grid-cols-[minmax(0,1fr)] gap-1.5", className)}>
       <Label.Root htmlFor={inputId} className="text-sm font-medium text-ink">
         {label}
       </Label.Root>

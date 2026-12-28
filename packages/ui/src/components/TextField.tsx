@@ -19,7 +19,8 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
   const inputId = id ?? autoId;
   const describedBy = error || hint ? `${inputId}-desc` : undefined;
   return (
-    <div className={cn("grid gap-1.5", className)}>
+    // One column that never outgrows the field: a fixed width (w-24) holds the input to it.
+    <div className={cn("grid grid-cols-[minmax(0,1fr)] gap-1.5", className)}>
       <Label.Root htmlFor={inputId} className="text-sm font-medium text-ink">
         {label}
       </Label.Root>

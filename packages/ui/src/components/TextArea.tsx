@@ -19,7 +19,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
   const inputId = id ?? autoId;
   const describedBy = error || hint ? `${inputId}-desc` : undefined;
   return (
-    <div className={cn("grid gap-1.5", className)}>
+    <div className={cn("grid grid-cols-[minmax(0,1fr)] gap-1.5", className)}>
       <Label.Root htmlFor={inputId} className="text-sm font-medium text-ink">
         {label}
       </Label.Root>
