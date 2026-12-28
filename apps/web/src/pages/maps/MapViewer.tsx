@@ -122,7 +122,8 @@ export function MapViewer({
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [picture]);
+    // Its size, not the object: callers pass a new one each render.
+  }, [picture.width, picture.height]);
 
   const fit = size.width ? fitView(size.width, size.height, picture) : null;
   const limits = fit ? { min: fit.scale / 2, max: Math.max(fit.scale * 2, maxScale ?? 4) } : { min: 0.01, max: maxScale ?? 4 };
