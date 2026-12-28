@@ -139,6 +139,7 @@ function draftOf(l: Location) {
     tags: (l.tags ?? []).join(", "),
     players: l.visibility === "players",
     dmNotes: l.dmNotes ?? "",
+    readAloud: l.readAloud ?? "",
   };
 }
 
@@ -152,6 +153,7 @@ export function LocationForm({ location, locations, onClose }: { location: Store
     parentId: draft.parentId || undefined,
     summary: draft.summary.trim(),
     description: draft.description,
+    readAloud: draft.readAloud,
     tags: parseList(draft.tags),
     visibility: draft.players ? "players" : "dm",
     dmNotes: draft.dmNotes,
@@ -166,6 +168,7 @@ export function LocationForm({ location, locations, onClose }: { location: Store
       </div>
       <TextArea label={t("fields.summary")} hint={t("fields.summaryHint")} value={draft.summary} onChange={(e) => set("summary", e.target.value)} rows={2} maxLength={500} />
       <MentionTextArea label={t("fields.description")} hint={t("fields.descriptionHint")} value={draft.description} onChange={(e) => set("description", e.target.value)} rows={8} />
+      <TextArea label={t("locations.readAloud")} hint={t("locations.readAloudHint")} value={draft.readAloud} onChange={(e) => set("readAloud", e.target.value)} rows={4} />
       <TextField label={t("fields.tags")} hint={t("fields.tagsHint")} value={draft.tags} onChange={(e) => set("tags", e.target.value)} />
       <Checkbox label={t("fields.visibility")} hint={t("fields.visibilityHint")} checked={draft.players} onChange={(e) => set("players", e.target.checked)} />
       <MentionTextArea label={t("fields.dmNotes")} hint={t("fields.dmNotesHint")} value={draft.dmNotes} onChange={(e) => set("dmNotes", e.target.value)} rows={4} />

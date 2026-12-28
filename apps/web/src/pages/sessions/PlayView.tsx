@@ -16,6 +16,7 @@ import type { StoredCampaign } from "../../data/worlds";
 import { campaignStream, useDice } from "../../dice/DiceTray";
 import { useCanEdit } from "../../library";
 import { useCharacterSummary } from "../characters/components";
+import { ScenePanel } from "./ScenePanel";
 import { SessionLog } from "./components";
 
 /**
@@ -103,18 +104,21 @@ export function PlayView({ session, campaign }: { session: StoredSession; campai
         )}
       </aside>
 
-      <section aria-labelledby="play-log" className="flex min-w-0 flex-[999_1_34rem] flex-col gap-3">
-        <Card className="grid gap-3">
-          <h2 id="play-log" className="font-display text-xl text-ink">
-            {t("sessions.log.title")}
-          </h2>
-          {canEdit && <QuickNote onNote={(text) => log("note", { text })} />}
-          <SessionLog session={s} stream={stream} filters />
-        </Card>
-      </section>
+      <div className="flex min-w-0 flex-[999_1_32rem] flex-col gap-4">
+        <ScenePanel campaign={campaign} editable={canEdit} onLog={log} />
+      </div>
 
-      <aside aria-label={t("play.table")} className="flex min-w-0 flex-[1_1_15rem] flex-col gap-3 md:max-w-[18rem]">
+      <aside aria-label={t("play.table")} className="flex min-w-0 flex-[1_1_18rem] flex-col gap-3 md:max-w-[24rem]">
         <TableClock session={session} onBreak={() => log("session.break", {})} canEdit={canEdit} />
+        <section aria-labelledby="play-log">
+          <Card className="grid gap-3">
+            <h2 id="play-log" className="font-display text-xl text-ink">
+              {t("sessions.log.title")}
+            </h2>
+            {canEdit && <QuickNote onNote={(text) => log("note", { text })} />}
+            <SessionLog session={s} stream={stream} filters compact />
+          </Card>
+        </section>
       </aside>
     </div>
   );

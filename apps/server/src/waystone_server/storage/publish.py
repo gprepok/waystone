@@ -40,7 +40,23 @@ _IN_PACKS = re.compile(r"^packs/")
 _PUBLISHED_FOLDERS = ("worlds", "packs")
 
 # Fields of these kinds that stay with the DM even when the document is shared.
-_DM_ONLY_FIELDS: dict[str, tuple[str, ...]] = {"npc": ("stats", "source")}
+_DM_ONLY_FIELDS: dict[str, tuple[str, ...]] = {
+    "npc": ("stats", "source"),
+    "campaign": ("secrets",),  # the party learns them in play
+    "location": ("readAloud",),  # read out when they arrive, not before
+}
+
+
+# Fields that hold one other document's id.
+_REFERENCE_FIELDS = (
+    "parentId",
+    "locationId",
+    "giverId",
+    "factionId",
+    "leaderId",
+    "headquartersId",
+    "partyLocationId",
+)
 
 
 class PublishRefused(StorageError):
@@ -91,7 +107,7 @@ def player_copy(doc: dict[str, Any]) -> dict[str, Any]:
 def drop_hidden_refs(doc: dict[str, Any], shared_ids: set[str]) -> dict[str, Any]:
     """Remove references to documents that aren't in the player view, so they leak nothing."""
     out = dict(doc)
-    for field in ("parentId", "locationId", "giverId", "factionId", "leaderId", "headquartersId"):
+    for field in _REFERENCE_FIELDS:
         if field in out and out[field] not in shared_ids:
             del out[field]
     if isinstance(out.get("locationIds"), list):

@@ -64,6 +64,16 @@ export interface CampaignDocument {
    * Free-text in-world start date until calendars are supported.
    */
   inWorldDate?: string;
+  /**
+   * Where the party is now: the world location Play mode last moved it to.
+   */
+  partyLocationId?: Ulid;
+  /**
+   * Secrets and clues the party can find, campaign-wide; each may be tied to a location. DM-only: players learn them through play and recaps.
+   *
+   * @maxItems 500
+   */
+  secrets?: CampaignSecret[];
   tags?: Tags;
   visibility: Visibility;
   dmNotes?: DmNotes;
@@ -100,6 +110,18 @@ export interface CampaignInvolves {
   npcs?: Ulid[];
   factions?: Ulid[];
   lore?: Ulid[];
+}
+export interface CampaignSecret {
+  /**
+   * Short id, unique within the campaign.
+   */
+  id: string;
+  text: string;
+  /**
+   * Where it is found, if anywhere in particular.
+   */
+  locationId?: Ulid;
+  found: boolean;
 }
 /**
  * Typed reference to another entity (basis for the relationship map).

@@ -158,6 +158,13 @@ export function LocationPage() {
         </Section>
       )}
 
+      {l.readAloud && (
+        <Section title={t("locations.readAloud")} badge={<Badge>{t("common.dmOnly")}</Badge>}>
+          <blockquote className="rounded-lg border border-dashed border-line-strong bg-night/60 px-4 py-3 italic">
+            <Prose text={l.readAloud} />
+          </blockquote>
+        </Section>
+      )}
       {l.dmNotes && (
         <Section title={t("fields.dmNotes")} badge={<Badge>{t("common.dmOnly")}</Badge>}>
           <Card className="border-dashed">

@@ -6,6 +6,8 @@ import { useTranslation } from "react-i18next";
 import { useIndex } from "../../content/api";
 import type { RollEvent } from "../../dice/DiceTray";
 import { useCharacters } from "../../data/characters";
+import { useLocations } from "../../data/locations";
+import { useNpcs } from "../../data/npcs";
 import { useEventsChanged } from "../../data/events";
 import { diff, parseList } from "../../data/merge";
 import { usePlayers } from "../../data/players";
@@ -148,15 +150,15 @@ export function SessionForm({ session, campaign, onClose }: { session: StoredSes
   );
 }
 
-type LogGroup = "rolls" | "party" | "notes" | "table";
-const GROUPS: LogGroup[] = ["rolls", "party", "notes", "table"];
+type LogGroup = "story" | "rolls" | "party" | "notes" | "table";
+const GROUPS: LogGroup[] = ["story", "rolls", "party", "notes", "table"];
 
 /**
  * What happened in play: the campaign's logged events between the session's start and end (rolls,
  * level-ups, the party's HP and conditions, notes). `filters` shows them newest first with filters,
  * as Play mode does; otherwise in order, as a record.
  */
-export function SessionLog({ session, stream, filters }: { session: Session; stream: string; filters?: boolean }) {
+export function SessionLog({ session, stream, filters, compact }: { session: Session; stream: string; filters?: boolean; compact?: boolean }) {
   const { t, i18n } = useTranslation();
   const characters = useCharacters(session.campaignId);
   const index = useIndex();
@@ -183,6 +185,11 @@ export function SessionLog({ session, stream, filters }: { session: Session; str
   useEventsChanged(startedAt && !endedAt ? stream : undefined, () => reload.current());
 
   const names = useMemo(() => new Map(characters.status === "ready" ? characters.docs.map((c) => [c.data.id, c.data.name]) : []), [characters]);
+  // Names as they are now (a renamed place or NPC shows its new name).
+  const locations = useLocations();
+  const npcs = useNpcs();
+  const placeNames = useMemo(() => new Map(locations.status === "ready" ? locations.docs.map((l) => [l.data.id, l.data.name]) : []), [locations]);
+  const npcNames = useMemo(() => new Map(npcs.status === "ready" ? npcs.docs.map((n) => [n.data.id, n.data.name]) : []), [npcs]);
   const classNames = useMemo(() => new Map(index.status === "ready" ? index.value.filter((e) => e.kind === "classes").map((e) => [e.key, e.name]) : []), [index]);
 
   if (!startedAt) return <p className="text-faint">{t("sessions.log.notStarted")}</p>;
@@ -228,6 +235,20 @@ export function SessionLog({ session, stream, filters }: { session: Session; str
         return { text: t("sessions.log.break"), group: "table" };
       case "note":
         return { text: String(d.text ?? ""), group: "notes" };
+      case "scene.enter":
+        return { text: t("sessions.log.entered", { place: placeNames.get(String(d.locationId)) ?? d.name ?? "" }), group: "story" };
+      case "npc.met":
+        return { text: t("sessions.log.met", { name: npcNames.get(String(d.npcId)) ?? d.name ?? "" }), group: "story" };
+      case "npc.attitude":
+        return {
+          text: t("sessions.log.attitude", {
+            name: npcNames.get(String(d.npcId)) ?? d.name ?? "",
+            to: d.to ? t(`npcs.attitudes.${d.to as "friendly"}`) : t("npcs.notSet"),
+          }),
+          group: "story",
+        };
+      case "secret.found":
+        return { text: t("sessions.log.secretFound", { text: d.text }), group: "story" };
       default:
         return { text: e.type, group: "table" };
     }
@@ -259,7 +280,7 @@ export function SessionLog({ session, stream, filters }: { session: Session; str
       {ordered.length > 0 && (
         <ol className="grid divide-y divide-line rounded-lg border border-line bg-surface/70" aria-label={t("sessions.log.title")}>
           {ordered.map(({ e, text, extra, group: g }) => (
-            <li key={e.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-3 py-1.5">
+            <li key={e.id} className={cn("flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-3 py-1.5", compact && "text-sm")}>
               <span className="w-12 shrink-0 font-mono text-xs text-faint">{time(e.ts)}</span>
               <span className={cn("flex-1", g === "notes" ? "text-arcane-ink" : "text-ink")}>{text}</span>
               {extra && <span className="font-mono text-sm text-muted">{extra}</span>}

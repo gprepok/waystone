@@ -1,5 +1,5 @@
 export type * from "./generated/common";
-export type { CampaignDocument, CampaignInvolves, GameSystemRef, LevelRange } from "./generated/campaign";
+export type { CampaignDocument, CampaignInvolves, CampaignSecret, GameSystemRef, LevelRange } from "./generated/campaign";
 export type { CharacterDetails, CharacterDocument, CharacterState } from "./generated/character";
 export type {
   AbilityIncreases,

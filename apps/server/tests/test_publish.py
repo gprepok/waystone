@@ -455,3 +455,29 @@ def test_sessions_share_their_recap_but_not_the_dm_notes(dm: Library, tmp_path: 
     assert shared["recap"] == "The party met Captain Vex." and "dmNotes" not in shared
     # The event log (rolls) never goes to the player view.
     assert not any("/events/" in p for p in files(target))
+
+
+def test_scene_secrets_and_read_aloud_stay_with_the_dm(dm: Library, tmp_path: Path) -> None:
+    inn, cave = new_ulid(), new_ulid()
+    shown = {**location(inn, "The Leaky Lantern", "players"), "readAloud": "Fog presses in."}
+    dm.documents.write(f"{SHOWN}/entities/locations/inn.json", shown, None)
+    dm.documents.write(f"{SHOWN}/entities/locations/cave.json", location(cave, "Cave", "dm"), None)
+    stored = dm.documents.read(f"{CAMPAIGN}/campaign.json")
+    secret = {"id": "s1", "text": "The mayor is the villain", "found": False}
+    playing = {**stored.data, "partyLocationId": cave, "secrets": [secret]}
+    dm.documents.write(f"{CAMPAIGN}/campaign.json", playing, stored.rev)
+
+    target = tmp_path / "players"
+    publish_player_view(dm, target)
+    read = lambda p: json.loads((target / p).read_text("utf-8"))  # noqa: E731
+    campaign_copy = read(f"{CAMPAIGN}/campaign.json")
+    assert "secrets" not in campaign_copy
+    assert "partyLocationId" not in campaign_copy  # the cave is hidden
+    assert "readAloud" not in read(f"{SHOWN}/entities/locations/inn.json")
+
+    # Where the party is, once it's a shared place, is shared.
+    stored = dm.documents.read(f"{CAMPAIGN}/campaign.json")
+    at_inn = {**stored.data, "partyLocationId": inn}
+    dm.documents.write(f"{CAMPAIGN}/campaign.json", at_inn, stored.rev)
+    publish_player_view(dm, target)
+    assert read(f"{CAMPAIGN}/campaign.json")["partyLocationId"] == inn

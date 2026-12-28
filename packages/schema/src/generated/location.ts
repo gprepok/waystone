@@ -47,6 +47,10 @@ export interface LocationDocument {
   parentId?: Ulid;
   summary?: string;
   description?: RichText;
+  /**
+   * Text to read to the players when they arrive (Markdown). DM-only until read: it stays out of the player view.
+   */
+  readAloud?: RichText;
   tags?: Tags;
   visibility: Visibility;
   dmNotes?: DmNotes;

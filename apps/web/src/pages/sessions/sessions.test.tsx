@@ -242,4 +242,65 @@ describe("Play mode", () => {
     expect(router.state.location.search).toEqual({});
     Reflect.deleteProperty(document.documentElement, "requestFullscreen");
   });
+
+  it("moves the party, reads the scene and finds clues", async () => {
+    const server = seedRunning();
+    const WORLD_DIR = `worlds/sunken-${WORLD_ID}/entities`;
+    const place = (id: string, name: string, type: string, extra: object = {}) =>
+      server.put(`${WORLD_DIR}/locations/${id}.json`, { kind: "location", schemaVersion: 1, id, worldId: WORLD_ID, name, type, visibility: "dm", createdAt: TS, updatedAt: TS, ...extra });
+    const CITY = "01ARYZ6S41041061050R3GG2L1";
+    const INN = "01ARYZ6S41041061050R3GG2L2";
+    const TOWER = "01ARYZ6S41041061050R3GG2L3";
+    const VEX = "01ARYZ6S41041061050R3GG2N1";
+    place(CITY, "Saltmarsh", "city");
+    place(INN, "The Leaky Lantern", "building", { parentId: CITY, readAloud: "Fog presses against the windows." });
+    place(TOWER, "The Old Lighthouse", "landmark", { parentId: CITY });
+    server.put(`${WORLD_DIR}/npcs/${VEX}.json`, {
+      kind: "npc", schemaVersion: 1, id: VEX, worldId: WORLD_ID, name: "Captain Vex", category: "npc", locationId: INN, attitude: "indifferent",
+      visibility: "dm", createdAt: TS, updatedAt: TS,
+    }); // prettier-ignore
+    const campaignPath = `${CAMPAIGN_DIR}/campaign.json`;
+    server.put(campaignPath, { ...server.files.get(campaignPath)!.data, involves: { locations: [INN] } });
+    renderApp(`/sessions/${SESSION_ID}`);
+
+    expect(await screen.findByRole("heading", { name: "Where is the party?" })).toBeInTheDocument();
+    fireEvent.click(within(await screen.findByRole("group", { name: "This campaign's places" })).getByRole("button", { name: "The Leaky Lantern" }));
+    await vi.waitFor(() => expect(server.files.get(campaignPath)?.data.partyLocationId).toBe(INN));
+    expect(await screen.findByRole("heading", { name: "The Leaky Lantern" })).toBeInTheDocument();
+    expect(screen.getByText("Saltmarsh", { selector: "p" })).toBeInTheDocument(); // where it is
+    expect(screen.getByText("Fog presses against the windows.")).toBeInTheDocument();
+
+    // Who's here: their attitude changes, and meeting them is logged.
+    fireEvent.change(screen.getByLabelText("Captain Vex's attitude"), { target: { value: "friendly" } });
+    await vi.waitFor(() => expect(server.files.get(`${WORLD_DIR}/npcs/${VEX}.json`)?.data.attitude).toBe("friendly"));
+    fireEvent.click(screen.getByRole("button", { name: "Met" }));
+
+    // A clue only found here, then found.
+    fireEvent.change(screen.getByLabelText("A secret or clue"), { target: { value: "The note is on smugglers' paper" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add clue" }));
+    await vi.waitFor(() =>
+      expect(server.files.get(campaignPath)?.data.secrets).toEqual([{ id: expect.any(String), text: "The note is on smugglers' paper", found: false, locationId: INN }]),
+    );
+    fireEvent.click(await screen.findByLabelText("The note is on smugglers' paper"));
+    await vi.waitFor(() => expect(server.files.get(campaignPath)?.data.secrets).toMatchObject([{ found: true }]));
+
+    // Next door, through the picker; the inn's clue stays at the inn.
+    expect(within(screen.getByRole("group", { name: "Nearby" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Saltmarsh", "The Old Lighthouse"]);
+    fireEvent.click(screen.getByRole("button", { name: "Move the party" }));
+    fireEvent.change(screen.getByLabelText("Move the party to"), { target: { value: TOWER } });
+    fireEvent.click(screen.getByRole("button", { name: "Go" }));
+    expect(await screen.findByRole("heading", { name: "The Old Lighthouse" })).toBeInTheDocument();
+    expect(screen.queryByLabelText("The note is on smugglers' paper")).not.toBeInTheDocument();
+
+    const log = screen.getByRole("list", { name: "Session log" });
+    await vi.waitFor(() =>
+      expect(within(log).getAllByRole("listitem").map((li) => li.textContent?.replace(/^\d\d?:\d\d(\s?[AP]M)?/, ""))).toEqual([
+        "The party entered The Old Lighthouse",
+        "Found: The note is on smugglers' paper",
+        "Met Captain Vex",
+        "Captain Vex is now Friendly",
+        "The party entered The Leaky Lantern",
+      ]),
+    );
+  });
 });

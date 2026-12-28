@@ -1032,7 +1032,9 @@
     "notFound": "This location doesn’t exist, or it was deleted.",
     "deleteTitle": "Delete “{{name}}”?",
     "deleteBody": "It moves to the trash. You can restore it from there.",
-    "deleteBodyChildren": "It moves to the trash; the places inside it move up to the top level until you restore it."
+    "deleteBodyChildren": "It moves to the trash; the places inside it move up to the top level until you restore it.",
+    "readAloud": "Read-aloud text",
+    "readAloudHint": "What you read to the players when they arrive. It stays out of the player view."
   },
   "quests": {
     "title": "Quests",
@@ -1780,7 +1782,8 @@
         "rolls": "Rolls",
         "party": "Party",
         "notes": "Notes",
-        "table": "Table"
+        "table": "Table",
+        "story": "Story"
       },
       "hp": {
         "damage": "{{name}} takes {{amount}} damage",
@@ -1796,7 +1799,11 @@
       "concentrationOff": "{{name}} stops concentrating on {{spell}}",
       "arrived": "{{name}}'s player is here",
       "left": "{{name}}'s player is away",
-      "break": "Break"
+      "break": "Break",
+      "entered": "The party entered {{place}}",
+      "met": "Met {{name}}",
+      "attitude": "{{name}} is now {{to}}",
+      "secretFound": "Found: {{text}}"
     },
     "modes": {
       "label": "Session mode",
@@ -1843,5 +1850,25 @@
       "exit": "Exit full screen",
       "label": "{{name}}: full screen"
     }
+  },
+  "scene": {
+    "nowhere": "Where is the party?",
+    "move": "Move the party",
+    "moveTo": "Move the party to",
+    "go": "Go",
+    "nearby": "Nearby",
+    "campaignPlaces": "This campaign's places",
+    "noPlaces": "This world has no places yet: add them on the world's Places tab.",
+    "here": "Here now",
+    "nobody": "No NPCs are linked to this place.",
+    "attitudeOf": "{{name}}'s attitude",
+    "met": "Met",
+    "secrets": "Secrets and clues",
+    "noSecrets": "Nothing to find here yet.",
+    "anywhere": "Can be found anywhere",
+    "newSecret": "A secret or clue",
+    "newSecretPlaceholder": "The note is on smugglers' paper",
+    "addSecret": "Add clue",
+    "onlyHere": "Only found at {{place}}"
   }
 }
