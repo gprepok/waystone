@@ -103,7 +103,8 @@ describe("the combat tracker", () => {
     const foeName = foe.replace(" (AC 12)", "");
 
     // Her player rolls Fire Bolt at the table: 15 to hit against AC 12, then 7 damage.
-    const spells = within(mira).getByRole("list", { name: "Weapons and spells" });
+    // From the rules, which load while the page does: wait for them under a busy test run.
+    const spells = await within(mira).findByRole("list", { name: "Weapons and spells" }, { timeout: 10_000 });
     expect(within(spells).getByText(/\+4 to hit · 1d10/)).toBeInTheDocument(); // INT 15 + proficiency 2
     expect(within(spells).getByText(/DC 12 Dex · 3d6/)).toBeInTheDocument(); // Burning Hands
     fireEvent.click(within(mira).getByRole("button", { name: `Fire Bolt on ${foeName}` }));

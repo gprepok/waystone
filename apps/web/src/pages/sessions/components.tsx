@@ -237,6 +237,16 @@ export function SessionLog({ session, stream, filters, compact }: { session: Ses
         return { ...hpChange(name, d), group: "party" };
       case "loot.given":
         return { text: d.left ? t("sessions.log.lootLeft") : t("sessions.log.lootGiven", { names: ((d.to as string[] | undefined) ?? []).map((id) => names.get(id) ?? "?").join(", ") }), group: "party" };
+      case "travel":
+        return {
+          text: d.to ? t("sessions.log.travelTo", { name: d.to }) : t("sessions.log.travel"),
+          extra: t("sessions.log.travelExtra", {
+            distance: `${Number(d.distance ?? 0).toLocaleString(i18n.language, { maximumFractionDigits: 1 })} ${String(d.unit ?? "")}`,
+            pace: t(`sessions.log.paces.${String(d.pace ?? "normal") as "normal"}`),
+            time: clockText(d.clock),
+          }),
+          group: "story",
+        };
       case "scene.played":
         return { text: t("sessions.log.scenePlayed", { title: d.title }), group: "story" };
       case "fight.started":

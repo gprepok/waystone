@@ -36,6 +36,14 @@ export function EncountersPanel({
   const encounters = useEncounters(campaign.data.id);
   const rating = useRating(campaign);
   usePlayAction("fight", () => focusIn("play-encounters-panel", ["[data-start-fight]", "button"]), editable && !session.data.fight);
+  usePlayAction(
+    "startEncounter",
+    (id) => {
+      const e = encounters.status === "ready" ? encounters.docs.find((x) => x.data.id === id) : undefined;
+      if (e && !session.data.fight) start(e); // defined below, after the early return
+    },
+    editable,
+  );
   if (encounters.status !== "ready") return null;
   const isHere = (e: StoredEncounter) => Boolean(here && e.data.locationId === here);
   const ready = encounters.docs.filter((e) => e.data.status === "ready").sort((a, b) => Number(isHere(b)) - Number(isHere(a)));

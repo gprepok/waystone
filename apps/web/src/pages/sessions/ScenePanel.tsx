@@ -43,6 +43,14 @@ export function ScenePanel({ campaign, editable, onLog }: { campaign: StoredCamp
     editable && places.length > 0,
   );
 
+  usePlayAction(
+    "moveTo",
+    (id) => {
+      const to = places.find((l) => l.data.id === id);
+      if (to) move(to);
+    },
+    editable,
+  );
   const move = (to: StoredLocation) => {
     setChoosing(false);
     if (to.data.id === here?.data.id) return;

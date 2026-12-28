@@ -19,6 +19,7 @@ import { useCharacterSummary } from "../characters/components";
 import { ActionBar } from "./ActionBar";
 import { EncountersPanel } from "./EncountersPanel";
 import { FightPanel } from "./FightPanel";
+import { MiniMap } from "./MiniMap";
 import { PlanPanel } from "./PlanPanel";
 import { focusIn, usePlayAction } from "./playActions";
 import { QuestsPanel } from "./QuestsPanel";
@@ -134,6 +135,7 @@ export function PlayView({ session, campaign }: { session: StoredSession; campai
       </div>
 
       <aside aria-label={t("play.table")} className="flex min-w-0 flex-[1_1_18rem] flex-col gap-3 md:max-w-[24rem]">
+        <MiniMap session={session} campaign={campaign} editable={canEdit} onLog={log} />
         <WorldPanel campaign={campaign} party={members.filter((m) => m.here)} editable={canEdit} onLog={log} stream={stream} />
         <TableClock session={session} onBreak={() => log("session.break", {})} canEdit={canEdit} />
         <section aria-labelledby="play-log">

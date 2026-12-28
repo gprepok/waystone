@@ -1860,7 +1860,15 @@
       "aRoll": "A roll",
       "scenePlayed": "Scene played: {{title}}",
       "lootGiven": "Loot handed to {{names}}",
-      "lootLeft": "Loot left behind"
+      "lootLeft": "Loot left behind",
+      "travel": "The party travelled",
+      "travelTo": "The party travelled to {{name}}",
+      "travelExtra": "{{distance}} · at a {{pace}} pace · arrived {{time}}",
+      "paces": {
+        "slow": "slow",
+        "normal": "normal",
+        "fast": "fast"
+      }
     },
     "modes": {
       "label": "Session mode",
@@ -1924,7 +1932,20 @@
     "rollTotal": "Total",
     "rollNatural": "Natural",
     "naturalNone": "—",
-    "logRoll": "Log roll"
+    "logRoll": "Log roll",
+    "map": {
+      "title": "Map",
+      "none": "No map shows where the party is yet. Add a map of this place, or pin it on the map around it.",
+      "open": "Open the map",
+      "label": "Mini map: {{name}}",
+      "party": "The party",
+      "moveHere": "Move the party here",
+      "travel": "Travel",
+      "travelHow": "Click along the way from the party, and end on a place's pin.",
+      "travelTo": "To {{name}}. Click along the way to follow roads.",
+      "trip": "{{distance}}, {{time}} on the road",
+      "go": "Travel there"
+    }
   },
   "scene": {
     "nowhere": "Where is the party?",

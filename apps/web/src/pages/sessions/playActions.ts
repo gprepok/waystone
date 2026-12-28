@@ -6,21 +6,32 @@ import { useEffect, useRef } from "react";
  * the bar asks for one by name, and the panel that knows it does it.
  */
 
-export type PlayAction = "note" | "move" | "time" | "shortRest" | "longRest" | "fight";
+export type PlayAction =
+  | "note"
+  | "move"
+  | "time"
+  | "shortRest"
+  | "longRest"
+  | "fight"
+  /** Move the party to a place (its id): from the mini map (Phase 3b, M7). */
+  | "moveTo"
+  /** Start an encounter's fight (its id): from its pin on the mini map. */
+  | "startEncounter";
 
 const channel = new EventTarget();
 
-export function runPlayAction(action: PlayAction): void {
-  channel.dispatchEvent(new Event(action));
+/** Ask for `action`; `detail` says which (a place's or an encounter's id). */
+export function runPlayAction(action: PlayAction, detail?: string): void {
+  channel.dispatchEvent(new CustomEvent(action, { detail }));
 }
 
-/** Do `handler` when the action bar asks for `action` (the latest handler, without re-subscribing). */
-export function usePlayAction(action: PlayAction, handler: () => void, enabled = true): void {
+/** Do `handler` when the action bar (or the mini map) asks for `action` (the latest handler, without re-subscribing). */
+export function usePlayAction(action: PlayAction, handler: (detail?: string) => void, enabled = true): void {
   const latest = useRef(handler);
   latest.current = handler;
   useEffect(() => {
     if (!enabled) return;
-    const run = () => latest.current();
+    const run = (e: Event) => latest.current((e as CustomEvent<string | undefined>).detail);
     channel.addEventListener(action, run);
     return () => channel.removeEventListener(action, run);
   }, [action, enabled]);

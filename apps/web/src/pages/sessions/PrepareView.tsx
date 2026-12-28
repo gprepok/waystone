@@ -20,6 +20,7 @@ import { useCharacterSummary } from "../characters/components";
 import { Prose } from "../common";
 import { BudgetMeter, DifficultyBadge, monsterLine, useRating } from "../encounters/components";
 import { MentionTextArea } from "../mentions";
+import { PinnedOn } from "../maps/pins";
 import { QuestStatusBadge } from "../quests/components";
 
 /**
@@ -381,6 +382,7 @@ export function SceneCard({
           {clues.length > 0 && <span className="rounded-full border border-line px-2.5 py-0.5 text-ink">{t("prepare.clues", { count: clues.length })}</span>}
           {place?.data.readAloud && <span className="rounded-full border border-line px-2.5 py-0.5 text-ink">{t("prepare.readAloudReady")}</span>}
         </div>
+        {scene.locationId && <PinnedOn id={scene.locationId} />}
         {encounter && r && (
           <div className="grid gap-2 rounded-lg bg-raised p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
