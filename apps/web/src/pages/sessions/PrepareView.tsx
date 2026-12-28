@@ -96,7 +96,7 @@ function LastTime({ previous, editable }: { previous?: StoredSession; editable: 
 }
 
 /** A session's list of things to tick off: last time's loose threads, or this time's checklist. */
-function CheckList({
+export function CheckList({
   session,
   field,
   title,

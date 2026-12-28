@@ -31,6 +31,16 @@ export function fakeServer(library: LibraryInfo | null = TEST_LIBRARY) {
     for (const s of sources) s.onmessage?.(new MessageEvent("message", { data: JSON.stringify(event) }));
   };
 
+  const record = (event: (typeof events)[number]) => {
+    const now = Date.now();
+    // Ids sort by time, as the server's do (a later event gets a later id even in the same millisecond).
+    const meta = { id: newId(Math.max(now, lastEventTime + 1)), ts: new Date(Math.max(now, lastEventTime + 1)).toISOString() };
+    lastEventTime = Math.max(now, lastEventTime + 1);
+    events.push(event);
+    eventMeta.push(meta);
+    return { ...meta, schemaVersion: 1, ...event };
+  };
+
   const put = (path: string, data: Record<string, unknown>) => {
     const rev = `rev${++revs}`;
     files.set(path, { rev, data: structuredClone(data) });
@@ -86,13 +96,7 @@ export function fakeServer(library: LibraryInfo | null = TEST_LIBRARY) {
       }
       if (url.pathname === "/api/events" && method === "POST") {
         const event = JSON.parse(String(init?.body)) as (typeof events)[number];
-        const now = Date.now();
-        // Ids sort by time, as the server's do (a later event gets a later id even in the same millisecond).
-        const meta = { id: newId(Math.max(now, lastEventTime + 1)), ts: new Date(Math.max(now, lastEventTime + 1)).toISOString() };
-        lastEventTime = Math.max(now, lastEventTime + 1);
-        events.push(event);
-        eventMeta.push(meta);
-        return Response.json({ ...meta, schemaVersion: 1, ...event }, { status: 201 });
+        return Response.json(record(event), { status: 201 });
       }
       if (url.pathname === "/api/trash" && method === "GET") {
         return Response.json([...trash.values()].map((t) => t.item).reverse());
@@ -179,6 +183,10 @@ export function fakeServer(library: LibraryInfo | null = TEST_LIBRARY) {
     trash,
     published,
     events,
+    /** Log an event as if play had: e.g. a fight that ended, before Wrap-up reads the log. */
+    log(stream: string, type: string, data: Record<string, unknown>) {
+      record({ stream, type, data });
+    },
     /** Write a file as if another device did it (and the watcher reported it). */
     externalWrite(path: string, data: Record<string, unknown>) {
       const existed = files.has(path);

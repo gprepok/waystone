@@ -45,7 +45,7 @@ _DM_ONLY_FIELDS: dict[str, tuple[str, ...]] = {
     "campaign": ("secrets",),  # the party learns them in play
     "location": ("readAloud",),  # read out when they arrive, not before
     # The fight (monsters' HP, the turn order) and the DM's plan for the session.
-    "session": ("fight", "scenes", "threads", "checklist"),
+    "session": ("fight", "scenes", "threads", "checklist", "awarded"),
 }
 
 

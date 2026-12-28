@@ -59,6 +59,23 @@
       "maxItems": 100,
       "items": { "$ref": "#/$defs/checkItem" }
     },
+    "awarded": {
+      "description": "Loot handed out in Wrap-up (PLANNING.md Phase 3.10): each reward of an encounter's treasure or a completed quest, once, so nothing is given twice. DM-only.",
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "title": "SessionAward",
+        "type": "object",
+        "properties": {
+          "source": { "description": "The encounter or quest the reward is from.", "$ref": "common.schema.json#/$defs/ulid" },
+          "reward": { "description": "The reward's id in that encounter's treasure or quest's rewards.", "$ref": "#/$defs/itemId" },
+          "to": { "description": "The characters it went to (several when coins were split).", "type": "array", "items": { "$ref": "common.schema.json#/$defs/ulid" }, "uniqueItems": true },
+          "left": { "description": "Left behind, or handled outside the app.", "type": "boolean" }
+        },
+        "required": ["source", "reward"],
+        "additionalProperties": false
+      }
+    },
     "fight": {
       "title": "SessionFight",
       "description": "The fight being run, if any (PLANNING.md Phase 3.8): the turn order and the monsters' state. Characters' Hit Points, conditions, concentration and death saves stay on their sheets. A finished fight is kept in the log, not here.",

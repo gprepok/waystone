@@ -16,6 +16,7 @@ import { MentionedIn } from "../mentions";
 import { FullScreenPlay } from "./FullScreenPlay";
 import { PlayView } from "./PlayView";
 import { PrepareView } from "./PrepareView";
+import { WrapUpView } from "./WrapUpView";
 import { SessionForm, SessionLog, SessionStatusBadge, formatDate } from "./components";
 
 const route = getRouteApi("/sessions/$sessionId");
@@ -36,11 +37,12 @@ export function SessionPage() {
   const session = sessions.docs.find((s) => s.data.id === sessionId);
   const campaign = campaigns.status === "ready" ? campaigns.docs.find((c) => c.data.id === session?.data.campaignId) : undefined;
   if (!session || !campaign) return <EmptyState icon={<CalendarDays />} title={t("sessions.title")} body={t("sessions.notFound")} />;
-  const previous = sessions.docs.filter((s) => s.data.campaignId === campaign.data.id && s.data.number < session.data.number).sort((a, b) => b.data.number - a.data.number)[0];
-  return <SessionView session={session} campaign={campaign} previous={previous} />;
+  const campaignSessions = sessions.docs.filter((s) => s.data.campaignId === campaign.data.id);
+  const previous = campaignSessions.filter((s) => s.data.number < session.data.number).sort((a, b) => b.data.number - a.data.number)[0];
+  return <SessionView session={session} campaign={campaign} previous={previous} sessions={campaignSessions} />;
 }
 
-function SessionView({ session, campaign, previous }: { session: StoredSession; campaign: StoredCampaign; previous?: StoredSession }) {
+function SessionView({ session, campaign, previous, sessions }: { session: StoredSession; campaign: StoredCampaign; previous?: StoredSession; sessions: StoredSession[] }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const search = route.useSearch() as { mode?: string; full?: string };
@@ -196,7 +198,7 @@ function SessionView({ session, campaign, previous }: { session: StoredSession; 
                 <span className="font-bold text-ink">{t("sessions.attendance")}:</span> {attending.map((p) => p.data.name).join(", ")}
               </p>
             )}
-            <Section title={t("sessions.recap")}>{s.recap ? <Prose text={s.recap} /> : <p className="text-faint">{t("sessions.noRecap")}</p>}</Section>
+            <WrapUpView session={session} campaign={campaign} sessions={sessions} editable={editable} />
             <Section title={t("sessions.log.title")}>
               <SessionLog session={s} stream={campaignStream(campaign)} />
             </Section>

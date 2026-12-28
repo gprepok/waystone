@@ -76,7 +76,7 @@ export function idBefore(iso: string): string {
 }
 
 /** The lists a session keeps for the DM's plan (PLANNING.md Phase 3.9). */
-export type SessionList = "scenes" | "threads" | "checklist";
+export type SessionList = "scenes" | "threads" | "checklist" | "awarded";
 
 /**
  * Change one of the session's lists. `update` is applied to the latest saved list, so quick

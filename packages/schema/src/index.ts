@@ -69,7 +69,7 @@ export type { LoreDocument } from "./generated/lore";
 export type { LightStatBlock, NpcDocument } from "./generated/npc";
 export type { PlayerDocument } from "./generated/player";
 export type { CoinReward, ItemReward, OtherReward, QuestDocument, QuestObjective, QuestReward, XpReward } from "./generated/quest";
-export type { CheckItem, Combatant, SessionDocument, SessionFight, SessionScene } from "./generated/session";
+export type { CheckItem, Combatant, SessionAward, SessionDocument, SessionFight, SessionScene } from "./generated/session";
 export type { EncounterDocument, EncounterMonster } from "./generated/encounter";
 export type { WorldDocument } from "./generated/world";
 export * from "./validate";

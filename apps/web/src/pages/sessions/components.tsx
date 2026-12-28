@@ -235,6 +235,8 @@ export function SessionLog({ session, stream, filters, compact }: { session: Ses
         };
       case "character.hp":
         return { ...hpChange(name, d), group: "party" };
+      case "loot.given":
+        return { text: d.left ? t("sessions.log.lootLeft") : t("sessions.log.lootGiven", { names: ((d.to as string[] | undefined) ?? []).map((id) => names.get(id) ?? "?").join(", ") }), group: "party" };
       case "scene.played":
         return { text: t("sessions.log.scenePlayed", { title: d.title }), group: "story" };
       case "fight.started":

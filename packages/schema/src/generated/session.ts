@@ -89,6 +89,12 @@ export interface SessionDocument {
    * @maxItems 100
    */
   checklist?: CheckItem[];
+  /**
+   * Loot handed out in Wrap-up (PLANNING.md Phase 3.10): each reward of an encounter's treasure or a completed quest, once, so nothing is given twice. DM-only.
+   *
+   * @maxItems 500
+   */
+  awarded?: SessionAward[];
   fight?: SessionFight;
   tags?: Tags;
   visibility: Visibility;
@@ -124,6 +130,24 @@ export interface CheckItem {
   id: ItemId;
   text: string;
   done?: boolean;
+}
+export interface SessionAward {
+  /**
+   * The encounter or quest the reward is from.
+   */
+  source: Ulid;
+  /**
+   * The reward's id in that encounter's treasure or quest's rewards.
+   */
+  reward: ItemId;
+  /**
+   * The characters it went to (several when coins were split).
+   */
+  to?: Ulid[];
+  /**
+   * Left behind, or handled outside the app.
+   */
+  left?: boolean;
 }
 /**
  * The fight being run, if any (PLANNING.md Phase 3.8): the turn order and the monsters' state. Characters' Hit Points, conditions, concentration and death saves stay on their sheets. A finished fight is kept in the log, not here.

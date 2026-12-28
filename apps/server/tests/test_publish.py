@@ -449,6 +449,7 @@ def test_sessions_share_their_recap_but_not_the_dm_notes(dm: Library, tmp_path: 
             "scenes": [{"id": "s1", "title": "The ambush at the bridge"}],
             "threads": [{"id": "t1", "text": "Vex is the spy"}],
             "checklist": [{"id": "c1", "text": "Print the map"}],
+            "awarded": [{"source": C_SHOWN, "reward": "gp", "left": True}],
             "visibility": visibility,
             "createdAt": TS,
             "updatedAt": TS,
@@ -463,7 +464,7 @@ def test_sessions_share_their_recap_but_not_the_dm_notes(dm: Library, tmp_path: 
     shared = json.loads((target / f"{CAMPAIGN}/sessions/one.json").read_text("utf-8"))
     assert shared["recap"] == "The party met Captain Vex." and "dmNotes" not in shared
     # Monsters' HP and the DM's plan stay with the DM.
-    assert not {"fight", "scenes", "threads", "checklist"} & shared.keys()
+    assert not {"fight", "scenes", "threads", "checklist", "awarded"} & shared.keys()
     # The event log (rolls) never goes to the player view.
     assert not any("/events/" in p for p in files(target))
 
