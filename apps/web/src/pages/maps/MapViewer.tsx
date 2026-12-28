@@ -271,7 +271,9 @@ export function MapViewer({
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       className={cn(
-        "relative h-[min(72vh,48rem)] touch-none overflow-hidden rounded-xl border border-line bg-night select-none focus-visible:outline-2 focus-visible:outline-arcane",
+        "relative touch-none overflow-hidden rounded-xl border border-line bg-night select-none focus-visible:outline-2 focus-visible:outline-arcane",
+        // A height of the caller's replaces the usual one (cn doesn't merge clashing classes).
+        !/(^|\s)h-/.test(className ?? "") && "h-[min(72vh,48rem)]",
         className,
       )}
       style={{ cursor: pointers.current.size ? "grabbing" : "grab" }}

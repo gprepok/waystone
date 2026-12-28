@@ -97,7 +97,7 @@ export function MiniMap({ session, campaign, editable, onLog }: { session: Store
           {...(scale ? { scale } : {})}
           {...(at ? { focus: { ...at, key: `${m.id}-${at.x}-${at.y}` } } : {})}
           label={t("play.map.label", { name: m.name })}
-          className="h-60"
+          className="h-52"
           onPick={(p) => (travelling ? setRoute((r) => [...r, p.x, p.y]) : setSelected(null))}
           overlay={(o) => (
             <>
