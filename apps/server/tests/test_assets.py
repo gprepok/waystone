@@ -237,3 +237,35 @@ def test_player_view_keeps_only_shared_pins_and_hides_links_to_secrets(
     assert shared["pins"][0]["link"]["id"] == shown_npc["id"]
     assert "link" not in shared["pins"][1]  # it stays a pin, without saying who it is
     assert [label["text"] for label in shared["labels"]] == ["THE COAST"]
+
+
+def test_a_map_placed_on_a_hidden_map_stands_alone_in_the_player_view(
+    lib: Library, tmp_path: Path
+) -> None:
+    def a_map(id_: str, visibility: str, placed_on: str | None) -> dict[str, object]:
+        return {
+            "kind": "map",
+            "schemaVersion": 1,
+            "id": id_,
+            "worldId": W,
+            "name": id_,
+            "visibility": visibility,
+            **(
+                {"placement": {"mapId": placed_on, "x": 0.5, "y": 0.5, "width": 0.1}}
+                if placed_on
+                else {}
+            ),
+            "createdAt": TS,
+            "updatedAt": TS,
+        }
+
+    region, secret, town, cove = new_ulid(), new_ulid(), new_ulid(), new_ulid()
+    lib.documents.write(f"{WORLD}/maps/region.json", a_map(region, "players", None), None)
+    lib.documents.write(f"{WORLD}/maps/secret.json", a_map(secret, "dm", None), None)
+    lib.documents.write(f"{WORLD}/maps/town.json", a_map(town, "players", region), None)
+    lib.documents.write(f"{WORLD}/maps/cove.json", a_map(cove, "players", secret), None)
+    target = tmp_path / "players"
+    publish_player_view(lib, target)
+    read = lambda name: json.loads((target / f"{WORLD}/maps/{name}.json").read_text("utf-8"))  # noqa: E731
+    assert read("town")["placement"]["mapId"] == region
+    assert "placement" not in read("cove")

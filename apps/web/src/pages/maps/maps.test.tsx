@@ -221,3 +221,78 @@ describe("pins and labels", () => {
     expect(doc(server).pins).toBeUndefined();
   });
 });
+
+describe("the atlas", () => {
+  const COAST_MAP = "01ARYZ6S41041061050R3GG28M";
+  const TOWN_MAP = "01ARYZ6S41041061050R3GG28N";
+  const NIGHT_MAP = "01ARYZ6S41041061050R3GG28Q";
+  const asset = (n: string) => `${WORLD_DIR}/assets/01ARYZ6S41041061050R3GG2${n}.png`;
+  const path = (id: string) => `${WORLD_DIR}/maps/${id}.json`;
+  const atlas = (placed: boolean) => {
+    const server = seed();
+    const base = { kind: "map", schemaVersion: 1, worldId: WORLD_ID, createdAt: TS, updatedAt: TS };
+    server.put(path(COAST_MAP), { ...base, id: COAST_MAP, name: "The coast", locationId: COAST, order: 0, picture: { asset: asset("8A"), width: 1200, height: 800 }, visibility: "players",
+      pins: [{ id: "lair", x: 0.2, y: 0.2, label: "Smugglers' lair", visibility: "dm" }] }); // prettier-ignore
+    server.put(path(TOWN_MAP), { ...base, id: TOWN_MAP, name: "By day", locationId: TOWN, order: 0, picture: { asset: asset("8B"), width: 1000, height: 1000 }, visibility: "players",
+      ...(placed ? { placement: { mapId: COAST_MAP, x: 0.5, y: 0.5, width: 0.1 } } : {}) }); // prettier-ignore
+    server.put(path(NIGHT_MAP), { ...base, id: NIGHT_MAP, name: "By night", locationId: TOWN, order: 1, picture: { asset: asset("8C"), width: 1000, height: 1000 }, visibility: "dm" }); // prettier-ignore
+    return server;
+  };
+
+  it("places a town's map on the coast's, lined up with the panel's controls", async () => {
+    const server = atlas(false);
+    renderApp(`/maps/${COAST_MAP}`);
+    await within(await screen.findByRole("region", { name: "Map: The coast" })).findByTestId("map-content");
+    fireEvent.click(screen.getByRole("button", { name: "Edit pins and labels" }));
+    fireEvent.click(screen.getByRole("button", { name: "Place a map" }));
+    const list = await screen.findByRole("region", { name: "Place a map" });
+    fireEvent.click(await within(list).findByRole("button", { name: /Gull's Rest: By day.*Not placed yet/ }));
+
+    const panel = await screen.findByRole("region", { name: "Placing: Gull's Rest: By day" });
+    fireEvent.change(within(panel).getByLabelText(/^Size:/), { target: { value: "120" } });
+    fireEvent.change(within(panel).getByLabelText(/^Turn:/), { target: { value: "15" } });
+    fireEvent.click(within(panel).getByRole("button", { name: "Move it right" }));
+    expect(document.querySelector(`[data-placing="${TOWN_MAP}"]`)).not.toBeNull();
+    fireEvent.click(within(panel).getByRole("button", { name: "Place it here" }));
+    await vi.waitFor(() => expect(server.files.get(path(TOWN_MAP))?.data.placement).toEqual({ mapId: COAST_MAP, x: 0.505, y: 0.5, width: 0.12, rotation: 15 }));
+    expect(validateDocument("map", server.files.get(path(TOWN_MAP))?.data)).toMatchObject({ ok: true });
+    // Placed: drawn on the coast, and offered to zoom into.
+    await vi.waitFor(() => expect(document.querySelector(`[data-placed="${TOWN_MAP}"]`)).not.toBeNull());
+  });
+
+  it("zooms into a placed map, switches its floor, and keeps the view in the address", async () => {
+    atlas(true);
+    const router = renderApp(`/maps/${COAST_MAP}`);
+    const viewer = await screen.findByRole("region", { name: "Map: The coast" });
+    await within(viewer).findByTestId("map-content");
+    expect(document.querySelector(`[data-placed="${TOWN_MAP}"]`)).toHaveAttribute("aria-label", "Gull's Rest");
+    // The address follows the view.
+    await vi.waitFor(() => expect((router.state.location.search as { at?: string }).at).toMatch(/^0\.5000,0\.5000,1\.000$/));
+
+    fireEvent.click(await screen.findByRole("button", { name: "Zoom into Gull's Rest" }));
+    // The town fills the view: you're looking at it, a level down.
+    const where = await screen.findByRole("navigation", { name: "Where you are on the map" });
+    expect(within(where).getByRole("button", { name: "Gull's Rest" })).toHaveAttribute("aria-current", "location");
+    expect(screen.getByText("Looking at")).toBeInTheDocument();
+    await vi.waitFor(() => expect(Number((router.state.location.search as { at?: string }).at?.split(",")[2])).toBeGreaterThan(5));
+
+    // Its other map, in the same place.
+    const floors = screen.getByRole("group", { name: "Maps of this place" });
+    fireEvent.click(within(floors).getByRole("button", { name: "By night" }));
+    expect(await screen.findByRole("link", { name: "By night" })).toHaveAttribute("href", `/maps/${NIGHT_MAP}`);
+
+    // Back out to the coast from the breadcrumbs.
+    fireEvent.click(within(where).getByRole("button", { name: "The coast" }));
+    await vi.waitFor(() => expect(screen.queryByRole("navigation", { name: "Where you are on the map" })).not.toBeInTheDocument());
+  });
+
+  it("shows what players see", async () => {
+    atlas(true);
+    renderApp(`/maps/${COAST_MAP}`);
+    const list = await screen.findByRole("region", { name: "On this map" });
+    expect(within(list).getByRole("button", { name: /Smugglers' lair/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("View as players"));
+    await vi.waitFor(() => expect(within(list).queryByRole("button", { name: /Smugglers' lair/ })).not.toBeInTheDocument());
+    expect(screen.queryByRole("button", { name: "Smugglers' lair (DM only)" })).not.toBeInTheDocument();
+  });
+});

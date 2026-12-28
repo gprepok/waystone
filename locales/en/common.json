@@ -2410,8 +2410,10 @@
       "hints": {
         "select": "Click a pin or label to change it; drag it to move it.",
         "pin": "Click the map to drop a pin.",
-        "label": "Click the map to write a name on it."
-      }
+        "label": "Click the map to write a name on it.",
+        "place": "Choose a map to place on this one, then line it up."
+      },
+      "place": "Place a map"
     },
     "pins": {
       "panel": "Pins and labels",
@@ -2473,6 +2475,40 @@
         "large": "Large"
       },
       "remove": "Remove label"
+    },
+    "atlas": {
+      "where": "Where you are on the map",
+      "floors": "Maps of this place",
+      "asPlayers": "View as players",
+      "lookingAt": "Looking at",
+      "placesWithMaps": "Places with their own map",
+      "mapCount_one": "{{count}} map",
+      "mapCount_other": "{{count}} maps",
+      "zoomIn": "Zoom in",
+      "zoomInto": "Zoom into {{name}}"
+    },
+    "place": {
+      "title": "Place a map",
+      "intro": "Place a map of somewhere on this map (a city on its region): zooming in there will fade into it.",
+      "none": "No other maps to place yet.",
+      "placedHere": "Placed here",
+      "placedOn": "Placed on {{name}}",
+      "notPlaced": "Not placed yet",
+      "placing": "Placing: {{name}}",
+      "how": "Drag it to move it, a corner to size it, the round handle to turn it, until it lines up with the map below. Or use these:",
+      "seeThrough": "See-through",
+      "size": "Size: {{percent}}% of this map's width",
+      "turn": "Turn: {{degrees}}°",
+      "nudge": "Move it",
+      "nudgeLeft": "Move it left",
+      "nudgeRight": "Move it right",
+      "nudgeUp": "Move it up",
+      "nudgeDown": "Move it down",
+      "save": "Place it here",
+      "remove": "Take it off this map",
+      "dragMove": "Drag to move",
+      "dragSize": "Drag to size",
+      "dragTurn": "Drag to turn"
     }
   }
 }

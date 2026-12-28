@@ -116,6 +116,10 @@ def drop_hidden_refs(doc: dict[str, Any], shared_ids: set[str]) -> dict[str, Any
             del out[field]
     if isinstance(out.get("locationIds"), list):
         out["locationIds"] = [i for i in out["locationIds"] if i in shared_ids]
+    # A map placed on a hidden map stands on its own in the player view.
+    placement = out.get("placement")
+    if isinstance(placement, dict) and placement.get("mapId") not in shared_ids:
+        del out["placement"]
     # A map's pin linked to something hidden stays a pin, without the link.
     if isinstance(out.get("pins"), list):
         out["pins"] = [

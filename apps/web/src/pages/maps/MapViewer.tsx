@@ -12,7 +12,7 @@ import { storage } from "../../storage";
  * smaller copy of the picture, and a sharper one as you zoom in.
  */
 
-interface View {
+export interface View {
   /** Screen pixels per picture pixel. */
   scale: number;
   /** Where the picture's top-left corner is, in the viewer's pixels. */
@@ -46,6 +46,9 @@ export interface MapPoint {
 export interface Overlay {
   /** Screen pixels per picture pixel: things that keep their size divide by it. */
   scale: number;
+  /** The whole view, and the viewer's size (for what fades in as it fills the view). */
+  view: View;
+  viewport: { width: number; height: number };
   /** The point on the map under a place on the screen (for dragging things over it). */
   toMap: (clientX: number, clientY: number) => MapPoint;
 }
@@ -59,6 +62,9 @@ export function MapViewer({
   overlay,
   onPick,
   focus,
+  initial,
+  maxScale,
+  onViewChange,
   className,
 }: {
   picture: Picture;
@@ -67,8 +73,14 @@ export function MapViewer({
   overlay?: (o: Overlay) => ReactNode;
   /** A click on the map itself (not a drag, not on something over it). */
   onPick?: (point: MapPoint) => void;
-  /** Bring this point to the middle of the view (when it changes). */
-  focus?: MapPoint & { key: string };
+  /** Bring this point to the middle of the view (when it changes); with `width` (a share of the picture's), zoom to show that much. */
+  focus?: MapPoint & { key: string; width?: number };
+  /** Start here rather than fitted: the middle of the view (as fractions) and the zoom (1 = fitted). */
+  initial?: MapPoint & { zoom: number };
+  /** How far in it may zoom, in screen pixels per picture pixel (a map with smaller maps placed on it zooms deeper). */
+  maxScale?: number;
+  /** Told when the view settles: its middle (as fractions of the picture) and zoom (1 = fitted). */
+  onViewChange?: (at: MapPoint & { zoom: number }, view: View, viewport: { width: number; height: number }) => void;
   className?: string;
 }) {
   const { t } = useTranslation();
@@ -77,6 +89,7 @@ export function MapViewer({
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [view, setView] = useState<View | null>(null);
   const fitted = useRef(true);
+  const started = useRef(false);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const press = useRef<{ x: number; y: number; moved: boolean } | null>(null);
 
@@ -88,7 +101,14 @@ export function MapViewer({
       const width = el.clientWidth || 800;
       const height = el.clientHeight || 500;
       setSize({ width, height });
-      if (fitted.current) setView(fitView(width, height, picture));
+      if (!fitted.current) return;
+      const fit = fitView(width, height, picture);
+      if (initial && !started.current) {
+        fitted.current = false;
+        const scale = fit.scale * initial.zoom;
+        setView({ scale, x: width / 2 - initial.x * picture.width * scale, y: height / 2 - initial.y * picture.height * scale });
+      } else setView(fit);
+      started.current = true;
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -97,7 +117,7 @@ export function MapViewer({
   }, [picture]);
 
   const fit = size.width ? fitView(size.width, size.height, picture) : null;
-  const limits = fit ? { min: fit.scale / 2, max: Math.max(fit.scale * 2, 4) } : { min: 0.01, max: 4 };
+  const limits = fit ? { min: fit.scale / 2, max: Math.max(fit.scale * 2, maxScale ?? 4) } : { min: 0.01, max: maxScale ?? 4 };
 
   const zoomAt = useCallback(
     (factor: number, cx: number, cy: number) => {
@@ -126,7 +146,7 @@ export function MapViewer({
     fitted.current = false;
     setView((v) => {
       const base = fitView(size.width, size.height, picture);
-      const scale = Math.max(v?.scale ?? base.scale, base.scale * 2);
+      const scale = focus.width ? Math.min(limits.max, (size.width * 0.8) / (focus.width * picture.width)) : Math.max(v?.scale ?? base.scale, base.scale * 2);
       return { scale, x: size.width / 2 - focus.x * picture.width * scale, y: size.height / 2 - focus.y * picture.height * scale };
     });
     // Only when a new point is asked for (or once the viewer has a size to centre it in).
@@ -212,6 +232,18 @@ export function MapViewer({
   const [shown, setShown] = useState({ asset: picture.asset, url: wantedUrl });
   const shownUrl = shown.asset === picture.asset ? shown.url : wantedUrl;
 
+  const report = useRef(onViewChange);
+  report.current = onViewChange;
+  useEffect(() => {
+    if (!view || !fit || !report.current) return;
+    const timer = window.setTimeout(() => {
+      const at = { x: (size.width / 2 - view.x) / view.scale / picture.width, y: (size.height / 2 - view.y) / view.scale / picture.height, zoom: view.scale / fit.scale };
+      report.current?.(at, view, size);
+    }, 250);
+    return () => window.clearTimeout(timer);
+    // `fit` follows `size`.
+  }, [view, size, picture]);
+
   const percent = view && fit ? Math.round((view.scale / fit.scale) * 100) : 100;
   return (
     <div
@@ -242,7 +274,7 @@ export function MapViewer({
           {wantedUrl !== shownUrl && (
             <img src={wantedUrl} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full opacity-0" onLoad={() => setShown({ asset: picture.asset, url: wantedUrl })} />
           )}
-          {overlay?.({ scale: view.scale, toMap })}
+          {overlay?.({ scale: view.scale, view, viewport: size, toMap })}
         </div>
       )}
       <p id={hint} className="sr-only">

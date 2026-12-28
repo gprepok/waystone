@@ -281,9 +281,9 @@ export function LabelInspector({ map, label, onDone }: { map: StoredWorldMap; la
 }
 
 /** "On this map": the pins, to open from the list; one chosen shows what it stands for. */
-export function OnThisMap({ map, targets, selected, onSelect }: { map: StoredWorldMap; targets: PinTargets; selected: Selected; onSelect: (s: Selected) => void }) {
+export function OnThisMap({ map, targets, selected, onSelect, asPlayers = false }: { map: StoredWorldMap; targets: PinTargets; selected: Selected; onSelect: (s: Selected) => void; asPlayers?: boolean }) {
   const { t } = useTranslation();
-  const pins = map.data.pins ?? [];
+  const pins = (map.data.pins ?? []).filter((p) => !asPlayers || p.visibility === "players");
   const chosen = selected?.kind === "pin" ? pins.find((p) => p.id === selected.id) : undefined;
   return (
     <section aria-labelledby="on-this-map" className="grid gap-2">

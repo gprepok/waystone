@@ -64,6 +64,20 @@
         "additionalProperties": false
       }
     },
+    "placement": {
+      "title": "MapPlacement",
+      "description": "Where this map sits on another map (PLANNING.md Phase 3b, M4): a city's on its region's, a building's on its city's. Zooming into it there fades into this map. In fractions of the other map's picture; its height follows from this map's own shape. A place's other maps (floors, versions) without a placement of their own share the first one's.",
+      "type": "object",
+      "properties": {
+        "mapId": { "description": "The map it is placed on.", "$ref": "common.schema.json#/$defs/ulid" },
+        "x": { "description": "Its centre, from the left.", "$ref": "#/$defs/fraction" },
+        "y": { "description": "Its centre, from the top.", "$ref": "#/$defs/fraction" },
+        "width": { "description": "How wide it is, as a share of the other map's width.", "type": "number", "exclusiveMinimum": 0, "maximum": 4 },
+        "rotation": { "description": "Degrees, clockwise.", "type": "number", "minimum": -180, "maximum": 180 }
+      },
+      "required": ["mapId", "x", "y", "width"],
+      "additionalProperties": false
+    },
     "order": { "description": "Among the place's maps, lowest first: the first is the place's default map.", "type": "integer", "minimum": 0, "maximum": 10000 },
     "tags": { "$ref": "common.schema.json#/$defs/tags" },
     "visibility": { "$ref": "common.schema.json#/$defs/visibility" },

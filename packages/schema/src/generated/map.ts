@@ -61,6 +61,7 @@ export interface MapDocument {
    * @maxItems 500
    */
   labels?: MapLabel[];
+  placement?: MapPlacement;
   /**
    * Among the place's maps, lowest first: the first is the place's default map.
    */
@@ -116,6 +117,31 @@ export interface MapLabel {
   text: string;
   size?: "small" | "medium" | "large";
   visibility: Visibility;
+}
+/**
+ * Where this map sits on another map (PLANNING.md Phase 3b, M4): a city's on its region's, a building's on its city's. Zooming into it there fades into this map. In fractions of the other map's picture; its height follows from this map's own shape. A place's other maps (floors, versions) without a placement of their own share the first one's.
+ */
+export interface MapPlacement {
+  /**
+   * The map it is placed on.
+   */
+  mapId: Ulid;
+  /**
+   * Its centre, from the left.
+   */
+  x: Fraction;
+  /**
+   * Its centre, from the top.
+   */
+  y: Fraction;
+  /**
+   * How wide it is, as a share of the other map's width.
+   */
+  width: number;
+  /**
+   * Degrees, clockwise.
+   */
+  rotation?: number;
 }
 /**
  * Free-form data for plug-ins and future features, keyed by namespace. Preserved as-is.
