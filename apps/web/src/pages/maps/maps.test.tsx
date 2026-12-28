@@ -321,3 +321,86 @@ describe("full screen", () => {
     expect(within(drawing).getByRole("button", { name: "Forest" })).toBeInTheDocument();
   });
 });
+
+describe("scale, measuring and areas", () => {
+  const MAP_ID = "01ARYZ6S41041061050R3GG28M";
+  const MAP_PATH = `${WORLD_DIR}/maps/${MAP_ID}.json`;
+  /** jsdom has no layout: the viewer is 800 × 500, a 1200 × 800 picture fits at 0.625, 25 px in from the left. */
+  const at = (fx: number, fy: number) => ({ clientX: 25 + fx * 750, clientY: fy * 500 });
+  const click = (viewer: HTMLElement, fx: number, fy: number) => {
+    fireEvent.pointerDown(viewer, { pointerId: 1, ...at(fx, fy) });
+    fireEvent.pointerUp(viewer, { pointerId: 1, ...at(fx, fy) });
+  };
+  const open = async (data: Record<string, unknown>) => {
+    const server = seed();
+    server.put(MAP_PATH, {
+      kind: "map", schemaVersion: 1, id: MAP_ID, worldId: WORLD_ID, name: "The coast", locationId: COAST, order: 0,
+      visibility: "players", createdAt: TS, updatedAt: TS, ...data,
+    }); // prettier-ignore
+    renderApp(`/maps/${MAP_ID}`);
+    const viewer = await screen.findByRole("region", { name: "Map: The coast" });
+    await within(viewer).findByTestId("map-content");
+    return { server, viewer };
+  };
+  const picture = { picture: { asset: `${WORLD_DIR}/assets/01ARYZ6S41041061050R3GG28P.png`, width: 1200, height: 800 } };
+
+  it("sets the scale from a known distance, then measures a route and its travel time", async () => {
+    const { server, viewer } = await open(picture);
+    expect(screen.getByRole("button", { name: "Measure" })).toBeDisabled(); // no scale yet
+    fireEvent.click(screen.getByRole("button", { name: "Edit pins and labels" }));
+    fireEvent.click(screen.getByRole("button", { name: "Scale" }));
+    // Half the map's width apart: 600 px, which is 10 miles.
+    click(viewer, 0.1, 0.5);
+    click(viewer, 0.6, 0.5);
+    const panel = await screen.findByRole("region", { name: "The map's scale" });
+    fireEvent.change(within(panel).getByLabelText("Distance"), { target: { value: "10" } });
+    fireEvent.click(within(panel).getByRole("button", { name: "Set the scale" }));
+    await vi.waitFor(() => expect(server.files.get(MAP_PATH)?.data.scale).toEqual({ unit: "mi", width: 20 }));
+    expect(await within(viewer).findByTestId("scale-bar")).toHaveTextContent(/mi$/);
+    fireEvent.click(screen.getByRole("button", { name: "Stop editing" }));
+
+    // Measure the same 10 miles.
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    click(viewer, 0.1, 0.5);
+    click(viewer, 0.6, 0.5);
+    const measuring = await screen.findByRole("region", { name: "Measuring" });
+    expect(within(measuring).getByRole("status")).toHaveTextContent("10 mi");
+    const normal = within(measuring).getByRole("row", { name: /Normal/ });
+    expect(normal).toHaveTextContent("3 h 20 min");
+    expect(normal).toHaveTextContent("0.4 days");
+    expect(within(measuring).getByRole("row", { name: /Fast/ })).toHaveTextContent("2 h 30 min");
+    // Nothing was saved by measuring.
+    expect(server.files.get(MAP_PATH)?.data.pins).toBeUndefined();
+  });
+
+  it("draws a named area, DM only at first", async () => {
+    const { server, viewer } = await open(picture);
+    fireEvent.click(screen.getByRole("button", { name: "Edit pins and labels" }));
+    fireEvent.click(screen.getByRole("button", { name: "Area" }));
+    click(viewer, 0.2, 0.2);
+    click(viewer, 0.5, 0.2);
+    click(viewer, 0.4, 0.6);
+    fireEvent.click(await screen.findByRole("button", { name: "Finish the area" }));
+    await vi.waitFor(() => expect(server.files.get(MAP_PATH)?.data.areas).toEqual([expect.objectContaining({ name: "New area", visibility: "dm", points: [0.2, 0.2, 0.5, 0.2, 0.4, 0.6] })]));
+    const inspector = await screen.findByRole("region", { name: "Editing an area" });
+    const name = within(inspector).getByLabelText("Name");
+    fireEvent.change(name, { target: { value: "The Free Coast" } });
+    fireEvent.blur(name);
+    fireEvent.click(within(inspector).getByRole("button", { name: "Green" }));
+    await vi.waitFor(() => expect(server.files.get(MAP_PATH)?.data.areas).toEqual([expect.objectContaining({ name: "The Free Coast", color: "green" })]));
+    expect(validateDocument("map", server.files.get(MAP_PATH)?.data)).toMatchObject({ ok: true });
+    fireEvent.click(screen.getByRole("button", { name: "Stop editing" }));
+    expect(await within(screen.getByRole("region", { name: "Areas" })).findByRole("button", { name: /The Free Coast/ })).toBeInTheDocument();
+  });
+
+  it("measures a drawn map by its grid, in rounds of movement up close", async () => {
+    const { viewer } = await open({ drawing: { width: 1200, height: 800, background: "grid-paper", grid: { kind: "squares", size: 40, label: "5 ft" }, shapes: [] } });
+    // 1200 px at 40 px a square of 5 ft: 150 ft across.
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    click(viewer, 0.1, 0.5);
+    click(viewer, 0.5, 0.5);
+    const measuring = await screen.findByRole("region", { name: "Measuring" });
+    expect(within(measuring).getByRole("status")).toHaveTextContent("60 ft");
+    expect(measuring).toHaveTextContent("2 rounds of movement at a 30 ft speed");
+  });
+});

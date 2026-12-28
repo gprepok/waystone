@@ -93,10 +93,10 @@ export function trashMap(map: StoredWorldMap): Promise<TrashItem> {
 export const itemId = () => newId().slice(-10);
 
 /**
- * Change a map's pins or labels. `update` is applied to the latest saved list, so quick changes
+ * Change a map's pins, labels or areas. `update` is applied to the latest saved list, so quick changes
  * (two pins dropped in a row, or a change in another window) all count.
  */
-export async function updateMapItems<K extends "pins" | "labels">(
+export async function updateMapItems<K extends "pins" | "labels" | "areas">(
   map: StoredWorldMap,
   field: K,
   update: (list: NonNullable<WorldMap[K]>) => NonNullable<WorldMap[K]>,

@@ -311,3 +311,40 @@ def test_a_drawn_map_is_stored_as_shapes(lib: Library) -> None:
     }  # type: ignore[dict-item]
     with pytest.raises(InvalidDocument):
         lib.documents.write(f"{WORLD}/maps/bad.json", bad, None)
+
+
+def test_player_view_keeps_only_shared_areas_and_the_scale(lib: Library, tmp_path: Path) -> None:
+    lib.documents.write(
+        f"{WORLD}/maps/kingdoms.json",
+        {
+            "kind": "map",
+            "schemaVersion": 1,
+            "id": new_ulid(),
+            "worldId": W,
+            "name": "Kingdoms",
+            "scale": {"unit": "mi", "width": 400},
+            "areas": [
+                {
+                    "id": "a",
+                    "name": "The Free Coast",
+                    "points": [0, 0, 0.5, 0, 0.5, 0.5],
+                    "visibility": "players",
+                },
+                {
+                    "id": "b",
+                    "name": "Cult lands",
+                    "points": [0.5, 0.5, 1, 0.5, 1, 1],
+                    "visibility": "dm",
+                },
+            ],
+            "visibility": "players",
+            "createdAt": TS,
+            "updatedAt": TS,
+        },
+        None,
+    )
+    target = tmp_path / "players"
+    publish_player_view(lib, target)
+    shared = json.loads((target / f"{WORLD}/maps/kingdoms.json").read_text("utf-8"))
+    assert [a["name"] for a in shared["areas"]] == ["The Free Coast"]
+    assert shared["scale"] == {"unit": "mi", "width": 400}

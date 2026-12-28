@@ -58,6 +58,13 @@ export interface MapDocument {
    */
   picture?: Picture;
   drawing?: MapDrawing;
+  scale?: MapScale;
+  /**
+   * Named areas on the map (PLANNING.md Phase 3b, M6): kingdoms, districts, faction territory.
+   *
+   * @maxItems 200
+   */
+  areas?: MapRegion[];
   /**
    * Pins on the map (PLANNING.md Phase 3b, M3). Positions are fractions of the picture (0 to 1 from its left and top), so they stay put if the picture is replaced.
    *
@@ -155,6 +162,29 @@ export interface MapStamp {
   x: number;
   y: number;
   size: number;
+}
+/**
+ * How far the map's width is in the world (PLANNING.md Phase 3b, M6), set by measuring a known distance on it: kept apart from the picture's resolution.
+ */
+export interface MapScale {
+  unit: "ft" | "m" | "mi" | "km";
+  /**
+   * The map's width, in `unit`.
+   */
+  width: number;
+}
+export interface MapRegion {
+  id: ItemId;
+  name: string;
+  /**
+   * Its outline: x1, y1, x2, y2… as fractions of the map.
+   *
+   * @minItems 6
+   * @maxItems 4000
+   */
+  points: [Fraction, Fraction, Fraction, Fraction, Fraction, Fraction, ...Fraction[]];
+  color?: "violet" | "gold" | "orange" | "green" | "red" | "blue";
+  visibility: Visibility;
 }
 export interface MapPin {
   id: ItemId;

@@ -2411,9 +2411,13 @@
         "select": "Click a pin or label to change it; drag it to move it.",
         "pin": "Click the map to drop a pin.",
         "label": "Click the map to write a name on it.",
-        "place": "Choose a map to place on this one, then line it up."
+        "place": "Choose a map to place on this one, then line it up.",
+        "area": "Click around the area; finish it in the panel.",
+        "scale": "Click two points a known distance apart."
       },
-      "place": "Place a map"
+      "place": "Place a map",
+      "area": "Area",
+      "scale": "Scale"
     },
     "pins": {
       "panel": "Pins and labels",
@@ -2585,6 +2589,62 @@
       "saved": "Saved",
       "conflict": "The map changed elsewhere; reload it to carry on",
       "keys": "Ctrl+Z undoes, Ctrl+Y redoes, Ctrl+S saves. Drawing needs a mouse, pen or touch."
+    },
+    "units": {
+      "ft": "feet",
+      "m": "metres",
+      "mi": "miles",
+      "km": "km"
+    },
+    "measure": {
+      "button": "Measure",
+      "needsScale": "Set the map's scale first (Edit › Scale).",
+      "title": "Measuring",
+      "how": "Click along the route to measure it. Drag still moves the map.",
+      "travel": "Travel time at each pace",
+      "pace": "Pace",
+      "time": "On the road",
+      "days": "Days",
+      "paces": {
+        "slow": "Slow ({{mph}} mph)",
+        "normal": "Normal ({{mph}} mph)",
+        "fast": "Fast ({{mph}} mph)"
+      },
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes",
+      "hoursMinutes": "{{hours}} h {{minutes}} min",
+      "dayCount_one": "{{count}} day",
+      "dayCount_other": "{{count}} days",
+      "rounds_one": "{{count}} round of movement at a 30 ft speed",
+      "rounds_other": "{{count}} rounds of movement at a 30 ft speed",
+      "undo": "Undo point",
+      "clear": "Clear"
+    },
+    "scale": {
+      "title": "The map's scale",
+      "now": "The map is {{width}} across.",
+      "none": "No scale yet.",
+      "fromGrid": "From the drawing's grid; measuring sets it instead.",
+      "how": "Click two points a known distance apart: the ends of a road, two towns.",
+      "howFar": "How far apart are they?",
+      "distance": "Distance",
+      "unit": "Unit",
+      "set": "Set the scale",
+      "again": "Start again",
+      "remove": "Remove the scale"
+    },
+    "areas": {
+      "title": "Areas",
+      "new": "New area",
+      "newName": "New area",
+      "how_one": "{{count}} point so far. Click around the area, then finish it.",
+      "how_other": "{{count}} points so far. Click around the area, then finish it.",
+      "finish": "Finish the area",
+      "area": "Area",
+      "editing": "Editing an area",
+      "remove": "Remove area"
     }
   }
 }

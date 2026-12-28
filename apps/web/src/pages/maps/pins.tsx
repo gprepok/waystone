@@ -46,7 +46,7 @@ export type PinColor = keyof typeof PIN_COLORS;
 /** A label's lettering, per 1000 picture pixels of the map's width: it is part of the map. */
 const LABEL_SIZES = { small: 16, medium: 26, large: 42 } as const;
 
-export type Selected = { kind: "pin" | "label"; id: string } | null;
+export type Selected = { kind: "pin" | "label" | "area"; id: string } | null;
 
 /** What pins can stand for in a world, by kind: names to show and where they open. */
 export function usePinTargets(worldId: string) {

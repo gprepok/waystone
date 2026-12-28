@@ -99,6 +99,35 @@
       "required": ["width", "height", "background", "shapes"],
       "additionalProperties": false
     },
+    "scale": {
+      "title": "MapScale",
+      "description": "How far the map's width is in the world (PLANNING.md Phase 3b, M6), set by measuring a known distance on it: kept apart from the picture's resolution.",
+      "type": "object",
+      "properties": {
+        "unit": { "type": "string", "enum": ["ft", "m", "mi", "km"] },
+        "width": { "description": "The map's width, in `unit`.", "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 }
+      },
+      "required": ["unit", "width"],
+      "additionalProperties": false
+    },
+    "areas": {
+      "description": "Named areas on the map (PLANNING.md Phase 3b, M6): kingdoms, districts, faction territory.",
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "title": "MapRegion",
+        "type": "object",
+        "properties": {
+          "id": { "$ref": "#/$defs/itemId" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "points": { "description": "Its outline: x1, y1, x2, y2… as fractions of the map.", "type": "array", "minItems": 6, "maxItems": 4000, "items": { "$ref": "#/$defs/fraction" } },
+          "color": { "type": "string", "enum": ["violet", "gold", "orange", "green", "red", "blue"] },
+          "visibility": { "$ref": "common.schema.json#/$defs/visibility" }
+        },
+        "required": ["id", "name", "points", "visibility"],
+        "additionalProperties": false
+      }
+    },
     "pins": {
       "description": "Pins on the map (PLANNING.md Phase 3b, M3). Positions are fractions of the picture (0 to 1 from its left and top), so they stay put if the picture is replaced.",
       "type": "array",

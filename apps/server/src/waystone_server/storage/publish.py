@@ -97,8 +97,8 @@ def player_copy(doc: dict[str, Any]) -> dict[str, Any]:
         if k != "dmNotes" and k not in _DM_ONLY_FIELDS.get(doc.get("kind", ""), ())
     }
     # Lists whose entries carry their own visibility: links, a quest's objectives and rewards, an
-    # encounter's treasure, and a map's pins and labels.
-    for field in ("links", "objectives", "rewards", "treasure", "pins", "labels"):
+    # encounter's treasure, and a map's pins, labels and areas.
+    for field in ("links", "objectives", "rewards", "treasure", "pins", "labels", "areas"):
         if isinstance(out.get(field), list):
             out[field] = [
                 entry

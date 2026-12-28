@@ -1,7 +1,7 @@
 import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
-import type { MapPlacement } from "@waystone/schema";
+import type { MapPlacement, MapRegion } from "@waystone/schema";
 import { Button, Checkbox, cn } from "@waystone/ui";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Layers, MapPin, MousePointer2, Type, ZoomIn } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Hexagon, Layers, MapPin, MousePointer2, Ruler, Type, ZoomIn } from "lucide-react";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type StoredWorldMap, itemId, surfaceOf, updateMapItems, useMaps } from "../../data/maps";
@@ -9,12 +9,14 @@ import { saveChanges } from "../../data/save";
 import { type Level, childGroups, deepestScale, groupRect, levelsAt } from "./atlas";
 import { DrawingView } from "./drawing";
 import { MapViewer, type Overlay, type View } from "./MapViewer";
+import { scaleFromGrid } from "./measure";
+import { AreaDraftPanel, AreaInspector, AreaOver, AreasList, LineOver, MeasurePanel, ScalePanel, centreOf } from "./measuring";
 import { PlacedMaps, PlacementEditor } from "./nested";
 import { LabelInspector, LabelMark, OnThisMap, PinInspector, PinMarker, type Selected, pinLabel, usePinTargets } from "./pins";
 
 const route = getRouteApi("/maps/$mapId");
 
-type Tool = "select" | "pin" | "label" | "place";
+type Tool = "select" | "pin" | "label" | "area" | "scale" | "place";
 
 interface Placing {
   childId: string;
@@ -97,7 +99,18 @@ export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorld
     const pin = s?.kind === "pin" ? pins.find((p) => p.id === s.id) : undefined;
     if (pin && !editing) setFocus({ x: pin.x, y: pin.y, key: `${pin.id}-${Date.now()}` });
   };
+  // Measuring a route, setting the scale, drawing an area: points as fractions, flat.
+  const [measuring, setMeasuring] = useState(false);
+  const [measured, setMeasured] = useState<number[]>([]);
+  const [scalePoints, setScalePoints] = useState<number[]>([]);
+  const [areaDraft, setAreaDraft] = useState<number[]>([]);
+  const scale = m.scale ?? scaleFromGrid(m.drawing);
+  const areas = m.areas ?? [];
+
   const pick = (point: { x: number; y: number }) => {
+    if (measuring) return setMeasured((r) => [...r, point.x, point.y]);
+    if (editing && tool === "scale") return setScalePoints((p) => (p.length >= 4 ? [point.x, point.y] : [...p, point.x, point.y]));
+    if (editing && tool === "area") return setAreaDraft((a) => [...a, point.x, point.y]);
     if (!editing || tool === "select" || tool === "place") return setSelected(null);
     const id = itemId();
     if (tool === "pin") {
@@ -126,8 +139,19 @@ export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorld
     { id: "select", label: t("maps.edit.select"), icon: <MousePointer2 /> },
     { id: "pin", label: t("maps.edit.pin"), icon: <MapPin /> },
     { id: "label", label: t("maps.edit.label"), icon: <Type /> },
+    { id: "area", label: t("maps.edit.area"), icon: <Hexagon /> },
+    { id: "scale", label: t("maps.edit.scale"), icon: <Ruler /> },
     { id: "place", label: t("maps.edit.place"), icon: <Layers /> },
   ];
+  const finishArea = () => {
+    if (areaDraft.length < 6) return;
+    const id = itemId();
+    void updateMapItems(map, "areas", (list) => [...list, { id, name: t("maps.areas.newName"), points: areaDraft as MapRegion["points"], visibility: "dm" }]);
+    setAreaDraft([]);
+    setTool("select");
+    setSelected({ kind: "area", id });
+  };
+  const selectedArea = selected?.kind === "area" ? areas.find((a) => a.id === selected.id) : undefined;
   const selectedPin = selected?.kind === "pin" ? pins.find((p) => p.id === selected.id) : undefined;
   const selectedLabel = selected?.kind === "label" ? labels.find((l) => l.id === selected.id) : undefined;
   const placingMap = placing ? all.find((x) => x.data.id === placing.childId) : undefined;
@@ -168,7 +192,21 @@ export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorld
               ))}
             </div>
           )}
-          <Checkbox className="ml-auto" label={t("maps.atlas.asPlayers")} checked={asPlayers} onChange={(e) => setAsPlayers(e.target.checked)} />
+          <Button
+            size="sm"
+            className="ml-auto"
+            aria-pressed={measuring}
+            disabled={!scale}
+            title={scale ? undefined : t("maps.measure.needsScale")}
+            onClick={() => {
+              setMeasuring((v) => !v);
+              setMeasured([]);
+            }}
+          >
+            <Ruler />
+            {t("maps.measure.button")}
+          </Button>
+          <Checkbox label={t("maps.atlas.asPlayers")} checked={asPlayers} onChange={(e) => setAsPlayers(e.target.checked)} />
         </div>
         {editable && (
           <div className="flex flex-wrap items-center gap-2">
@@ -183,6 +221,9 @@ export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorld
                       onClick={() => {
                         setTool(x.id);
                         if (x.id !== "place") setPlacing(null);
+                        setAreaDraft([]);
+                        setScalePoints([]);
+                        setMeasuring(false);
                       }}
                       className={cn("flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-sm [&_svg]:size-4", tool === x.id ? "bg-raised text-ink shadow-[0_0_0_1px_var(--color-line-strong)]" : "text-muted hover:text-ink")}
                     >
@@ -213,6 +254,7 @@ export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorld
           label={t("maps.viewer.label", { name: m.name })}
           onPick={pick}
           maxScale={maxScale}
+          {...(scale ? { scale } : {})}
           onViewChange={onViewChange}
           {...(focus ? { focus } : {})}
           {...(initial ? { initial } : {})}
@@ -220,6 +262,12 @@ export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorld
           overlay={(o) => (
             <>
               <PlacedMaps all={all} parent={map} overlay={o} floors={floors} asPlayers={asPlayers} placeName={placeName} items={itemsOf} {...(placing ? { skip: placing.childId } : {})} />
+              {visible(areas).map((a) => (
+                <AreaOver key={a.id} area={a} surface={picture} overlay={o} editing={editing && tool === "select"} selected={selected?.kind === "area" && selected.id === a.id} onSelect={() => setSelected({ kind: "area", id: a.id })} />
+              ))}
+              {measuring && <LineOver points={measured} surface={picture} overlay={o} />}
+              {editing && tool === "scale" && <LineOver points={scalePoints} surface={picture} overlay={o} color="#ffc966" />}
+              {editing && tool === "area" && <LineOver points={areaDraft} surface={picture} overlay={o} closed={areaDraft.length >= 6} color="#c9b8ff" />}
               {visible(labels).map((l) => (
                 <LabelMark
                   key={l.id}
@@ -260,7 +308,15 @@ export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorld
         />
       </div>
       <aside aria-label={t("maps.pins.panel")} className="grid min-w-0 flex-[1_1_18rem] gap-4 rounded-xl border border-line bg-surface p-4 md:max-w-[22rem]">
-        {editing && tool === "place" ? (
+        {measuring && scale ? (
+          <MeasurePanel points={measured} surface={picture} scale={scale} onUndo={() => setMeasured((r) => r.slice(0, -2))} onClear={() => setMeasured([])} onDone={() => (setMeasuring(false), setMeasured([]))} />
+        ) : editing && tool === "scale" ? (
+          <ScalePanel map={map} surface={picture} points={scalePoints} scale={scale} onClear={() => setScalePoints([])} />
+        ) : editing && tool === "area" ? (
+          <AreaDraftPanel points={areaDraft} onUndo={() => setAreaDraft((a) => a.slice(0, -2))} onFinish={finishArea} onCancel={() => (setAreaDraft([]), setTool("select"))} />
+        ) : editing && selectedArea ? (
+          <AreaInspector key={selectedArea.id} map={map} area={selectedArea} onDone={() => setSelected(null)} />
+        ) : editing && tool === "place" ? (
           <PlacePanel
             map={map}
             all={all}
@@ -286,6 +342,15 @@ export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorld
             )}
             <OnThisMap map={current.map} targets={targets} selected={selected} onSelect={current.map.path === map.path ? select : setSelected} asPlayers={asPlayers} />
             <PlacesWithMaps level={current} all={all} floors={floors} asPlayers={asPlayers} placeName={placeName} onZoom={zoomInto} />
+            {current.map.path === map.path && (
+              <AreasList
+                areas={visible(areas)}
+                onSelect={(a) => {
+                  const c = centreOf(a.points);
+                  setFocus({ ...c, key: `${a.id}-${Date.now()}` });
+                }}
+              />
+            )}
           </>
         )}
       </aside>

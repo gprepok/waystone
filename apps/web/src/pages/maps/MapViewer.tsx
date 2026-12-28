@@ -2,7 +2,9 @@ import { Button, cn } from "@waystone/ui";
 import { Maximize, Minus, Plus } from "lucide-react";
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { MapScale } from "@waystone/schema";
 import { storage } from "../../storage";
+import { formatLength, niceLength } from "./measure";
 
 /**
  * The map viewer (PLANNING.md Phase 3b, M2): pan and zoom a map's picture with the wheel, a drag,
@@ -63,6 +65,7 @@ export function MapViewer({
   onPick,
   focus,
   initial,
+  scale,
   maxScale,
   onViewChange,
   className,
@@ -80,13 +83,15 @@ export function MapViewer({
   focus?: MapPoint & { key: string; width?: number };
   /** Start here rather than fitted: the middle of the view (as fractions) and the zoom (1 = fitted). */
   initial?: MapPoint & { zoom: number };
+  /** The map's scale, for the scale bar. */
+  scale?: MapScale;
   /** How far in it may zoom, in screen pixels per picture pixel (a map with smaller maps placed on it zooms deeper). */
   maxScale?: number;
   /** Told when the view settles: its middle (as fractions of the picture) and zoom (1 = fitted). */
   onViewChange?: (at: MapPoint & { zoom: number }, view: View, viewport: { width: number; height: number }) => void;
   className?: string;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const hint = useId();
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -248,6 +253,10 @@ export function MapViewer({
   }, [view, size, picture]);
 
   const percent = view && fit ? Math.round((view.scale / fit.scale) * 100) : 100;
+  // The scale bar: a round length, at most 140 pixels long.
+  const perPixel = view && scale ? scale.width / (picture.width * view.scale) : 0;
+  const length = perPixel ? niceLength(140 * perPixel) : 0;
+  const bar = length ? { length, unit: scale!.unit, px: length / perPixel } : null;
   return (
     <div
       ref={box}
@@ -295,8 +304,14 @@ export function MapViewer({
           <Maximize />
         </Button>
       </div>
-      <span aria-live="polite" className="absolute bottom-3 left-3 rounded-md bg-night/85 px-2 py-1 font-mono text-xs text-muted">
-        {t("maps.viewer.zoom", { percent })}
+      <span className="absolute bottom-3 left-3 flex items-center gap-3 rounded-md bg-night/85 px-2 py-1 font-mono text-xs text-muted">
+        <span aria-live="polite">{t("maps.viewer.zoom", { percent })}</span>
+        {bar && (
+          <span data-testid="scale-bar" className="flex items-center gap-1.5 text-ink">
+            <span aria-hidden className="block h-1.5 border-x-2 border-b-2 border-ink" style={{ width: bar.px }} />
+            {formatLength(bar.length, bar.unit, i18n.language)}
+          </span>
+        )}
       </span>
     </div>
   );
