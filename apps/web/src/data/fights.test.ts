@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { srdEntries } from "../test/srdPack";
 import { changeHitPoints, deathSave, dyingState } from "./characterState";
 import {
+  type Combatant,
   type Fight,
   actionFrom,
   beginFight,
@@ -90,7 +91,7 @@ describe("the turn order", () => {
 
 describe("creatures' Hit Points", () => {
   it("takes temporary HP first and is out of the fight at 0", () => {
-    let c = { id: "x", name: "Bandit", hitPoints: 11, maxHitPoints: 11, tempHitPoints: 3 };
+    let c: Combatant = { id: "x", name: "Bandit", hitPoints: 11, maxHitPoints: 11, tempHitPoints: 3 };
     c = changeCreatureHp(c, "damage", 5);
     expect(c).toEqual({ id: "x", name: "Bandit", hitPoints: 9, maxHitPoints: 11 });
     const down = changeCreatureHp(c, "damage", 20);
