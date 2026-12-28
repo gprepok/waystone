@@ -197,6 +197,17 @@ export function changeCreatureHp(c: Combatant, kind: "damage" | "heal" | "temp",
   return next;
 }
 
+/** A critical hit's damage: the dice doubled, not the modifier ("1d6 + 1" -> "2d6 + 1"). */
+export const criticalDice = (formula: string) => formula.replace(/(\d+)d(\d+)/g, (_, n: string, sides: string) => `${Number(n) * 2}d${sides}`);
+
+/** Which side a combatant fights on: the party (its characters) or their foes. */
+export const side = (c: Combatant) => (c.characterId ? "party" : "foes");
+
+/** The one an attacker most likely targets: the first of the other side still standing. */
+export function defaultTarget(attacker: Combatant, order: Combatant[]): Combatant | undefined {
+  return order.find((c) => !c.defeated && side(c) !== side(attacker)) ?? order.find((c) => !c.defeated && c.id !== attacker.id);
+}
+
 /** The Constitution save to keep concentrating after taking damage (2024): DC 10 or half the damage, up to 30. */
 export const concentrationDc = (damage: number) => Math.min(30, Math.max(10, Math.floor(damage / 2)));
 

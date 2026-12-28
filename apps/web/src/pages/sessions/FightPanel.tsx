@@ -6,12 +6,15 @@ import { CONDITIONS, changeHitPoints, currentHitPoints, deathSave, dyingState, t
 import { type Encounter, useEncounters } from "../../data/encounters";
 import {
   type Combatant,
+  type CreatureAction,
   type CreatureStats,
   type Fight,
   beginFight,
   changeCreatureHp,
   concentrationDc,
   creatureCombatant,
+  criticalDice,
+  defaultTarget,
   creatureStats,
   fightXp,
   nextTurn,
@@ -216,6 +219,9 @@ function RunningFight({ session, campaign, members, editable, onLog, fight }: Pr
   const { rating, encounter, stats } = useFightContext(campaign, fight);
   const [viewing, setViewing] = useState<string | null>(null);
   const [ending, setEnding] = useState(false);
+  // Who each attacker last aimed at, so the next attack goes the same way.
+  const [targets, setTargets] = useState<Record<string, string>>({});
+  const apply = useApplyHp(session, members, onLog);
   const order = turnOrder(fight);
   const current = order.find((c) => c.id === fight.turn) ?? order[0];
   const shown = order.find((c) => c.id === viewing) ?? current;
@@ -312,6 +318,11 @@ function RunningFight({ session, campaign, members, editable, onLog, fight }: Pr
               isTurn={shown.id === current?.id}
               member={member(shown)}
               stats={shown.characterId ? undefined : stats(shown)}
+              order={order}
+              members={members}
+              {...(targets[shown.id] ? { targetId: targets[shown.id] } : {})}
+              onTarget={(id) => setTargets((x) => ({ ...x, [shown.id]: id }))}
+              apply={apply}
               session={session}
               editable={editable}
               onLog={onLog}
@@ -344,11 +355,65 @@ function EndFight({ fight, xp, onCancel, onEnd }: { fight: Fight; xp: (won: bool
   );
 }
 
+/** What a change to someone's Hit Points says afterwards: who took what, and any save it calls for. */
+type ApplyHp = (target: Combatant, kind: "damage" | "heal" | "temp", amount: number, from?: { by?: string; critical?: boolean }) => string;
+
+/** Damage, healing or temporary HP for anyone in the fight: a character's go to their sheet, a creature's to the fight. */
+function useApplyHp(session: StoredSession, members: Member[], onLog: Log): ApplyHp {
+  const { t } = useTranslation();
+  return (target, kind, amount, from = {}) => {
+    const m = members.find((x) => x.character.data.id === target.characterId);
+    const by = from.by ? { by: from.by } : {};
+    const critical = from.critical ? { critical: true } : {};
+    let concentration: string | undefined;
+    let down = false;
+    if (m) {
+      const state = m.character.data.state ?? {};
+      const max = m.sheet.hitPoints.total;
+      const before = currentHitPoints(state, max);
+      const next = changeHitPoints(state, max, kind, amount, from.critical);
+      void updateState(m.character, (s) => changeHitPoints(s, max, kind, amount, from.critical));
+      onLog("character.hp", { characterId: m.character.data.id, kind, amount, hp: currentHitPoints(next, max), before, ...by, ...critical });
+      concentration = state.concentration;
+      down = before > 0 && currentHitPoints(next, max) === 0;
+    } else {
+      const before = target.hitPoints ?? target.maxHitPoints ?? 0;
+      const next = changeCreatureHp(target, kind, amount);
+      void updateFight(session, (f) => f && updateCombatant(f, target.id, (x) => changeCreatureHp(x, kind, amount)));
+      onLog("fight.hp", { name: target.name, kind, amount, hp: next.hitPoints ?? 0, before, ...by, ...critical });
+      if (next.defeated && !target.defeated) onLog("fight.defeated", { name: target.name });
+      concentration = target.concentration;
+      down = Boolean(next.defeated && !target.defeated);
+    }
+    const what =
+      kind === "damage"
+        ? from.by
+          ? t("fight.tookFrom", { name: target.name, amount, by: from.by })
+          : t("fight.took", { name: target.name, amount })
+        : kind === "heal"
+          ? t("fight.healed", { name: target.name, amount })
+          : t("fight.gainedTemp", { name: target.name, amount });
+    const notes = [from.critical ? `${t("fight.criticalHit")} ${what}` : what];
+    if (down) notes.push(m ? t("fight.downCharacter", { name: target.name }) : t("fight.downCreature", { name: target.name }));
+    else if (kind === "damage" && concentration && amount > 0) notes.push(t("fight.concentrationSave", { name: target.name, spell: concentration, dc: concentrationDc(amount) }));
+    return notes.join(" ");
+  };
+}
+
+/** An attack rolled and waiting for the DM's call, or damage rolled for a save-based action. */
+type Pending = { kind: "attack"; action: CreatureAction; total: number; natural?: 20 | 1 } | { kind: "damage"; action: CreatureAction; total: number };
+type Verdict = "hit" | "miss" | "critical" | "unknown";
+
 function CombatantCard({
   combatant: c,
   isTurn,
   member,
   stats,
+  order,
+  members,
+  targetId,
+  onTarget,
+  apply,
   session,
   editable,
   onLog,
@@ -357,6 +422,11 @@ function CombatantCard({
   isTurn: boolean;
   member?: Member;
   stats?: CreatureStats;
+  order: Combatant[];
+  members: Member[];
+  targetId?: string;
+  onTarget: (id: string) => void;
+  apply: ApplyHp;
   session: StoredSession;
   editable: boolean;
   onLog: Log;
@@ -365,6 +435,7 @@ function CombatantCard({
   const dice = useDice();
   const [amount, setAmount] = useState("");
   const [notice, setNotice] = useState("");
+  const [pending, setPending] = useState<Pending | null>(null);
   const [showConditions, setShowConditions] = useState(false);
   const [spell, setSpell] = useState("");
   const n = Math.max(0, Number.parseInt(amount, 10) || 0);
@@ -377,19 +448,43 @@ function CombatantCard({
   const concentration = member ? state.concentration : c.concentration;
   const change = (fn: (x: Combatant) => Combatant) => void updateFight(session, (f) => f && updateCombatant(f, c.id, fn));
 
+  // On their turn they act on someone else (the last one they aimed at, or the first foe still
+  // standing); a card opened from the turn order is about that one.
+  const fallback = isTurn ? defaultTarget(c, order) : c;
+  const target = order.find((x) => x.id === targetId && !x.defeated) ?? fallback ?? c;
+  const acOf = (x: Combatant) => {
+    const m = members.find((y) => y.character.data.id === x.characterId);
+    return m ? m.sheet.armorClass.total : x.armorClass;
+  };
+  const targetAc = acOf(target);
+  const fromHere = target.id === c.id ? {} : { by: c.name };
+
   const hitPoints = (kind: "damage" | "heal" | "temp") => {
-    if (member) {
-      const next = changeHitPoints(state, max, kind, n);
-      void updateState(member.character, (s) => changeHitPoints(s, max, kind, n));
-      onLog("character.hp", { characterId: member.character.data.id, kind, amount: n, hp: currentHitPoints(next, max), before: hp });
-    } else {
-      const next = changeCreatureHp(c, kind, n);
-      change((x) => changeCreatureHp(x, kind, n));
-      onLog("fight.hp", { name: c.name, kind, amount: n, hp: next.hitPoints ?? 0, before: hp });
-      if (next.defeated && !c.defeated) onLog("fight.defeated", { name: c.name });
-    }
-    setNotice(kind === "damage" && concentration && n > 0 ? t("fight.concentrationSave", { name: c.name, spell: concentration, dc: concentrationDc(n) }) : "");
+    setNotice(apply(target, kind, n, fromHere));
     setAmount("");
+  };
+
+  const attack = (a: CreatureAction, e: MouseEvent) => {
+    const r = dice.rollD20(a.attack!, { label: t("fight.attackRollAt", { name: c.name, action: a.name, target: target.name }), event: e });
+    if (r) setPending({ kind: "attack", action: a, total: r.total, ...(r.natural ? { natural: r.natural } : {}) });
+    setNotice("");
+  };
+  const rollDamage = (a: CreatureAction, critical: boolean) =>
+    dice.roll(critical ? criticalDice(a.damage!) : a.damage!, {
+      label: critical ? t("fight.criticalDamageRoll", { name: c.name, action: a.name }) : t("fight.damageRoll", { name: c.name, action: a.name }),
+    });
+  const verdict = (p: Extract<Pending, { kind: "attack" }>): Verdict =>
+    p.natural === 20 ? "critical" : p.natural === 1 ? "miss" : targetAc === undefined ? "unknown" : p.total >= targetAc ? "hit" : "miss";
+  const hit = (p: Extract<Pending, { kind: "attack" }>) => {
+    const critical = p.natural === 20;
+    const r = p.action.damage ? rollDamage(p.action, critical) : null;
+    setPending(null);
+    setNotice(r ? apply(target, "damage", r.total, { by: c.name, critical }) : t("fight.hitNoDamage", { name: c.name, target: target.name }));
+  };
+  const miss = (p: Extract<Pending, { kind: "attack" }>) => {
+    onLog("fight.miss", { name: c.name, action: p.action.name, target: target.name });
+    setNotice(t("fight.missed", { name: c.name, target: target.name }));
+    setPending(null);
   };
 
   const toggle = (name: string) => {
@@ -434,6 +529,25 @@ function CombatantCard({
         {concentration && <Badge tone="arcane">{t("play.concentrating", { spell: concentration })}</Badge>}
       </div>
 
+      {editable && (
+        <Select
+          className="max-w-80"
+          label={t("fight.target")}
+          value={target.id}
+          onChange={(e) => {
+            onTarget(e.target.value);
+            setPending(null);
+          }}
+          options={order
+            .filter((x) => !x.defeated || x.id === target.id)
+            .map((x) => {
+              const xac = acOf(x);
+              const label = x.id === c.id ? t("fight.self", { name: x.name }) : xac !== undefined ? t("fight.targetOption", { name: x.name, ac: xac }) : x.name;
+              return { value: x.id, label };
+            })}
+        />
+      )}
+
       {stats && stats.actions.length > 0 && (
         <ul className="grid gap-1.5" aria-label={t("fight.actions")}>
           {stats.actions.map((a, i) => (
@@ -441,13 +555,22 @@ function CombatantCard({
               <span className="min-w-0 flex-1 text-sm">
                 <b className="text-ink">{a.kind ? `${a.name} (${t(`fight.kinds.${a.kind}`)})` : a.name}.</b> <span className="line-clamp-2 text-muted">{a.text}</span>
               </span>
-              {a.attack !== undefined && (
-                <Button size="sm" onClick={(e: MouseEvent) => dice.rollD20(a.attack!, { label: t("fight.attackRoll", { name: c.name, action: a.name }), event: e })}>
+              {editable && a.attack !== undefined && (
+                <Button size="sm" onClick={(e: MouseEvent) => attack(a, e)} aria-label={t("fight.attackWith", { action: a.name, target: target.name })}>
+                  <Dices />
                   {t("fight.toHit", { bonus: a.attack >= 0 ? `+${a.attack}` : a.attack })}
                 </Button>
               )}
-              {a.damage && (
-                <Button size="sm" variant="ghost" onClick={() => dice.roll(a.damage!, { label: t("fight.damageRoll", { name: c.name, action: a.name }) })}>
+              {editable && a.attack === undefined && a.damage && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    const r = rollDamage(a, false);
+                    if (r) setPending({ kind: "damage", action: a, total: r.total });
+                    setNotice("");
+                  }}
+                >
                   {a.damage}
                 </Button>
               )}
@@ -455,6 +578,54 @@ function CombatantCard({
           ))}
         </ul>
       )}
+
+      {pending?.kind === "attack" && (
+        <div role="group" aria-label={t("fight.attackResult")} className="grid gap-2 rounded-md border border-warning/60 bg-surface px-3 py-2">
+          <p className="text-sm text-ink">{t(`fight.verdict.${verdict(pending)}`, { action: pending.action.name, total: pending.total, target: target.name, ac: targetAc ?? "?" })}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant={verdict(pending) === "miss" ? "ghost" : "primary"} onClick={() => hit(pending)}>
+              {pending.action.damage
+                ? pending.natural === 20
+                  ? t("fight.hitCritical", { dice: criticalDice(pending.action.damage) })
+                  : t("fight.hitRoll", { dice: pending.action.damage })
+                : t("fight.hitButton")}
+            </Button>
+            <Button size="sm" variant={verdict(pending) === "miss" ? "primary" : "ghost"} onClick={() => miss(pending)}>
+              {t("fight.missButton")}
+            </Button>
+          </div>
+        </div>
+      )}
+      {pending?.kind === "damage" && (
+        <div role="group" aria-label={t("fight.damageResult")} className="grid gap-2 rounded-md border border-warning/60 bg-surface px-3 py-2">
+          <p className="text-sm text-ink">{t("fight.damageRolled", { action: pending.action.name, total: pending.total, target: target.name })}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={() => {
+                setNotice(apply(target, "damage", pending.total, { by: c.name }));
+                setPending(null);
+              }}
+            >
+              {t("fight.applyFull", { amount: pending.total })}
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => {
+                setNotice(apply(target, "damage", Math.floor(pending.total / 2), { by: c.name }));
+                setPending(null);
+              }}
+            >
+              {t("fight.applyHalf", { amount: Math.floor(pending.total / 2) })}
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setPending(null)}>
+              {t("fight.noEffect")}
+            </Button>
+          </div>
+        </div>
+      )}
+
       {member && hp === 0 && <DeathSaves member={member} editable={editable} onLog={onLog} />}
       {member && hp > 0 && isTurn && <p className="text-sm text-muted">{t("fight.playerTurn")}</p>}
 
@@ -462,15 +633,15 @@ function CombatantCard({
         <>
           <div className="flex flex-wrap items-end gap-2">
             <TextField className="w-24" label={t("sheet.amount")} type="number" min={0} value={amount} onChange={(e) => setAmount(e.target.value)} />
-            <Button size="sm" variant="danger" disabled={!n} onClick={() => hitPoints("damage")}>
+            <Button size="sm" variant="danger" disabled={!n} onClick={() => hitPoints("damage")} aria-label={t("fight.damageTo", { name: target.name })}>
               <Swords />
               {t("sheet.damageButton")}
             </Button>
-            <Button size="sm" disabled={!n} onClick={() => hitPoints("heal")}>
+            <Button size="sm" disabled={!n} onClick={() => hitPoints("heal")} aria-label={t("fight.healTo", { name: target.name })}>
               <HeartPulse />
               {t("sheet.heal")}
             </Button>
-            <Button size="sm" variant="ghost" disabled={!n} onClick={() => hitPoints("temp")}>
+            <Button size="sm" variant="ghost" disabled={!n} onClick={() => hitPoints("temp")} aria-label={t("fight.tempTo", { name: target.name })}>
               <Shield />
               {t("sheet.addTemp")}
             </Button>

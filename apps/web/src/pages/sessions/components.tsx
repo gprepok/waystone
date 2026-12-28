@@ -207,6 +207,13 @@ export function SessionLog({ session, stream, filters, compact }: { session: Ses
     const clock = c as { day?: number; minutes?: number } | undefined;
     return t("world.dayTime", { day: clock?.day ?? 1, time: timeOfDay(clock?.minutes ?? 0) });
   };
+  /** Damage, healing or temporary HP, and from whom ("Sahuagin A deals 5 damage to Mira"). */
+  const hpChange = (who: string, d: Record<string, unknown>) => {
+    const kind = d.kind === "heal" ? "heal" : d.kind === "temp" ? "temp" : "damage";
+    const text = d.by ? t(`sessions.log.hpBy.${kind}`, { name: who, by: d.by, amount: d.amount }) : t(`sessions.log.hp.${kind}`, { name: who, amount: d.amount });
+    const extra = [d.critical ? t("sessions.log.critical") : "", kind === "temp" ? "" : t("sessions.log.hpNow", { hp: d.hp })].filter(Boolean).join(" · ");
+    return { text, ...(extra ? { extra } : {}) };
+  };
   /** One event in words, and which filter it belongs to. */
   const describe = (e: LoggedEvent): { text: string; extra?: string; group: LogGroup } => {
     const d = e.data as Record<string, unknown>;
@@ -226,11 +233,7 @@ export function SessionLog({ session, stream, filters, compact }: { session: Ses
           group: "party",
         };
       case "character.hp":
-        return {
-          text: t(`sessions.log.hp.${d.kind === "heal" ? "heal" : d.kind === "temp" ? "temp" : "damage"}`, { name, amount: d.amount }),
-          extra: d.kind === "temp" ? undefined : t("sessions.log.hpNow", { hp: d.hp }),
-          group: "party",
-        };
+        return { ...hpChange(name, d), group: "party" };
       case "fight.started":
         return {
           text: t("sessions.log.fightStarted", { name: d.name }),
@@ -248,11 +251,9 @@ export function SessionLog({ session, stream, filters, compact }: { session: Ses
       case "fight.cancelled":
         return { text: t("sessions.log.fightCancelled", { name: d.name }), group: "combat" };
       case "fight.hp":
-        return {
-          text: t(`sessions.log.hp.${d.kind === "heal" ? "heal" : d.kind === "temp" ? "temp" : "damage"}`, { name: d.name, amount: d.amount }),
-          extra: d.kind === "temp" ? undefined : t("sessions.log.hpNow", { hp: d.hp }),
-          group: "combat",
-        };
+        return { ...hpChange(String(d.name ?? ""), d), group: "combat" };
+      case "fight.miss":
+        return { text: t("sessions.log.miss", { name: d.name, target: d.target, action: d.action }), group: "combat" };
       case "fight.condition":
         return { text: t(d.on ? "sessions.log.conditionOn" : "sessions.log.conditionOff", { name: d.name, condition: d.condition }), group: "combat" };
       case "fight.defeated":

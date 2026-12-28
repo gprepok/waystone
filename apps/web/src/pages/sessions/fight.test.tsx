@@ -91,22 +91,33 @@ describe("the combat tracker", () => {
     expect(within(order).getAllByRole("button")[0]).toHaveAccessibleName("Mira, initiative 25, their turn");
     expect(validateDocument("session", server.files.get(SESSION_PATH)?.data)).toMatchObject({ ok: true });
 
-    // Next: a sahuagin's turn, with its attacks to roll.
-    fireEvent.click(within(round).getByRole("button", { name: "Next turn" }));
-    const card = await within(round).findByRole("region", { name: /^Sahuagin Warrior [AB] in the fight$/ });
-    await within(card).findByRole("heading", { name: /’s turn$/ });
-    expect(within(card).getByRole("button", { name: "+3 to hit" })).toBeInTheDocument();
-    expect(within(card).getByRole("button", { name: "1d6 + 1" })).toBeInTheDocument();
-    expect(within(round).getByText(/Blood Frenzy/)).toBeInTheDocument();
-
-    // Hit it for 30: it's out of the fight, and its turn passes on.
-    fireEvent.change(within(card).getByLabelText("Amount"), { target: { value: "30" } });
-    fireEvent.click(within(card).getByRole("button", { name: "Damage" }));
+    // Mira's turn: her damage goes to a foe (the first sahuagin standing), from her own card.
+    const mira = await within(round).findByRole("region", { name: "Mira in the fight" });
+    const target = within(mira).getByLabelText("Target") as HTMLSelectElement;
+    const foe = target.selectedOptions[0]?.textContent ?? "";
+    expect(foe).toMatch(/^Sahuagin Warrior [AB] \(AC 12\)$/);
+    const foeName = foe.replace(" (AC 12)", "");
+    fireEvent.change(within(mira).getByLabelText("Amount"), { target: { value: "30" } });
+    fireEvent.click(within(mira).getByRole("button", { name: `Damage ${foeName}` }));
+    expect(await within(mira).findByRole("status")).toHaveTextContent(`Mira deals 30 damage to ${foeName}. ${foeName} is out of the fight.`);
     await vi.waitFor(() => {
       const f = server.files.get(SESSION_PATH)?.data.fight as { combatants: { defeated?: boolean }[] };
       expect(f.combatants.filter((c) => c.defeated)).toHaveLength(1);
     });
-    await vi.waitFor(() => expect(server.events.some((e) => e.type === "fight.defeated")).toBe(true));
+    expect(server.events.find((e) => e.type === "fight.hp")?.data).toMatchObject({ name: foeName, amount: 30, hp: 0, by: "Mira" });
+
+    // The other sahuagin's turn: its Claw goes at Mira; a hit rolls the damage onto her sheet.
+    fireEvent.click(within(round).getByRole("button", { name: "Next turn" }));
+    const card = await within(round).findByRole("region", { name: /^Sahuagin Warrior [AB] in the fight$/ });
+    await within(card).findByRole("heading", { name: /’s turn$/ });
+    expect(within(round).getByText(/Blood Frenzy/)).toBeInTheDocument();
+    fireEvent.click(within(card).getByRole("button", { name: "Claw against Mira" }));
+    const attack = await within(card).findByRole("group", { name: "Attack roll" });
+    expect(attack).toHaveTextContent(/Claw: (\d+ against AC \d+, a (hit on Mira|miss)\.|a natural 20, a critical hit on Mira!)/);
+    fireEvent.click(within(attack).getByRole("button", { name: /^(Hit: roll 1d6 \+ 1|Critical: roll 2d6 \+ 1)$/ }));
+    expect(await within(card).findByRole("status")).toHaveTextContent(/deals \d+ damage to Mira\./);
+    await vi.waitFor(() => expect((server.files.get(CHARACTER_PATH)?.data.state as { hitPoints?: number } | undefined)?.hitPoints).toBeDefined());
+    expect(server.events.find((e) => e.type === "character.hp")?.data).toMatchObject({ characterId: MIRA, kind: "damage", by: expect.stringMatching(/^Sahuagin Warrior/) });
 
     // End it: won, so both sahuagin count (100 XP each), and the encounter is fought.
     fireEvent.click(within(round).getByRole("button", { name: "End fight" }));
@@ -129,8 +140,10 @@ describe("the combat tracker", () => {
     fireEvent.click(within(fight).getByRole("button", { name: "Begin round 1" }));
 
     const card = await screen.findByRole("region", { name: "Mira in the fight" });
-    fireEvent.change(within(card).getByLabelText("Amount"), { target: { value: "50" } });
-    fireEvent.click(within(card).getByRole("button", { name: "Damage" }));
+    // 10 damage: down to 0 (a level-1 wizard has 8 HP), but not enough left over to kill outright.
+    fireEvent.change(within(card).getByLabelText("Amount"), { target: { value: "10" } });
+    fireEvent.click(within(card).getByRole("button", { name: "Damage Mira" }));
+    expect(await within(card).findByRole("status")).toHaveTextContent("Mira takes 10 damage. Mira drops to 0 HP and is dying.");
     await vi.waitFor(() => expect((server.files.get(CHARACTER_PATH)?.data.state as { hitPoints?: number })?.hitPoints).toBe(0));
 
     const saves = await within(card).findByRole("group", { name: "Death saves" });

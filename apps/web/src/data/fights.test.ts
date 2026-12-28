@@ -10,6 +10,8 @@ import {
   changeCreatureHp,
   concentrationDc,
   creatureStats,
+  criticalDice,
+  defaultTarget,
   encounterCombatants,
   fightXp,
   letter,
@@ -124,6 +126,29 @@ describe("death saves", () => {
     expect(dyingState(deathSave(s, "failure"))).toBe("dead");
     expect(deathSave(s, "natural20")).toEqual({ hitPoints: 1 });
     expect(dyingState(deathSave(deathSave(s, "success"), "success"))).toBe("stable");
+  });
+
+  it("a critical hit at 0 HP is two failures; massive damage kills outright", () => {
+    expect(changeHitPoints({ hitPoints: 0 }, 20, "damage", 3, true).deathSaves).toEqual({ failures: 2 });
+    // 12 HP left, 32 damage: 20 left over, as much as the maximum.
+    expect(dyingState(changeHitPoints({ hitPoints: 12 }, 20, "damage", 32))).toBe("dead");
+    expect(dyingState(changeHitPoints({ hitPoints: 12 }, 20, "damage", 31))).toBe("rolling");
+    expect(changeHitPoints({ hitPoints: 12 }, 20, "damage", 31).deathSaves).toBeUndefined();
+  });
+
+  it("doubles a critical hit's dice, not its modifier", () => {
+    expect(criticalDice("1d6 + 1")).toBe("2d6 + 1");
+    expect(criticalDice("2d8 + 1d6 + 3")).toBe("4d8 + 2d6 + 3");
+  });
+
+  it("aims at the other side first", () => {
+    const order = [
+      { id: "a", name: "Mira", characterId: "01ARYZ6S41041061050R3GG28D" },
+      { id: "b", name: "Bandit A", defeated: true },
+      { id: "c", name: "Bandit B" },
+    ];
+    expect(defaultTarget(order[0]!, order)?.id).toBe("c");
+    expect(defaultTarget(order[2]!, order)?.id).toBe("a");
   });
 
   it("damage at 0 HP is a failure, and healing resets them", () => {

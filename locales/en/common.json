@@ -1839,7 +1839,14 @@
         "natural1": "{{name}} rolls a 1 on a death save (two failures)",
         "natural20": "{{name}} rolls a 20 on a death save and is back with 1 HP"
       },
-      "deathSaveTally": "{{successes}} successes, {{failures}} failures"
+      "deathSaveTally": "{{successes}} successes, {{failures}} failures",
+      "hpBy": {
+        "damage": "{{by}} deals {{amount}} damage to {{name}}",
+        "heal": "{{by}} heals {{name}} for {{amount}}",
+        "temp": "{{by}} gives {{name}} {{amount}} temporary HP"
+      },
+      "critical": "critical hit",
+      "miss": "{{name}} misses {{target}} ({{action}})"
     },
     "modes": {
       "label": "Session mode",
@@ -2065,6 +2072,40 @@
     "nothingToWatch": "Nothing to watch for.",
     "eyeConcentration": "concentrates on {{spell}}: a save when hit.",
     "eyeDying": "is dying: death saves on their turn.",
-    "hiddenFromPlayers": "The fight isn’t in the player view."
+    "hiddenFromPlayers": "The fight isn’t in the player view.",
+    "target": "Target",
+    "self": "{{name}} (themselves)",
+    "targetOption": "{{name}} (AC {{ac}})",
+    "attackWith": "{{action}} against {{target}}",
+    "attackRollAt": "{{name}}: {{action}} against {{target}}",
+    "criticalDamageRoll": "{{name}}: {{action}} critical damage",
+    "attackResult": "Attack roll",
+    "damageResult": "Damage roll",
+    "verdict": {
+      "hit": "{{action}}: {{total}} against AC {{ac}}, a hit on {{target}}.",
+      "miss": "{{action}}: {{total}} against AC {{ac}}, a miss.",
+      "critical": "{{action}}: a natural 20, a critical hit on {{target}}!",
+      "unknown": "{{action}}: {{total}} to hit {{target}}."
+    },
+    "hitRoll": "Hit: roll {{dice}}",
+    "hitCritical": "Critical: roll {{dice}}",
+    "hitButton": "It hits",
+    "missButton": "It misses",
+    "hitNoDamage": "{{name}} hits {{target}}.",
+    "missed": "{{name}} misses {{target}}.",
+    "damageRolled": "{{action}}: {{total}} damage to {{target}}. Did they save?",
+    "applyFull": "Full damage ({{amount}})",
+    "applyHalf": "Half, they saved ({{amount}})",
+    "noEffect": "No effect",
+    "took": "{{name}} takes {{amount}} damage.",
+    "tookFrom": "{{by}} deals {{amount}} damage to {{name}}.",
+    "healed": "{{name}} heals {{amount}}.",
+    "gainedTemp": "{{name}} gains {{amount}} temporary HP.",
+    "criticalHit": "Critical hit!",
+    "downCharacter": "{{name}} drops to 0 HP and is dying.",
+    "downCreature": "{{name}} is out of the fight.",
+    "damageTo": "Damage {{name}}",
+    "healTo": "Heal {{name}}",
+    "tempTo": "Temporary HP for {{name}}"
   }
 }

@@ -39,7 +39,7 @@ export async function updateState(character: StoredCharacter, update: (state: Ch
 }
 
 /** Damage takes temporary Hit Points first; healing stops at the maximum; temporary HP don't stack. */
-export function changeHitPoints(s: CharacterState, max: number, kind: "damage" | "heal" | "temp", amount: number): CharacterState {
+export function changeHitPoints(s: CharacterState, max: number, kind: "damage" | "heal" | "temp", amount: number, critical = false): CharacterState {
   const hp = Math.min(s.hitPoints ?? max, max);
   const tmp = s.tempHitPoints ?? 0;
   let next: CharacterState = { ...s };
@@ -49,9 +49,15 @@ export function changeHitPoints(s: CharacterState, max: number, kind: "damage" |
     const fromTemp = Math.min(tmp, amount);
     next = { ...next, tempHitPoints: tmp - fromTemp, hitPoints: Math.max(0, hp - (amount - fromTemp)) };
   }
-  // Back above 0 HP: the death saves are reset. Damage at 0 HP is a failed one (2024).
+  // Back above 0 HP: the death saves are reset. Damage at 0 HP is a failed one, a critical hit
+  // two (2024); damage left over at 0 HP that is at least the HP maximum kills outright.
+  const failures = (n: number) => ({ ...next.deathSaves, failures: Math.min(3, (next.deathSaves?.failures ?? 0) + n) });
   if (hp === 0 && kind === "heal" && amount > 0) delete next.deathSaves;
-  if (hp === 0 && kind === "damage" && amount > 0) next.deathSaves = { ...next.deathSaves, failures: Math.min(3, (next.deathSaves?.failures ?? 0) + 1) };
+  if (kind === "damage" && amount > 0) {
+    const leftOver = amount - Math.min(tmp, amount) - hp;
+    if (leftOver >= max) next.deathSaves = failures(3);
+    else if (hp === 0) next.deathSaves = failures(critical ? 2 : 1);
+  }
   if (next.hitPoints === max) delete next.hitPoints;
   return next;
 }
