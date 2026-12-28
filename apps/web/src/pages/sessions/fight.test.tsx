@@ -37,6 +37,10 @@ function seed() {
     build: {
       abilityScores: { method: "manual", base: { str: 10, dex: 14, con: 14, int: 15, wis: 12, cha: 8 } },
       classes: [{ key: "srd-5.2:class:wizard", level: 1, skills: ["arcana", "history"] }],
+      spells: [
+        { key: "srd-5.2:spell:fire-bolt", class: "srd-5.2:class:wizard" },
+        { key: "srd-5.2:spell:burning-hands", class: "srd-5.2:class:wizard", prepared: true },
+      ],
     },
   }); // prettier-ignore
   server.put(ENCOUNTER_PATH, {
@@ -97,24 +101,48 @@ describe("the combat tracker", () => {
     const foe = target.selectedOptions[0]?.textContent ?? "";
     expect(foe).toMatch(/^Sahuagin Warrior [AB] \(AC 12\)$/);
     const foeName = foe.replace(" (AC 12)", "");
+
+    // Her player rolls Fire Bolt at the table: 15 to hit against AC 12, then 7 damage.
+    const spells = within(mira).getByRole("list", { name: "Weapons and spells" });
+    expect(within(spells).getByText(/\+4 to hit · 1d10/)).toBeInTheDocument(); // INT 15 + proficiency 2
+    expect(within(spells).getByText(/DC 12 Dex · 3d6/)).toBeInTheDocument(); // Burning Hands
+    fireEvent.click(within(mira).getByRole("button", { name: `Fire Bolt on ${foeName}` }));
+    const bolt = await within(mira).findByRole("group", { name: "Attack roll" });
+    expect(within(bolt).getByLabelText("Attack roll")).toHaveValue(null); // nothing rolled for her
+    fireEvent.change(within(bolt).getByLabelText("Attack roll"), { target: { value: "15" } });
+    expect(bolt).toHaveTextContent(`Fire Bolt: 15 against AC 12, a hit on ${foeName}.`);
+    fireEvent.click(within(bolt).getByRole("button", { name: "It hits" }));
+    const boltDamage = await within(mira).findByRole("group", { name: "Damage roll" });
+    expect(boltDamage).toHaveTextContent("Damage dice: 1d10.");
+    fireEvent.change(within(boltDamage).getByLabelText("Damage"), { target: { value: "7" } });
+    fireEvent.click(within(boltDamage).getByRole("button", { name: `Damage ${foeName} (7)` }));
+    expect(await within(mira).findByRole("status")).toHaveTextContent(`Mira deals 7 damage to ${foeName}.`);
+    await vi.waitFor(() => expect(server.events.find((e) => e.type === "fight.hp")?.data).toMatchObject({ name: foeName, amount: 7, hp: 15, by: "Mira" }));
+    expect(server.events.some((e) => e.type === "roll")).toBe(false); // she rolled her own dice
+
+    // Then 30 more, typed straight in: it's out of the fight.
     fireEvent.change(within(mira).getByLabelText("Amount"), { target: { value: "30" } });
     fireEvent.click(within(mira).getByRole("button", { name: `Damage ${foeName}` }));
-    expect(await within(mira).findByRole("status")).toHaveTextContent(`Mira deals 30 damage to ${foeName}. ${foeName} is out of the fight.`);
+    await vi.waitFor(() => expect(within(mira).getByRole("status")).toHaveTextContent(`Mira deals 30 damage to ${foeName}. ${foeName} is out of the fight.`));
     await vi.waitFor(() => {
       const f = server.files.get(SESSION_PATH)?.data.fight as { combatants: { defeated?: boolean }[] };
       expect(f.combatants.filter((c) => c.defeated)).toHaveLength(1);
     });
-    expect(server.events.find((e) => e.type === "fight.hp")?.data).toMatchObject({ name: foeName, amount: 30, hp: 0, by: "Mira" });
+    await vi.waitFor(() => expect(server.events.filter((e) => e.type === "fight.hp")[1]?.data).toMatchObject({ name: foeName, amount: 30, hp: 0, by: "Mira" }));
 
     // The other sahuagin's turn: its Claw goes at Mira; a hit rolls the damage onto her sheet.
     fireEvent.click(within(round).getByRole("button", { name: "Next turn" }));
     const card = await within(round).findByRole("region", { name: /^Sahuagin Warrior [AB] in the fight$/ });
     await within(card).findByRole("heading", { name: /’s turn$/ });
     expect(within(round).getByText(/Blood Frenzy/)).toBeInTheDocument();
-    fireEvent.click(within(card).getByRole("button", { name: "Claw against Mira" }));
+    // The DM's creature rolls here: the attack at once, and on a hit its damage.
+    fireEvent.click(within(card).getByRole("button", { name: "Claw on Mira" }));
     const attack = await within(card).findByRole("group", { name: "Attack roll" });
     expect(attack).toHaveTextContent(/Claw: (\d+ against AC \d+, a (hit on Mira|miss)\.|a natural 20, a critical hit on Mira!)/);
-    fireEvent.click(within(attack).getByRole("button", { name: /^(Hit: roll 1d6 \+ 1|Critical: roll 2d6 \+ 1)$/ }));
+    fireEvent.click(within(attack).getByRole("button", { name: /^(It hits|Critical hit)$/ }));
+    const claw = await within(card).findByRole("group", { name: "Damage roll" });
+    expect(claw).toHaveTextContent(/Damage dice: (1d6 \+ 1|2d6 \+ 1)\./);
+    fireEvent.click(within(claw).getByRole("button", { name: /^Damage Mira \(\d+\)$/ }));
     expect(await within(card).findByRole("status")).toHaveTextContent(/deals \d+ damage to Mira\./);
     await vi.waitFor(() => expect((server.files.get(CHARACTER_PATH)?.data.state as { hitPoints?: number } | undefined)?.hitPoints).toBeDefined());
     expect(server.events.find((e) => e.type === "character.hp")?.data).toMatchObject({ characterId: MIRA, kind: "damage", by: expect.stringMatching(/^Sahuagin Warrior/) });

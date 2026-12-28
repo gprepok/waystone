@@ -1,7 +1,8 @@
-import { Badge, Button, Card, Select, TextField, cn } from "@waystone/ui";
+import { Badge, Button, Card, Checkbox, Select, TextField, cn } from "@waystone/ui";
 import { Dices, HeartPulse, Plus, Shield, Skull, Swords, X } from "lucide-react";
-import { type FormEvent, type MouseEvent, type ReactNode, useState } from "react";
+import { type FormEvent, type MouseEvent, type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useRules } from "../../content/rules";
 import { CONDITIONS, changeHitPoints, currentHitPoints, deathSave, dyingState, toggleCondition, updateState } from "../../data/characterState";
 import { type Encounter, useEncounters } from "../../data/encounters";
 import {
@@ -11,6 +12,7 @@ import {
   type Fight,
   beginFight,
   changeCreatureHp,
+  characterActions,
   concentrationDc,
   creatureCombatant,
   criticalDice,
@@ -18,6 +20,7 @@ import {
   creatureStats,
   fightXp,
   nextTurn,
+  slotFor,
   turnOrder,
   updateCombatant,
   updateFight,
@@ -400,9 +403,147 @@ function useApplyHp(session: StoredSession, members: Member[], onLog: Log): Appl
   };
 }
 
-/** An attack rolled and waiting for the DM's call, or damage rolled for a save-based action. */
-type Pending = { kind: "attack"; action: CreatureAction; total: number; natural?: 20 | 1 } | { kind: "damage"; action: CreatureAction; total: number };
-type Verdict = "hit" | "miss" | "critical" | "unknown";
+/**
+ * An action being resolved: first the attack roll (when it has one), then its effect (damage,
+ * healing, or a saving throw). Totals can be typed in, for dice rolled at the table, or rolled here.
+ */
+interface Pending {
+  action: CreatureAction;
+  step: "attack" | "effect";
+  /** The attack roll's total, as typed or rolled. */
+  total: string;
+  /** A natural 20 (a critical hit) or a natural 1 (a miss). */
+  natural?: 20 | 1;
+  /** The damage or healing, as typed or rolled. */
+  amount: string;
+}
+
+const isNumber = (s: string) => /^\s*-?\d+\s*$/.test(s);
+
+function ActionFlow({
+  pending: p,
+  actor,
+  target,
+  targetAc,
+  onChange,
+  onRoll,
+  onResolve,
+  onCancel,
+}: {
+  pending: Pending;
+  actor: string;
+  target: Combatant;
+  targetAc?: number;
+  onChange: (p: Pending) => void;
+  /** Roll here: the attack's d20 (for the attack step) or the effect's dice. */
+  onRoll: (what: "attack" | "effect", e: MouseEvent) => void;
+  /** Done: what happened, and the damage or healing to apply (none for a miss or a saving throw without damage). */
+  onResolve: (outcome: { kind: "miss" | "damage" | "heal" | "saved" | "failed" | "hit"; amount?: number; critical?: boolean }) => void;
+  onCancel: () => void;
+}) {
+  const { t } = useTranslation();
+  const a = p.action;
+  const critical = p.natural === 20;
+  const dice = a.heal ?? (a.damage && critical ? criticalDice(a.damage) : a.damage);
+  const amount = isNumber(p.amount) ? Math.max(0, Number(p.amount)) : undefined;
+  const verdict = !isNumber(p.total) ? undefined : critical ? "critical" : p.natural === 1 ? "miss" : targetAc === undefined ? "unknown" : Number(p.total) >= targetAc ? "hit" : "miss";
+
+  if (p.step === "attack") {
+    return (
+      <div role="group" aria-label={t("fight.attackResult")} className="grid gap-2 rounded-md border border-warning/60 bg-surface px-3 py-2">
+        <p className="text-sm text-ink">
+          {t("fight.attackPrompt", { action: a.name, bonus: signedNumber(a.attack ?? 0), target: target.name, ac: targetAc ?? "?" })}
+        </p>
+        <div className="flex flex-wrap items-end gap-2">
+          <TextField
+            className="w-28"
+            label={t("fight.attackTotal")}
+            type="number"
+            value={p.total}
+            onChange={(e) => onChange({ ...p, total: e.target.value })}
+          />
+          <Button size="sm" variant="ghost" onClick={(e: MouseEvent) => onRoll("attack", e)}>
+            <Dices />
+            {t("fight.rollHere")}
+          </Button>
+          <Checkbox
+            label={t("fight.natural20")}
+            checked={critical}
+            onChange={(e) => {
+              const { natural: _, ...rest } = p;
+              onChange(e.target.checked ? { ...rest, natural: 20 } : rest);
+            }}
+          />
+        </div>
+        {verdict && <p className="text-sm text-ink">{t(`fight.verdict.${verdict}`, { action: a.name, total: p.total, target: target.name, ac: targetAc ?? "?" })}</p>}
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant={verdict === "miss" ? "ghost" : "primary"}
+            onClick={() => (a.damage ? onChange({ ...p, step: "effect", amount: "" }) : onResolve({ kind: "hit", critical }))}
+          >
+            {critical ? t("fight.criticalButton") : t("fight.hitButton")}
+          </Button>
+          <Button size="sm" variant={verdict === "miss" ? "primary" : "ghost"} onClick={() => onResolve({ kind: "miss" })}>
+            {t("fight.missButton")}
+          </Button>
+          <Button size="sm" variant="ghost" onClick={onCancel}>
+            {t("common.cancel")}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const half = amount !== undefined ? Math.floor(amount / 2) : 0;
+  return (
+    <div role="group" aria-label={t(a.heal ? "fight.healResult" : "fight.damageResult")} className="grid gap-2 rounded-md border border-warning/60 bg-surface px-3 py-2">
+      <p className="text-sm text-ink">
+        {a.save
+          ? t("fight.savePrompt", { target: target.name, dc: a.save.dc ?? "?", ability: a.save.ability, action: a.name })
+          : a.heal
+            ? t("fight.healPrompt", { action: a.name, target: target.name })
+            : t(critical ? "fight.criticalPrompt" : "fight.damagePrompt", { action: a.name, actor, target: target.name })}
+        {dice && ` ${t("fight.dice", { dice })}`}
+      </p>
+      {dice && (
+        <div className="flex flex-wrap items-end gap-2">
+          <TextField className="w-28" label={t(a.heal ? "fight.healingTotal" : "fight.damageTotal")} type="number" min={0} value={p.amount} onChange={(e) => onChange({ ...p, amount: e.target.value })} />
+          <Button size="sm" variant="ghost" onClick={(e: MouseEvent) => onRoll("effect", e)}>
+            <Dices />
+            {t("fight.rollDice", { dice })}
+          </Button>
+        </div>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {a.heal ? (
+          <Button size="sm" variant="primary" disabled={amount === undefined} onClick={() => onResolve({ kind: "heal", amount: amount ?? 0 })}>
+            {t("fight.applyHeal", { target: target.name, amount: amount ?? "…" })}
+          </Button>
+        ) : a.save ? (
+          <>
+            <Button size="sm" variant="primary" disabled={!!dice && amount === undefined} onClick={() => onResolve({ kind: "failed", ...(dice ? { amount: amount ?? 0 } : {}) })}>
+              {dice ? t("fight.failedSave", { amount: amount ?? "…" }) : t("fight.failedSaveOnly")}
+            </Button>
+            <Button size="sm" disabled={!!dice && a.save.half && amount === undefined} onClick={() => onResolve({ kind: "saved", ...(dice && a.save?.half ? { amount: half } : {}) })}>
+              {dice && a.save.half ? t("fight.savedHalf", { amount: amount !== undefined ? half : "…" }) : t("fight.saved")}
+            </Button>
+          </>
+        ) : (
+          <Button size="sm" variant="primary" disabled={amount === undefined} onClick={() => onResolve({ kind: "damage", amount: amount ?? 0, critical })}>
+            {t("fight.applyDamage", { target: target.name, amount: amount ?? "…" })}
+          </Button>
+        )}
+        <Button size="sm" variant="ghost" onClick={onCancel}>
+          {t("common.cancel")}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+const signedNumber = (n: number) => (n >= 0 ? `+${n}` : String(n));
+
 
 function CombatantCard({
   combatant: c,
@@ -436,6 +577,7 @@ function CombatantCard({
   const [amount, setAmount] = useState("");
   const [notice, setNotice] = useState("");
   const [pending, setPending] = useState<Pending | null>(null);
+  const rules = useRules();
   const [showConditions, setShowConditions] = useState(false);
   const [spell, setSpell] = useState("");
   const n = Math.max(0, Number.parseInt(amount, 10) || 0);
@@ -464,26 +606,90 @@ function CombatantCard({
     setAmount("");
   };
 
-  const attack = (a: CreatureAction, e: MouseEvent) => {
-    const r = dice.rollD20(a.attack!, { label: t("fight.attackRollAt", { name: c.name, action: a.name, target: target.name }), event: e });
-    if (r) setPending({ kind: "attack", action: a, total: r.total, ...(r.natural ? { natural: r.natural } : {}) });
-    setNotice("");
-  };
-  const rollDamage = (a: CreatureAction, critical: boolean) =>
-    dice.roll(critical ? criticalDice(a.damage!) : a.damage!, {
-      label: critical ? t("fight.criticalDamageRoll", { name: c.name, action: a.name }) : t("fight.damageRoll", { name: c.name, action: a.name }),
+  // A creature's actions from its stat block; a character's weapons and spells from their sheet.
+  const actions = useMemo(
+    () => stats?.actions ?? (member && rules.status === "ready" ? characterActions(member.sheet, member.character.data.build, rules.value) : []),
+    [stats, member, rules],
+  );
+  const slotOf = (a: CreatureAction) => (member && a.spellLevel ? slotFor(member.sheet, state.spellSlotsSpent, a.spellLevel) : undefined);
+
+  // The DM's creatures roll here straight away; players usually roll their own dice and say the total.
+  const rollsHere = !member;
+  const rollAttack = (a: CreatureAction, e?: MouseEvent) =>
+    dice.rollD20(a.attack ?? 0, {
+      label: t("fight.attackRollAt", { name: c.name, action: a.name, target: target.name }),
+      ...(member ? { characterId: member.character.data.id } : {}),
+      ...(e ? { event: e } : {}),
     });
-  const verdict = (p: Extract<Pending, { kind: "attack" }>): Verdict =>
-    p.natural === 20 ? "critical" : p.natural === 1 ? "miss" : targetAc === undefined ? "unknown" : p.total >= targetAc ? "hit" : "miss";
-  const hit = (p: Extract<Pending, { kind: "attack" }>) => {
-    const critical = p.natural === 20;
-    const r = p.action.damage ? rollDamage(p.action, critical) : null;
-    setPending(null);
-    setNotice(r ? apply(target, "damage", r.total, { by: c.name, critical }) : t("fight.hitNoDamage", { name: c.name, target: target.name }));
+  const rollEffect = (a: CreatureAction, critical: boolean) => {
+    const formula = a.heal ?? (critical ? criticalDice(a.damage!) : a.damage!);
+    const label = a.heal
+      ? t("fight.healingRoll", { name: c.name, action: a.name })
+      : critical
+        ? t("fight.criticalDamageRoll", { name: c.name, action: a.name })
+        : t("fight.damageRoll", { name: c.name, action: a.name });
+    return dice.roll(formula, { label, ...(member ? { characterId: member.character.data.id } : {}) });
   };
-  const miss = (p: Extract<Pending, { kind: "attack" }>) => {
-    onLog("fight.miss", { name: c.name, action: p.action.name, target: target.name });
-    setNotice(t("fight.missed", { name: c.name, target: target.name }));
+  const choose = (a: CreatureAction, e: MouseEvent) => {
+    setNotice("");
+    const effect = a.heal ?? a.damage;
+    if (a.attack !== undefined) {
+      const r = rollsHere ? rollAttack(a, e) : null;
+      setPending({ action: a, step: "attack", total: r ? String(r.total) : "", ...(r?.natural ? { natural: r.natural } : {}), amount: "" });
+    } else {
+      const r = rollsHere && effect ? rollEffect(a, false) : null;
+      setPending({ action: a, step: "effect", total: "", amount: r ? String(r.total) : "" });
+    }
+  };
+  const onFlowChange = (next: Pending) => {
+    // A hit by one of the DM's creatures: its damage is rolled at once.
+    if (rollsHere && pending?.step === "attack" && next.step === "effect" && next.action.damage) {
+      const r = rollEffect(next.action, next.natural === 20);
+      setPending({ ...next, amount: r ? String(r.total) : "" });
+    } else setPending(next);
+  };
+  const onFlowRoll = (what: "attack" | "effect", e: MouseEvent) => {
+    if (!pending) return;
+    if (what === "attack") {
+      const r = rollAttack(pending.action, e);
+      if (r) {
+        const { natural: _, ...rest } = pending;
+        setPending({ ...rest, total: String(r.total), ...(r.natural ? { natural: r.natural } : {}) });
+      }
+    } else {
+      const r = rollEffect(pending.action, pending.natural === 20);
+      if (r) setPending({ ...pending, amount: String(r.total) });
+    }
+  };
+  /** A spell of level 1 or more spends a slot when it is cast. */
+  const spendSlot = (a: CreatureAction): string => {
+    const slot = slotOf(a);
+    if (!member || !slot) return "";
+    void updateState(member.character, (s) => ({ ...s, spellSlotsSpent: { ...s.spellSlotsSpent, [slot.key]: (s.spellSlotsSpent?.[slot.key as "1"] ?? 0) + 1 } }));
+    onLog("character.slot", { characterId: member.character.data.id, spell: a.name, slot: slot.key, level: slot.level });
+    return t("fight.slotUsed", { level: slot.level, count: slot.left - 1 });
+  };
+  const resolve = (outcome: { kind: "miss" | "damage" | "heal" | "saved" | "failed" | "hit"; amount?: number; critical?: boolean }) => {
+    if (!pending) return;
+    const a = pending.action;
+    const notes: string[] = [];
+    if (outcome.kind === "miss") {
+      onLog("fight.miss", { name: c.name, action: a.name, target: target.name });
+      notes.push(t("fight.missed", { name: c.name, target: target.name }));
+    } else if (outcome.kind === "hit") {
+      notes.push(t("fight.hitNoDamage", { name: c.name, target: target.name }));
+    } else if (outcome.kind === "heal") {
+      notes.push(apply(target, "heal", outcome.amount ?? 0, fromHere));
+    } else if (outcome.kind === "saved" || outcome.kind === "failed") {
+      onLog("fight.save", { name: target.name, action: a.name, by: c.name, ability: a.save?.ability, dc: a.save?.dc, saved: outcome.kind === "saved" });
+      if (outcome.amount) notes.push(apply(target, "damage", outcome.amount, { by: c.name }));
+      else notes.push(t(outcome.kind === "saved" ? "fight.savedNote" : "fight.failedNote", { name: target.name, action: a.name }));
+    } else {
+      notes.push(apply(target, "damage", outcome.amount ?? 0, { by: c.name, ...(outcome.critical ? { critical: true } : {}) }));
+    }
+    const slot = spendSlot(a);
+    if (slot) notes.push(slot);
+    setNotice(notes.join(" "));
     setPending(null);
   };
 
@@ -548,82 +754,66 @@ function CombatantCard({
         />
       )}
 
-      {stats && stats.actions.length > 0 && (
-        <ul className="grid gap-1.5" aria-label={t("fight.actions")}>
-          {stats.actions.map((a, i) => (
-            <li key={`${a.name}-${i}`} className="flex flex-wrap items-center gap-2 rounded-md bg-surface px-3 py-2">
-              <span className="min-w-0 flex-1 text-sm">
-                <b className="text-ink">{a.kind ? `${a.name} (${t(`fight.kinds.${a.kind}`)})` : a.name}.</b> <span className="line-clamp-2 text-muted">{a.text}</span>
-              </span>
-              {editable && a.attack !== undefined && (
-                <Button size="sm" onClick={(e: MouseEvent) => attack(a, e)} aria-label={t("fight.attackWith", { action: a.name, target: target.name })}>
-                  <Dices />
-                  {t("fight.toHit", { bonus: a.attack >= 0 ? `+${a.attack}` : a.attack })}
-                </Button>
-              )}
-              {editable && a.attack === undefined && a.damage && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => {
-                    const r = rollDamage(a, false);
-                    if (r) setPending({ kind: "damage", action: a, total: r.total });
-                    setNotice("");
-                  }}
-                >
-                  {a.damage}
-                </Button>
-              )}
-            </li>
-          ))}
+      {actions.length > 0 && (
+        <ul className="grid gap-1.5" aria-label={member ? t("fight.characterActions") : t("fight.actions")}>
+          {actions.map((a, i) => {
+            const needsSlot = Boolean(member && a.spellLevel);
+            const slot = slotOf(a);
+            const summary = [
+              a.attack !== undefined ? t("fight.toHit", { bonus: signedNumber(a.attack) }) : "",
+              a.save ? t("fight.saveShort", { dc: a.save.dc ?? "?", ability: a.save.ability.slice(0, 3) }) : "",
+              a.damage ?? "",
+              a.heal ? t("fight.healShort", { dice: a.heal }) : "",
+            ].filter(Boolean).join(" · ");
+            return (
+              <li key={`${a.name}-${i}`} className="flex flex-wrap items-center gap-2 rounded-md bg-surface px-3 py-2">
+                <span className="min-w-0 flex-1 text-sm">
+                  <b className="text-ink">
+                    {a.kind ? `${a.name} (${t(`fight.kinds.${a.kind}`)})` : a.name}
+                    {a.spellLevel !== undefined && <span className="font-normal text-faint"> · {a.spellLevel === 0 ? t("compendium.spells.cantrip") : t("sheet.slotLevel", { level: a.spellLevel })}</span>}
+                  </b>{" "}
+                  <span className="text-muted">{member ? summary : <span className="line-clamp-2">{a.text}</span>}</span>
+                </span>
+                {editable && (a.attack !== undefined || a.save || a.damage || a.heal) && (
+                  <Button
+                    size="sm"
+                    disabled={needsSlot && !slot}
+                    title={needsSlot && !slot ? t("fight.noSlots") : undefined}
+                    onClick={(e: MouseEvent) => choose(a, e)}
+                    aria-label={t("fight.useOn", { action: a.name, target: target.name })}
+                  >
+                    {a.attack !== undefined ? (
+                      <>
+                        <Dices />
+                        {t("fight.toHit", { bonus: signedNumber(a.attack) })}
+                      </>
+                    ) : a.heal ? (
+                      t("fight.healButton")
+                    ) : a.save ? (
+                      t("fight.saveShort", { dc: a.save.dc ?? "?", ability: a.save.ability.slice(0, 3) })
+                    ) : (
+                      a.damage
+                    )}
+                  </Button>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
 
-      {pending?.kind === "attack" && (
-        <div role="group" aria-label={t("fight.attackResult")} className="grid gap-2 rounded-md border border-warning/60 bg-surface px-3 py-2">
-          <p className="text-sm text-ink">{t(`fight.verdict.${verdict(pending)}`, { action: pending.action.name, total: pending.total, target: target.name, ac: targetAc ?? "?" })}</p>
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant={verdict(pending) === "miss" ? "ghost" : "primary"} onClick={() => hit(pending)}>
-              {pending.action.damage
-                ? pending.natural === 20
-                  ? t("fight.hitCritical", { dice: criticalDice(pending.action.damage) })
-                  : t("fight.hitRoll", { dice: pending.action.damage })
-                : t("fight.hitButton")}
-            </Button>
-            <Button size="sm" variant={verdict(pending) === "miss" ? "primary" : "ghost"} onClick={() => miss(pending)}>
-              {t("fight.missButton")}
-            </Button>
-          </div>
-        </div>
-      )}
-      {pending?.kind === "damage" && (
-        <div role="group" aria-label={t("fight.damageResult")} className="grid gap-2 rounded-md border border-warning/60 bg-surface px-3 py-2">
-          <p className="text-sm text-ink">{t("fight.damageRolled", { action: pending.action.name, total: pending.total, target: target.name })}</p>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              size="sm"
-              variant="primary"
-              onClick={() => {
-                setNotice(apply(target, "damage", pending.total, { by: c.name }));
-                setPending(null);
-              }}
-            >
-              {t("fight.applyFull", { amount: pending.total })}
-            </Button>
-            <Button
-              size="sm"
-              onClick={() => {
-                setNotice(apply(target, "damage", Math.floor(pending.total / 2), { by: c.name }));
-                setPending(null);
-              }}
-            >
-              {t("fight.applyHalf", { amount: Math.floor(pending.total / 2) })}
-            </Button>
-            <Button size="sm" variant="ghost" onClick={() => setPending(null)}>
-              {t("fight.noEffect")}
-            </Button>
-          </div>
-        </div>
+      {pending && (
+        <ActionFlow
+          key={`${pending.action.name}-${pending.step}`}
+          pending={pending}
+          actor={c.name}
+          target={target}
+          {...(targetAc !== undefined ? { targetAc } : {})}
+          onChange={onFlowChange}
+          onRoll={onFlowRoll}
+          onResolve={resolve}
+          onCancel={() => setPending(null)}
+        />
       )}
 
       {member && hp === 0 && <DeathSaves member={member} editable={editable} onLog={onLog} />}

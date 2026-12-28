@@ -252,6 +252,14 @@ export function SessionLog({ session, stream, filters, compact }: { session: Ses
         return { text: t("sessions.log.fightCancelled", { name: d.name }), group: "combat" };
       case "fight.hp":
         return { ...hpChange(String(d.name ?? ""), d), group: "combat" };
+      case "fight.save":
+        return {
+          text: t(d.saved ? "sessions.log.save.saved" : "sessions.log.save.failed", { name: d.name, action: d.action }),
+          ...(d.dc ? { extra: `DC ${String(d.dc)} ${String(d.ability ?? "")}`.trim() } : {}),
+          group: "combat",
+        };
+      case "character.slot":
+        return { text: t("sessions.log.slot", { name, spell: d.spell, level: d.level }), group: "party" };
       case "fight.miss":
         return { text: t("sessions.log.miss", { name: d.name, target: d.target, action: d.action }), group: "combat" };
       case "fight.condition":

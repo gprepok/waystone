@@ -1,4 +1,5 @@
-import type { Dnd5eMonster } from "@waystone/schema";
+import type { Dnd5eMonster, Dnd5eSpell } from "@waystone/schema";
+import type { CharacterSheet } from "@waystone/system-dnd5e-2024";
 import { describe, expect, it } from "vitest";
 import { srdEntries } from "../test/srdPack";
 import { changeHitPoints, deathSave, dyingState } from "./characterState";
@@ -17,6 +18,8 @@ import {
   letter,
   namedEntries,
   nextTurn,
+  slotFor,
+  spellAction,
   turnOrder,
   updateCombatant,
 } from "./fights";
@@ -55,6 +58,39 @@ describe("creature stats", () => {
   it("parses printed actions", () => {
     expect(actionFrom("Bite", "*Melee Attack Roll:* -1, reach 5 ft. *Hit:* 2 (1d4) Piercing damage.")).toMatchObject({ attack: -1, damage: "1d4" });
     expect(namedEntries("***Pack Tactics.*** Advantage near allies.")).toEqual([{ name: "Pack Tactics", text: "Advantage near allies." }]);
+  });
+});
+
+describe("characters' spells", () => {
+  const spells = new Map((srdEntries("spells") as unknown as Dnd5eSpell[]).map((s) => [s.key.slice(s.key.lastIndexOf(":") + 1), s]));
+  const caster = (level: number) => ({ attack: 5, dc: 13, modifier: 3, level });
+
+  it("reads spell attacks, saves, damage and healing from the description", () => {
+    expect(spellAction(spells.get("fire-bolt")!, caster(1))).toMatchObject({ attack: 5, damage: "1d10", spellLevel: 0 });
+    expect(spellAction(spells.get("sacred-flame")!, caster(1))).toMatchObject({ save: { ability: "Dexterity", dc: 13, half: false }, damage: "1d8" });
+    expect(spellAction(spells.get("burning-hands")!, caster(1))).toMatchObject({ save: { ability: "Dexterity", dc: 13, half: true }, damage: "3d6", spellLevel: 1 });
+    expect(spellAction(spells.get("magic-missile")!, caster(1))).toMatchObject({ damage: "1d4 + 1" });
+    const cure = spellAction(spells.get("cure-wounds")!, caster(1));
+    expect(cure).toMatchObject({ heal: "2d8 + 3" });
+    expect(cure.damage).toBeUndefined();
+  });
+
+  it("grows a cantrip's damage with the character's level", () => {
+    expect(spellAction(spells.get("fire-bolt")!, caster(5)).damage).toBe("2d10");
+    expect(spellAction(spells.get("fire-bolt")!, caster(17)).damage).toBe("4d10");
+  });
+
+  it("reads a monster's saving throw action", () => {
+    const consume = creatureStats({ monster: "srd-5.2:monster:aboleth" }, monsters, new Map()).actions.find((a) => a.name === "Consume Memories");
+    expect(consume).toMatchObject({ save: { ability: "Intelligence", dc: 16, half: true }, damage: "3d6" });
+  });
+
+  it("casts with the lowest free slot at the spell's level or above", () => {
+    const sheet = { spellSlots: [2, 1], pactMagic: undefined } as unknown as CharacterSheet;
+    expect(slotFor(sheet, {}, 1)).toEqual({ key: "1", level: 1, left: 2 });
+    expect(slotFor(sheet, { "1": 2 }, 1)).toEqual({ key: "2", level: 2, left: 1 });
+    expect(slotFor(sheet, { "1": 2, "2": 1 }, 1)).toBeUndefined();
+    expect(slotFor({ spellSlots: [], pactMagic: { slots: 2, slotLevel: 3 } } as unknown as CharacterSheet, {}, 1)).toEqual({ key: "pact", level: 3, left: 2 });
   });
 });
 

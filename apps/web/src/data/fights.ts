@@ -1,5 +1,7 @@
-import type { Combatant, Dnd5eMonster, SessionFight } from "@waystone/schema";
-import { xpFromChallenge } from "@waystone/system-dnd5e-2024";
+import type { Combatant, Dnd5eMonster, Dnd5eSpell, SessionFight } from "@waystone/schema";
+import { type CharacterSheet, type Rules, xpFromChallenge } from "@waystone/system-dnd5e-2024";
+import { damageDice } from "../dice/dice";
+import type { Character } from "./characters";
 import type { Encounter } from "./encounters";
 import { groupId, groupInfo } from "./encounters";
 import { nowTimestamp } from "./ids";
@@ -24,6 +26,13 @@ export interface CreatureAction {
   kind?: "bonus" | "reaction" | "legendary";
   attack?: number;
   damage?: string;
+  /** A saving throw the target makes instead of an attack roll; `half`: half the damage on a success. */
+  save?: { ability: string; dc?: number; half: boolean };
+  /** Healing dice, e.g. "2d8 + 3". */
+  heal?: string;
+  /** A character's: a weapon, or a spell of this level (0 for a cantrip; 1+ spends a slot). */
+  weapon?: boolean;
+  spellLevel?: number;
 }
 
 export interface CreatureStats {
@@ -43,14 +52,83 @@ const leadingInt = (text: string | undefined) => {
 /** Attack bonus and damage dice from a printed action: "*Melee Attack Roll:* +3, … *Hit:* 4 (1d6 + 1) Slashing damage." */
 export function actionFrom(name: string, text: string, kind?: CreatureAction["kind"]): CreatureAction {
   const attack = /Attack Roll:\**\s*([+-]\d+)/i.exec(text);
-  const damage = /Hit:\**\s*\d+\s*\((\d+d\d+(?:\s*[+-]\s*\d+)?)\)/i.exec(text);
+  // "*Dexterity Saving Throw:* DC 12, … *Failure:* 10 (3d6) Fire damage. *Success:* Half damage."
+  const save = attack ? null : /(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) Saving Throw:\**\s*DC (\d+)/i.exec(text);
+  const damage = (save ? /Failure:\**\s*\d+\s*\((\d+d\d+(?:\s*[+-]\s*\d+)?)\)/i : /Hit:\**\s*\d+\s*\((\d+d\d+(?:\s*[+-]\s*\d+)?)\)/i).exec(text);
   return {
     name,
     text,
     ...(kind ? { kind } : {}),
     ...(attack ? { attack: Number(attack[1]) } : {}),
+    ...(save ? { save: { ability: save[1]!, dc: Number(save[2]), half: /Success:\**\s*Half/i.test(text) } } : {}),
     ...(damage ? { damage: damage[1]!.replace(/\s+/g, " ") } : {}),
   };
+}
+
+const ABILITY_NAMES = "Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma";
+
+/**
+ * What a spell does in a fight, read from its description: a spell attack, a saving throw (and
+ * whether a success halves the damage), damage dice (a cantrip's grown with the character's level),
+ * or healing (plus the spellcasting modifier when it says so).
+ */
+export function spellAction(spell: Dnd5eSpell, caster: { attack: number; dc: number; modifier: number; level: number }): CreatureAction {
+  const text = spell.description ?? "";
+  const save = new RegExp(`(${ABILITY_NAMES}) saving throw`, "i").exec(text);
+  const attack = /spell attack/i.test(text);
+  let damage = /(\d+d\d+(?:\s*[+-]\s*\d+)?)\s+[A-Za-z]+\s+damage/i.exec(text)?.[1]?.replace(/\s+/g, " ");
+  // "The damage increases by 1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10)."
+  const grows = spell.level === 0 ? /damage increases by (\d+)d(\d+)/i.exec(spell.cantripUpgrade ?? "") : null;
+  if (damage && grows) {
+    const tiers = [5, 11, 17].filter((l) => caster.level >= l).length;
+    damage = damage.replace(/^(\d+)d(\d+)/, (_, n: string, d: string) => (d === grows[2] ? `${Number(n) + tiers * Number(grows[1])}d${d}` : `${n}d${d}`));
+  }
+  const heal = /regains? (?:a number of )?Hit Points equal to (\d+d\d+)( plus your spellcasting ability modifier)?/i.exec(text);
+  const healing = heal ? `${heal[1]}${heal[2] && caster.modifier ? ` ${caster.modifier < 0 ? "-" : "+"} ${Math.abs(caster.modifier)}` : ""}` : undefined;
+  return {
+    name: spell.name,
+    text,
+    spellLevel: spell.level,
+    ...(attack ? { attack: caster.attack } : {}),
+    ...(!attack && save ? { save: { ability: save[1]!.replace(/^./, (c) => c.toUpperCase()), dc: caster.dc, half: /half as much/i.test(text) } } : {}),
+    ...(damage && !healing ? { damage } : {}),
+    ...(healing ? { heal: healing } : {}),
+  };
+}
+
+/**
+ * A character's weapon attacks and the spells they can cast in a fight (cantrips and prepared
+ * spells: not a Wizard's unprepared spellbook spells). Spells that roll nothing aren't listed.
+ */
+export function characterActions(sheet: CharacterSheet, build: Character["build"], rules: Rules): CreatureAction[] {
+  const weapons = sheet.attacks.flatMap((a): CreatureAction[] => {
+    const one = (name: string, damage: string): CreatureAction => ({
+      name,
+      text: [a.damage, ...a.properties].join(" · "),
+      weapon: true,
+      attack: a.toHit.total,
+      ...(damageDice(damage) ? { damage: damageDice(damage)! } : {}),
+    });
+    return a.versatileDamage ? [one(a.name, a.damage), { ...one(`${a.name} (two-handed)`, a.versatileDamage), text: a.versatileDamage }] : [one(a.name, a.damage)];
+  });
+  const spells = (build.spells ?? []).flatMap((entry): CreatureAction[] => {
+    const spell = rules.spells.get(entry.key);
+    const casting = sheet.spellcasting.find((c) => c.class === entry.class) ?? sheet.spellcasting[0];
+    if (!spell || !casting) return [];
+    if (casting.spellbook !== undefined && !entry.prepared && spell.level > 0) return [];
+    const action = spellAction(spell, { attack: casting.attack.total, dc: casting.saveDc.total, modifier: sheet.abilities[casting.ability].modifier, level: sheet.level });
+    return action.attack !== undefined || action.save || action.damage || action.heal ? [action] : [];
+  });
+  return [...weapons, ...spells.sort((a, b) => (a.spellLevel ?? 0) - (b.spellLevel ?? 0) || a.name.localeCompare(b.name))];
+}
+
+/** The slot a spell of `level` uses: the lowest free one at that level or above ("pact" for Pact Magic). */
+export function slotFor(sheet: CharacterSheet, spent: Partial<Record<string, number>> | undefined, level: number): { key: string; level: number; left: number } | undefined {
+  const free = [
+    ...sheet.spellSlots.map((total, i) => ({ key: String(i + 1), level: i + 1, left: total - (spent?.[String(i + 1)] ?? 0) })),
+    ...(sheet.pactMagic?.slots ? [{ key: "pact", level: sheet.pactMagic.slotLevel, left: sheet.pactMagic.slots - (spent?.pact ?? 0) }] : []),
+  ].filter((s) => s.level >= level && s.left > 0);
+  return free.sort((a, b) => a.level - b.level)[0];
 }
 
 /** "***Claw.*** Melee Attack Roll…\n\n***Bite.*** …" (an NPC's stat block text) as named entries. */

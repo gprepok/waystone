@@ -1846,7 +1846,12 @@
         "temp": "{{by}} gives {{name}} {{amount}} temporary HP"
       },
       "critical": "critical hit",
-      "miss": "{{name}} misses {{target}} ({{action}})"
+      "miss": "{{name}} misses {{target}} ({{action}})",
+      "save": {
+        "saved": "{{name}} saves against {{action}}",
+        "failed": "{{name}} fails the save against {{action}}"
+      },
+      "slot": "{{name}} casts {{spell}} (level {{level}} slot)"
     },
     "modes": {
       "label": "Session mode",
@@ -2087,16 +2092,10 @@
       "critical": "{{action}}: a natural 20, a critical hit on {{target}}!",
       "unknown": "{{action}}: {{total}} to hit {{target}}."
     },
-    "hitRoll": "Hit: roll {{dice}}",
-    "hitCritical": "Critical: roll {{dice}}",
     "hitButton": "It hits",
     "missButton": "It misses",
     "hitNoDamage": "{{name}} hits {{target}}.",
     "missed": "{{name}} misses {{target}}.",
-    "damageRolled": "{{action}}: {{total}} damage to {{target}}. Did they save?",
-    "applyFull": "Full damage ({{amount}})",
-    "applyHalf": "Half, they saved ({{amount}})",
-    "noEffect": "No effect",
     "took": "{{name}} takes {{amount}} damage.",
     "tookFrom": "{{by}} deals {{amount}} damage to {{name}}.",
     "healed": "{{name}} heals {{amount}}.",
@@ -2106,6 +2105,37 @@
     "downCreature": "{{name}} is out of the fight.",
     "damageTo": "Damage {{name}}",
     "healTo": "Heal {{name}}",
-    "tempTo": "Temporary HP for {{name}}"
+    "tempTo": "Temporary HP for {{name}}",
+    "characterActions": "Weapons and spells",
+    "useOn": "{{action}} on {{target}}",
+    "attackPrompt": "{{action}} ({{bonus}} to hit) against {{target}}, AC {{ac}}.",
+    "attackTotal": "Attack roll",
+    "rollHere": "Roll here",
+    "natural20": "Natural 20",
+    "criticalButton": "Critical hit",
+    "healResult": "Healing",
+    "savePrompt": "{{action}}: {{target}} makes a DC {{dc}} {{ability}} save.",
+    "healPrompt": "{{action}} heals {{target}}.",
+    "damagePrompt": "{{action}} hits {{target}}.",
+    "criticalPrompt": "{{action}}: a critical hit on {{target}}, the damage dice doubled.",
+    "dice": "Damage dice: {{dice}}.",
+    "damageTotal": "Damage",
+    "healingTotal": "Healing",
+    "rollDice": "Roll {{dice}}",
+    "applyHeal": "Heal {{target}} ({{amount}})",
+    "applyDamage": "Damage {{target}} ({{amount}})",
+    "failedSave": "Failed the save ({{amount}})",
+    "failedSaveOnly": "Failed the save",
+    "savedHalf": "Saved: half ({{amount}})",
+    "saved": "Saved",
+    "savedNote": "{{name}} saves against {{action}}.",
+    "failedNote": "{{name}} fails the save against {{action}}.",
+    "healingRoll": "{{name}}: {{action}} healing",
+    "slotUsed_one": "Uses a level {{level}} slot ({{count}} left at that level).",
+    "slotUsed_other": "Uses a level {{level}} slot ({{count}} left at that level).",
+    "noSlots": "No spell slots left for this spell",
+    "saveShort": "DC {{dc}} {{ability}}",
+    "healShort": "heals {{dice}}",
+    "healButton": "Heal"
   }
 }
