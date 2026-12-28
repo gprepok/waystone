@@ -51,8 +51,10 @@ function renderApp(path: string) {
   return router;
 }
 
-const sheet = () => screen.findByRole("article", { name: "Map to print: The coast" });
-const keyOf = async (page: HTMLElement) => (await within(page).findAllByRole("listitem")).map((li) => li.textContent);
+const sheet = () => screen.findByRole("article", { name: "Map to print: The coast" }, { timeout: 10_000 });
+const keyOf = (page: HTMLElement) => within(page).queryAllByRole("listitem").map((li) => li.textContent);
+/** The key, once the pins' places have loaded (until then a pin reads as unnamed). */
+const expectKey = (page: HTMLElement, key: string[]) => vi.waitFor(() => expect(keyOf(page)).toEqual(key), { timeout: 10_000 });
 
 beforeEach(() => {
   clearContentCache();
@@ -73,7 +75,7 @@ describe("the printed map", () => {
     fireEvent.click(await screen.findByRole("link", { name: "Print" }));
     const page = await sheet();
     expect(within(page).getByRole("heading", { name: "The coast" })).toBeInTheDocument();
-    expect(await keyOf(page)).toEqual(["1Gull's Rest", "2The old dock · Rotten planks"]);
+    await expectKey(page, ["1Gull's Rest", "2The old dock · Rotten planks"]);
     expect(within(page).getByText("The Grey Sea")).toBeInTheDocument();
     expect(within(page).getByText("The fens")).toBeInTheDocument();
     for (const secret of ["The smugglers' cache", "Sahuagin lair", "Drowned reef"]) expect(within(page).queryByText(secret)).toBeNull();
@@ -93,7 +95,7 @@ describe("the printed map", () => {
     fireEvent.click(await screen.findByRole("button", { name: "DM's map" }));
     await vi.waitFor(() => expect(screen.getByRole("button", { name: "DM's map" })).toHaveAttribute("aria-pressed", "true"));
     const page = await sheet();
-    expect(await keyOf(page)).toEqual(["1Gull's Rest", "2The smugglers' cache", "3The old dock · Rotten planks"]);
+    await expectKey(page, ["1Gull's Rest", "2The smugglers' cache", "3The old dock · Rotten planks"]);
     for (const secret of ["Sahuagin lair", "Drowned reef"]) expect(within(page).getByText(secret)).toBeInTheDocument();
   });
 });
@@ -112,6 +114,6 @@ describe("maps in the player view", () => {
     renderApp(`/maps/${MAP_ID}/print?version=dm`);
     const page = await sheet();
     expect(screen.queryByRole("group", { name: "Which version" })).toBeNull();
-    expect(await keyOf(page)).toHaveLength(2);
+    await expectKey(page, ["1Gull's Rest", "2The old dock · Rotten planks"]);
   });
 });

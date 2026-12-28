@@ -63,6 +63,8 @@ let lastTime = 0;
 
 function ensureCanvas(): CanvasRenderingContext2D | null {
   if (ctx && canvas?.isConnected) return ctx;
+  // A delayed burst can fire after the page is gone (a test's teardown).
+  if (typeof document === "undefined") return null;
   canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   Object.assign(canvas.style, {
