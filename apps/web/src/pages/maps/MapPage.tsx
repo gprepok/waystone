@@ -1,6 +1,6 @@
 import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
 import { Badge, Button, Card, cn } from "@waystone/ui";
-import { Brush, Map as MapIcon, Pencil, Trash2 } from "lucide-react";
+import { Brush, Map as MapIcon, Maximize2, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { deleteErrorText } from "../../data/deleteErrors";
@@ -9,6 +9,7 @@ import { mapsOf, surfaceOf, trashMap, useMaps } from "../../data/maps";
 import { useWorlds } from "../../data/worlds";
 import { useCanEdit } from "../../library";
 import { CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, PageHeader, Prose, Section, Tags, VisibilityBadge } from "../common";
+import { FullScreen } from "../FullScreen";
 import { MapWorkspace } from "./MapWorkspace";
 import { MapForm } from "./components";
 
@@ -25,6 +26,17 @@ export function MapPage() {
   const locations = useLocations();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const full = (route.useSearch() as { full?: string }).full === "1";
+  const setFull = (on: boolean) =>
+    void navigate({
+      to: "/maps/$mapId",
+      params: { mapId },
+      search: (prev: Record<string, string | undefined>) => {
+        const { full: _, ...rest } = prev;
+        return on ? { ...rest, full: "1" } : rest;
+      },
+      replace: true,
+    });
 
   if (maps.status === "loading") return <CardGridSkeleton count={1} />;
   if (maps.status === "error") return <LoadError error={maps.error} />;
@@ -68,6 +80,14 @@ export function MapPage() {
     );
   }
 
+  if (full && surfaceOf(m)) {
+    return (
+      <FullScreen title={m.name} {...(place ? { subtitle: place.data.name } : {})} onExit={() => setFull(false)}>
+        <MapWorkspace map={map} editable={editable} tall />
+      </FullScreen>
+    );
+  }
+
   return (
     <article className="grid gap-5">
       <PageHeader
@@ -75,7 +95,14 @@ export function MapPage() {
         title={m.name}
         subtitle={m.summary ?? (place ? t("maps.mapOf", { name: place.data.name }) : undefined)}
         actions={
-          editable && (
+          <>
+            {surfaceOf(m) && (
+              <Button variant="ghost" onClick={() => setFull(true)}>
+                <Maximize2 />
+                {t("play.fullScreen.enter")}
+              </Button>
+            )}
+            {editable && (
             <>
               <Button variant="ghost" onClick={() => setDeleting(true)}>
                 <Trash2 />
@@ -90,7 +117,8 @@ export function MapPage() {
                 {t("common.edit")}
               </Button>
             </>
-          )
+            )}
+          </>
         }
       />
       <div className="flex flex-wrap items-center gap-2">

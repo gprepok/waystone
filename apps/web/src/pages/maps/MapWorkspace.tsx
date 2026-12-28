@@ -27,7 +27,7 @@ interface Placing {
  * and the maps placed on it, which fade in as you zoom in (the atlas); editing pins, labels and
  * where maps are placed. The view is kept in the address (`?at=x,y,zoom`), so any spot can be linked.
  */
-export function MapWorkspace({ map, editable }: { map: StoredWorldMap; editable: boolean }) {
+export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorldMap; editable: boolean; /** Fill the window (full screen). */ tall?: boolean }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const search = route.useSearch() as { pin?: string; at?: string };
@@ -216,7 +216,7 @@ export function MapWorkspace({ map, editable }: { map: StoredWorldMap; editable:
           onViewChange={onViewChange}
           {...(focus ? { focus } : {})}
           {...(initial ? { initial } : {})}
-          className={editing && (tool === "pin" || tool === "label") ? "cursor-crosshair" : undefined}
+          className={cn(editing && (tool === "pin" || tool === "label") && "cursor-crosshair", tall && "h-[calc(100dvh-13rem)] min-h-[24rem]")}
           overlay={(o) => (
             <>
               <PlacedMaps all={all} parent={map} overlay={o} floors={floors} asPlayers={asPlayers} placeName={placeName} items={itemsOf} {...(placing ? { skip: placing.childId } : {})} />

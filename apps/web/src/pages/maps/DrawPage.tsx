@@ -1,13 +1,14 @@
-import { Link, getRouteApi } from "@tanstack/react-router";
+import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
 import type { MapDrawing, MapShape, MapStamp } from "@waystone/schema";
 import { Button, Select, TextField, cn } from "@waystone/ui";
-import { Brush, Eraser, Hand, Map as MapIcon, Redo2, Save, Type, Undo2 } from "lucide-react";
+import { Brush, Eraser, Hand, Map as MapIcon, Maximize2, Redo2, Save, Type, Undo2 } from "lucide-react";
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type StoredWorldMap, itemId, surfaceOf, updateMapItems, useMaps } from "../../data/maps";
 import { saveChanges } from "../../data/save";
 import { useCanEdit } from "../../library";
 import { CardGridSkeleton, EmptyState, LoadError, PageHeader } from "../common";
+import { FullScreen } from "../FullScreen";
 import { DrawingView, PATHS, STAMPS, STROKE_STYLES, type StrokeStyle, TERRAIN, addPoint } from "./drawing";
 import { MapViewer, type Overlay } from "./MapViewer";
 import { LabelInspector, LabelMark, type Selected } from "./pins";
@@ -40,7 +41,10 @@ const HISTORY = 100;
 
 function Drawer({ map }: { map: StoredWorldMap }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const m = map.data;
+  const full = (route.useSearch() as { full?: string }).full === "1";
+  const setFull = (on: boolean) => void navigate({ to: "/maps/$mapId/draw", params: { mapId: m.id }, search: on ? { full: "1" } : {}, replace: true });
   const picture = surfaceOf(m)!;
   // A picture map without a drawing yet: draw over it (to trace it).
   const [saved, setSaved] = useState<MapDrawing>(() => m.drawing ?? { width: picture.width, height: picture.height, background: "none", grid: { kind: "none", size: 50 }, shapes: [] });
@@ -185,33 +189,25 @@ function Drawer({ map }: { map: StoredWorldMap }) {
   const selectedLabel = selected?.kind === "label" ? (m.labels ?? []).find((l) => l.id === selected.id) : undefined;
   const grid = draft.grid ?? { kind: "none" as const, size: 50 };
 
-  return (
-    <section className="grid gap-4">
-      <PageHeader
-        title={t("maps.draw.title", { name: m.name })}
-        back={
-          <Link to="/maps/$mapId" params={{ mapId: m.id }} className="w-fit text-sm text-muted hover:text-arcane-ink">
-            {m.name}
-          </Link>
-        }
-        actions={
+  const actions = (
           <>
-            <span role="status" className="text-sm text-muted">
-              {status === "saving" ? t("common.saving") : status === "conflict" ? t("maps.draw.conflict") : dirty ? t("maps.draw.unsaved") : status === "saved" ? t("maps.draw.saved") : ""}
-            </span>
-            <Button variant="ghost" aria-label={t("maps.draw.undo")} disabled={!past.current.length} onClick={undo}>
-              <Undo2 />
-            </Button>
-            <Button variant="ghost" aria-label={t("maps.draw.redo")} disabled={!future.current.length} onClick={redo}>
-              <Redo2 />
-            </Button>
-            <Button variant="primary" disabled={!dirty || status === "saving"} onClick={() => void save()}>
-              <Save />
-              {t("common.save")}
-            </Button>
-          </>
-        }
-      />
+      <span role="status" className="text-sm text-muted">
+        {status === "saving" ? t("common.saving") : status === "conflict" ? t("maps.draw.conflict") : dirty ? t("maps.draw.unsaved") : status === "saved" ? t("maps.draw.saved") : ""}
+      </span>
+      <Button variant="ghost" aria-label={t("maps.draw.undo")} disabled={!past.current.length} onClick={undo}>
+        <Undo2 />
+      </Button>
+      <Button variant="ghost" aria-label={t("maps.draw.redo")} disabled={!future.current.length} onClick={redo}>
+        <Redo2 />
+      </Button>
+      <Button variant="primary" disabled={!dirty || status === "saving"} onClick={() => void save()}>
+        <Save />
+        {t("common.save")}
+      </Button>
+    </>
+  );
+  const body = (
+    <>
       <div className="flex flex-wrap items-start gap-4">
         <aside aria-label={t("maps.draw.tools")} className="grid min-w-0 flex-[0_1_15rem] gap-3">
           <div className="flex flex-wrap gap-1.5">
@@ -271,7 +267,7 @@ function Drawer({ map }: { map: StoredWorldMap }) {
             />
             <span className="ml-auto text-sm text-muted">{t(`maps.draw.hints.${hint}`)}</span>
           </div>
-          <MapViewer picture={{ ...picture, ...(m.picture ? { asset: m.picture.asset } : {}) }} label={t("maps.draw.canvas", { name: m.name })} maxScale={8} overlay={layer} />
+          <MapViewer picture={{ ...picture, ...(m.picture ? { asset: m.picture.asset } : {}) }} label={t("maps.draw.canvas", { name: m.name })} maxScale={8} overlay={layer} {...(full ? { className: "h-[calc(100dvh-13rem)] min-h-[24rem]" } : {})} />
           <p className="text-xs text-faint">{t("maps.draw.keys")}</p>
         </div>
 
@@ -281,6 +277,35 @@ function Drawer({ map }: { map: StoredWorldMap }) {
           </aside>
         )}
       </div>
+    </>
+  );
+  if (full) {
+    return (
+      <FullScreen title={t("maps.draw.title", { name: m.name })} onExit={() => setFull(false)} actions={actions}>
+        {body}
+      </FullScreen>
+    );
+  }
+  return (
+    <section className="grid gap-4">
+      <PageHeader
+        title={t("maps.draw.title", { name: m.name })}
+        back={
+          <Link to="/maps/$mapId" params={{ mapId: m.id }} className="w-fit text-sm text-muted hover:text-arcane-ink">
+            {m.name}
+          </Link>
+        }
+        actions={
+          <>
+            <Button variant="ghost" onClick={() => setFull(true)}>
+              <Maximize2 />
+              {t("play.fullScreen.enter")}
+            </Button>
+            {actions}
+          </>
+        }
+      />
+      {body}
     </section>
   );
 }

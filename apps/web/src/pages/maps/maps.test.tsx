@@ -296,3 +296,28 @@ describe("the atlas", () => {
     expect(screen.queryByRole("button", { name: "Smugglers' lair (DM only)" })).not.toBeInTheDocument();
   });
 });
+
+describe("full screen", () => {
+  const MAP_ID = "01ARYZ6S41041061050R3GG28M";
+  it("opens a map over the whole window, kept in the address, and the drawing page too", async () => {
+    const server = seed();
+    server.put(`${WORLD_DIR}/maps/${MAP_ID}.json`, {
+      kind: "map", schemaVersion: 1, id: MAP_ID, worldId: WORLD_ID, name: "The coast", locationId: COAST, order: 0,
+      drawing: { width: 2000, height: 1250, background: "parchment", shapes: [] }, visibility: "dm", createdAt: TS, updatedAt: TS,
+    }); // prettier-ignore
+    const router = renderApp(`/maps/${MAP_ID}`);
+    fireEvent.click(await screen.findByRole("button", { name: "Full screen" }));
+    const full = await screen.findByRole("region", { name: "The coast: full screen" });
+    expect(within(full).getByRole("region", { name: "Map: The coast" })).toBeInTheDocument();
+    expect((router.state.location.search as { full?: string }).full).toBe("1");
+    fireEvent.click(within(full).getByRole("button", { name: "Exit full screen" }));
+    await vi.waitFor(() => expect(screen.queryByRole("region", { name: "The coast: full screen" })).not.toBeInTheDocument());
+    expect((router.state.location.search as { full?: string }).full).toBeUndefined();
+
+    // Drawing, full screen: the tools and Save come along.
+    renderApp(`/maps/${MAP_ID}/draw?full=1`);
+    const drawing = await screen.findByRole("region", { name: "Drawing: The coast: full screen" });
+    expect(within(drawing).getByRole("button", { name: "Save" })).toBeInTheDocument();
+    expect(within(drawing).getByRole("button", { name: "Forest" })).toBeInTheDocument();
+  });
+});

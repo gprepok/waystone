@@ -48,7 +48,7 @@ const routeTree = rootRoute.addChildren([
   }),
   createRoute({ getParentRoute, path: "/quests/$questId", component: gated(lazy(() => import("./pages/quests/QuestPage"), "QuestPage")) }),
   createRoute({ getParentRoute, path: "/maps/$mapId", validateSearch: stringParams, component: gated(lazy(() => import("./pages/maps/MapPage"), "MapPage")) }),
-  createRoute({ getParentRoute, path: "/maps/$mapId/draw", component: gated(lazy(() => import("./pages/maps/DrawPage"), "DrawPage")) }),
+  createRoute({ getParentRoute, path: "/maps/$mapId/draw", validateSearch: stringParams, component: gated(lazy(() => import("./pages/maps/DrawPage"), "DrawPage")) }),
   createRoute({
     getParentRoute,
     path: "/encounters/$encounterId",
