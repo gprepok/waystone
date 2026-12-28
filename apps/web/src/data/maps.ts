@@ -1,4 +1,4 @@
-import type { MapDocument, Picture } from "@waystone/schema";
+import type { MapDocument, MapDrawing, Picture } from "@waystone/schema";
 import { useMemo } from "react";
 import { type StoredDocument, type TrashItem, storage } from "../storage";
 import { type CollectionState, announceWrite, useCollection } from "./collection";
@@ -12,6 +12,18 @@ import { saveChanges } from "./save";
 
 export type WorldMap = MapDocument & { [key: string]: unknown };
 export type StoredWorldMap = StoredDocument<WorldMap>;
+
+/** A map's size in its own pixels: its picture's, or its drawing's (a drawing over a picture has the picture's). */
+export interface Surface {
+  width: number;
+  height: number;
+}
+
+export function surfaceOf(map: WorldMap): Surface | undefined {
+  if (map.picture) return { width: map.picture.width, height: map.picture.height };
+  if (map.drawing) return { width: map.drawing.width, height: map.drawing.height };
+  return undefined;
+}
 
 /** `worlds/<world>/maps/<id>.json`. */
 export const MAP_FILE = /^worlds\/[^/]+\/maps\/[^/]+\.json$/;
@@ -36,7 +48,7 @@ export function mapsOf(maps: StoredWorldMap[], locationId: string | undefined): 
 
 export async function createMap(
   world: { folder: string; id: string },
-  fields: { name: string; locationId?: string; picture: Picture },
+  fields: { name: string; locationId?: string; picture?: Picture; drawing?: MapDrawing },
   existing: StoredWorldMap[],
 ): Promise<StoredWorldMap> {
   const now = nowTimestamp();
@@ -48,7 +60,8 @@ export async function createMap(
     worldId: world.id,
     name: fields.name,
     ...(fields.locationId ? { locationId: fields.locationId } : {}),
-    picture: fields.picture,
+    ...(fields.picture ? { picture: fields.picture } : {}),
+    ...(fields.drawing ? { drawing: fields.drawing } : {}),
     order: siblings.length ? Math.max(...siblings.map((m) => m.data.order ?? 0)) + 1 : 0,
     visibility: "dm",
     createdAt: now,

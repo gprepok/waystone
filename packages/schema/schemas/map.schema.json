@@ -13,6 +13,92 @@
     "name": { "description": "e.g. 'Ground floor', 'After the fire'.", "$ref": "common.schema.json#/$defs/name" },
     "summary": { "type": "string", "maxLength": 500 },
     "picture": { "description": "The map's picture.", "$ref": "common.schema.json#/$defs/picture" },
+    "drawing": {
+      "title": "MapDrawing",
+      "description": "A map drawn in Waystone (PLANNING.md Phase 3b, M5): shapes, not pixels, so it stays editable and sharp at any zoom. Drawn on its own background, or over the map's picture (traced) when it has one. Coordinates are in its own pixels.",
+      "type": "object",
+      "properties": {
+        "width": { "type": "integer", "minimum": 100, "maximum": 8000 },
+        "height": { "type": "integer", "minimum": 100, "maximum": 8000 },
+        "background": { "description": "'none' over the map's picture.", "type": "string", "enum": ["parchment", "grid-paper", "none"] },
+        "grid": {
+          "type": "object",
+          "properties": {
+            "kind": { "type": "string", "enum": ["none", "squares", "hexes"] },
+            "size": { "description": "A square's (or hex's) width, in the drawing's pixels.", "type": "number", "minimum": 8, "maximum": 1000 },
+            "label": { "description": "What a square stands for, e.g. '5 ft'.", "type": "string", "maxLength": 20 }
+          },
+          "required": ["kind", "size"],
+          "additionalProperties": false
+        },
+        "shapes": {
+          "description": "Drawn in order, later ones on top.",
+          "type": "array",
+          "maxItems": 5000,
+          "items": {
+            "title": "MapShape",
+            "oneOf": [
+              {
+                "title": "MapStroke",
+                "description": "A freehand stroke: a terrain brush, or a path (road, river, wall), smoothed through its points.",
+                "type": "object",
+                "properties": {
+                  "id": { "$ref": "#/$defs/itemId" },
+                  "type": { "const": "stroke" },
+                  "style": { "type": "string", "enum": ["land", "water", "forest", "hills", "swamp", "road", "river", "wall"] },
+                  "width": { "type": "number", "minimum": 1, "maximum": 1000 },
+                  "points": { "$ref": "#/$defs/points" }
+                },
+                "required": ["id", "type", "style", "width", "points"],
+                "additionalProperties": false
+              },
+              {
+                "title": "MapArea",
+                "description": "A closed area (a district, a kingdom, a field), shaded.",
+                "type": "object",
+                "properties": {
+                  "id": { "$ref": "#/$defs/itemId" },
+                  "type": { "const": "area" },
+                  "points": { "$ref": "#/$defs/points" }
+                },
+                "required": ["id", "type", "points"],
+                "additionalProperties": false
+              },
+              {
+                "title": "MapBuilding",
+                "type": "object",
+                "properties": {
+                  "id": { "$ref": "#/$defs/itemId" },
+                  "type": { "const": "building" },
+                  "x": { "type": "number" },
+                  "y": { "type": "number" },
+                  "w": { "type": "number", "minimum": 1 },
+                  "h": { "type": "number", "minimum": 1 }
+                },
+                "required": ["id", "type", "x", "y", "w", "h"],
+                "additionalProperties": false
+              },
+              {
+                "title": "MapStamp",
+                "type": "object",
+                "properties": {
+                  "id": { "$ref": "#/$defs/itemId" },
+                  "type": { "const": "stamp" },
+                  "stamp": { "type": "string", "enum": ["tree", "tower", "house", "rocks", "ship", "mountain"] },
+                  "x": { "type": "number" },
+                  "y": { "type": "number" },
+                  "size": { "type": "number", "minimum": 4, "maximum": 2000 }
+                },
+                "required": ["id", "type", "stamp", "x", "y", "size"],
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      },
+      "required": ["width", "height", "background", "shapes"],
+      "additionalProperties": false
+    },
     "pins": {
       "description": "Pins on the map (PLANNING.md Phase 3b, M3). Positions are fractions of the picture (0 to 1 from its left and top), so they stay put if the picture is replaced.",
       "type": "array",
@@ -88,7 +174,8 @@
   },
   "$defs": {
     "itemId": { "description": "Short id, unique within its list.", "type": "string", "pattern": "^[A-Za-z0-9_-]{1,32}$" },
-    "fraction": { "type": "number", "minimum": 0, "maximum": 1 }
+    "fraction": { "type": "number", "minimum": 0, "maximum": 1 },
+    "points": { "description": "x1, y1, x2, y2…: the points, flat.", "type": "array", "minItems": 2, "maxItems": 20000, "items": { "type": "number" } }
   },
   "required": ["kind", "schemaVersion", "id", "worldId", "name", "visibility", "createdAt", "updatedAt"],
   "additionalProperties": false

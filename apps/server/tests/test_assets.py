@@ -269,3 +269,45 @@ def test_a_map_placed_on_a_hidden_map_stands_alone_in_the_player_view(
     read = lambda name: json.loads((target / f"{WORLD}/maps/{name}.json").read_text("utf-8"))  # noqa: E731
     assert read("town")["placement"]["mapId"] == region
     assert "placement" not in read("cove")
+
+
+def test_a_drawn_map_is_stored_as_shapes(lib: Library) -> None:
+    drawn = {
+        "kind": "map",
+        "schemaVersion": 1,
+        "id": new_ulid(),
+        "worldId": W,
+        "name": "The lighthouse grounds",
+        "drawing": {
+            "width": 2000,
+            "height": 1250,
+            "background": "grid-paper",
+            "grid": {"kind": "hexes", "size": 50, "label": "5 ft"},
+            "shapes": [
+                {
+                    "id": "a",
+                    "type": "stroke",
+                    "style": "land",
+                    "width": 90,
+                    "points": [10, 10, 50, 60],
+                },
+                {"id": "b", "type": "area", "points": [0, 0, 10, 0, 10, 10]},
+                {"id": "c", "type": "building", "x": 100, "y": 100, "w": 40, "h": 30},
+                {"id": "d", "type": "stamp", "stamp": "tower", "x": 500, "y": 300, "size": 60},
+            ],
+        },
+        "visibility": "dm",
+        "createdAt": TS,
+        "updatedAt": TS,
+    }
+    lib.documents.write(f"{WORLD}/maps/drawn.json", drawn, None)
+    bad = {
+        **drawn,
+        "id": new_ulid(),
+        "drawing": {
+            **drawn["drawing"],
+            "shapes": [{"id": "x", "type": "stamp", "stamp": "dragon", "x": 0, "y": 0, "size": 10}],
+        },
+    }  # type: ignore[dict-item]
+    with pytest.raises(InvalidDocument):
+        lib.documents.write(f"{WORLD}/maps/bad.json", bad, None)

@@ -1,11 +1,11 @@
 import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
 import { Badge, Button, Card, cn } from "@waystone/ui";
-import { Map as MapIcon, Pencil, Trash2 } from "lucide-react";
+import { Brush, Map as MapIcon, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { deleteErrorText } from "../../data/deleteErrors";
 import { ancestors, useLocations } from "../../data/locations";
-import { mapsOf, trashMap, useMaps } from "../../data/maps";
+import { mapsOf, surfaceOf, trashMap, useMaps } from "../../data/maps";
 import { useWorlds } from "../../data/worlds";
 import { useCanEdit } from "../../library";
 import { CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, PageHeader, Prose, Section, Tags, VisibilityBadge } from "../common";
@@ -81,6 +81,10 @@ export function MapPage() {
                 <Trash2 />
                 {t("common.delete")}
               </Button>
+              <Link to="/maps/$mapId/draw" params={{ mapId: m.id }} className="inline-flex h-10 items-center gap-2 rounded-md border border-line bg-raised px-4 text-ink hover:border-arcane/60 [&_svg]:size-4.5">
+                <Brush />
+                {m.drawing ? t("maps.draw.open") : m.picture ? t("maps.draw.over") : t("maps.draw.open")}
+              </Link>
               <Button onClick={() => setEditing(true)}>
                 <Pencil />
                 {t("common.edit")}
@@ -109,7 +113,7 @@ export function MapPage() {
           ))}
         </nav>
       )}
-      {m.picture ? <MapWorkspace map={map} editable={editable} /> : <p className="text-faint">{t("maps.noPicture")}</p>}
+      {surfaceOf(m) ? <MapWorkspace map={map} editable={editable} /> : <p className="text-faint">{t("maps.noPicture")}</p>}
 
       {m.dmNotes && (
         <Section title={t("fields.dmNotes")} badge={<Badge>{t("common.dmOnly")}</Badge>}>

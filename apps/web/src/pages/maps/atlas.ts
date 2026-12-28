@@ -1,5 +1,5 @@
 import type { MapPlacement } from "@waystone/schema";
-import { type StoredWorldMap, byOrder } from "../../data/maps";
+import { type StoredWorldMap, byOrder, surfaceOf } from "../../data/maps";
 
 /**
  * The atlas's sums (PLANNING.md Phase 3b, M4). A map placed on another (a city's on its region's)
@@ -51,10 +51,10 @@ export function childGroups(all: StoredWorldMap[], parent: StoredWorldMap, floor
   const out: ChildGroup[] = [];
   for (const [key, list] of byPlace) {
     const maps = [...list].sort(byOrder);
-    const placed = maps.find((m) => m.data.placement?.mapId === parent.data.id && m.data.picture);
+    const placed = maps.find((m) => m.data.placement?.mapId === parent.data.id && surfaceOf(m.data));
     if (!placed?.data.placement) continue;
     // Maps of the place placed elsewhere (another region's map) don't share this frame.
-    const group = maps.filter((m) => m.data.picture && (!m.data.placement || m.data.placement.mapId === parent.data.id));
+    const group = maps.filter((m) => surfaceOf(m.data) && (!m.data.placement || m.data.placement.mapId === parent.data.id));
     const shown = group.find((m) => m.data.id === floors[key]) ?? group.find((m) => m.data.placement) ?? placed;
     out.push({ locationId: placed.data.locationId, maps: group, placement: placed.data.placement, shown });
   }
@@ -118,10 +118,10 @@ export function levelsAt(
   const seen = new Set([root.data.id]);
   for (;;) {
     const here = chain[chain.length - 1]!;
-    const picture = here.map.data.picture;
+    const picture = surfaceOf(here.map.data);
     if (!picture) break;
     const next = childGroups(all, here.map, floors).find((g) => {
-      const child = g.shown.data.picture!;
+      const child = surfaceOf(g.shown.data)!;
       const f = frameOf(g.placement, picture, child);
       if (fade(f.width * here.scale, viewport.width) < 1) return false;
       const local = toChild(f, centre, child);
@@ -129,7 +129,7 @@ export function levelsAt(
     });
     if (!next || seen.has(next.shown.data.id)) break;
     seen.add(next.shown.data.id);
-    const child = next.shown.data.picture!;
+    const child = surfaceOf(next.shown.data)!;
     const f = frameOf(next.placement, picture, child);
     const parentToRoot = here.toRoot;
     centre = toChild(f, centre, child);
@@ -142,11 +142,11 @@ export function levelsAt(
 export function deepestScale(all: StoredWorldMap[], root: StoredWorldMap): number {
   let most = 4;
   const walk = (map: StoredWorldMap, k: number, seen: Set<string>) => {
-    const picture = map.data.picture;
+    const picture = surfaceOf(map.data);
     if (!picture) return;
     for (const g of childGroups(all, map)) {
       if (seen.has(g.shown.data.id)) continue;
-      const kk = k * frameOf(g.placement, picture, g.shown.data.picture!).k;
+      const kk = k * frameOf(g.placement, picture, surfaceOf(g.shown.data)!).k;
       most = Math.max(most, 4 / kk);
       walk(g.shown, kk, new Set([...seen, g.shown.data.id]));
     }
@@ -157,8 +157,8 @@ export function deepestScale(all: StoredWorldMap[], root: StoredWorldMap): numbe
 
 /** A placed map's frame (seen from `level`) in the root map's pixels: its centre and width, to zoom to it. */
 export function groupRect(level: Level, group: ChildGroup): { x: number; y: number; width: number } | null {
-  const picture = level.map.data.picture;
-  const child = group.shown.data.picture;
+  const picture = surfaceOf(level.map.data);
+  const child = surfaceOf(group.shown.data);
   if (!picture || !child) return null;
   const f = frameOf(group.placement, picture, child);
   const centre = level.toRoot({ x: f.cx, y: f.cy });

@@ -12,7 +12,12 @@ import { StorageError } from "../../storage";
 import { EmptyState, LoadError, Section, VisibilityBadge } from "../common";
 import { DocumentEditor } from "../editing/DocumentEditor";
 import { MentionTextArea } from "../mentions";
+import type { MapDrawing } from "@waystone/schema";
 import { PictureField, PictureView, usePictureDraft } from "../pictures";
+import { DrawingView } from "./drawing";
+
+/** Sizes a drawn map can start at, in its own pixels. */
+export const DRAWING_SIZES = { landscape: [2000, 1250], square: [1600, 1600], portrait: [1250, 2000], large: [4000, 2500] } as const;
 
 /** The world's places as select options, indented by how deep they sit. */
 export function placeOptions(locations: StoredLocation[], wholeWorld: string): { value: string; label: string }[] {
@@ -33,7 +38,15 @@ export function MapCard({ map, isDefault, actions }: { map: StoredWorldMap; isDe
   return (
     <Card className="flex flex-wrap items-center gap-3 p-3">
       <Link to="/maps/$mapId" params={{ mapId: m.id }} className="block w-36 shrink-0" aria-hidden tabIndex={-1}>
-        {m.picture ? <PictureView picture={m.picture} alt="" sizes="9rem" className="aspect-[16/10] w-36" /> : <div className="aspect-[16/10] w-36 rounded-lg border border-dashed border-line" />}
+        {m.picture ? (
+          <PictureView picture={m.picture} alt="" sizes="9rem" className="aspect-[16/10] w-36" />
+        ) : m.drawing ? (
+          <div className="aspect-[16/10] w-36 overflow-hidden rounded-lg border border-line">
+            <DrawingView drawing={m.drawing} className="object-cover" />
+          </div>
+        ) : (
+          <div className="aspect-[16/10] w-36 rounded-lg border border-dashed border-line" />
+        )}
       </Link>
       <div className="grid min-w-0 flex-1 gap-1">
         <Link to="/maps/$mapId" params={{ mapId: m.id }} className="font-display text-lg text-ink hover:text-arcane-ink">
@@ -43,6 +56,7 @@ export function MapCard({ map, isDefault, actions }: { map: StoredWorldMap; isDe
         <span className="flex flex-wrap items-center gap-1.5">
           {isDefault && <Badge tone="success">{t("maps.default")}</Badge>}
           <VisibilityBadge visibility={m.visibility} />
+          {m.drawing && <span className="text-xs text-faint">{t("maps.drawn")}</span>}
           {m.picture && <span className="text-xs text-faint">{t("maps.size", { width: m.picture.width, height: m.picture.height })}</span>}
         </span>
       </div>
@@ -60,6 +74,9 @@ export function NewMapDialog({ world, locationId, onClose }: { world: StoredWorl
   const pictures = usePictureDraft(undefined);
   const [place, setPlace] = useState(locationId ?? "");
   const [name, setName] = useState("");
+  const [how, setHow] = useState<"upload" | "draw">("upload");
+  const [paper, setPaper] = useState<"parchment" | "grid-paper">("parchment");
+  const [size, setSize] = useState<keyof typeof DRAWING_SIZES>("landscape");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const placeName = locations.status === "ready" ? locations.docs.find((l) => l.data.id === place)?.data.name : undefined;
@@ -70,17 +87,29 @@ export function NewMapDialog({ world, locationId, onClose }: { world: StoredWorl
   };
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!pictures.picture || maps.status !== "ready") return;
+    if ((how === "upload" && !pictures.picture) || maps.status !== "ready") return;
     setBusy(true);
     try {
+      const [width, height] = DRAWING_SIZES[size];
+      const drawing: MapDrawing = {
+        width,
+        height,
+        background: paper,
+        grid: paper === "grid-paper" ? { kind: "squares", size: 50, label: "5 ft" } : { kind: "none", size: 50 },
+        shapes: [],
+      };
       const map = await createMap(
         { folder: worldFolder(world.path), id: world.data.id },
-        { name: name.trim() || placeName || world.data.name, ...(place ? { locationId: place } : {}), picture: pictures.picture },
+        {
+          name: name.trim() || placeName || world.data.name,
+          ...(place ? { locationId: place } : {}),
+          ...(how === "upload" && pictures.picture ? { picture: pictures.picture } : { drawing }),
+        },
         maps.docs,
       );
-      pictures.settle(true);
+      pictures.settle(how === "upload");
       onClose();
-      void navigate({ to: "/maps/$mapId", params: { mapId: map.data.id } });
+      void navigate(how === "draw" ? { to: "/maps/$mapId/draw", params: { mapId: map.data.id } } : { to: "/maps/$mapId", params: { mapId: map.data.id } });
     } catch (err) {
       setError(err instanceof StorageError ? err.message : String(err));
       setBusy(false);
@@ -97,14 +126,39 @@ export function NewMapDialog({ world, locationId, onClose }: { world: StoredWorl
           options={placeOptions(locations.status === "ready" ? locations.docs : [], t("maps.wholeWorld", { name: world.data.name }))}
         />
         <TextField label={t("fields.name")} placeholder={placeName ?? t("maps.namePlaceholder")} hint={t("maps.nameHint")} value={name} onChange={(e) => setName(e.target.value)} maxLength={200} error={error ?? undefined} />
-        <PictureField draft={pictures} world={worldFolder(world.path)} label={t("maps.picture")} alt={name || placeName || world.data.name} />
+        <fieldset className="grid gap-2">
+          <legend className="mb-1 text-sm font-medium text-ink">{t("maps.how")}</legend>
+          <div className="flex flex-wrap gap-4">
+            <label className="flex items-center gap-2">
+              <input type="radio" name="how" checked={how === "upload"} onChange={() => setHow("upload")} className="size-4 accent-arcane" />
+              {t("maps.upload")}
+            </label>
+            <label className="flex items-center gap-2">
+              <input type="radio" name="how" checked={how === "draw"} onChange={() => setHow("draw")} className="size-4 accent-arcane" />
+              {t("maps.drawIt")}
+            </label>
+          </div>
+        </fieldset>
+        {how === "upload" ? (
+          <PictureField draft={pictures} world={worldFolder(world.path)} label={t("maps.picture")} alt={name || placeName || world.data.name} />
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Select label={t("maps.startOn")} value={paper} onChange={(e) => setPaper(e.target.value as typeof paper)} options={[{ value: "parchment", label: t("maps.parchment") }, { value: "grid-paper", label: t("maps.gridPaper") }]} />
+            <Select
+              label={t("maps.drawingSize")}
+              value={size}
+              onChange={(e) => setSize(e.target.value as typeof size)}
+              options={(Object.keys(DRAWING_SIZES) as (keyof typeof DRAWING_SIZES)[]).map((k) => ({ value: k, label: t(`maps.sizes.${k}`, { width: DRAWING_SIZES[k][0], height: DRAWING_SIZES[k][1] }) }))}
+            />
+          </div>
+        )}
         <div className="flex flex-wrap justify-end gap-2 pt-2">
           <Button variant="ghost" onClick={close}>
             {t("common.cancel")}
           </Button>
-          <Button type="submit" variant="primary" disabled={busy || pictures.busy || !pictures.picture}>
+          <Button type="submit" variant="primary" disabled={busy || pictures.busy || (how === "upload" && !pictures.picture)}>
             <MapIcon />
-            {t("maps.create")}
+            {how === "draw" ? t("maps.createAndDraw") : t("maps.create")}
           </Button>
         </div>
       </form>
@@ -256,7 +310,7 @@ export function MapForm({ map, onClose }: { map: StoredWorldMap; onClose: () => 
         onClose();
       }}
       fieldLabel={(f) => (f === "picture" ? t("maps.picture") : f)}
-      invalid={!draft.name.trim() || !pictures.picture || pictures.busy}
+      invalid={!draft.name.trim() || (!pictures.picture && !m.drawing) || pictures.busy}
     >
       <TextField label={t("fields.name")} value={draft.name} onChange={(e) => set("name", e.target.value)} required maxLength={200} autoFocus />
       <div className="grid gap-4 sm:grid-cols-2">

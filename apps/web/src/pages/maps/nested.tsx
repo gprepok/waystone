@@ -1,9 +1,9 @@
 import type { MapPlacement } from "@waystone/schema";
 import { type PointerEvent, type ReactNode, useRef } from "react";
-import type { StoredWorldMap } from "../../data/maps";
-import { storage } from "../../storage";
+import { type StoredWorldMap, surfaceOf } from "../../data/maps";
 import { type ChildGroup, childGroups, fade, frameOf } from "./atlas";
-import { type Overlay, copyFor } from "./MapViewer";
+import type { Overlay } from "./MapViewer";
+import { MapSurface } from "./surface";
 
 /**
  * Placed maps drawn on the map they're placed on (PLANNING.md Phase 3b, M4): a dashed frame with
@@ -43,8 +43,8 @@ export function PlacedMaps(props: NestedProps) {
 
 function PlacedMap({ group, ...props }: NestedProps & { group: ChildGroup }) {
   const { parent, overlay, placeName, items } = props;
-  const picture = parent.data.picture!;
-  const child = group.shown.data.picture!;
+  const picture = surfaceOf(parent.data)!;
+  const child = surfaceOf(group.shown.data)!;
   const f = frameOf(group.placement, picture, child);
   const screenWidth = f.width * overlay.scale;
   const shown = fade(screenWidth, overlay.viewport.width);
@@ -60,15 +60,7 @@ function PlacedMap({ group, ...props }: NestedProps & { group: ChildGroup }) {
       className="pointer-events-none absolute"
       style={{ left: f.cx - f.width / 2, top: f.cy - f.height / 2, width: f.width, height: f.height, transform: `rotate(${f.rotation}rad)`, transformOrigin: "50% 50%" }}
     >
-      {shown > 0 && (
-        <img
-          src={storage.assetUrl(child.asset, copyFor(child, child.width * childScale * dpr))}
-          alt=""
-          draggable={false}
-          className="absolute inset-0 h-full w-full"
-          style={{ opacity: shown }}
-        />
-      )}
+      {shown > 0 && <MapSurface map={group.shown.data} shownWidth={child.width * childScale * dpr} opacity={shown} />}
       {shown < 1 && (
         <>
           <span aria-hidden className="absolute inset-0" style={{ outline: `${2 / overlay.scale}px dashed #5b3fc4`, background: "rgb(107 79 216 / 0.12)", opacity: 1 - shown }} />
@@ -113,8 +105,8 @@ export function PlacementEditor({
   onChange: (p: MapPlacement) => void;
   labels: { move: string; size: string; turn: string };
 }) {
-  const picture = parent.data.picture!;
-  const childPicture = child.data.picture!;
+  const picture = surfaceOf(parent.data)!;
+  const childPicture = surfaceOf(child.data)!;
   const f = frameOf(placement, picture, childPicture);
   const drag = useRef<{ kind: "move" | "size" | "turn"; start: { x: number; y: number }; placement: MapPlacement } | null>(null);
   const toPicture = (e: PointerEvent) => {
@@ -167,7 +159,7 @@ export function PlacementEditor({
       className="absolute"
       style={{ left: f.cx - f.width / 2, top: f.cy - f.height / 2, width: f.width, height: f.height, transform: `rotate(${f.rotation}rad)`, transformOrigin: "50% 50%" }}
     >
-      <img src={storage.assetUrl(childPicture.asset, copyFor(childPicture, childPicture.width * overlay.scale * f.k))} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full" style={{ opacity }} />
+      <MapSurface map={child.data} shownWidth={childPicture.width * overlay.scale * f.k} opacity={opacity} />
       <span
         aria-hidden
         title={labels.move}

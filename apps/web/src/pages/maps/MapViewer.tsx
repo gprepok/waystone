@@ -1,4 +1,3 @@
-import type { Picture } from "@waystone/schema";
 import { Button, cn } from "@waystone/ui";
 import { Maximize, Minus, Plus } from "lucide-react";
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
@@ -31,7 +30,7 @@ export function fitView(width: number, height: number, picture: { width: number;
 }
 
 /** The copy to load to show the picture `shownWidth` device pixels wide: the smallest that's sharp enough. */
-export function copyFor(picture: Picture, shownWidth: number): number | undefined {
+export function copyFor(picture: { width: number }, shownWidth: number): number | undefined {
   const width = COPIES.find((w) => w >= shownWidth && w < picture.width);
   return width;
 }
@@ -58,6 +57,7 @@ const CLICK_SLOP = 5;
 
 export function MapViewer({
   picture,
+  drawing,
   label,
   overlay,
   onPick,
@@ -67,7 +67,10 @@ export function MapViewer({
   onViewChange,
   className,
 }: {
-  picture: Picture;
+  /** The map's size, and its picture if it has one. */
+  picture: { width: number; height: number; asset?: string };
+  /** What's drawn over (or instead of) the picture: a drawn map. */
+  drawing?: ReactNode;
   label: string;
   /** What goes over the map, laid out in the picture's own pixels. */
   overlay?: (o: Overlay) => ReactNode;
@@ -227,7 +230,7 @@ export function MapViewer({
   // The copy to show: sharp enough for how large the picture is on screen right now.
   const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
   const wanted = view ? copyFor(picture, picture.width * view.scale * dpr) : COPIES[0];
-  const wantedUrl = storage.assetUrl(picture.asset, wanted);
+  const wantedUrl = picture.asset ? storage.assetUrl(picture.asset, wanted) : "";
   // The copy on screen stays until the next one has loaded, so zooming never flashes empty.
   const [shown, setShown] = useState({ asset: picture.asset, url: wantedUrl });
   const shownUrl = shown.asset === picture.asset ? shown.url : wantedUrl;
@@ -270,10 +273,11 @@ export function MapViewer({
           className="absolute top-0 left-0 origin-top-left"
           style={{ width: picture.width, height: picture.height, transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}
         >
-          <img src={shownUrl} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full" />
-          {wantedUrl !== shownUrl && (
+          {shownUrl && <img src={shownUrl} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full" />}
+          {wantedUrl && wantedUrl !== shownUrl && (
             <img src={wantedUrl} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full opacity-0" onLoad={() => setShown({ asset: picture.asset, url: wantedUrl })} />
           )}
+          {drawing && <div className="pointer-events-none absolute inset-0">{drawing}</div>}
           {overlay?.({ scale: view.scale, view, viewport: size, toMap })}
         </div>
       )}

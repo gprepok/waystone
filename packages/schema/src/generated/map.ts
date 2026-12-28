@@ -6,10 +6,18 @@
  */
 export type Ulid = string;
 export type Name = string;
+export type MapShape = MapStroke | MapArea | MapBuilding | MapStamp;
 /**
  * Short id, unique within its list.
  */
 export type ItemId = string;
+/**
+ * x1, y1, x2, y2…: the points, flat.
+ *
+ * @minItems 2
+ * @maxItems 20000
+ */
+export type Points = [number, number, ...number[]];
 export type Fraction = number;
 /**
  * Who can see this: only the DM, or also players (included in the published player view).
@@ -49,6 +57,7 @@ export interface MapDocument {
    * The map's picture.
    */
   picture?: Picture;
+  drawing?: MapDrawing;
   /**
    * Pins on the map (PLANNING.md Phase 3b, M3). Positions are fractions of the picture (0 to 1 from its left and top), so they stay put if the picture is replaced.
    *
@@ -84,6 +93,68 @@ export interface Picture {
    * What it shows, for screen readers.
    */
   alt?: string;
+}
+/**
+ * A map drawn in Waystone (PLANNING.md Phase 3b, M5): shapes, not pixels, so it stays editable and sharp at any zoom. Drawn on its own background, or over the map's picture (traced) when it has one. Coordinates are in its own pixels.
+ */
+export interface MapDrawing {
+  width: number;
+  height: number;
+  /**
+   * 'none' over the map's picture.
+   */
+  background: "parchment" | "grid-paper" | "none";
+  grid?: {
+    kind: "none" | "squares" | "hexes";
+    /**
+     * A square's (or hex's) width, in the drawing's pixels.
+     */
+    size: number;
+    /**
+     * What a square stands for, e.g. '5 ft'.
+     */
+    label?: string;
+  };
+  /**
+   * Drawn in order, later ones on top.
+   *
+   * @maxItems 5000
+   */
+  shapes: MapShape[];
+}
+/**
+ * A freehand stroke: a terrain brush, or a path (road, river, wall), smoothed through its points.
+ */
+export interface MapStroke {
+  id: ItemId;
+  type: "stroke";
+  style: "land" | "water" | "forest" | "hills" | "swamp" | "road" | "river" | "wall";
+  width: number;
+  points: Points;
+}
+/**
+ * A closed area (a district, a kingdom, a field), shaded.
+ */
+export interface MapArea {
+  id: ItemId;
+  type: "area";
+  points: Points;
+}
+export interface MapBuilding {
+  id: ItemId;
+  type: "building";
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+export interface MapStamp {
+  id: ItemId;
+  type: "stamp";
+  stamp: "tree" | "tower" | "house" | "rocks" | "ship" | "mountain";
+  x: number;
+  y: number;
+  size: number;
 }
 export interface MapPin {
   id: ItemId;

@@ -4,9 +4,10 @@ import { Button, Checkbox, cn } from "@waystone/ui";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Layers, MapPin, MousePointer2, Type, ZoomIn } from "lucide-react";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type StoredWorldMap, itemId, updateMapItems, useMaps } from "../../data/maps";
+import { type StoredWorldMap, itemId, surfaceOf, updateMapItems, useMaps } from "../../data/maps";
 import { saveChanges } from "../../data/save";
 import { type Level, childGroups, deepestScale, groupRect, levelsAt } from "./atlas";
+import { DrawingView } from "./drawing";
 import { MapViewer, type Overlay, type View } from "./MapViewer";
 import { PlacedMaps, PlacementEditor } from "./nested";
 import { LabelInspector, LabelMark, OnThisMap, PinInspector, PinMarker, type Selected, pinLabel, usePinTargets } from "./pins";
@@ -31,7 +32,7 @@ export function MapWorkspace({ map, editable }: { map: StoredWorldMap; editable:
   const navigate = useNavigate();
   const search = route.useSearch() as { pin?: string; at?: string };
   const m = map.data;
-  const picture = m.picture!;
+  const picture = surfaceOf(m)!;
   const maps = useMaps(m.worldId);
   const all = maps.status === "ready" ? maps.docs : [map];
   const targets = usePinTargets(m.worldId);
@@ -113,7 +114,7 @@ export function MapWorkspace({ map, editable }: { map: StoredWorldMap; editable:
   const itemsOf = (shown: StoredWorldMap, o: Overlay) => (
     <>
       {visible(shown.data.labels ?? []).map((l) => (
-        <LabelMark key={l.id} label={l} overlay={o} pictureWidth={shown.data.picture!.width} editing={false} selected={false} onSelect={() => {}} onMove={() => {}} />
+        <LabelMark key={l.id} label={l} overlay={o} pictureWidth={surfaceOf(shown.data)!.width} editing={false} selected={false} onSelect={() => {}} onMove={() => {}} />
       ))}
       {visible(shown.data.pins ?? []).map((p) => (
         <PinMarker key={p.id} pin={p} label={pinLabel(p, targets, unnamed)} overlay={o} editing={false} selected={selected?.kind === "pin" && selected.id === p.id} onSelect={() => setSelected({ kind: "pin", id: p.id })} onMove={() => {}} />
@@ -206,8 +207,9 @@ export function MapWorkspace({ map, editable }: { map: StoredWorldMap; editable:
           </div>
         )}
         <MapViewer
-          key={picture.asset}
-          picture={picture}
+          key={m.picture?.asset ?? "drawing"}
+          picture={{ ...picture, ...(m.picture ? { asset: m.picture.asset } : {}) }}
+          {...(m.drawing ? { drawing: <DrawingView drawing={m.drawing} /> } : {})}
           label={t("maps.viewer.label", { name: m.name })}
           onPick={pick}
           maxScale={maxScale}
@@ -242,7 +244,7 @@ export function MapWorkspace({ map, editable }: { map: StoredWorldMap; editable:
                   onMove={(to) => void updateMapItems(map, "pins", (list) => list.map((x) => (x.id === p.id ? { ...x, ...to } : x)))}
                 />
               ))}
-              {placing && placingMap?.data.picture && (
+              {placing && placingMap && surfaceOf(placingMap.data) && (
                 <PlacementEditor
                   parent={map}
                   child={placingMap}
@@ -359,7 +361,7 @@ function PlacePanel({
   // Not this map, and not one this map sits inside (a map can't be placed inside itself).
   const above = new Set<string>([map.data.id]);
   for (let cur = map.data.placement?.mapId; cur && !above.has(cur); cur = all.find((x) => x.data.id === cur)?.data.placement?.mapId) above.add(cur);
-  const candidates = all.filter((x) => !above.has(x.data.id) && x.data.picture);
+  const candidates = all.filter((x) => !above.has(x.data.id) && surfaceOf(x.data));
   const nameOf = (x: StoredWorldMap) => {
     const place = placeName(x.data.locationId);
     return place && place !== x.data.name ? `${place}: ${x.data.name}` : x.data.name;

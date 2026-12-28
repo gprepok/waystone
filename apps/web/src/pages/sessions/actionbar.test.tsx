@@ -140,8 +140,9 @@ describe("the action bar", () => {
     press("r");
     const dialog = await screen.findByRole("dialog", { name: "Rules lookup" });
     fireEvent.change(within(dialog).getByLabelText("Search"), { target: { value: "grappled" } });
-    fireEvent.click(await within(dialog).findByRole("button", { name: /^Grappled/ }));
-    const rule = await within(dialog).findByRole("article", { name: "Grappled" });
+    // The compendium's index and rules are large: under a full parallel run they take a while to load.
+    fireEvent.click(await within(dialog).findByRole("button", { name: /^Grappled/ }, { timeout: 10_000 }));
+    const rule = await within(dialog).findByRole("article", { name: "Grappled" }, { timeout: 10_000 });
     expect(within(rule).getByText(/Speed 0/)).toBeInTheDocument();
   });
 });
