@@ -1,6 +1,7 @@
 import { cleanup, configure } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
+import { clearCollections } from "./data/collection";
 import "./i18n";
 
 // Pages load lazily (their own chunks); under a full parallel run that can take over a second.
@@ -19,4 +20,7 @@ globalThis.ResizeObserver ??= class {
 };
 
 // Unmount between tests (automatic only when vitest globals are enabled).
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  clearCollections(); // the next test has its own server
+});

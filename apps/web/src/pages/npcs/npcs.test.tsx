@@ -82,7 +82,8 @@ describe("NPCs & monsters", () => {
 
     expect(await screen.findByRole("heading", { name: "Captain Vex", level: 1 })).toBeInTheDocument();
     expect(screen.getByRole("article", { name: "Stat block of Captain Vex" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Bandit Captain" })).toHaveAttribute("href", "/compendium/monsters/bandit-captain");
+    // Named from the compendium's index, which may still be loading.
+    expect(await screen.findByRole("link", { name: "Bandit Captain" })).toHaveAttribute("href", "/compendium/monsters/bandit-captain");
     const [[path, file] = []] = npcFiles(server);
     expect(file?.data).toMatchObject({ kind: "npc", name: "Captain Vex", category: "npc", source: "srd-5.2:monster:bandit-captain", status: "alive" });
 
