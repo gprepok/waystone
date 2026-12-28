@@ -1,7 +1,7 @@
 import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
 import { Badge, Button, Card, TabPanel, Tabs } from "@waystone/ui";
-import { CalendarDays, Pencil, Play, Square, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { CalendarDays, Maximize2, Pencil, Play, Square, Trash2 } from "lucide-react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { deleteErrorText } from "../../data/deleteErrors";
 import { nowTimestamp } from "../../data/ids";
@@ -13,6 +13,7 @@ import { campaignStream } from "../../dice/DiceTray";
 import { useCanEdit } from "../../library";
 import { CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, PageHeader, Prose, Section, Tags, VisibilityBadge } from "../common";
 import { MentionedIn } from "../mentions";
+import { FullScreenPlay } from "./FullScreenPlay";
 import { PlayView } from "./PlayView";
 import { SessionForm, SessionLog, SessionStatusBadge, formatDate } from "./components";
 
@@ -41,7 +42,7 @@ export function SessionPage() {
 function SessionView({ session, campaign, previous }: { session: StoredSession; campaign: StoredCampaign; previous?: StoredSession }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const search = route.useSearch() as { mode?: string };
+  const search = route.useSearch() as { mode?: string; full?: string };
   const canEdit = useCanEdit();
   const players = usePlayers(campaign);
   const [editing, setEditing] = useState(false);
@@ -52,6 +53,21 @@ function SessionView({ session, campaign, previous }: { session: StoredSession; 
   const mode = MODES.find((m) => m === search.mode) ?? DEFAULT_MODE[status];
   const setMode = (next: string) =>
     void navigate({ to: "/sessions/$sessionId", params: { sessionId: s.id }, search: next === DEFAULT_MODE[status] ? {} : { mode: next }, replace: true });
+  // Full screen is kept in the address, so a reload stays in it.
+  const full = search.full === "1" && mode === "play" && status === "running";
+  const setFull = useCallback(
+    (on: boolean) =>
+      void navigate({
+        to: "/sessions/$sessionId",
+        params: { sessionId: s.id },
+        search: (prev: Record<string, string | undefined>) => {
+          const { full: _old, ...rest } = prev;
+          return on ? { ...rest, full: "1" } : rest;
+        },
+        replace: true,
+      }),
+    [navigate, s.id],
+  );
   const attending = players.status === "ready" ? players.docs.filter((p) => s.attendance?.includes(p.data.id)) : [];
 
   const start = async () => {
@@ -151,7 +167,19 @@ function SessionView({ session, campaign, previous }: { session: StoredSession; 
 
         {mode === "play" &&
           (status === "running" ? (
-            <PlayView session={session} campaign={campaign} />
+            full ? (
+              <FullScreenPlay title={s.name} subtitle={campaign.data.name} onExit={() => setFull(false)} {...(editable ? { onEnd: () => void end() } : {})}>
+                <PlayView session={session} campaign={campaign} />
+              </FullScreenPlay>
+            ) : (
+              <div className="grid gap-3">
+                <Button className="justify-self-end" size="sm" onClick={() => setFull(true)}>
+                  <Maximize2 />
+                  {t("play.fullScreen.enter")}
+                </Button>
+                <PlayView session={session} campaign={campaign} />
+              </div>
+            )
           ) : (
             <Card className="grid justify-items-start gap-3">
               <p className="text-muted">{t(status === "planned" ? "sessions.play.notStarted" : "sessions.play.ended")}</p>

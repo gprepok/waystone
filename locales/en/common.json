@@ -1837,6 +1837,11 @@
     "addNote": "Add",
     "table": "At the table",
     "playedFor": "Playing for {{hours}} h {{minutes}} min",
-    "break": "Break"
+    "break": "Break",
+    "fullScreen": {
+      "enter": "Full screen",
+      "exit": "Exit full screen",
+      "label": "{{name}}: full screen"
+    }
   }
 }

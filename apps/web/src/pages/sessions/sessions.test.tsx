@@ -226,4 +226,20 @@ describe("Play mode", () => {
     fireEvent.click(screen.getByRole("button", { name: /Sella/ }));
     expect(within(screen.getByRole("region", { name: "Quick actions for Sella" })).getByRole("button", { name: "Mark away" })).toBeDisabled();
   });
+
+  it("goes full screen, and back", async () => {
+    seedRunning();
+    const requestFullscreen = vi.fn(() => Promise.resolve());
+    Object.defineProperty(document.documentElement, "requestFullscreen", { value: requestFullscreen, configurable: true });
+    const router = renderApp(`/sessions/${SESSION_ID}`);
+    fireEvent.click(await screen.findByRole("button", { name: "Full screen" }));
+    const full = await screen.findByRole("region", { name: "Session 2: full screen" });
+    expect(requestFullscreen).toHaveBeenCalled();
+    expect(within(full).getByRole("button", { name: /Bryn/ })).toBeInTheDocument(); // the dashboard, over the whole window
+    expect(router.state.location.search).toEqual({ full: "1" });
+    fireEvent.click(within(full).getByRole("button", { name: "Exit full screen" }));
+    await vi.waitFor(() => expect(screen.queryByRole("region", { name: "Session 2: full screen" })).not.toBeInTheDocument());
+    expect(router.state.location.search).toEqual({});
+    Reflect.deleteProperty(document.documentElement, "requestFullscreen");
+  });
 });
