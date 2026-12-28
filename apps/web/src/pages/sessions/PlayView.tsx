@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { CharacterState } from "@waystone/schema";
-import { Badge, Button, Card, TextField, cn } from "@waystone/ui";
+import { Badge, Button, Card, Select, TextField, cn } from "@waystone/ui";
 import { type CharacterSheet, createCalculator } from "@waystone/system-dnd5e-2024";
 import { Coffee, Dices, ExternalLink, HeartPulse, Shield, Sparkles, Star, Swords } from "lucide-react";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
@@ -13,7 +13,7 @@ import { usePlayers } from "../../data/players";
 import { saveChanges } from "../../data/save";
 import type { StoredSession } from "../../data/sessions";
 import type { StoredCampaign } from "../../data/worlds";
-import { campaignStream, useDice } from "../../dice/DiceTray";
+import { campaignStream, tableRoll, useDice } from "../../dice/DiceTray";
 import { useCanEdit } from "../../library";
 import { useCharacterSummary } from "../characters/components";
 import { EncountersPanel } from "./EncountersPanel";
@@ -319,6 +319,7 @@ function QuickActions({
           })}
         </div>
       )}
+      <TableRollForm name={c.name} onLog={(roll) => onLog("roll", tableRoll({ ...roll, characterId: c.id }))} />
       {state.concentration ? (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-raised px-3 py-2 text-sm">
           <span>
@@ -356,6 +357,49 @@ function QuickActions({
       )}
     </Card>
     </section>
+  );
+}
+
+/** A roll made with real dice at the table, for the log: what it was for, its total, a natural 20 or 1. */
+function TableRollForm({ name, onLog }: { name: string; onLog: (roll: { total: number; label: string; natural?: 20 | 1 }) => void }) {
+  const { t } = useTranslation();
+  const [what, setWhat] = useState("");
+  const [total, setTotal] = useState("");
+  const [natural, setNatural] = useState("");
+  const valid = what.trim() && /^\s*-?\d+\s*$/.test(total);
+  return (
+    <form
+      className="grid gap-2 rounded-md border border-line px-3 py-2"
+      aria-label={t("play.tableRoll", { name })}
+      onSubmit={(e: FormEvent) => {
+        e.preventDefault();
+        if (!valid) return;
+        onLog({ total: Number(total), label: `${name}: ${what.trim()}`, ...(natural ? { natural: Number(natural) as 20 | 1 } : {}) });
+        setWhat("");
+        setTotal("");
+        setNatural("");
+      }}
+    >
+      <span className="text-sm font-bold text-muted">{t("play.tableRollTitle")}</span>
+      <div className="flex flex-wrap items-end gap-2">
+        <TextField className="min-w-28 flex-1" label={t("play.rollFor")} placeholder={t("play.rollForPlaceholder")} value={what} onChange={(e) => setWhat(e.target.value)} />
+        <TextField className="w-20" label={t("play.rollTotal")} type="number" value={total} onChange={(e) => setTotal(e.target.value)} />
+        <Select
+          className="w-28"
+          label={t("play.rollNatural")}
+          value={natural}
+          onChange={(e) => setNatural(e.target.value)}
+          options={[
+            { value: "", label: t("play.naturalNone") },
+            { value: "20", label: t("dice.natural20") },
+            { value: "1", label: t("dice.natural1") },
+          ]}
+        />
+        <Button size="sm" type="submit" disabled={!valid}>
+          {t("play.logRoll")}
+        </Button>
+      </div>
+    </form>
   );
 }
 

@@ -1733,7 +1733,8 @@
     "noRolls": "No rolls yet.",
     "total": "Total {{total}}",
     "natural20": "Natural 20",
-    "natural1": "Natural 1"
+    "natural1": "Natural 1",
+    "atTable": "rolled at the table"
   },
   "sessions": {
     "title": "Sessions",
@@ -1851,7 +1852,8 @@
         "saved": "{{name}} saves against {{action}}",
         "failed": "{{name}} fails the save against {{action}}"
       },
-      "slot": "{{name}} casts {{spell}} (level {{level}} slot)"
+      "slot": "{{name}} casts {{spell}} (level {{level}} slot)",
+      "aRoll": "A roll"
     },
     "modes": {
       "label": "Session mode",
@@ -1907,7 +1909,15 @@
       "rumoured": "Rumoured: not taken on yet",
       "activate": "Activate",
       "activateNamed": "Activate {{name}}"
-    }
+    },
+    "tableRoll": "Log a roll for {{name}}",
+    "tableRollTitle": "A roll at the table",
+    "rollFor": "For",
+    "rollForPlaceholder": "Perception",
+    "rollTotal": "Total",
+    "rollNatural": "Natural",
+    "naturalNone": "—",
+    "logRoll": "Log roll"
   },
   "scene": {
     "nowhere": "Where is the party?",

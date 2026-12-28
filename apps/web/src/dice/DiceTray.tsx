@@ -36,6 +36,22 @@ export interface RollEvent extends Record<string, unknown> {
   natural?: 20 | 1;
   label?: string;
   characterId?: string;
+  /** Rolled with real dice at the table and typed in: the total only, no dice faces. */
+  table?: boolean;
+}
+
+/** A roll made with real dice at the table, to log like the tray's own (`type: "roll"`). */
+export function tableRoll(fields: { total: number; label?: string; expression?: string; natural?: 20 | 1; characterId?: string }): RollEvent {
+  return {
+    rollId: crypto.randomUUID().slice(0, 8),
+    expression: fields.expression ?? "",
+    total: fields.total,
+    dice: [],
+    table: true,
+    ...(fields.natural ? { natural: fields.natural } : {}),
+    ...(fields.label ? { label: fields.label } : {}),
+    ...(fields.characterId ? { characterId: fields.characterId } : {}),
+  };
 }
 
 interface DiceApi {
@@ -337,7 +353,8 @@ function RollCard({ roll, latest }: { roll: RollEvent & { at: string }; latest?:
         </span>
         {roll.natural && <Badge tone={roll.natural === 20 ? "success" : "danger"}>{t(roll.natural === 20 ? "dice.natural20" : "dice.natural1")}</Badge>}
         <span className="text-xs text-faint">
-          {roll.label ? `${roll.expression}: ` : ""}
+          {roll.table && `${t("dice.atTable")}${roll.expression ? ` · ${roll.expression}` : ""}`}
+          {!roll.table && roll.label ? `${roll.expression}: ` : ""}
           {roll.dice.map(([sides, value, kept], i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: dice keep their rolled order
             <span key={i} className={cn("mr-1 font-mono", kept ? "text-muted" : "text-faint line-through")} title={`d${sides}`}>

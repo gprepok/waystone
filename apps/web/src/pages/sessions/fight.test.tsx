@@ -118,7 +118,13 @@ describe("the combat tracker", () => {
     fireEvent.click(within(boltDamage).getByRole("button", { name: `Damage ${foeName} (7)` }));
     expect(await within(mira).findByRole("status")).toHaveTextContent(`Mira deals 7 damage to ${foeName}.`);
     await vi.waitFor(() => expect(server.events.find((e) => e.type === "fight.hp")?.data).toMatchObject({ name: foeName, amount: 7, hp: 15, by: "Mira" }));
-    expect(server.events.some((e) => e.type === "roll")).toBe(false); // she rolled her own dice
+    // She rolled her own dice: her initiative, attack and damage are logged as rolled at the table.
+    const tableRolls = server.events.filter((e) => e.type === "roll").map((e) => e.data);
+    expect(tableRolls).toEqual([
+      expect.objectContaining({ label: "Mira: Initiative", expression: "1d20 + 2", total: 25, dice: [], table: true, characterId: MIRA }),
+      expect.objectContaining({ label: `Mira: Fire Bolt against ${foeName}`, expression: "1d20 + 4", total: 15, table: true }),
+      expect.objectContaining({ label: "Mira: Fire Bolt damage", expression: "1d10", total: 7, table: true }),
+    ]);
 
     // Then 30 more, typed straight in: it's out of the fight.
     fireEvent.change(within(mira).getByLabelText("Amount"), { target: { value: "30" } });
@@ -179,5 +185,21 @@ describe("the combat tracker", () => {
     await vi.waitFor(() => expect((server.files.get(CHARACTER_PATH)?.data.state as { deathSaves?: unknown })?.deathSaves).toEqual({ failures: 1 }));
     expect(await within(saves).findByLabelText("1 failure")).toBeInTheDocument();
     expect(validateDocument("character", server.files.get(CHARACTER_PATH)?.data)).toMatchObject({ ok: true });
+  });
+
+  it("logs a roll made at the table, for the record", async () => {
+    const server = seed();
+    renderApp(`/sessions/${SESSION_ID}?mode=play`);
+    const form = await screen.findByRole("form", { name: "Log a roll for Mira" });
+    fireEvent.change(within(form).getByLabelText("For"), { target: { value: "Perception" } });
+    fireEvent.change(within(form).getByLabelText("Total"), { target: { value: "18" } });
+    fireEvent.change(within(form).getByLabelText("Natural"), { target: { value: "20" } });
+    fireEvent.click(within(form).getByRole("button", { name: "Log roll" }));
+    await vi.waitFor(() =>
+      expect(server.events.find((e) => e.type === "roll")?.data).toMatchObject({ label: "Mira: Perception", total: 18, natural: 20, table: true, characterId: MIRA, sessionId: SESSION_ID }),
+    );
+    // In the session log, with the app's own rolls.
+    expect(await screen.findByText("Mira: Perception")).toBeInTheDocument();
+    expect(screen.getAllByText("18 · Natural 20 · rolled at the table").length).toBeGreaterThan(0);
   });
 });

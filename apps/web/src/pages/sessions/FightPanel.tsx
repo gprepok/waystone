@@ -28,8 +28,8 @@ import {
 import { saveChanges } from "../../data/save";
 import type { StoredSession } from "../../data/sessions";
 import type { StoredCampaign } from "../../data/worlds";
-import { roll } from "../../dice/dice";
-import { useDice } from "../../dice/DiceTray";
+import { d20, roll } from "../../dice/dice";
+import { tableRoll, useDice } from "../../dice/DiceTray";
 import { DifficultyBadge, useRating } from "../encounters/components";
 import { useMonsters } from "../npcs/components";
 import { COLORS, type Member, initials } from "./PlayView";
@@ -74,11 +74,18 @@ function InitiativeStep({ session, campaign, members, editable, onLog, fight }: 
     Object.fromEntries(fight.combatants.map((c) => [c.id, c.initiative !== undefined ? String(c.initiative) : ""])),
   );
   const value = (c: Combatant) => draft[c.id] ?? (c.initiative !== undefined ? String(c.initiative) : "");
+  const [rolledHere, setRolledHere] = useState<Set<string>>(() => new Set());
   const ready = fight.combatants.length > 0 && fight.combatants.every((c) => /^-?\d+$/.test(value(c).trim()));
   const member = (c: Combatant) => members.find((m) => m.character.data.id === c.characterId);
 
   const begin = () => {
     void updateFight(session, (f) => f && beginFight({ ...f, combatants: f.combatants.map((c) => ({ ...c, initiative: Number(value(c)) })) }));
+    for (const c of fight.combatants) {
+      const m = member(c);
+      if (m && !rolledHere.has(c.id)) {
+        onLog("roll", tableRoll({ total: Number(value(c)), label: t("fight.initiativeRoll", { name: c.name }), expression: d20(m.sheet.initiative.total), characterId: m.character.data.id }));
+      }
+    }
     onLog("fight.round", { name: fight.name, round: 1 });
   };
 
@@ -97,7 +104,14 @@ function InitiativeStep({ session, campaign, members, editable, onLog, fight }: 
                   label={t("fight.initiativeOf", { name: c.name })}
                   type="number"
                   value={value(c)}
-                  onChange={(e) => setDraft((d) => ({ ...d, [c.id]: e.target.value }))}
+                  onChange={(e) => {
+                    setDraft((d) => ({ ...d, [c.id]: e.target.value }));
+                    setRolledHere((s) => {
+                      const next = new Set(s);
+                      next.delete(c.id);
+                      return next;
+                    });
+                  }}
                   disabled={!editable}
                 />
                 {m && editable && (
@@ -105,7 +119,10 @@ function InitiativeStep({ session, campaign, members, editable, onLog, fight }: 
                     size="sm"
                     onClick={(e: MouseEvent) => {
                       const r = dice.rollD20(m.sheet.initiative.total, { label: t("fight.initiativeRoll", { name: c.name }), characterId: m.character.data.id, event: e });
-                      if (r) setDraft((d) => ({ ...d, [c.id]: String(r.total) }));
+                      if (r) {
+                        setDraft((d) => ({ ...d, [c.id]: String(r.total) }));
+                        setRolledHere((s) => new Set(s).add(c.id));
+                      }
                     }}
                   >
                     <Dices />
@@ -416,6 +433,9 @@ interface Pending {
   natural?: 20 | 1;
   /** The damage or healing, as typed or rolled. */
   amount: string;
+  /** Whether those were rolled here (already logged) rather than typed in from the table. */
+  attackRolled?: boolean;
+  amountRolled?: boolean;
 }
 
 const isNumber = (s: string) => /^\s*-?\d+\s*$/.test(s);
@@ -460,7 +480,7 @@ function ActionFlow({
             label={t("fight.attackTotal")}
             type="number"
             value={p.total}
-            onChange={(e) => onChange({ ...p, total: e.target.value })}
+            onChange={(e) => onChange({ ...p, total: e.target.value, attackRolled: false })}
           />
           <Button size="sm" variant="ghost" onClick={(e: MouseEvent) => onRoll("attack", e)}>
             <Dices />
@@ -508,7 +528,7 @@ function ActionFlow({
       </p>
       {dice && (
         <div className="flex flex-wrap items-end gap-2">
-          <TextField className="w-28" label={t(a.heal ? "fight.healingTotal" : "fight.damageTotal")} type="number" min={0} value={p.amount} onChange={(e) => onChange({ ...p, amount: e.target.value })} />
+          <TextField className="w-28" label={t(a.heal ? "fight.healingTotal" : "fight.damageTotal")} type="number" min={0} value={p.amount} onChange={(e) => onChange({ ...p, amount: e.target.value, amountRolled: false })} />
           <Button size="sm" variant="ghost" onClick={(e: MouseEvent) => onRoll("effect", e)}>
             <Dices />
             {t("fight.rollDice", { dice })}
@@ -635,17 +655,17 @@ function CombatantCard({
     const effect = a.heal ?? a.damage;
     if (a.attack !== undefined) {
       const r = rollsHere ? rollAttack(a, e) : null;
-      setPending({ action: a, step: "attack", total: r ? String(r.total) : "", ...(r?.natural ? { natural: r.natural } : {}), amount: "" });
+      setPending({ action: a, step: "attack", total: r ? String(r.total) : "", ...(r?.natural ? { natural: r.natural } : {}), amount: "", attackRolled: Boolean(r) });
     } else {
       const r = rollsHere && effect ? rollEffect(a, false) : null;
-      setPending({ action: a, step: "effect", total: "", amount: r ? String(r.total) : "" });
+      setPending({ action: a, step: "effect", total: "", amount: r ? String(r.total) : "", amountRolled: Boolean(r) });
     }
   };
   const onFlowChange = (next: Pending) => {
     // A hit by one of the DM's creatures: its damage is rolled at once.
     if (rollsHere && pending?.step === "attack" && next.step === "effect" && next.action.damage) {
       const r = rollEffect(next.action, next.natural === 20);
-      setPending({ ...next, amount: r ? String(r.total) : "" });
+      setPending({ ...next, amount: r ? String(r.total) : "", amountRolled: Boolean(r) });
     } else setPending(next);
   };
   const onFlowRoll = (what: "attack" | "effect", e: MouseEvent) => {
@@ -654,11 +674,11 @@ function CombatantCard({
       const r = rollAttack(pending.action, e);
       if (r) {
         const { natural: _, ...rest } = pending;
-        setPending({ ...rest, total: String(r.total), ...(r.natural ? { natural: r.natural } : {}) });
+        setPending({ ...rest, total: String(r.total), ...(r.natural ? { natural: r.natural } : {}), attackRolled: true });
       }
     } else {
       const r = rollEffect(pending.action, pending.natural === 20);
-      if (r) setPending({ ...pending, amount: String(r.total) });
+      if (r) setPending({ ...pending, amount: String(r.total), amountRolled: true });
     }
   };
   /** A spell of level 1 or more spends a slot when it is cast. */
@@ -673,6 +693,16 @@ function CombatantCard({
     if (!pending) return;
     const a = pending.action;
     const notes: string[] = [];
+    // What the player rolled at the table goes in the log like the app's own rolls.
+    const who = member ? { characterId: member.character.data.id } : {};
+    if (a.attack !== undefined && !pending.attackRolled && /^\s*-?\d+\s*$/.test(pending.total)) {
+      onLog("roll", tableRoll({ total: Number(pending.total), label: t("fight.attackRollAt", { name: c.name, action: a.name, target: target.name }), expression: d20(a.attack), ...(pending.natural ? { natural: pending.natural } : {}), ...who }));
+    }
+    if (outcome.amount !== undefined && !pending.amountRolled && /^\s*\d+\s*$/.test(pending.amount)) {
+      const effectDice = a.heal ?? (a.damage && pending.natural === 20 ? criticalDice(a.damage) : a.damage);
+      const label = a.heal ? t("fight.healingRoll", { name: c.name, action: a.name }) : t("fight.damageRoll", { name: c.name, action: a.name });
+      onLog("roll", tableRoll({ total: Number(pending.amount), label, ...(effectDice ? { expression: effectDice } : {}), ...who }));
+    }
     if (outcome.kind === "miss") {
       onLog("fight.miss", { name: c.name, action: a.name, target: target.name });
       notes.push(t("fight.missed", { name: c.name, target: target.name }));
