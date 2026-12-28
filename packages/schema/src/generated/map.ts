@@ -7,13 +7,18 @@
 export type Ulid = string;
 export type Name = string;
 /**
- * @maxItems 100
+ * Short id, unique within its list.
  */
-export type Tags = string[];
+export type ItemId = string;
+export type Fraction = number;
 /**
  * Who can see this: only the DM, or also players (included in the published player view).
  */
 export type Visibility = "dm" | "players";
+/**
+ * @maxItems 100
+ */
+export type Tags = string[];
 /**
  * Markdown notes that are never published to players, regardless of visibility.
  */
@@ -45,6 +50,18 @@ export interface MapDocument {
    */
   picture?: Picture;
   /**
+   * Pins on the map (PLANNING.md Phase 3b, M3). Positions are fractions of the picture (0 to 1 from its left and top), so they stay put if the picture is replaced.
+   *
+   * @maxItems 500
+   */
+  pins?: MapPin[];
+  /**
+   * Names written on the map (PLANNING.md Phase 3b, M3), which grow and shrink with it.
+   *
+   * @maxItems 500
+   */
+  labels?: MapLabel[];
+  /**
    * Among the place's maps, lowest first: the first is the place's default map.
    */
   order?: number;
@@ -66,6 +83,39 @@ export interface Picture {
    * What it shows, for screen readers.
    */
   alt?: string;
+}
+export interface MapPin {
+  id: ItemId;
+  x: Fraction;
+  y: Fraction;
+  /**
+   * Shown beside it; the linked thing's name when empty.
+   */
+  label?: string;
+  link?: MapPinLink;
+  icon?:
+    "pin" | "tower" | "house" | "anchor" | "door" | "camp" | "fight" | "danger" | "skull" | "star";
+  color?: "violet" | "gold" | "orange" | "green" | "red" | "blue";
+  /**
+   * A few words shown when it's opened (Markdown).
+   */
+  note?: string;
+  visibility: Visibility;
+}
+/**
+ * What the pin is: a place, an NPC, an encounter or a quest.
+ */
+export interface MapPinLink {
+  kind: "location" | "npc" | "encounter" | "quest";
+  id: Ulid;
+}
+export interface MapLabel {
+  id: ItemId;
+  x: Fraction;
+  y: Fraction;
+  text: string;
+  size?: "small" | "medium" | "large";
+  visibility: Visibility;
 }
 /**
  * Free-form data for plug-ins and future features, keyed by namespace. Preserved as-is.

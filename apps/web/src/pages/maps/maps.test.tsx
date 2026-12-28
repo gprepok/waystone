@@ -136,3 +136,88 @@ describe("maps", () => {
     expect(maps(server).find((m) => m.name === "Ground floor")?.order).toBe(1);
   });
 });
+
+describe("pins and labels", () => {
+  const MAP_ID = "01ARYZ6S41041061050R3GG28M";
+  const MAP_PATH = `${WORLD_DIR}/maps/${MAP_ID}.json`;
+  const withMap = () => {
+    const server = seed();
+    server.put(MAP_PATH, {
+      kind: "map", schemaVersion: 1, id: MAP_ID, worldId: WORLD_ID, name: "The coast", locationId: COAST, order: 0,
+      picture: { asset: `${WORLD_DIR}/assets/01ARYZ6S41041061050R3GG28P.png`, width: 1200, height: 800 },
+      visibility: "players", createdAt: TS, updatedAt: TS,
+    }); // prettier-ignore
+    return server;
+  };
+  const doc = (server: ReturnType<typeof fakeServer>) => server.files.get(MAP_PATH)?.data as { pins?: Record<string, unknown>[]; labels?: Record<string, unknown>[] };
+  /** A click in the viewer: jsdom has no layout, so the viewer is 800 × 500 and the picture fits it at 0.625. */
+  const clickMap = (viewer: HTMLElement, clientX: number, clientY: number) => {
+    fireEvent.pointerDown(viewer, { pointerId: 1, clientX, clientY });
+    fireEvent.pointerUp(viewer, { pointerId: 1, clientX, clientY });
+  };
+
+  it("drops pins and labels, links a pin to a place, and opens it from the place", async () => {
+    const server = withMap();
+    renderApp(`/maps/${MAP_ID}`);
+    const viewer = await screen.findByRole("region", { name: "Map: The coast" });
+    await within(viewer).findByTestId("map-content");
+    fireEvent.click(screen.getByRole("button", { name: "Edit pins and labels" }));
+
+    // A pin in the middle of the picture: (400 - 25) / 0.625 = 600 of 1200, 250 / 0.625 = 400 of 800.
+    fireEvent.click(screen.getByRole("button", { name: "Pin" }));
+    clickMap(viewer, 400, 250);
+    await vi.waitFor(() => expect(doc(server).pins).toEqual([expect.objectContaining({ x: 0.5, y: 0.5, visibility: "dm" })]));
+    const inspector = await screen.findByRole("region", { name: "Editing a pin" });
+    await within(inspector).findByRole("option", { name: "Place: Gull's Rest" });
+    fireEvent.change(within(inspector).getByLabelText("Links to"), { target: { value: `location|${TOWN}` } });
+    fireEvent.click(within(inspector).getByRole("button", { name: "Tower" }));
+    fireEvent.click(within(inspector).getByLabelText("Players see it"));
+    await vi.waitFor(() =>
+      expect(doc(server).pins?.[0]).toMatchObject({ link: { kind: "location", id: TOWN }, icon: "tower", visibility: "players" }),
+    );
+    // With no label of its own, it's named after what it stands for.
+    expect(await within(viewer).findByRole("button", { name: "Gull's Rest" })).toBeInTheDocument();
+    fireEvent.click(within(inspector).getByRole("button", { name: "Done" }));
+
+    // A label, named on the spot.
+    fireEvent.click(screen.getByRole("button", { name: "Label" }));
+    clickMap(viewer, 300, 100);
+    const label = await screen.findByRole("region", { name: "Editing a label" });
+    const text = within(label).getByLabelText("Text");
+    fireEvent.change(text, { target: { value: "THE SALTMARSH COAST" } });
+    fireEvent.blur(text);
+    await vi.waitFor(() => expect(doc(server).labels).toEqual([expect.objectContaining({ text: "THE SALTMARSH COAST", visibility: "players" })]));
+    expect(validateDocument("map", server.files.get(MAP_PATH)?.data)).toMatchObject({ ok: true });
+    fireEvent.click(screen.getByRole("button", { name: "Stop editing" }));
+
+    // Viewing: "On this map" opens what the pin stands for.
+    const list = await screen.findByRole("region", { name: "On this map" });
+    fireEvent.click(within(list).getByRole("button", { name: /Gull's Rest/ }));
+    expect(await within(list).findByRole("link", { name: "Open Gull's Rest" })).toHaveAttribute("href", `/locations/${TOWN}`);
+
+    // The place says where it's pinned, and the link opens the map at the pin.
+    renderApp(`/locations/${TOWN}`);
+    const pinned = await screen.findByRole("link", { name: "The coast" });
+    const pinId = String(doc(server).pins?.[0]?.id);
+    expect(pinned).toHaveAttribute("href", `/maps/${MAP_ID}?pin=${pinId}`);
+    renderApp(`/maps/${MAP_ID}?pin=${pinId}`);
+    const opened = await screen.findByRole("region", { name: "On this map" });
+    expect(await within(opened).findByRole("button", { name: /Gull's Rest/, pressed: true })).toBeInTheDocument();
+  });
+
+  it("moves nothing when the map is dragged, and drops nothing outside edit mode", async () => {
+    const server = withMap();
+    renderApp(`/maps/${MAP_ID}`);
+    const viewer = await screen.findByRole("region", { name: "Map: The coast" });
+    await within(viewer).findByTestId("map-content");
+    clickMap(viewer, 400, 250);
+    fireEvent.click(screen.getByRole("button", { name: "Edit pins and labels" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pin" }));
+    // A drag pans the map rather than dropping a pin.
+    fireEvent.pointerDown(viewer, { pointerId: 1, clientX: 400, clientY: 250 });
+    fireEvent.pointerMove(viewer, { pointerId: 1, clientX: 460, clientY: 280 });
+    fireEvent.pointerUp(viewer, { pointerId: 1, clientX: 460, clientY: 280 });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(doc(server).pins).toBeUndefined();
+  });
+});

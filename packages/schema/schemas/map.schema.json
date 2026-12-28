@@ -13,6 +13,57 @@
     "name": { "description": "e.g. 'Ground floor', 'After the fire'.", "$ref": "common.schema.json#/$defs/name" },
     "summary": { "type": "string", "maxLength": 500 },
     "picture": { "description": "The map's picture.", "$ref": "common.schema.json#/$defs/picture" },
+    "pins": {
+      "description": "Pins on the map (PLANNING.md Phase 3b, M3). Positions are fractions of the picture (0 to 1 from its left and top), so they stay put if the picture is replaced.",
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "title": "MapPin",
+        "type": "object",
+        "properties": {
+          "id": { "$ref": "#/$defs/itemId" },
+          "x": { "$ref": "#/$defs/fraction" },
+          "y": { "$ref": "#/$defs/fraction" },
+          "label": { "description": "Shown beside it; the linked thing's name when empty.", "type": "string", "maxLength": 200 },
+          "link": {
+            "title": "MapPinLink",
+            "description": "What the pin is: a place, an NPC, an encounter or a quest.",
+            "type": "object",
+            "properties": {
+              "kind": { "type": "string", "enum": ["location", "npc", "encounter", "quest"] },
+              "id": { "$ref": "common.schema.json#/$defs/ulid" }
+            },
+            "required": ["kind", "id"],
+            "additionalProperties": false
+          },
+          "icon": { "type": "string", "enum": ["pin", "tower", "house", "anchor", "door", "camp", "fight", "danger", "skull", "star"] },
+          "color": { "type": "string", "enum": ["violet", "gold", "orange", "green", "red", "blue"] },
+          "note": { "description": "A few words shown when it's opened (Markdown).", "type": "string", "maxLength": 2000 },
+          "visibility": { "$ref": "common.schema.json#/$defs/visibility" }
+        },
+        "required": ["id", "x", "y", "visibility"],
+        "additionalProperties": false
+      }
+    },
+    "labels": {
+      "description": "Names written on the map (PLANNING.md Phase 3b, M3), which grow and shrink with it.",
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "title": "MapLabel",
+        "type": "object",
+        "properties": {
+          "id": { "$ref": "#/$defs/itemId" },
+          "x": { "$ref": "#/$defs/fraction" },
+          "y": { "$ref": "#/$defs/fraction" },
+          "text": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "size": { "type": "string", "enum": ["small", "medium", "large"] },
+          "visibility": { "$ref": "common.schema.json#/$defs/visibility" }
+        },
+        "required": ["id", "x", "y", "text", "visibility"],
+        "additionalProperties": false
+      }
+    },
     "order": { "description": "Among the place's maps, lowest first: the first is the place's default map.", "type": "integer", "minimum": 0, "maximum": 10000 },
     "tags": { "$ref": "common.schema.json#/$defs/tags" },
     "visibility": { "$ref": "common.schema.json#/$defs/visibility" },
@@ -20,6 +71,10 @@
     "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
     "updatedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
     "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+  },
+  "$defs": {
+    "itemId": { "description": "Short id, unique within its list.", "type": "string", "pattern": "^[A-Za-z0-9_-]{1,32}$" },
+    "fraction": { "type": "number", "minimum": 0, "maximum": 1 }
   },
   "required": ["kind", "schemaVersion", "id", "worldId", "name", "visibility", "createdAt", "updatedAt"],
   "additionalProperties": false

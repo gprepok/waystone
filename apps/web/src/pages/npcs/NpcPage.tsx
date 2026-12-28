@@ -12,6 +12,7 @@ import { BLANK_STATS, monsterToStats, trashNpc, useNpcs } from "../../data/npcs"
 import { saveChanges } from "../../data/save";
 import { useWorlds } from "../../data/worlds";
 import { useCanEdit } from "../../library";
+import { PinnedOn } from "../maps/pins";
 import { PictureView } from "../pictures";
 import { BackLink, CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, PageHeader, Prose, Section, Tags, VisibilityBadge } from "../common";
 import { MentionedIn } from "../mentions";
@@ -98,6 +99,7 @@ export function NpcPage() {
         <Tags tags={n.tags} />
       </div>
       {n.picture && <PictureView picture={n.picture} alt={n.name} className="w-full max-w-xs" sizes="20rem" />}
+      <PinnedOn id={n.id} />
       {(world || place || group || n.location || n.faction) && (
         <p className="text-muted">
           {[

@@ -75,3 +75,29 @@ export async function moveMap(map: StoredWorldMap, siblings: StoredWorldMap[], b
 export function trashMap(map: StoredWorldMap): Promise<TrashItem> {
   return storage.trashDocument(map.path, map.rev);
 }
+
+/** A short id for a pin or a label, unique within its map. */
+export const itemId = () => newId().slice(-10);
+
+/**
+ * Change a map's pins or labels. `update` is applied to the latest saved list, so quick changes
+ * (two pins dropped in a row, or a change in another window) all count.
+ */
+export async function updateMapItems<K extends "pins" | "labels">(
+  map: StoredWorldMap,
+  field: K,
+  update: (list: NonNullable<WorldMap[K]>) => NonNullable<WorldMap[K]>,
+): Promise<void> {
+  let target = map;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const next = update((target.data[field] ?? []) as NonNullable<WorldMap[K]>);
+    const result = await saveChanges(target, { [field]: next } as Partial<WorldMap>);
+    if (result.status !== "conflict") return;
+    target = result.latest as StoredWorldMap;
+  }
+}
+
+/** The pins, on any map, that stand for `id` (a place, an NPC, an encounter or a quest). */
+export function pinsFor(maps: StoredWorldMap[], id: string): { map: StoredWorldMap; pinId: string }[] {
+  return maps.flatMap((map) => (map.data.pins ?? []).filter((p) => p.link?.id === id).map((p) => ({ map, pinId: p.id })));
+}

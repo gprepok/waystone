@@ -2399,6 +2399,80 @@
       "zoomOut": "Zoom out",
       "fit": "Fit the map to the view",
       "zoom": "{{percent}}%"
+    },
+    "edit": {
+      "start": "Edit pins and labels",
+      "done": "Stop editing",
+      "tools": "Tools",
+      "select": "Select",
+      "pin": "Pin",
+      "label": "Label",
+      "hints": {
+        "select": "Click a pin or label to change it; drag it to move it.",
+        "pin": "Click the map to drop a pin.",
+        "label": "Click the map to write a name on it."
+      }
+    },
+    "pins": {
+      "panel": "Pins and labels",
+      "onThisMap": "On this map",
+      "none": "No pins yet.",
+      "unnamed": "A pin",
+      "labelDm": "{{name}} (DM only)",
+      "pin": "Pin",
+      "editing": "Editing a pin",
+      "label": "Label",
+      "labelHint": "Leave empty to show the name of what it links to.",
+      "linksTo": "Links to",
+      "justANote": "Nothing: just a note",
+      "kinds": {
+        "location": "Place",
+        "npc": "NPC",
+        "encounter": "Encounter",
+        "quest": "Quest"
+      },
+      "icon": "Icon",
+      "icons": {
+        "pin": "Pin",
+        "tower": "Tower",
+        "house": "House",
+        "anchor": "Anchor",
+        "door": "Door",
+        "camp": "Camp",
+        "fight": "Fight",
+        "danger": "Danger",
+        "skull": "Skull",
+        "star": "Star"
+      },
+      "color": "Colour",
+      "colors": {
+        "violet": "Violet",
+        "gold": "Gold",
+        "orange": "Orange",
+        "green": "Green",
+        "red": "Red",
+        "blue": "Blue"
+      },
+      "note": "Note",
+      "playersSee": "Players see it",
+      "playersSeeHint": "In the player view, when the map is shared.",
+      "remove": "Remove pin",
+      "done": "Done",
+      "open": "Open {{name}}",
+      "pinnedOn": "On the map:"
+    },
+    "labels": {
+      "label": "Label",
+      "editing": "Editing a label",
+      "new": "New label",
+      "text": "Text",
+      "size": "Size",
+      "sizes": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large"
+      },
+      "remove": "Remove label"
     }
   }
 }

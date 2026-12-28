@@ -96,9 +96,9 @@ def player_copy(doc: dict[str, Any]) -> dict[str, Any]:
         for k, v in doc.items()
         if k != "dmNotes" and k not in _DM_ONLY_FIELDS.get(doc.get("kind", ""), ())
     }
-    # Lists whose entries carry their own visibility: links, a quest's objectives and rewards, and
-    # an encounter's treasure.
-    for field in ("links", "objectives", "rewards", "treasure"):
+    # Lists whose entries carry their own visibility: links, a quest's objectives and rewards, an
+    # encounter's treasure, and a map's pins and labels.
+    for field in ("links", "objectives", "rewards", "treasure", "pins", "labels"):
         if isinstance(out.get(field), list):
             out[field] = [
                 entry
@@ -116,6 +116,16 @@ def drop_hidden_refs(doc: dict[str, Any], shared_ids: set[str]) -> dict[str, Any
             del out[field]
     if isinstance(out.get("locationIds"), list):
         out["locationIds"] = [i for i in out["locationIds"] if i in shared_ids]
+    # A map's pin linked to something hidden stays a pin, without the link.
+    if isinstance(out.get("pins"), list):
+        out["pins"] = [
+            {k: v for k, v in pin.items() if k != "link"}
+            if isinstance(pin, dict)
+            and isinstance(pin.get("link"), dict)
+            and pin["link"].get("id") not in shared_ids
+            else pin
+            for pin in out["pins"]
+        ]
     involves = out.get("involves")
     if isinstance(involves, dict):
         out["involves"] = {

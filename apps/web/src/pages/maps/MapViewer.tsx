@@ -36,7 +36,41 @@ export function copyFor(picture: Picture, shownWidth: number): number | undefine
   return width;
 }
 
-export function MapViewer({ picture, label, children, className }: { picture: Picture; label: string; children?: ReactNode; className?: string }) {
+/** A point on the map, as fractions of its picture (0 to 1 from its left and top). */
+export interface MapPoint {
+  x: number;
+  y: number;
+}
+
+/** What the layer over the map is told, to lay things out on it. */
+export interface Overlay {
+  /** Screen pixels per picture pixel: things that keep their size divide by it. */
+  scale: number;
+  /** The point on the map under a place on the screen (for dragging things over it). */
+  toMap: (clientX: number, clientY: number) => MapPoint;
+}
+
+/** Most a click may move before it counts as a drag. */
+const CLICK_SLOP = 5;
+
+export function MapViewer({
+  picture,
+  label,
+  overlay,
+  onPick,
+  focus,
+  className,
+}: {
+  picture: Picture;
+  label: string;
+  /** What goes over the map, laid out in the picture's own pixels. */
+  overlay?: (o: Overlay) => ReactNode;
+  /** A click on the map itself (not a drag, not on something over it). */
+  onPick?: (point: MapPoint) => void;
+  /** Bring this point to the middle of the view (when it changes). */
+  focus?: MapPoint & { key: string };
+  className?: string;
+}) {
   const { t } = useTranslation();
   const hint = useId();
   const box = useRef<HTMLDivElement>(null);
@@ -44,6 +78,7 @@ export function MapViewer({ picture, label, children, className }: { picture: Pi
   const [view, setView] = useState<View | null>(null);
   const fitted = useRef(true);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const press = useRef<{ x: number; y: number; moved: boolean } | null>(null);
 
   // The viewer's size: fit the picture to it at first, and again on resize until moved.
   useEffect(() => {
@@ -85,6 +120,18 @@ export function MapViewer({ picture, label, children, className }: { picture: Pi
     if (fit) setView(fit);
   };
 
+  // Centre a point asked for (a pin opened from elsewhere), zoomed in enough to see around it.
+  useEffect(() => {
+    if (!focus || !size.width) return;
+    fitted.current = false;
+    setView((v) => {
+      const base = fitView(size.width, size.height, picture);
+      const scale = Math.max(v?.scale ?? base.scale, base.scale * 2);
+      return { scale, x: size.width / 2 - focus.x * picture.width * scale, y: size.height / 2 - focus.y * picture.height * scale };
+    });
+    // Only when a new point is asked for (or once the viewer has a size to centre it in).
+  }, [focus?.key, size.width > 0]);
+
   // The wheel (and a trackpad's pinch, which arrives as a wheel with Ctrl) zooms at the pointer.
   // React's wheel listener is passive, so it can't stop the page from scrolling: listen directly.
   useEffect(() => {
@@ -103,15 +150,23 @@ export function MapViewer({ picture, label, children, className }: { picture: Pi
     const r = box.current!.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
+  const toMap = (clientX: number, clientY: number): MapPoint => {
+    const r = box.current!.getBoundingClientRect();
+    const v = view ?? { scale: 1, x: 0, y: 0 };
+    const clamp = (n: number) => Math.min(1, Math.max(0, n));
+    return { x: clamp((clientX - r.left - v.x) / v.scale / picture.width), y: clamp((clientY - r.top - v.y) / v.scale / picture.height) };
+  };
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest("button, a, input")) return;
+    if ((e.target as HTMLElement).closest("button, a, input, [data-map-item]")) return;
     e.currentTarget.setPointerCapture?.(e.pointerId);
     pointers.current.set(e.pointerId, local(e));
+    press.current = pointers.current.size === 1 ? { ...local(e), moved: false } : null;
   };
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const before = pointers.current.get(e.pointerId);
     if (!before) return;
     const now = local(e);
+    if (press.current && Math.hypot(now.x - press.current.x, now.y - press.current.y) > CLICK_SLOP) press.current.moved = true;
     const others = [...pointers.current.entries()].filter(([id]) => id !== e.pointerId).map(([, p]) => p);
     if (others.length === 0) {
       pan(now.x - before.x, now.y - before.y);
@@ -126,7 +181,10 @@ export function MapViewer({ picture, label, children, className }: { picture: Pi
     pointers.current.set(e.pointerId, now);
   };
   const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    const wasPress = pointers.current.has(e.pointerId) && press.current && !press.current.moved && pointers.current.size === 1;
     pointers.current.delete(e.pointerId);
+    press.current = null;
+    if (wasPress && onPick && view) onPick(toMap(e.clientX, e.clientY));
   };
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const centre = { x: size.width / 2, y: size.height / 2 };
@@ -184,7 +242,7 @@ export function MapViewer({ picture, label, children, className }: { picture: Pi
           {wantedUrl !== shownUrl && (
             <img src={wantedUrl} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full opacity-0" onLoad={() => setShown({ asset: picture.asset, url: wantedUrl })} />
           )}
-          {children}
+          {overlay?.({ scale: view.scale, toMap })}
         </div>
       )}
       <p id={hint} className="sr-only">

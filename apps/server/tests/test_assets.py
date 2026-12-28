@@ -1,6 +1,7 @@
 """Pictures in the library (PLANNING.md Phase 3b, M1)."""
 
 import io
+import json
 from pathlib import Path
 
 import pytest
@@ -197,3 +198,42 @@ def test_shared_maps_reach_the_player_view_with_their_pictures(
     assert (target / coast.path).is_file()
     assert not (target / f"{WORLD}/maps/lair.json").exists()
     assert not (target / lair.path).exists()
+
+
+def test_player_view_keeps_only_shared_pins_and_hides_links_to_secrets(
+    lib: Library, tmp_path: Path
+) -> None:
+    shown_npc, hidden_npc = npc("Vex", "players"), npc("Spy", "dm")
+    lib.documents.write(f"{WORLD}/entities/npcs/vex.json", shown_npc, None)
+    lib.documents.write(f"{WORLD}/entities/npcs/spy.json", hidden_npc, None)
+    pin = {"x": 0.5, "y": 0.5, "visibility": "players"}
+    lib.documents.write(
+        f"{WORLD}/maps/coast.json",
+        {
+            "kind": "map",
+            "schemaVersion": 1,
+            "id": new_ulid(),
+            "worldId": W,
+            "name": "Coast",
+            "pins": [
+                {**pin, "id": "vex", "link": {"kind": "npc", "id": shown_npc["id"]}},
+                {**pin, "id": "spy", "link": {"kind": "npc", "id": hidden_npc["id"]}},
+                {**pin, "id": "lair", "visibility": "dm", "label": "The lair"},
+            ],
+            "labels": [
+                {"id": "a", "x": 0.2, "y": 0.2, "text": "THE COAST", "visibility": "players"},
+                {"id": "b", "x": 0.4, "y": 0.4, "text": "Smugglers' cove", "visibility": "dm"},
+            ],
+            "visibility": "players",
+            "createdAt": TS,
+            "updatedAt": TS,
+        },
+        None,
+    )
+    target = tmp_path / "players"
+    publish_player_view(lib, target)
+    shared = json.loads((target / f"{WORLD}/maps/coast.json").read_text("utf-8"))
+    assert [p["id"] for p in shared["pins"]] == ["vex", "spy"]
+    assert shared["pins"][0]["link"]["id"] == shown_npc["id"]
+    assert "link" not in shared["pins"][1]  # it stays a pin, without saying who it is
+    assert [label["text"] for label in shared["labels"]] == ["THE COAST"]
