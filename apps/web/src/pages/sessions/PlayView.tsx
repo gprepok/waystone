@@ -16,9 +16,11 @@ import type { StoredCampaign } from "../../data/worlds";
 import { campaignStream, tableRoll, useDice } from "../../dice/DiceTray";
 import { useCanEdit } from "../../library";
 import { useCharacterSummary } from "../characters/components";
+import { ActionBar } from "./ActionBar";
 import { EncountersPanel } from "./EncountersPanel";
 import { FightPanel } from "./FightPanel";
 import { PlanPanel } from "./PlanPanel";
+import { focusIn, usePlayAction } from "./playActions";
 import { QuestsPanel } from "./QuestsPanel";
 import { ScenePanel } from "./ScenePanel";
 import { WorldPanel } from "./WorldPanel";
@@ -89,6 +91,7 @@ export function PlayView({ session, campaign }: { session: StoredSession; campai
   };
 
   return (
+    <div className="grid gap-4">
     <div className="flex flex-wrap items-start gap-4">
       <aside aria-label={t("play.party")} className="flex min-w-0 flex-[1_1_16rem] flex-col gap-2.5 md:max-w-[19rem]">
         <h2 className="text-xs font-bold tracking-[0.08em] text-faint uppercase">
@@ -143,6 +146,8 @@ export function PlayView({ session, campaign }: { session: StoredSession; campai
           </Card>
         </section>
       </aside>
+    </div>
+    <ActionBar {...(s.fight ? { fight: s.fight } : {})} editable={canEdit} onLog={log} />
     </div>
   );
 }
@@ -408,8 +413,10 @@ function TableRollForm({ name, onLog }: { name: string; onLog: (roll: { total: n
 function QuickNote({ onNote }: { onNote: (text: string) => void }) {
   const { t } = useTranslation();
   const [text, setText] = useState("");
+  usePlayAction("note", () => focusIn("play-note", "input"));
   return (
     <form
+      id="play-note"
       className="flex items-end gap-2"
       onSubmit={(e: FormEvent) => {
         e.preventDefault();

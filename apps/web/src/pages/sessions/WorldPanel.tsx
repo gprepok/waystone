@@ -4,6 +4,7 @@ import type { CharacterSheet } from "@waystone/system-dnd5e-2024";
 import { Clock, Coffee, Moon, Settings2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { focusIn, usePlayAction } from "./playActions";
 import { hitDiceLeft, longRest, shortRest, spendHitDie, updateState } from "../../data/characterState";
 import type { StoredCharacter } from "../../data/characters";
 import { WEATHER, advance, clockOf, dayPart, timeOfDay, updateClock } from "../../data/clock";
@@ -36,8 +37,26 @@ export function WorldPanel({ campaign, party, editable, onLog, stream }: { campa
       if (!quietly) onLog("time.advance", { from: clock, to, minutes });
     });
 
+  usePlayAction("time", () => pass(60), editable);
+  usePlayAction(
+    "shortRest",
+    () => {
+      setResting("short");
+      focusIn("world-rest");
+    },
+    editable,
+  );
+  usePlayAction(
+    "longRest",
+    () => {
+      setResting("long");
+      focusIn("world-rest");
+    },
+    editable,
+  );
+
   return (
-    <section aria-labelledby="world-title">
+    <section id="world-panel" aria-labelledby="world-title">
       <Card className="grid gap-3">
         <div className="flex items-start justify-between gap-2">
           <div>
@@ -108,6 +127,7 @@ export function WorldPanel({ campaign, party, editable, onLog, stream }: { campa
               </Button>
             </div>
             {resting === "short" && (
+              <div id="world-rest" className="contents">
               <ShortRest
                 party={party}
                 stream={stream}
@@ -119,9 +139,10 @@ export function WorldPanel({ campaign, party, editable, onLog, stream }: { campa
                   setResting(null);
                 }}
               />
+              </div>
             )}
             {resting === "long" && (
-              <div className="grid gap-2 rounded-md bg-raised p-3 text-sm">
+              <div id="world-rest" className="grid gap-2 rounded-md bg-raised p-3 text-sm">
                 <p className="text-muted">{t("world.longRestHint", { count: party.length })}</p>
                 <div className="flex gap-2">
                   <Button

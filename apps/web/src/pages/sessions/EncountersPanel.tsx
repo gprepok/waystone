@@ -9,6 +9,7 @@ import type { StoredCampaign } from "../../data/worlds";
 import { DifficultyBadge, monsterLine, useRating } from "../encounters/components";
 import { silentD20 } from "./FightPanel";
 import type { Member } from "./PlayView";
+import { focusIn, usePlayAction } from "./playActions";
 
 type Log = (type: string, data: Record<string, unknown>) => void;
 
@@ -34,6 +35,7 @@ export function EncountersPanel({
   const { t } = useTranslation();
   const encounters = useEncounters(campaign.data.id);
   const rating = useRating(campaign);
+  usePlayAction("fight", () => focusIn("play-encounters-panel", ["[data-start-fight]", "button"]), editable && !session.data.fight);
   if (encounters.status !== "ready") return null;
   const isHere = (e: StoredEncounter) => Boolean(here && e.data.locationId === here);
   const ready = encounters.docs.filter((e) => e.data.status === "ready").sort((a, b) => Number(isHere(b)) - Number(isHere(a)));
@@ -50,7 +52,7 @@ export function EncountersPanel({
   };
 
   return (
-    <section aria-labelledby="play-encounters">
+    <section id="play-encounters-panel" aria-labelledby="play-encounters">
       <Card className="grid gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="play-encounters" className="text-xs font-bold tracking-[0.08em] text-faint uppercase">
@@ -92,7 +94,7 @@ export function EncountersPanel({
                   <span className="font-mono">{t("encounters.xp", { xp: r.xp.toLocaleString() })}</span>
                 </p>
                 {editable && !fighting && (
-                  <Button size="sm" variant="primary" onClick={() => start(e)} aria-label={t("fight.startNamed", { name: e.data.name })}>
+                  <Button size="sm" variant="primary" data-start-fight onClick={() => start(e)} aria-label={t("fight.startNamed", { name: e.data.name })}>
                     <Swords />
                     {t("fight.start")}
                   </Button>

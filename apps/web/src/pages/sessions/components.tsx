@@ -224,7 +224,7 @@ export function SessionLog({ session, stream, filters, compact }: { session: Ses
         const natural = r.natural ? t(r.natural === 20 ? "dice.natural20" : "dice.natural1") : "";
         return {
           text: r.label || r.expression || t("sessions.log.aRoll"),
-          extra: [r.expression ? `${r.expression} = ${r.total}` : String(r.total), natural, r.table ? t("dice.atTable") : ""].filter(Boolean).join(" · "),
+          extra: [r.expression ? `${r.expression} = ${r.total}` : String(r.total), natural, r.table ? t("dice.atTable") : "", r.secret ? t("dice.secret") : ""].filter(Boolean).join(" · "),
           group: "rolls",
         };
       }

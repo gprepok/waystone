@@ -33,6 +33,7 @@ import { tableRoll, useDice } from "../../dice/DiceTray";
 import { DifficultyBadge, useRating } from "../encounters/components";
 import { useMonsters } from "../npcs/components";
 import { COLORS, type Member, initials } from "./PlayView";
+import { focusIn, usePlayAction } from "./playActions";
 
 /**
  * The combat tracker (PLANNING.md Phase 3.8): initiative, then rounds and turns. Creatures' Hit
@@ -78,6 +79,7 @@ function InitiativeStep({ session, campaign, members, editable, onLog, fight }: 
   const ready = fight.combatants.length > 0 && fight.combatants.every((c) => /^-?\d+$/.test(value(c).trim()));
   const member = (c: Combatant) => members.find((m) => m.character.data.id === c.characterId);
 
+  usePlayAction("fight", () => focusIn("fight-initiative", "input"), editable);
   const begin = () => {
     void updateFight(session, (f) => f && beginFight({ ...f, combatants: f.combatants.map((c) => ({ ...c, initiative: Number(value(c)) })) }));
     for (const c of fight.combatants) {
@@ -90,7 +92,7 @@ function InitiativeStep({ session, campaign, members, editable, onLog, fight }: 
   };
 
   return (
-    <section aria-labelledby="fight-title">
+    <section id="fight-initiative" aria-labelledby="fight-title">
       <Card className="grid gap-4 border-warning/60">
         <FightHeading fight={fight} campaign={campaign} title={t("fight.rollInitiative")} />
         <ul className="grid gap-2">
@@ -256,6 +258,7 @@ function RunningFight({ session, campaign, members, editable, onLog, fight }: Pr
     return { hp: c.hitPoints ?? c.maxHitPoints ?? 0, max: c.maxHitPoints ?? c.hitPoints ?? 0 };
   };
 
+  usePlayAction("fight", () => next(), editable);
   const next = () => {
     const moved = nextTurn(fight);
     void updateFight(session, (f) => f && nextTurn(f));

@@ -4,6 +4,7 @@ import { Badge, Button, Card, Checkbox, Select, TextField } from "@waystone/ui";
 import { MapPin, MessageCircle, Plus } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { focusIn, usePlayAction } from "./playActions";
 import { type LocationNode, type StoredLocation, ancestors, locationTree, useLocations } from "../../data/locations";
 import { ATTITUDES, type Attitude, type StoredNpc, useNpcs } from "../../data/npcs";
 import { itemId } from "../../data/quests";
@@ -33,6 +34,14 @@ export function ScenePanel({ campaign, editable, onLog }: { campaign: StoredCamp
   const places = locations.status === "ready" ? locations.docs : [];
   const here = places.find((l) => l.data.id === campaign.data.partyLocationId);
   const [choosing, setChoosing] = useState(false);
+  usePlayAction(
+    "move",
+    () => {
+      setChoosing(true);
+      focusIn("scene-picker", "select");
+    },
+    editable && places.length > 0,
+  );
 
   const move = (to: StoredLocation) => {
     setChoosing(false);
@@ -119,6 +128,7 @@ function PlacePicker({ places, current, onPick }: { places: StoredLocation[]; cu
   const chosen = places.find((l) => l.data.id === value);
   return (
     <form
+      id="scene-picker"
       className="flex flex-wrap items-end gap-2"
       onSubmit={(e: FormEvent) => {
         e.preventDefault();

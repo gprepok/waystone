@@ -38,6 +38,8 @@ export interface RollEvent extends Record<string, unknown> {
   characterId?: string;
   /** Rolled with real dice at the table and typed in: the total only, no dice faces. */
   table?: boolean;
+  /** The DM's secret roll (PLANNING.md Phase 3.11): in the log, never in the tray the table may see. */
+  secret?: boolean;
 }
 
 /** A roll made with real dice at the table, to log like the tray's own (`type: "roll"`). */
@@ -225,7 +227,7 @@ function DiceTray({
     let cancelled = false;
     const load = () =>
       storage.readEvents(stream, { types: ["roll"], limit: 30, last: true }).then(
-        (events) => !cancelled && setHistory(events as LoggedEvent<RollEvent>[]),
+        (events) => !cancelled && setHistory((events as LoggedEvent<RollEvent>[]).filter((e) => !e.data.secret)),
         () => !cancelled && setHistory([]),
       );
     void load();
