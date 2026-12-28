@@ -117,8 +117,9 @@ describe("the action bar", () => {
   it("rolls in secret, out of the dice tray, and logs it marked secret", async () => {
     const server = seed();
     renderApp(`/sessions/${SESSION_ID}?mode=play`);
-    await screen.findByRole("navigation", { name: "Actions" });
-    press("2");
+    // The keys are tried in the first test; here the bar's buttons (no race with its key listener).
+    const bar = await screen.findByRole("navigation", { name: "Actions" });
+    fireEvent.click(within(bar).getByRole("button", { name: /Secret roll/ }));
     const secret = await screen.findByRole("region", { name: "Secret roll" });
     fireEvent.change(within(secret).getByLabelText("For (optional)"), { target: { value: "Cultists' Stealth" } });
     fireEvent.click(within(secret).getByRole("button", { name: "Roll" }));
@@ -127,7 +128,7 @@ describe("the action bar", () => {
 
     // The tray (which the table may see) doesn't show it.
     press("Escape");
-    press("1");
+    fireEvent.click(within(bar).getByRole("button", { name: /^1\s*Roll$/ }));
     const tray = await screen.findByRole("dialog", { name: "Dice" });
     await vi.waitFor(() => expect(within(tray).getByText("No rolls yet.", { exact: false })).toBeInTheDocument());
     expect(within(tray).queryByText("Cultists' Stealth")).not.toBeInTheDocument();
@@ -136,8 +137,8 @@ describe("the action bar", () => {
   it("looks up a rule without leaving the table", async () => {
     seed();
     renderApp(`/sessions/${SESSION_ID}?mode=play`);
-    await screen.findByRole("navigation", { name: "Actions" });
-    press("r");
+    const bar = await screen.findByRole("navigation", { name: "Actions" });
+    fireEvent.click(within(bar).getByRole("button", { name: /Rules/ }));
     const dialog = await screen.findByRole("dialog", { name: "Rules lookup" });
     fireEvent.change(within(dialog).getByLabelText("Search"), { target: { value: "grappled" } });
     // The compendium's index and rules are large: under a full parallel run they take a while to load.
