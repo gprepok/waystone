@@ -19,7 +19,10 @@ def packs() -> PackRegistry:
 
 @pytest.fixture
 def client(tmp_path: Path, packs: PackRegistry) -> Iterator[TestClient]:
-    with TestClient(create_app(settings=Settings(tmp_path / "config"), packs=packs)) as c:
+    with TestClient(
+        base_url="http://127.0.0.1",
+        app=create_app(settings=Settings(tmp_path / "config"), packs=packs),
+    ) as c:
         yield c
 
 

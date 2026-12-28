@@ -16,7 +16,9 @@ NPC = {"kind": "note", "schemaVersion": 1, "name": "Mira"}  # a kind without a s
 
 @pytest.fixture
 def client(tmp_path: Path) -> Iterator[TestClient]:
-    with TestClient(create_app(settings=Settings(tmp_path / "config"))) as c:
+    with TestClient(
+        base_url="http://127.0.0.1", app=create_app(settings=Settings(tmp_path / "config"))
+    ) as c:
         yield c
 
 
@@ -207,18 +209,20 @@ def test_watcher_reports_external_changes(tmp_path: Path) -> None:
 
 def test_reopens_the_last_library_on_start(tmp_path: Path) -> None:
     settings = Settings(tmp_path / "config")
-    with TestClient(create_app(settings=settings)) as c:
+    with TestClient(base_url="http://127.0.0.1", app=create_app(settings=settings)) as c:
         res = c.post("/api/library/create", json={"path": str(tmp_path / "lib"), "name": "Last"})
         assert res.status_code == 200
-    with TestClient(create_app(settings=settings)) as c:
+    with TestClient(base_url="http://127.0.0.1", app=create_app(settings=settings)) as c:
         assert c.get("/api/library").json()["library"]["name"] == "Last"
-    with TestClient(create_app(settings=settings, reopen_last=False)) as c:
+    with TestClient(
+        base_url="http://127.0.0.1", app=create_app(settings=settings, reopen_last=False)
+    ) as c:
         assert c.get("/api/library").json()["open"] is False
 
 
 def test_starts_without_a_library_when_the_last_one_is_gone(tmp_path: Path) -> None:
     settings = Settings(tmp_path / "config")
     settings.remember_library(tmp_path / "moved-away", "Gone")
-    with TestClient(create_app(settings=settings)) as c:
+    with TestClient(base_url="http://127.0.0.1", app=create_app(settings=settings)) as c:
         assert c.get("/api/library").json() == {"open": False, "library": None}
         assert c.get("/api/health").status_code == 200

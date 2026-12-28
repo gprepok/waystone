@@ -143,7 +143,9 @@ def test_player_view_copies_only_the_pictures_shared_documents_use(
 
 
 def test_api_uploads_serves_and_deletes_pictures(lib: Library, tmp_path: Path) -> None:
-    with TestClient(create_app(settings=Settings(tmp_path / "config"))) as client:
+    with TestClient(
+        base_url="http://127.0.0.1", app=create_app(settings=Settings(tmp_path / "config"))
+    ) as client:
         assert client.post("/api/library/open", json={"path": str(lib.root)}).status_code == 200
         res = client.post(f"/api/assets?world={WORLD}", content=picture(2600, 1300))
         assert res.status_code == 201, res.text

@@ -28,7 +28,9 @@ WORLD = {
 
 @pytest.fixture
 def client(tmp_path: Path) -> Iterator[TestClient]:
-    with TestClient(create_app(settings=Settings(tmp_path / "config"))) as c:
+    with TestClient(
+        base_url="http://127.0.0.1", app=create_app(settings=Settings(tmp_path / "config"))
+    ) as c:
         c.post("/api/library/create", json={"path": str(tmp_path / "lib"), "name": "Test"})
         yield c
 

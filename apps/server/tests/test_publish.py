@@ -203,7 +203,9 @@ def test_never_writes_into_another_folder(dm: Library, tmp_path: Path) -> None:
 
 
 def test_api_publish_remembers_the_folder(tmp_path: Path, dm: Library) -> None:
-    with TestClient(create_app(settings=Settings(tmp_path / "config"))) as client:
+    with TestClient(
+        base_url="http://127.0.0.1", app=create_app(settings=Settings(tmp_path / "config"))
+    ) as client:
         assert client.post("/api/library/open", json={"path": str(dm.root)}).status_code == 200
         assert client.get("/api/publish").json() == {"target": None}
         res = client.post("/api/publish", json={"folder": str(tmp_path / "players")})

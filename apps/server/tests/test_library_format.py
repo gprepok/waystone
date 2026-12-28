@@ -122,7 +122,9 @@ def test_library_can_be_renamed_but_server_owned_fields_are_protected(root: Path
 
 @pytest.fixture
 def client(tmp_path: Path) -> Iterator[TestClient]:
-    with TestClient(create_app(settings=Settings(tmp_path / "config"))) as c:
+    with TestClient(
+        base_url="http://127.0.0.1", app=create_app(settings=Settings(tmp_path / "config"))
+    ) as c:
         yield c
 
 

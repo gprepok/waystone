@@ -12,7 +12,8 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
-      "/api": `http://127.0.0.1:${DEV_SERVER_PORT}`,
+      // Keep the page's Host: the API takes changes only from a page whose origin matches it.
+      "/api": { target: `http://127.0.0.1:${DEV_SERVER_PORT}`, changeOrigin: false },
     },
   },
   build: {

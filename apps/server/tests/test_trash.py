@@ -149,7 +149,9 @@ def test_read_only_library_refuses(library: Library) -> None:
 
 @pytest.fixture
 def client(tmp_path: Path) -> Iterator[TestClient]:
-    with TestClient(create_app(settings=Settings(tmp_path / "config"))) as c:
+    with TestClient(
+        base_url="http://127.0.0.1", app=create_app(settings=Settings(tmp_path / "config"))
+    ) as c:
         res = c.post("/api/library/create", json={"path": str(tmp_path / "api"), "name": "T"})
         assert res.status_code == 200, res.text
         yield c
