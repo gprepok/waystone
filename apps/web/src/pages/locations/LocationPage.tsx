@@ -9,6 +9,7 @@ import { ancestors, locationTree, trashLocation, useLocations } from "../../data
 import { useNpcs } from "../../data/npcs";
 import { useCampaigns, useWorlds } from "../../data/worlds";
 import { useCanEdit } from "../../library";
+import { PictureView } from "../pictures";
 import { CardGrid, CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, PageHeader, Prose, Section, Tags, VisibilityBadge } from "../common";
 import { NpcCard } from "../npcs/components";
 import { FactionCard } from "../factions/components";
@@ -101,6 +102,7 @@ export function LocationPage() {
         <VisibilityBadge visibility={l.visibility} />
         <Tags tags={l.tags} />
       </div>
+      {l.picture && <PictureView picture={l.picture} alt={l.name} className="w-full max-w-2xl" sizes="(min-width: 768px) 42rem, 100vw" />}
       {l.description && <Prose text={l.description} />}
 
       <Section

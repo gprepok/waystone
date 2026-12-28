@@ -19,6 +19,7 @@
       "$ref": "common.schema.json#/$defs/ulid"
     },
     "summary": { "type": "string", "maxLength": 500 },
+    "picture": { "description": "A picture of it (a view, a portrait).", "$ref": "common.schema.json#/$defs/picture" },
     "description": { "$ref": "common.schema.json#/$defs/richText" },
     "readAloud": {
       "description": "Text to read to the players when they arrive (Markdown). DM-only until read: it stays out of the player view.",

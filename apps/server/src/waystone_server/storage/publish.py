@@ -6,6 +6,7 @@ view is a separate library holding only what players may see:
   world and campaign are visible too, plus the players (real people) of visible campaigns;
 - homebrew entries (`packs/`, ADR 0008) marked `visibility: "players"`; they are DM-only by default;
 - without DM notes, DM-only links, and NPC stat blocks (players meet Captain Vex, not her HP);
+- the pictures (`worlds/<world>/assets/`) that shared documents use, and no others;
 - never event logs, the trash or conflict copies.
 
 The target is either an empty folder or an earlier player view *of the same library*; publishing
@@ -21,11 +22,11 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from .atomic import encode_json
+from .atomic import atomic_write_bytes, encode_json
 from .documents import ANY_REV, DocumentStore
 from .errors import InvalidLibrary, StorageError
 from .library import LIBRARY_FILE, Library, create_library
-from .paths import long_path, resolve_in
+from .paths import ASSET_PATH, long_path, resolve_in, to_rel
 from .schemas import core_migrations, core_schemas
 
 _WORLD = re.compile(r"^worlds/([^/]+)/world\.json$")
@@ -217,8 +218,19 @@ def publish_player_view(source: Library, folder: str | Path) -> PublishResult:
                 continue
         store.write(path, doc, ANY_REV)
 
+    # Pictures: those the shared documents use (a picture changes only by getting a new path).
+    pictures = set().union(*(_pictures_in(d) for d in published.values())) if published else set()
+    for rel in pictures:
+        src = long_path(resolve_in(source.root, PurePosixPath(rel)))
+        dst = long_path(resolve_in(target, PurePosixPath(rel)))
+        if src.is_file() and not (dst.is_file() and dst.stat().st_size == src.stat().st_size):
+            atomic_write_bytes(dst, src.read_bytes())
+
     # Pass 3: take out what is no longer shared.
     removed = 0
+    for full in long_path(target / "worlds").glob("*/assets/*"):
+        if full.is_file() and to_rel(target, full) not in pictures:
+            full.unlink(missing_ok=True)
     for info in (i for folder in _PUBLISHED_FOLDERS for i in store.list(folder)):
         if info.path not in published:
             long_path(resolve_in(target, PurePosixPath(info.path))).unlink(missing_ok=True)
@@ -229,6 +241,17 @@ def publish_player_view(source: Library, folder: str | Path) -> PublishResult:
     library_file = store.read(LIBRARY_FILE)
     store.write(LIBRARY_FILE, {**library_file.data, "playerView": marker}, library_file.rev)
     return PublishResult(str(target), now, len(published), removed, len(docs) - len(published))
+
+
+def _pictures_in(value: Any) -> set[str]:
+    """The pictures a document uses: every string in it that is a picture's path."""
+    if isinstance(value, str):
+        return {value} if ASSET_PATH.match(value) else set()
+    if isinstance(value, list):
+        return set().union(*(_pictures_in(v) for v in value)) if value else set()
+    if isinstance(value, dict):
+        return set().union(*(_pictures_in(v) for v in value.values())) if value else set()
+    return set()
 
 
 def _remove_empty_dirs(folder: Path) -> None:

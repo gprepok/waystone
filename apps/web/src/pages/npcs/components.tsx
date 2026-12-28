@@ -4,6 +4,7 @@ import { Badge, type BadgeTone, Button, Card, Checkbox, Dialog, Select, TextArea
 import { ABILITIES } from "@waystone/system-dnd5e-2024";
 import { type FormEvent, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { PictureField, usePictureDraft, worldFolder } from "../pictures";
 import { MentionTextArea } from "../mentions";
 import { useKind } from "../../content/api";
 import { useFactions } from "../../data/factions";
@@ -185,6 +186,8 @@ export function NpcForm({ npc, onClose }: { npc: StoredNpc; onClose: () => void 
   const locations = useLocations(npc.data.worldId);
   const factions = useFactions(npc.data.worldId);
   const [draft, setDraft] = useState(() => draftOf(npc.data));
+  const pictures = usePictureDraft(npc.data.picture);
+  const saved = useRef(false);
   const set = <K extends keyof typeof draft>(key: K, value: (typeof draft)[K]) => setDraft((d) => ({ ...d, [key]: value }));
   const setStat = (key: keyof LightStatBlock, value: unknown) =>
     setDraft((d) => (d.stats ? { ...d, stats: { ...d.stats, [key]: value } } : d));
@@ -193,6 +196,7 @@ export function NpcForm({ npc, onClose }: { npc: StoredNpc; onClose: () => void 
     name: draft.name.trim(),
     category: draft.category,
     summary: draft.summary.trim(),
+    picture: pictures.picture,
     attitude: draft.attitude || undefined,
     status: draft.status || undefined,
     location: draft.location.trim(),
@@ -208,7 +212,20 @@ export function NpcForm({ npc, onClose }: { npc: StoredNpc; onClose: () => void 
   const labels: Record<string, string> = { name: t("fields.name"), stats: t("npcs.statBlock"), description: t("fields.description"), dmNotes: t("fields.dmNotes") };
 
   return (
-    <DocumentEditor stored={npc} changes={changes} onClose={onClose} fieldLabel={(f) => labels[f] ?? f} invalid={!draft.name.trim()}>
+    <DocumentEditor
+      stored={npc}
+      changes={changes}
+      onSaved={() => {
+        saved.current = true;
+        pictures.settle(true);
+      }}
+      onClose={() => {
+        if (!saved.current) pictures.settle(false);
+        onClose();
+      }}
+      fieldLabel={(f) => labels[f] ?? f}
+      invalid={!draft.name.trim() || pictures.busy}
+    >
       <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
         <TextField label={t("fields.name")} value={draft.name} onChange={(e) => set("name", e.target.value)} required maxLength={200} autoFocus />
         <Select
@@ -219,6 +236,7 @@ export function NpcForm({ npc, onClose }: { npc: StoredNpc; onClose: () => void 
         />
       </div>
       <TextArea label={t("fields.summary")} hint={t("fields.summaryHint")} value={draft.summary} onChange={(e) => set("summary", e.target.value)} rows={2} maxLength={500} />
+      <PictureField draft={pictures} world={worldFolder(npc.path)} label={t("pictures.portrait")} alt={draft.name} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Select
           label={t("npcs.attitude")}

@@ -23,6 +23,8 @@ export interface DocumentEditorProps<T extends BaseDocument> {
   fieldLabel: (field: string) => string;
   /** Blocks saving, e.g. while a field is invalid. */
   invalid?: boolean;
+  /** Called once the changes are saved, just before `onClose` (which a cancel calls alone). */
+  onSaved?: () => void;
   children: ReactNode;
 }
 
@@ -36,6 +38,7 @@ export function DocumentEditor<T extends BaseDocument>({
   onClose,
   fieldLabel,
   invalid,
+  onSaved,
   children,
 }: DocumentEditorProps<T>) {
   const { t } = useTranslation();
@@ -47,7 +50,10 @@ export function DocumentEditor<T extends BaseDocument>({
     setState({ kind: "saving" });
     try {
       const result = await saveChanges(from, changes);
-      if (result.status === "saved") onClose();
+      if (result.status === "saved") {
+        onSaved?.();
+        onClose();
+      }
       else if (result.status === "conflict") setState({ kind: "conflict", ...result });
       else setState({ kind: "deleted" });
     } catch (err) {

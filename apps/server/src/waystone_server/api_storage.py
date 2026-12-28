@@ -8,11 +8,12 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Query, Request
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from .session import Session
 from .storage import ANY_REV, Library, StorageError
+from .storage.assets import MAX_ASSET_BYTES
 from .storage.conflicts import find_conflict_copies
 from .storage.errors import InvalidDocument, LibraryReadOnly, RevisionConflict
 from .storage.library import LIBRARY_FORMAT_VERSION
@@ -168,6 +169,42 @@ async def delete_document(
 @router.get("/conflicts")
 def list_conflicts(library: LibraryDep) -> list[dict[str, str]]:
     return [{"path": c.path, "original": c.original} for c in find_conflict_copies(library.root)]
+
+
+# --- Pictures (PLANNING.md Phase 3b, M1) ----------------------------------------------------------
+
+
+@router.post("/assets", status_code=201)
+async def upload_asset(request: Request, library: LibraryDep, world: str) -> dict[str, Any]:
+    """Store the request body (a PNG, JPEG or WebP picture) in `world`'s pictures."""
+    body = bytearray()
+    async for chunk in request.stream():
+        body += chunk
+        if len(body) > MAX_ASSET_BYTES:
+            raise InvalidDocument(f"Pictures can be up to {MAX_ASSET_BYTES // (1024 * 1024)} MB")
+    info = await asyncio.to_thread(library.assets.put, world, bytes(body))
+    return info.to_json()
+
+
+@router.get("/assets/{path:path}")
+async def read_asset(
+    path: str, library: LibraryDep, w: Annotated[int | None, Query(ge=16, le=16384)] = None
+) -> FileResponse:
+    """The picture, or a smaller copy of it for showing it `w` pixels wide."""
+    full, content_type = await asyncio.to_thread(library.assets.variant, path, w)
+    # A stored picture never changes (a new one gets a new path), so it can be cached for good.
+    return FileResponse(
+        full,
+        media_type=content_type,
+        headers={"Cache-Control": "private, max-age=31536000, immutable"},
+    )
+
+
+@router.delete("/assets/{path:path}", status_code=204)
+async def delete_asset(path: str, session: SessionDep) -> None:
+    """Deleting a picture moves it to the trash, like a document."""
+    result = await asyncio.to_thread(session.library.trash.put, path)
+    publish_trash_result(session, result, "deleted")
 
 
 # --- Trash -------------------------------------------------------------------------------------

@@ -1,8 +1,9 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Badge, Button, Checkbox, Dialog, Select, TextArea, TextField } from "@waystone/ui";
 import { MapPin } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { PictureField, usePictureDraft, worldFolder } from "../pictures";
 import { MentionTextArea } from "../mentions";
 import {
   LOCATION_TYPES,
@@ -146,10 +147,13 @@ function draftOf(l: Location) {
 export function LocationForm({ location, locations, onClose }: { location: StoredLocation; locations: StoredLocation[]; onClose: () => void }) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState(() => draftOf(location.data));
+  const pictures = usePictureDraft(location.data.picture);
+  const saved = useRef(false);
   const set = <K extends keyof typeof draft>(key: K, value: (typeof draft)[K]) => setDraft((d) => ({ ...d, [key]: value }));
   const changes = diff<Location>(location.data, {
     name: draft.name.trim(),
     type: draft.type,
+    picture: pictures.picture,
     parentId: draft.parentId || undefined,
     summary: draft.summary.trim(),
     description: draft.description,
@@ -160,13 +164,27 @@ export function LocationForm({ location, locations, onClose }: { location: Store
   });
   const labels: Record<string, string> = { name: t("fields.name"), parentId: t("locations.parent"), description: t("fields.description") };
   return (
-    <DocumentEditor stored={location} changes={changes} onClose={onClose} fieldLabel={(f) => labels[f] ?? f} invalid={!draft.name.trim()}>
+    <DocumentEditor
+      stored={location}
+      changes={changes}
+      onSaved={() => {
+        saved.current = true;
+        pictures.settle(true);
+      }}
+      onClose={() => {
+        if (!saved.current) pictures.settle(false);
+        onClose();
+      }}
+      fieldLabel={(f) => labels[f] ?? f}
+      invalid={!draft.name.trim() || pictures.busy}
+    >
       <TextField label={t("fields.name")} value={draft.name} onChange={(e) => set("name", e.target.value)} required maxLength={200} autoFocus />
       <div className="grid gap-4 sm:grid-cols-2">
         <Select label={t("locations.type")} value={draft.type} onChange={(e) => set("type", e.target.value as LocationType)} options={LOCATION_TYPES.map((lt) => ({ value: lt, label: t(`locations.types.${lt}`) }))} />
         <ParentSelect locations={locations} value={draft.parentId} onChange={(id) => set("parentId", id)} exclude={descendantIds(location.data.id, locations)} />
       </div>
       <TextArea label={t("fields.summary")} hint={t("fields.summaryHint")} value={draft.summary} onChange={(e) => set("summary", e.target.value)} rows={2} maxLength={500} />
+      <PictureField draft={pictures} world={worldFolder(location.path)} label={t("pictures.ofPlace")} alt={draft.name} />
       <MentionTextArea label={t("fields.description")} hint={t("fields.descriptionHint")} value={draft.description} onChange={(e) => set("description", e.target.value)} rows={8} />
       <TextArea label={t("locations.readAloud")} hint={t("locations.readAloudHint")} value={draft.readAloud} onChange={(e) => set("readAloud", e.target.value)} rows={4} />
       <TextField label={t("fields.tags")} hint={t("fields.tagsHint")} value={draft.tags} onChange={(e) => set("tags", e.target.value)} />

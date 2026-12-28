@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from .. import __version__
+from .assets import AssetStore
 from .documents import DocumentStore
 from .errors import InvalidDocument, InvalidLibrary, StorageError
 from .events import EventLog
@@ -50,6 +51,7 @@ class Library:
     documents: DocumentStore
     events: EventLog
     trash: Trash
+    assets: AssetStore
     read_only: ReadOnlyReason | None = None
     # {sourceId, publishedAt} when this library is a published player view.
     player_view: dict[str, Any] | None = None
@@ -150,6 +152,7 @@ def open_library(
         store,
         events,
         Trash(root, store),
+        AssetStore(root, store),
         read_only,
         player_view,
     )

@@ -82,6 +82,17 @@ export interface LoggedEvent<D = Record<string, unknown>> {
   data: D;
 }
 
+/** A picture stored in the library (PLANNING.md Phase 3b, M1). */
+export interface AssetInfo {
+  /** `worlds/<world>/assets/<id>.<ext>`: what documents refer to it by. */
+  path: string;
+  width: number;
+  height: number;
+  /** Bytes. */
+  size: number;
+  contentType: string;
+}
+
 /** Something deleted: a document, or a folder (a world or campaign with everything in it). */
 export interface TrashItem {
   id: string;
@@ -151,6 +162,13 @@ export interface StorageAdapter {
 
   /** Live notifications of changes on disk. Returns an unsubscribe function. */
   subscribe(listener: (event: ChangeEvent) => void): () => void;
+
+  /** Store a PNG, JPEG or WebP picture in a world (its folder, `worlds/<world>`). */
+  uploadAsset(world: string, file: Blob): Promise<AssetInfo>;
+  /** Where to load a picture from; `width`: the width it's shown at, for a smaller copy. */
+  assetUrl(path: string, width?: number): string;
+  /** Move a picture to the trash. */
+  trashAsset(path: string): Promise<void>;
 }
 
 export type StorageErrorCode =

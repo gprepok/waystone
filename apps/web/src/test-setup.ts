@@ -1,10 +1,13 @@
 import { cleanup, configure } from "@testing-library/react";
-import { afterEach } from "vitest";
+import { afterEach, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 import "./i18n";
 
 // Pages load lazily (their own chunks); under a full parallel run that can take over a second.
 configure({ asyncUtilTimeout: 3000 });
+// The same for vi.waitFor, which the tests use to wait for saves.
+const waitFor = vi.waitFor;
+vi.waitFor = ((callback, options) => waitFor(callback, typeof options === "number" ? options : { timeout: 3000, ...options })) as typeof vi.waitFor;
 
 // jsdom lacks a few layout APIs that UI libraries call (cmdk, Radix).
 Element.prototype.scrollIntoView ??= () => {};

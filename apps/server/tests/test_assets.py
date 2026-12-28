@@ -1,0 +1,167 @@
+"""Pictures in the library (PLANNING.md Phase 3b, M1)."""
+
+import io
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from waystone_server.app import create_app
+from waystone_server.settings import Settings
+from waystone_server.storage import Library, create_library
+from waystone_server.storage.assets import inspect_picture
+from waystone_server.storage.errors import InvalidDocument, NotFound
+from waystone_server.storage.ids import new_ulid
+from waystone_server.storage.publish import publish_player_view
+
+TS = "2026-12-28T12:00:00.000Z"
+W = new_ulid()
+WORLD = f"worlds/coast-{W}"
+
+
+def picture(width: int = 600, height: int = 400, fmt: str = "PNG") -> bytes:
+    out = io.BytesIO()
+    Image.new("RGB", (width, height), (120, 160, 190)).save(out, fmt)
+    return out.getvalue()
+
+
+def npc(name: str, visibility: str, pic: dict[str, object] | None = None) -> dict[str, object]:
+    return {
+        "kind": "npc",
+        "schemaVersion": 1,
+        "id": new_ulid(),
+        "worldId": W,
+        "name": name,
+        "category": "npc",
+        "visibility": visibility,
+        **({"picture": pic} if pic else {}),
+        "createdAt": TS,
+        "updatedAt": TS,
+    }
+
+
+@pytest.fixture
+def lib(tmp_path: Path) -> Library:
+    library = create_library(tmp_path / "dm", "Coast")
+    library.documents.write(
+        f"{WORLD}/world.json",
+        {
+            "kind": "world",
+            "schemaVersion": 1,
+            "id": W,
+            "name": "The Coast",
+            "visibility": "players",
+            "createdAt": TS,
+            "updatedAt": TS,
+        },
+        None,
+    )
+    return library
+
+
+def test_stores_a_picture_beside_the_world(lib: Library) -> None:
+    info = lib.assets.put(WORLD, picture(600, 400))
+    assert info.path.startswith(f"{WORLD}/assets/") and info.path.endswith(".png")
+    assert (info.width, info.height, info.content_type) == (600, 400, "image/png")
+    assert (lib.root / info.path).read_bytes() == picture(600, 400)
+    # Pictures aren't documents: they never show in document listings.
+    assert all("/assets/" not in d.path for d in lib.documents.list())
+    jpeg = lib.assets.put(WORLD, picture(fmt="JPEG"))
+    assert jpeg.path.endswith(".jpg") and jpeg.content_type == "image/jpeg"
+
+
+@pytest.mark.parametrize(
+    "data",
+    [b"not a picture", b"GIF89a" + b"\0" * 32, picture()[:100]],
+    ids=["text", "gif", "truncated"],
+)
+def test_refuses_what_isnt_a_supported_picture(lib: Library, data: bytes) -> None:
+    with pytest.raises(InvalidDocument):
+        lib.assets.put(WORLD, data)
+
+
+def test_refuses_a_gif_and_an_unknown_world(lib: Library) -> None:
+    out = io.BytesIO()
+    Image.new("RGB", (10, 10)).save(out, "GIF")
+    with pytest.raises(InvalidDocument, match="PNG, JPEG or WebP"):
+        inspect_picture(out.getvalue())
+    with pytest.raises(NotFound):
+        lib.assets.put(f"worlds/nowhere-{new_ulid()}", picture())
+    with pytest.raises(InvalidDocument):
+        lib.assets.put("packs/homebrew", picture())
+
+
+def test_makes_smaller_copies_when_asked(lib: Library) -> None:
+    info = lib.assets.put(WORLD, picture(3000, 2000))
+    original, ctype = lib.assets.variant(info.path)
+    assert ctype == "image/png" and original == lib.assets.file(info.path)
+    small, ctype = lib.assets.variant(info.path, 300)  # the 1024 px copy (256 is too small)
+    assert ctype == "image/webp" and ".waystone" in str(small)
+    with Image.open(small) as img:
+        assert img.size == (1024, 683)
+    again, _ = lib.assets.variant(info.path, 1000)
+    assert again == small  # cached
+    # Wider than any copy, or a picture smaller than the copy: the original.
+    assert lib.assets.variant(info.path, 4000)[0] == original
+    tiny = lib.assets.put(WORLD, picture(200, 100))
+    assert lib.assets.variant(tiny.path, 200)[0] == lib.assets.file(tiny.path)
+
+
+def test_deleted_pictures_go_to_the_trash(lib: Library) -> None:
+    info = lib.assets.put(WORLD, picture())
+    result = lib.trash.put(info.path)
+    assert result.item["documentKind"] == "asset" and result.documents == []
+    assert not (lib.root / info.path).exists()
+    lib.trash.restore(str(result.item["id"]))
+    assert (lib.root / info.path).read_bytes() == picture()
+
+
+def test_player_view_copies_only_the_pictures_shared_documents_use(
+    lib: Library, tmp_path: Path
+) -> None:
+    shown = lib.assets.put(WORLD, picture(600, 400))
+    secret = lib.assets.put(WORLD, picture(300, 300))
+    unused = lib.assets.put(WORLD, picture(100, 100))
+    pic = {"asset": shown.path, "width": 600, "height": 400}
+    lib.documents.write(f"{WORLD}/entities/npcs/vex.json", npc("Vex", "players", pic), None)
+    hidden = {"asset": secret.path, "width": 300, "height": 300}
+    lib.documents.write(f"{WORLD}/entities/npcs/spy.json", npc("Spy", "dm", hidden), None)
+
+    target = tmp_path / "players"
+    publish_player_view(lib, target)
+    assert (target / shown.path).read_bytes() == (lib.root / shown.path).read_bytes()
+    assert not (target / secret.path).exists() and not (target / unused.path).exists()
+
+    # Vex's picture is taken off: it leaves the player view too.
+    stored = lib.documents.read(f"{WORLD}/entities/npcs/vex.json")
+    data = {k: v for k, v in stored.data.items() if k != "picture"}
+    lib.documents.write(f"{WORLD}/entities/npcs/vex.json", data, stored.rev)
+    publish_player_view(lib, target)
+    assert not (target / shown.path).exists()
+
+
+def test_api_uploads_serves_and_deletes_pictures(lib: Library, tmp_path: Path) -> None:
+    with TestClient(create_app(settings=Settings(tmp_path / "config"))) as client:
+        assert client.post("/api/library/open", json={"path": str(lib.root)}).status_code == 200
+        res = client.post(f"/api/assets?world={WORLD}", content=picture(2600, 1300))
+        assert res.status_code == 201, res.text
+        info = res.json()
+        assert (info["width"], info["height"], info["contentType"]) == (2600, 1300, "image/png")
+
+        full = client.get(f"/api/assets/{info['path']}")
+        assert full.status_code == 200 and full.headers["content-type"] == "image/png"
+        assert "immutable" in full.headers["cache-control"]
+        small = client.get(f"/api/assets/{info['path']}?w=256")
+        assert small.headers["content-type"] == "image/webp"
+        with Image.open(io.BytesIO(small.content)) as img:
+            assert img.width == 256
+
+        bad = client.post(f"/api/assets?world={WORLD}", content=b"hello")
+        assert bad.status_code == 422 and bad.json()["error"] == "invalid_document"
+        assert client.get(f"/api/assets/{WORLD}/assets/nothing.png").status_code == 404
+        assert client.get("/api/assets/library.json").status_code == 404
+
+        assert client.delete(f"/api/assets/{info['path']}").status_code == 204
+        assert client.get(f"/api/assets/{info['path']}").status_code == 404
+        assert client.get("/api/trash").json()[0]["documentKind"] == "asset"

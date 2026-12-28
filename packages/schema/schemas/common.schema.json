@@ -77,6 +77,19 @@
       "items": { "$ref": "#/$defs/link" },
       "maxItems": 1000
     },
+    "picture": {
+      "title": "Picture",
+      "description": "A picture stored in the library (PLANNING.md Phase 3b, M1): a PNG, JPEG or WebP file in its world's assets folder, with its size so it can be laid out before it loads.",
+      "type": "object",
+      "properties": {
+        "asset": { "type": "string", "pattern": "^worlds/[^/]+/assets/[0-9A-HJKMNP-TV-Z]{26}\\.(png|jpg|webp)$" },
+        "width": { "type": "integer", "minimum": 1, "maximum": 16384 },
+        "height": { "type": "integer", "minimum": 1, "maximum": 16384 },
+        "alt": { "description": "What it shows, for screen readers.", "type": "string", "maxLength": 300 }
+      },
+      "required": ["asset", "width", "height"],
+      "additionalProperties": false
+    },
     "extensions": {
       "title": "Extensions",
       "description": "Free-form data for plug-ins and future features, keyed by namespace. Preserved as-is.",

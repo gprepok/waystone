@@ -46,6 +46,10 @@ export interface LocationDocument {
    */
   parentId?: Ulid;
   summary?: string;
+  /**
+   * A picture of it (a view, a portrait).
+   */
+  picture?: Picture;
   description?: RichText;
   /**
    * Text to read to the players when they arrive (Markdown). DM-only until read: it stays out of the player view.
@@ -58,6 +62,18 @@ export interface LocationDocument {
   createdAt: Timestamp;
   updatedAt: Timestamp;
   ext?: Extensions;
+}
+/**
+ * A picture stored in the library (PLANNING.md Phase 3b, M1): a PNG, JPEG or WebP file in its world's assets folder, with its size so it can be laid out before it loads.
+ */
+export interface Picture {
+  asset: string;
+  width: number;
+  height: number;
+  /**
+   * What it shows, for screen readers.
+   */
+  alt?: string;
 }
 /**
  * Typed reference to another entity (basis for the relationship map).

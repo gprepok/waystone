@@ -41,6 +41,9 @@ export function fakeServer(library: LibraryInfo | null = TEST_LIBRARY) {
     return { ...meta, schemaVersion: 1, ...event };
   };
 
+  /** Pictures (PLANNING.md Phase 3b, M1), by path. The fake can't decode them: each is 1200 × 800. */
+  const assets = new Map<string, { size: number; type: string }>();
+
   const put = (path: string, data: Record<string, unknown>) => {
     const rev = `rev${++revs}`;
     files.set(path, { rev, data: structuredClone(data) });
@@ -97,6 +100,32 @@ export function fakeServer(library: LibraryInfo | null = TEST_LIBRARY) {
       if (url.pathname === "/api/events" && method === "POST") {
         const event = JSON.parse(String(init?.body)) as (typeof events)[number];
         return Response.json(record(event), { status: 201 });
+      }
+      if (url.pathname === "/api/assets" && method === "POST") {
+        const world = url.searchParams.get("world") ?? "";
+        if (![...files.keys()].includes(`${world}/world.json`)) return Response.json({ error: "not_found", message: "no such world" }, { status: 404 });
+        const body = init?.body as Blob;
+        const type = body.type || "application/octet-stream";
+        if (!["image/png", "image/jpeg", "image/webp"].includes(type)) {
+          return Response.json({ error: "invalid_document", message: "Pictures must be PNG, JPEG or WebP" }, { status: 422 });
+        }
+        const ext = type === "image/jpeg" ? "jpg" : type.slice(6);
+        const assetPath = `${world}/assets/${newId()}.${ext}`;
+        assets.set(assetPath, { size: body.size, type });
+        return Response.json({ path: assetPath, width: 1200, height: 800, size: body.size, contentType: type }, { status: 201 });
+      }
+      if (url.pathname.startsWith("/api/assets/")) {
+        const assetPath = decodeURIComponent(url.pathname.slice("/api/assets/".length));
+        const asset = assets.get(assetPath);
+        if (!asset) return Response.json({ error: "not_found", message: "not found" }, { status: 404 });
+        if (method === "DELETE") {
+          assets.delete(assetPath);
+          const item = { id: `T${++trashIds}`, deletedAt: "2026-12-28T12:00:00.000Z", path: assetPath, isFolder: false, document: assetPath, documentKind: "asset", name: null, documentCount: 1 };
+          trash.set(item.id, { item, files: new Map() });
+          emit({ type: "trash-changed" });
+          return new Response(null, { status: 204 });
+        }
+        return new Response(new Blob([new Uint8Array(asset.size)], { type: asset.type }));
       }
       if (url.pathname === "/api/trash" && method === "GET") {
         return Response.json([...trash.values()].map((t) => t.item).reverse());
@@ -183,6 +212,7 @@ export function fakeServer(library: LibraryInfo | null = TEST_LIBRARY) {
     trash,
     published,
     events,
+    assets,
     /** Log an event as if play had: e.g. a fight that ended, before Wrap-up reads the log. */
     log(stream: string, type: string, data: Record<string, unknown>) {
       record({ stream, type, data });

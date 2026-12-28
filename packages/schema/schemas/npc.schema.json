@@ -21,6 +21,7 @@
       "enum": ["npc", "creature"]
     },
     "summary": { "type": "string", "maxLength": 500 },
+    "picture": { "description": "A picture of it (a view, a portrait).", "$ref": "common.schema.json#/$defs/picture" },
     "description": { "$ref": "common.schema.json#/$defs/richText" },
     "attitude": {
       "description": "Toward the party, as in the 2024 rules' Influence action.",

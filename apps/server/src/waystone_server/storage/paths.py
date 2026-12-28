@@ -15,6 +15,9 @@ TRASH_DIR = ".trash"  # deleted documents (storage/trash.py); not reachable as d
 # Top-level folders that hold no documents (both start with ".", which paths can't, see _SEGMENT).
 NON_DOCUMENT_DIRS = frozenset({CACHE_DIR, TRASH_DIR})
 
+# A picture in the library (storage/assets.py): `worlds/<world>/assets/<ULID>.<ext>`.
+ASSET_PATH = re.compile(r"^worlds/[^/]+/assets/[0-9A-HJKMNP-TV-Z]{26}\.(png|jpg|webp)$")
+
 # `()'+,` appear in sync tools' conflict-copy names, which the UI must be able to open.
 _SEGMENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_\-. ()'+,]{0,127}$")
 _WINDOWS_RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)),

@@ -48,6 +48,18 @@ export interface Link {
   visibility?: Visibility;
 }
 /**
+ * A picture stored in the library (PLANNING.md Phase 3b, M1): a PNG, JPEG or WebP file in its world's assets folder, with its size so it can be laid out before it loads.
+ */
+export interface Picture {
+  asset: string;
+  width: number;
+  height: number;
+  /**
+   * What it shows, for screen readers.
+   */
+  alt?: string;
+}
+/**
  * Free-form data for plug-ins and future features, keyed by namespace. Preserved as-is.
  */
 export interface Extensions {

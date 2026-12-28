@@ -1,5 +1,6 @@
 import type { ValidationIssue } from "@waystone/schema";
 import {
+  type AssetInfo,
   type BaseDocument,
   type ChangeEvent,
   type ConflictCopy,
@@ -27,14 +28,17 @@ export class HttpStorageAdapter implements StorageAdapter {
       new EventSource(url),
   ) {}
 
-  private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  private request<T>(method: string, path: string, body?: unknown): Promise<T> {
+    return this.send<T>(method, path, {
+      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  }
+
+  private async send<T>(method: string, path: string, init: { headers?: Record<string, string>; body?: BodyInit }): Promise<T> {
     let res: Response;
     try {
-      res = await fetch(`${this.baseUrl}${path}`, {
-        method,
-        headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-        body: body === undefined ? undefined : JSON.stringify(body),
-      });
+      res = await fetch(`${this.baseUrl}${path}`, { method, ...init });
     } catch (err) {
       throw new StorageError("network_error", `Cannot reach the Waystone server: ${String(err)}`);
     }
@@ -146,6 +150,21 @@ export class HttpStorageAdapter implements StorageAdapter {
     if (options.last) query.set("last", "true");
     for (const t of options.types ?? []) query.append("type", t);
     return this.request<LoggedEvent[]>("GET", `/events?${query}`);
+  }
+
+  uploadAsset(world: string, file: Blob) {
+    return this.send<AssetInfo>("POST", `/assets?${new URLSearchParams({ world })}`, {
+      headers: { "Content-Type": file.type || "application/octet-stream" },
+      body: file,
+    });
+  }
+
+  assetUrl(path: string, width?: number) {
+    return `${this.baseUrl}/assets/${encodePath(path)}${width ? `?w=${Math.round(width)}` : ""}`;
+  }
+
+  trashAsset(path: string) {
+    return this.request<void>("DELETE", `/assets/${encodePath(path)}`);
   }
 
   private source: EventSource | null = null;

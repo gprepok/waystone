@@ -33,7 +33,7 @@ export function TrashPage() {
 
   const nameOf = (item: TrashItem) => item.name || t("trash.unnamed");
   const kindOf = (item: TrashItem) =>
-    item.documentKind === "world" || item.documentKind === "campaign" || item.documentKind === "player" || item.documentKind === "character" || item.documentKind === "npc" || item.documentKind === "location" || item.documentKind === "quest" || item.documentKind === "session" || item.documentKind === "encounter" || item.documentKind === "faction" || item.documentKind === "lore"
+    item.documentKind === "world" || item.documentKind === "campaign" || item.documentKind === "player" || item.documentKind === "character" || item.documentKind === "npc" || item.documentKind === "location" || item.documentKind === "quest" || item.documentKind === "session" || item.documentKind === "encounter" || item.documentKind === "asset" || item.documentKind === "faction" || item.documentKind === "lore"
       ? t(`trash.kinds.${item.documentKind}`)
       : item.documentKind && item.documentKind in HOMEBREW_TRASH_KINDS
         ? t(HOMEBREW_TRASH_KINDS[item.documentKind]!)

@@ -356,7 +356,8 @@
       "class": "Homebrew class",
       "subclass": "Homebrew subclass",
       "session": "Session",
-      "encounter": "Encounter"
+      "encounter": "Encounter",
+      "asset": "Picture"
     },
     "unnamed": "Untitled",
     "restore": "Restore",
@@ -2345,5 +2346,16 @@
     "rulesNone": "Nothing by that name.",
     "rulesResults": "Results",
     "rulesBack": "Back to the results"
+  },
+  "pictures": {
+    "add": "Add a picture",
+    "replace": "Replace",
+    "remove": "Remove",
+    "uploading": "Uploading…",
+    "hint": "PNG, JPEG or WebP, up to 40 MB.",
+    "alt": "What it shows",
+    "altHint": "For screen readers; leave empty to use the name.",
+    "ofPlace": "Picture",
+    "portrait": "Portrait"
   }
 }

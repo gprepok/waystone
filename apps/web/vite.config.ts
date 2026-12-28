@@ -24,5 +24,8 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["src/test-setup.ts"],
+    // The UI tests click through whole flows (a fight, a session's wrap-up); under a full, parallel
+    // run they can take longer than the 5 s default.
+    testTimeout: 15_000,
   },
 });

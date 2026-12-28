@@ -19,7 +19,7 @@ from .atomic import atomic_write_bytes, encode_json, is_temp_file, revision
 from .documents import ANY_REV, DocumentStore
 from .errors import InvalidDocument, LibraryReadOnly, NotFound, RevisionConflict, StorageError
 from .ids import new_ulid
-from .paths import TRASH_DIR, long_path, resolve_in, to_rel, validate_rel_path
+from .paths import ASSET_PATH, TRASH_DIR, long_path, resolve_in, to_rel, validate_rel_path
 
 ITEM_FILE = "item.json"
 FILES_DIR = "files"
@@ -81,10 +81,12 @@ class Trash:
         """Move `document` (or, with `folder`, the folder that contains it) to the trash.
 
         `expected_rev` is checked against `document`, so nothing the user hasn't seen is deleted.
+        A picture (`worlds/<world>/assets/...`) goes to the trash the same way.
         """
         self._refuse_if_read_only()
-        rel_doc = validate_rel_path(document, suffix=".json")
-        if document in self.store.guards:
+        picture = ASSET_PATH.match(document) is not None
+        rel_doc = validate_rel_path(document, suffix=None if picture else ".json")
+        if document in self.store.guards or (picture and folder):
             raise InvalidDocument(f"{document} can't be deleted")
         rel_target = rel_doc.parent if folder else rel_doc
         if rel_target == PurePosixPath("."):
@@ -100,10 +102,10 @@ class Trash:
             if expected_rev != ANY_REV and expected_rev != revision(raw):
                 raise RevisionConflict(document, revision(raw))
             try:
-                data = json.loads(raw)
+                data = {"kind": "asset"} if picture else json.loads(raw)
             except json.JSONDecodeError:
                 data = {}
-            moved = [to_rel(self.root, p) for p in self._documents_in(target)]
+            moved = [] if picture else [to_rel(self.root, p) for p in self._documents_in(target)]
 
             item_id = new_ulid()
             item_dir = self.dir / item_id
@@ -118,7 +120,7 @@ class Trash:
                 "document": document,
                 "documentKind": data.get("kind") if isinstance(data, dict) else None,
                 "name": data.get("name") if isinstance(data, dict) else None,
-                "documentCount": len(moved),
+                "documentCount": 1 if picture else len(moved),
             }
             # The description is written first: a crash before the move leaves an item without
             # content, which is hidden, never data without a description.
@@ -174,7 +176,7 @@ class Trash:
             target.parent.mkdir(parents=True, exist_ok=True)
             _move(item_dir / FILES_DIR / rel_target.name, target)
             shutil.rmtree(item_dir, ignore_errors=True)
-            restored = self._documents_in(target)
+            restored = [] if ASSET_PATH.match(item["path"]) else self._documents_in(target)
             revs = {to_rel(self.root, p): revision(p.read_bytes()) for p in restored}
         return TrashResult(item, sorted(revs), revs)
 
