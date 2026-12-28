@@ -1811,7 +1811,14 @@
         "other": "{{name}} is now {{status}}"
       },
       "objectiveDone": "Done: {{text}} ({{name}})",
-      "objectiveUndone": "Not done after all: {{text}} ({{name}})"
+      "objectiveUndone": "Not done after all: {{text}} ({{name}})",
+      "timePasses": "Time passes: {{time}}",
+      "timeSet": "The time is now {{time}}",
+      "weather": "The weather turns: {{weather}}",
+      "weatherCleared": "The weather clears",
+      "shortRest": "Short rest (1 hour)",
+      "longRest": "Long rest (8 hours)",
+      "hitDie": "{{name}} spends a d{{die}} Hit Point Die and heals {{healed}}"
     },
     "modes": {
       "label": "Session mode",
@@ -1888,5 +1895,42 @@
     "newSecretPlaceholder": "The note is on smugglers' paper",
     "addSecret": "Add clue",
     "onlyHere": "Only found at {{place}}"
+  },
+  "world": {
+    "day": "Day {{day}}",
+    "dayTime": "Day {{day}}, {{time}}",
+    "timeIs": "It is {{time}}",
+    "set": "Set the day and time",
+    "dayNumber": "Day",
+    "time": "Time",
+    "setButton": "Set",
+    "parts": {
+      "dawn": "Dawn",
+      "day": "Day",
+      "dusk": "Dusk",
+      "night": "Night"
+    },
+    "light": {
+      "bright": "Bright light",
+      "dim": "Dim light",
+      "dark": "Darkness"
+    },
+    "pass": "Let time pass",
+    "plusMinutes_one": "+{{count}} minute",
+    "plusMinutes_other": "+{{count}} min",
+    "plusHours_one": "+{{count}} hour",
+    "plusHours_other": "+{{count}} hours",
+    "weather": "Weather",
+    "noWeather": "Not set",
+    "shortRest": "Short rest",
+    "longRest": "Long rest",
+    "shortRestHint": "An hour of rest. Each character can spend Hit Point Dice, rolled with their Constitution; Pact Magic slots come back.",
+    "longRestHint_one": "8 hours. The character here regains all Hit Points, Hit Point Dice and spell slots, and loses a level of Exhaustion.",
+    "longRestHint_other": "8 hours. The {{count}} characters here regain all Hit Points, Hit Point Dice and spell slots, and lose a level of Exhaustion.",
+    "rest": "Rest",
+    "spendHitDie": "Spend d{{die}} ({{left}} left)",
+    "spendHitDieOf": "{{name}}: spend a d{{die}} ({{left}} left)",
+    "hitDieLabel": "{{name}}: Hit Point Die",
+    "finishShortRest": "Finish the rest (+1 hour)"
   }
 }

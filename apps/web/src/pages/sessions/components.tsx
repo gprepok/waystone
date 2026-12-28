@@ -9,6 +9,7 @@ import { useCharacters } from "../../data/characters";
 import { useLocations } from "../../data/locations";
 import { useNpcs } from "../../data/npcs";
 import { useQuests } from "../../data/quests";
+import { timeOfDay } from "../../data/clock";
 import { useEventsChanged } from "../../data/events";
 import { diff, parseList } from "../../data/merge";
 import { usePlayers } from "../../data/players";
@@ -202,6 +203,10 @@ export function SessionLog({ session, stream, filters, compact }: { session: Ses
   const levelUps = events.filter((e) => e.type === "character.levelUp");
   const time = (ts: string) => new Date(ts).toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" });
 
+  const clockText = (c: unknown) => {
+    const clock = c as { day?: number; minutes?: number } | undefined;
+    return t("world.dayTime", { day: clock?.day ?? 1, time: timeOfDay(clock?.minutes ?? 0) });
+  };
   /** One event in words, and which filter it belongs to. */
   const describe = (e: LoggedEvent): { text: string; extra?: string; group: LogGroup } => {
     const d = e.data as Record<string, unknown>;
@@ -260,6 +265,18 @@ export function SessionLog({ session, stream, filters, compact }: { session: Ses
           }),
           group: "story",
         };
+      case "time.advance":
+        return { text: t("sessions.log.timePasses", { time: clockText(d.to) }), group: "story" };
+      case "time.set":
+        return { text: t("sessions.log.timeSet", { time: clockText(d.to) }), group: "story" };
+      case "weather":
+        return { text: d.weather ? t("sessions.log.weather", { weather: d.weather }) : t("sessions.log.weatherCleared"), group: "story" };
+      case "rest.short":
+        return { text: t("sessions.log.shortRest"), group: "party" };
+      case "rest.long":
+        return { text: t("sessions.log.longRest"), group: "party" };
+      case "character.hitDie":
+        return { text: t("sessions.log.hitDie", { name, die: d.die, healed: d.healed }), group: "party" };
       case "quest.objective":
         return {
           text: t(d.done ? "sessions.log.objectiveDone" : "sessions.log.objectiveUndone", { text: d.text, name: questNames.get(String(d.questId)) ?? d.name ?? "" }),

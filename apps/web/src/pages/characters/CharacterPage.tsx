@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { RulesText } from "../../content/views/parts";
 import { damageDice } from "../../dice/dice";
 import { campaignStream, useDice } from "../../dice/DiceTray";
-import { CONDITIONS, changeHitPoints, toggleCondition, updateState } from "../../data/characterState";
+import { CONDITIONS, changeHitPoints, longRest, toggleCondition, updateState } from "../../data/characterState";
 import { type StoredCharacter, trashCharacter } from "../../data/characters";
 import { deleteErrorText } from "../../data/deleteErrors";
 import { useCanEdit } from "../../library";
@@ -436,7 +436,7 @@ function HitPoints({ character, sheet, editable }: { character: StoredCharacter;
             <Button
               variant="ghost"
               // A Long Rest restores HP and spell slots and removes one Exhaustion level; conditions stay.
-              onClick={() => void updateState(character, (s) => ({ ...(s.conditions ? { conditions: s.conditions } : {}), ...(s.heroicInspiration ? { heroicInspiration: true } : {}), exhaustion: Math.max(0, (s.exhaustion ?? 0) - 1) }))}
+              onClick={() => void updateState(character, longRest)}
             >
               {t("sheet.longRest")}
             </Button>

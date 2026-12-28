@@ -18,6 +18,7 @@ import { useCanEdit } from "../../library";
 import { useCharacterSummary } from "../characters/components";
 import { QuestsPanel } from "./QuestsPanel";
 import { ScenePanel } from "./ScenePanel";
+import { WorldPanel } from "./WorldPanel";
 import { SessionLog } from "./components";
 
 /**
@@ -111,6 +112,7 @@ export function PlayView({ session, campaign }: { session: StoredSession; campai
       </div>
 
       <aside aria-label={t("play.table")} className="flex min-w-0 flex-[1_1_18rem] flex-col gap-3 md:max-w-[24rem]">
+        <WorldPanel campaign={campaign} party={members.filter((m) => m.here)} editable={canEdit} onLog={log} stream={stream} />
         <TableClock session={session} onBreak={() => log("session.break", {})} canEdit={canEdit} />
         <section aria-labelledby="play-log">
           <Card className="grid gap-3">

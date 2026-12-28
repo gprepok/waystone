@@ -341,4 +341,50 @@ describe("Play mode", () => {
       ]),
     );
   });
+
+  it("lets time pass, sets the weather, and rests the party", async () => {
+    const server = seedRunning();
+    const campaignPath = `${CAMPAIGN_DIR}/campaign.json`;
+    const bryn = server.files.get(CHARACTER_PATH)!.data;
+    server.put(CHARACTER_PATH, { ...bryn, state: { hitPoints: 2, spellSlotsSpent: { "1": 1 }, heroicInspiration: true, concentration: "Shield" } });
+    renderApp(`/sessions/${SESSION_ID}`);
+
+    // A clock that was never set starts on day 1 at 08:00.
+    const world = await screen.findByRole("region", { name: "Day 1" });
+    expect(within(world).getByLabelText("It is 08:00")).toBeInTheDocument();
+    fireEvent.click(within(world).getByRole("button", { name: "+1 hour" }));
+    await vi.waitFor(() => expect(server.files.get(campaignPath)?.data.clock).toEqual({ day: 1, minutes: 9 * 60 }));
+    fireEvent.change(within(world).getByLabelText("Weather"), { target: { value: "Fog" } });
+    await vi.waitFor(() => expect(server.files.get(campaignPath)?.data.clock).toEqual({ day: 1, minutes: 9 * 60, weather: "Fog" }));
+
+    // Short rest: Bryn spends a d6 (rolled 4, Con +2) and the hour passes.
+    vi.spyOn(crypto, "getRandomValues").mockImplementation(((array: Uint32Array) => {
+      array[0] = 3;
+      return array;
+    }) as unknown as typeof crypto.getRandomValues);
+    fireEvent.click(within(world).getByRole("button", { name: "Short rest" }));
+    fireEvent.click(within(world).getByRole("button", { name: "Bryn: spend a d6 (1 left)" }));
+    // 2 + 6 is the maximum of 8: full Hit Points aren't stored.
+    await vi.waitFor(() => expect(server.files.get(CHARACTER_PATH)?.data.state).toEqual({ spellSlotsSpent: { "1": 1 }, heroicInspiration: true, concentration: "Shield", hitDiceSpent: { "6": 1 } }));
+    fireEvent.click(within(world).getByRole("button", { name: "Finish the rest (+1 hour)" }));
+    await vi.waitFor(() => expect(server.files.get(campaignPath)?.data.clock).toMatchObject({ minutes: 10 * 60 }));
+
+    // Long rest: 8 hours, everything back but Heroic Inspiration stays.
+    fireEvent.click(within(world).getByRole("button", { name: "Long rest" }));
+    fireEvent.click(within(world).getByRole("button", { name: "Rest" }));
+    await vi.waitFor(() => expect(server.files.get(CHARACTER_PATH)?.data.state).toEqual({ heroicInspiration: true }));
+    await vi.waitFor(() => expect(server.files.get(campaignPath)?.data.clock).toEqual({ day: 1, minutes: 18 * 60, weather: "Fog" }));
+
+    const log = screen.getByRole("list", { name: "Session log" });
+    await vi.waitFor(() =>
+      expect(within(log).getAllByRole("listitem").map((li) => li.textContent?.replace(/^\d\d?:\d\d(\s?[AP]M)?/, ""))).toEqual([
+        "Long rest (8 hours)",
+        "Short rest (1 hour)",
+        "Bryn spends a d6 Hit Point Die and heals 6",
+        "Bryn: Hit Point Die1d6 + 2 = 6",
+        "The weather turns: Fog",
+        "Time passes: Day 1, 09:00",
+      ]),
+    );
+  });
 });

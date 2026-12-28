@@ -64,6 +64,7 @@ export interface CampaignDocument {
    * Free-text in-world start date until calendars are supported.
    */
   inWorldDate?: string;
+  clock?: CampaignClock;
   /**
    * Where the party is now: the world location Play mode last moved it to.
    */
@@ -110,6 +111,14 @@ export interface CampaignInvolves {
   npcs?: Ulid[];
   factions?: Ulid[];
   lore?: Ulid[];
+}
+/**
+ * The in-game time: a day number and minutes into it (calendars can name days later), and the weather.
+ */
+export interface CampaignClock {
+  day: number;
+  minutes: number;
+  weather?: string;
 }
 export interface CampaignSecret {
   /**

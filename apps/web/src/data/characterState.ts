@@ -59,3 +59,34 @@ export function toggleCondition(s: CharacterState, name: string): CharacterState
 
 /** Current HP, given the sheet's maximum (absent = full). */
 export const currentHitPoints = (s: CharacterState | undefined, max: number) => Math.min(s?.hitPoints ?? max, max);
+
+/**
+ * A Long Rest (2024): all Hit Points and spent Hit Point Dice back, spell slots back, one level of
+ * Exhaustion less, temporary HP and concentration gone. Conditions and Heroic Inspiration stay.
+ */
+export function longRest(s: CharacterState): CharacterState {
+  return {
+    ...(s.conditions ? { conditions: s.conditions } : {}),
+    ...(s.heroicInspiration ? { heroicInspiration: true } : {}),
+    exhaustion: Math.max(0, (s.exhaustion ?? 0) - 1),
+  };
+}
+
+/** A Short Rest: Pact Magic slots come back (Hit Point Dice are spent one by one, see `spendHitDie`). */
+export function shortRest(s: CharacterState): CharacterState {
+  if (!s.spellSlotsSpent?.pact) return s;
+  const { pact: _spent, ...rest } = s.spellSlotsSpent;
+  return { ...s, spellSlotsSpent: rest };
+}
+
+/** Hit Point Dice of each size not spent yet. */
+export function hitDiceLeft(s: CharacterState | undefined, dice: { die: number; count: number }[]): { die: number; left: number }[] {
+  return dice.map((d) => ({ die: d.die, left: Math.max(0, d.count - (s?.hitDiceSpent?.[String(d.die) as "6"] ?? 0)) }));
+}
+
+/** Spend one Hit Point Die that rolled `healed` (die + Constitution, at least 0). */
+export function spendHitDie(s: CharacterState, die: number, healed: number, max: number): CharacterState {
+  const key = String(die) as "6";
+  const spent = { ...s.hitDiceSpent, [key]: (s.hitDiceSpent?.[key] ?? 0) + 1 };
+  return changeHitPoints({ ...s, hitDiceSpent: spent }, max, "heal", Math.max(0, healed));
+}
