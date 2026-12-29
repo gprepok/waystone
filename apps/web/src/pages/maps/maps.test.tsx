@@ -249,8 +249,11 @@ describe("the atlas", () => {
     fireEvent.click(await within(list).findByRole("button", { name: /Gull's Rest: By day.*Not placed yet/ }));
 
     const panel = await screen.findByRole("region", { name: "Placing: Gull's Rest: By day" });
-    fireEvent.change(within(panel).getByLabelText(/^Size:/), { target: { value: "120" } });
-    fireEvent.change(within(panel).getByLabelText(/^Turn:/), { target: { value: "15" } });
+    // 12% of the coast's width by the slider; a turn typed exactly.
+    fireEvent.change(within(panel).getByRole("slider", { name: "Size, as a share of this map's width" }), { target: { value: "12" } });
+    const turn = within(panel).getByRole("spinbutton", { name: "Turn (°)" });
+    fireEvent.change(turn, { target: { value: "15" } });
+    fireEvent.blur(turn);
     fireEvent.click(within(panel).getByRole("button", { name: "Move it right" }));
     expect(document.querySelector(`[data-placing="${TOWN_MAP}"]`)).not.toBeNull();
     fireEvent.click(within(panel).getByRole("button", { name: "Place it here" }));

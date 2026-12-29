@@ -1,6 +1,6 @@
 import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
 import type { MapPlacement, MapRegion } from "@waystone/schema";
-import { Button, Checkbox, cn } from "@waystone/ui";
+import { Button, Checkbox, RangeField, cn } from "@waystone/ui";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Hexagon, Layers, MapPin, MousePointer2, Ruler, Type, ZoomIn } from "lucide-react";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -489,18 +489,31 @@ function PlacePanel({
         {t("maps.place.placing", { name: nameOf(placingMap) })}
       </h2>
       <p className="text-sm text-muted">{t("maps.place.how")}</p>
-      <label className="grid gap-1 text-sm text-muted">
-        {t("maps.place.seeThrough")}
-        <input type="range" min={10} max={100} value={Math.round(placing.opacity * 100)} onChange={(e) => onPlacing({ ...placing, opacity: Number(e.target.value) / 100 })} className="accent-arcane" />
-      </label>
-      <label className="grid gap-1 text-sm text-muted">
-        {t("maps.place.size", { percent: Math.round(p.width * 1000) / 10 })}
-        <input type="range" min={5} max={1000} value={Math.round(p.width * 1000)} onChange={(e) => set({ width: Number(e.target.value) / 1000 })} className="accent-arcane" />
-      </label>
-      <label className="grid gap-1 text-sm text-muted">
-        {t("maps.place.turn", { degrees: Math.round(p.rotation ?? 0) })}
-        <input type="range" min={-180} max={180} value={Math.round(p.rotation ?? 0)} onChange={(e) => set({ rotation: Number(e.target.value) })} className="accent-arcane" />
-      </label>
+      <RangeField
+        label={t("maps.place.seeThrough")}
+        unit={t("maps.units.percent")}
+        min={10}
+        max={100}
+        value={Math.round(placing.opacity * 100)}
+        onChange={(value) => onPlacing({ ...placing, opacity: value / 100 })}
+      />
+      <RangeField
+        label={t("maps.place.size")}
+        unit={t("maps.units.percent")}
+        min={0.5}
+        max={100}
+        step={0.5}
+        value={Math.round(p.width * 200) / 2}
+        onChange={(value) => set({ width: value / 100 })}
+      />
+      <RangeField
+        label={t("maps.place.turn")}
+        unit={t("maps.units.degrees")}
+        min={-180}
+        max={180}
+        value={Math.round(p.rotation ?? 0)}
+        onChange={(value) => set({ rotation: value })}
+      />
       <div role="group" aria-label={t("maps.place.nudge")} className="flex flex-wrap gap-1">
         <Button size="icon" variant="ghost" aria-label={t("maps.place.nudgeLeft")} onClick={() => nudge(-step, 0)}>
           <ArrowLeft />

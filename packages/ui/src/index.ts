@@ -19,6 +19,7 @@ export { Starfield, type StarfieldProps } from "./components/Starfield";
 export { TabPanel, type TabItem, Tabs, type TabsProps } from "./components/Tabs";
 export { TextArea, type TextAreaProps } from "./components/TextArea";
 export { TextField, type TextFieldProps } from "./components/TextField";
+export { RangeField, type RangeFieldProps } from "./components/RangeField";
 export { Tooltip, TooltipProvider, type TooltipProps } from "./components/Tooltip";
 export {
   type EffectsLevel,

@@ -1,6 +1,6 @@
 import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
 import type { MapDrawing, MapShape, MapStamp } from "@waystone/schema";
-import { Button, Select, TextField, cn } from "@waystone/ui";
+import { Button, RangeField, Select, TextField, cn } from "@waystone/ui";
 import { Brush, Eraser, Hand, Map as MapIcon, Maximize2, Redo2, Save, Type, Undo2 } from "lucide-react";
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -236,10 +236,15 @@ function Drawer({ map }: { map: StoredWorldMap }) {
         <div className="grid min-w-0 flex-[999_1_36rem] gap-2">
           <div className="flex flex-wrap items-end gap-3 rounded-lg border border-line bg-surface px-3 py-2">
             {size !== undefined && (
-              <label className="grid gap-1 text-sm text-muted">
-                {t("maps.draw.size", { size })}
-                <input type="range" min={2} max={Math.round(400 * factor)} value={size} onChange={(e) => setSizes((x) => ({ ...x, [sizeKey]: Number(e.target.value) }))} className="w-40 accent-arcane" />
-              </label>
+              <RangeField
+                className="w-64"
+                label={t("maps.draw.size")}
+                unit={t("maps.units.px")}
+                min={2}
+                max={Math.round(400 * factor)}
+                value={size}
+                onChange={(value) => setSizes((x) => ({ ...x, [sizeKey]: value }))}
+              />
             )}
             <Select
               className="w-32"

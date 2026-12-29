@@ -2525,8 +2525,8 @@
       "placing": "Placing: {{name}}",
       "how": "Drag it to move it, a corner to size it, the round handle to turn it, until it lines up with the map below. Or use these:",
       "seeThrough": "See-through",
-      "size": "Size: {{percent}}% of this map's width",
-      "turn": "Turn: {{degrees}}°",
+      "size": "Size, as a share of this map's width",
+      "turn": "Turn",
       "nudge": "Move it",
       "nudgeLeft": "Move it left",
       "nudgeRight": "Move it right",
@@ -2586,7 +2586,7 @@
         "ship": "Ship",
         "mountain": "Mountain"
       },
-      "size": "Size: {{size}} px",
+      "size": "Size",
       "grid": "Grid",
       "grids": {
         "none": "No grid",
@@ -2618,7 +2618,10 @@
       "ft": "feet",
       "m": "metres",
       "mi": "miles",
-      "km": "km"
+      "km": "km",
+      "px": "px",
+      "percent": "%",
+      "degrees": "°"
     },
     "measure": {
       "button": "Measure",
