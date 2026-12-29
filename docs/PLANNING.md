@@ -239,7 +239,7 @@ Later options: per-player visibility (e.g. "only Alice knows this"), player edit
 **How it's enforced**
 - A **migration fixture corpus** (`packages/schema/fixtures/<app-version>/`). Every release adds sample documents in its format. CI checks that all fixtures from every past release open, migrate, validate and keep unknown fields.
 - **Upgrade tests** in CI: open a library made by the previous release with the new build, check the snapshot was taken and nothing changed on disk until the first save.
-- **Release checklist** item: "format changed? → schema version bumped, migration and fixtures added, upgrade test passing".
+- **Release checklist** item: "format changed? → schema version bumped, migration and fixtures added, upgrade test passing" (`docs/RELEASING.md`, step 3).
 
 **Status (2026-12-26)**
 - Already in place: atomic writes, revision checks, schema validation before writes, migrate-on-read, read-only for documents from newer versions (ADR 0002, ADR 0003).
@@ -322,7 +322,7 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 - Rules engine has high unit test coverage with known-good characters as fixtures.
 - Data safety (§6.5): migration fixture corpus from every release, upgrade tests in CI, and a release checklist item for format changes.
 - Architecture Decision Records in `docs/adr/` for significant choices.
-- Conventional commits; semantic versioning; CHANGELOG.
+- Conventional commits; semantic versioning; CHANGELOG. Done (2026-12-29, issue #4): one version for the whole app (`apps/server/pyproject.toml`, copied everywhere by `pnpm release:prepare`, checked in CI by `pnpm version:check`), `CHANGELOG.md`, the release checklist in `docs/RELEASING.md`, and a release workflow that builds a `v*` tag on every OS into a draft GitHub release.
 - CONTRIBUTING.md, CODE_OF_CONDUCT.md once the repo is public.
 
 ---

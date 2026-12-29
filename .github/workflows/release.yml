@@ -1,0 +1,109 @@
+name: Release
+
+# A `vX.Y.Z` tag (docs/RELEASING.md): check it is that release, build it on every OS, and create a
+# draft GitHub release with its CHANGELOG section. A person tries the installer, then publishes it.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: The tag is this release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.14"
+      - name: Version, tag and CHANGELOG agree
+        run: node scripts/version.mjs check --tag "${{ github.ref_name }}"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Server tests, including every release's fixtures
+        working-directory: apps/server
+        run: |
+          uv sync --locked
+          uv run pytest -q
+
+  build:
+    name: Build (${{ matrix.os }})
+    needs: check
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.14"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm package
+      # Inno Setup 6 is preinstalled on GitHub's Windows images.
+      - name: Windows installer
+        if: runner.os == 'Windows'
+        run: pnpm package:installer --skip-web
+      - name: Windows files
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item packaging/out/Waystone-*-setup.exe dist/
+          Copy-Item packaging/out/Waystone.exe "dist/Waystone-${{ github.ref_name }}-windows-portable.exe"
+      - name: macOS and Linux files
+        if: runner.os != 'Windows'
+        run: |
+          mkdir -p dist
+          os=$(echo "${{ runner.os }}" | tr '[:upper:]' '[:lower:]')
+          tar -czf "dist/Waystone-${{ github.ref_name }}-$os.tar.gz" -C packaging/out Waystone
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ runner.os }}
+          path: dist/*
+          if-no-files-found: error
+
+  draft:
+    name: Draft the GitHub release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Release notes from the CHANGELOG
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          node scripts/version.mjs notes "$version" > notes.md
+          cat >> notes.md <<'EOF'
+
+          ---
+          **Windows**: the installer isn't code-signed yet, so Windows SmartScreen may warn about it
+          ("More info" → "Run anyway"). macOS and Linux builds are untested.
+          EOF
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --draft --verify-tag \
+            --title "Waystone ${GITHUB_REF_NAME#v}" \
+            --notes-file notes.md

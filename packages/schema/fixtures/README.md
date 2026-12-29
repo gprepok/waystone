@@ -33,3 +33,9 @@ of document; the tests check the set covers them.
 
 Never edit a released set. If a format changes, the old set stays as it is, and the new release
 adds its own.
+
+## Long paths on Windows
+
+A fixture set keeps a real library's folder names, so its paths are long (up to about 190
+characters from the repository root). Clone the repository into a short folder, or let git use
+long paths: `git config --global core.longpaths true`.

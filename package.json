@@ -14,6 +14,9 @@
     "test": "pnpm -r test",
     "package": "uv run --project apps/server --group packaging python packaging/build.py",
     "package:installer": "uv run --project apps/server --group packaging python packaging/build.py --installer",
-    "fixtures:add": "uv run --project apps/server python apps/server/scripts/add_fixtures.py"
+    "fixtures:add": "uv run --project apps/server python apps/server/scripts/add_fixtures.py",
+    "version:check": "node scripts/version.mjs check",
+    "release:prepare": "node scripts/version.mjs prepare",
+    "release:notes": "node scripts/version.mjs notes"
   }
 }
