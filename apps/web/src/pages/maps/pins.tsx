@@ -1,17 +1,18 @@
 import { Link } from "@tanstack/react-router";
 import type { MapLabel, MapPin, MapPinLink } from "@waystone/schema";
 import { Badge, Button, Checkbox, Select, TextArea, TextField, cn } from "@waystone/ui";
-import { Anchor, Castle, DoorOpen, House, MapPin as MapPinIcon, Skull, Star, Swords, Tent, Trash2, TriangleAlert } from "lucide-react";
+import { Anchor, Castle, DoorOpen, House, MapPin as MapPinIcon, Plus, Skull, Star, Swords, Tent, Trash2, TriangleAlert } from "lucide-react";
 import { type PointerEvent, type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useEncounters } from "../../data/encounters";
-import { useLocations } from "../../data/locations";
+import { type LocationType, useLocations } from "../../data/locations";
 import { type StoredWorldMap, pinsFor, updateMapItems, useMaps } from "../../data/maps";
 import { useFactions } from "../../data/factions";
 import { useNpcs } from "../../data/npcs";
 import { useQuests } from "../../data/quests";
-import { useCampaigns } from "../../data/worlds";
+import { useCampaigns, useWorlds } from "../../data/worlds";
 import { Prose } from "../common";
+import { CreateLocationDialog } from "../locations/components";
 import type { MapPoint, Overlay } from "./MapViewer";
 
 /**
@@ -92,6 +93,38 @@ export function PinLinkTo({ link, children, className }: { link: MapPinLink; chi
     case "faction":
       return <Link to="/factions/$factionId" params={{ factionId: link.id }} {...props}>{children}</Link>;
   }
+}
+
+/**
+ * A new place to link a pin or an area to, made from the map: named after it, inside the place
+ * the map shows, and linked as soon as it's created (the map stays open).
+ */
+export function NewPlaceButton({ map, name, type, onCreated }: { map: StoredWorldMap; name: string; type?: LocationType; onCreated: (link: MapPinLink) => void }) {
+  const { t } = useTranslation();
+  const worlds = useWorlds();
+  const locations = useLocations(map.data.worldId);
+  const [open, setOpen] = useState(false);
+  const world = worlds.status === "ready" ? worlds.docs.find((w) => w.data.id === map.data.worldId) : undefined;
+  if (!world || locations.status !== "ready") return null;
+  return (
+    <>
+      <Button size="sm" variant="ghost" className="justify-self-start" onClick={() => setOpen(true)}>
+        <Plus />
+        {t("maps.pins.newPlace")}
+      </Button>
+      {open && (
+        <CreateLocationDialog
+          world={world}
+          locations={locations.docs}
+          parentId={map.data.locationId}
+          name={name}
+          type={type}
+          onCreated={(location) => onCreated({ kind: "location", id: location.data.id })}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  );
 }
 
 /** What a pin or an area stands for, chosen from the world's places, NPCs, factions, encounters and quests. */
@@ -220,6 +253,7 @@ export function PinInspector({ map, pin, targets, onDone }: { map: StoredWorldMa
       <h2 className="text-xs font-bold tracking-[0.08em] text-faint uppercase">{t("maps.pins.pin")}</h2>
       <TextField label={t("maps.pins.label")} placeholder={targets.name(pin.link) ?? ""} hint={t("maps.pins.labelHint")} value={label} maxLength={200} onChange={(e) => setLabel(e.target.value)} onBlur={() => label !== (pin.label ?? "") && set("label", label.trim())} />
       <LinkSelect link={pin.link} targets={targets} onChange={(link) => set("link", link)} />
+      <NewPlaceButton map={map} name={label.trim()} onCreated={(link) => set("link", link)} />
       <fieldset className="grid gap-1.5">
         <legend className="mb-1 text-sm font-medium text-ink">{t("maps.pins.icon")}</legend>
         <div className="flex flex-wrap gap-1.5">

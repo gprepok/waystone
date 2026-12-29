@@ -7,7 +7,7 @@ import { type StoredWorldMap, updateMapItems } from "../../data/maps";
 import { saveChanges } from "../../data/save";
 import { type Overlay } from "./MapViewer";
 import { PACES, type Pace, UNITS, type Unit, formatLength, routeLength, scaleFrom, toMiles, travelDays, travelHours } from "./measure";
-import { LinkSelect, PIN_COLORS, type PinColor, PinLinkTo, type PinTargets } from "./pins";
+import { LinkSelect, NewPlaceButton, PIN_COLORS, type PinColor, PinLinkTo, type PinTargets } from "./pins";
 import { Prose } from "../common";
 
 /**
@@ -265,6 +265,8 @@ export function AreaInspector({ map, area, targets, onDone }: { map: StoredWorld
           })
         }
       />
+      {/* An area is more often a region than a building: the name's kept unless it's still the default. */}
+      <NewPlaceButton map={map} name={name.trim() === t("maps.areas.newName") ? "" : name.trim()} type="region" onCreated={(link) => change((a) => ({ ...a, link }))} />
       <fieldset className="grid gap-1.5">
         <legend className="mb-1 text-sm font-medium text-ink">{t("maps.pins.color")}</legend>
         <div className="flex flex-wrap gap-1.5">

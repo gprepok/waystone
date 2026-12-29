@@ -428,6 +428,44 @@ describe("scale, measuring and areas", () => {
     expect(onMap.getAttribute("href")).toContain("area=freecoast");
   });
 
+  it("makes a new place for a pin or an area from the map, and links it", async () => {
+    const pin = { id: "tower", x: 0.6, y: 0.3, label: "The Old Tower", visibility: "dm" };
+    const area = { id: "freecoast", name: "The Free Coast", points: [0.2, 0.2, 0.5, 0.2, 0.4, 0.6], visibility: "dm" };
+    const { server, viewer } = await open({ ...picture, pins: [pin], areas: [area] });
+    const places = () => [...server.files.values()].map((f) => f.data).filter((d) => d.kind === "location");
+    fireEvent.click(screen.getByRole("button", { name: "Edit pins and labels" }));
+
+    // A pin: named after its label, inside the place the map shows (the coast).
+    fireEvent.click(within(viewer).getByRole("button", { name: "The Old Tower (DM only)" }));
+    let inspector = await screen.findByRole("region", { name: "Editing a pin" });
+    fireEvent.click(await within(inspector).findByRole("button", { name: "New place" }));
+    let dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByLabelText("Name")).toHaveValue("The Old Tower");
+    expect(within(dialog).getByLabelText("Inside")).toHaveValue(COAST);
+    fireEvent.change(within(dialog).getByLabelText("Type"), { target: { value: "landmark" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Add location" }));
+    await vi.waitFor(() => expect(places().find((l) => l.name === "The Old Tower")).toMatchObject({ type: "landmark", parentId: COAST, worldId: WORLD_ID }));
+    const tower = places().find((l) => l.name === "The Old Tower")!;
+    await vi.waitFor(() => expect(server.files.get(MAP_PATH)?.data.pins).toEqual([expect.objectContaining({ id: "tower", link: { kind: "location", id: tower.id } })]));
+    expect(validateDocument("location", tower)).toMatchObject({ ok: true });
+    // Still on the map.
+    expect(screen.getByRole("region", { name: "Map: The coast" })).toBeInTheDocument();
+    fireEvent.click(within(inspector).getByRole("button", { name: "Done" }));
+
+    // An area: a region by default.
+    fireEvent.pointerDown(document.querySelector('[data-area="freecoast"]')!);
+    inspector = await screen.findByRole("region", { name: "Editing an area" });
+    fireEvent.click(await within(inspector).findByRole("button", { name: "New place" }));
+    dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByLabelText("Name")).toHaveValue("The Free Coast");
+    expect(within(dialog).getByLabelText("Type")).toHaveValue("region");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Add location" }));
+    await vi.waitFor(() => expect(places().find((l) => l.name === "The Free Coast")).toMatchObject({ type: "region", parentId: COAST }));
+    const coast = places().find((l) => l.name === "The Free Coast")!;
+    await vi.waitFor(() => expect(server.files.get(MAP_PATH)?.data.areas).toEqual([expect.objectContaining({ id: "freecoast", link: { kind: "location", id: coast.id } })]));
+    expect(validateDocument("map", server.files.get(MAP_PATH)?.data)).toMatchObject({ ok: true });
+  });
+
   it("measures a drawn map by its grid, in rounds of movement up close", async () => {
     const { viewer } = await open({ drawing: { width: 1200, height: 800, background: "grid-paper", grid: { kind: "squares", size: 40, label: "5 ft" }, shapes: [] } });
     // 1200 px at 40 px a square of 5 ft: 150 ft across.

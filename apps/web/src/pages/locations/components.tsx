@@ -51,21 +51,31 @@ export function LocationTree({ nodes, depth = 0 }: { nodes: LocationNode[]; dept
   );
 }
 
+/**
+ * A new place in `world`. It opens the new place's page, or, given `onCreated`, hands it over
+ * instead (a map pin or area linking to it stays where it is).
+ */
 export function CreateLocationDialog({
   world,
   locations,
   parentId: presetParent,
+  name: presetName,
+  type: presetType,
+  onCreated,
   onClose,
 }: {
   world: StoredWorld;
   locations: StoredLocation[];
-  parentId?: string;
+  parentId?: string | undefined;
+  name?: string | undefined;
+  type?: LocationType | undefined;
+  onCreated?: (location: StoredLocation) => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [name, setName] = useState("");
-  const [type, setType] = useState<LocationType>(presetParent ? "building" : "city");
+  const [name, setName] = useState(presetName ?? "");
+  const [type, setType] = useState<LocationType>(presetType ?? (presetParent ? "building" : "city"));
   const [parentId, setParentId] = useState(presetParent ?? "");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -77,7 +87,8 @@ export function CreateLocationDialog({
     try {
       const location = await createLocation(world, { name: name.trim(), type, ...(parentId ? { parentId } : {}) });
       onClose();
-      void navigate({ to: "/locations/$locationId", params: { locationId: location.data.id } });
+      if (onCreated) onCreated(location);
+      else void navigate({ to: "/locations/$locationId", params: { locationId: location.data.id } });
     } catch (err) {
       setError(err instanceof StorageError ? err.message : String(err));
       setBusy(false);
