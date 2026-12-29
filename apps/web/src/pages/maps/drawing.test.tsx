@@ -102,16 +102,21 @@ describe("drawing a map", () => {
     stroke(screen.getByTestId("draw-layer"), [[500, 100], [560, 160]]);
     fireEvent.click(screen.getByRole("button", { name: "Tower" }));
     stroke(screen.getByTestId("draw-layer"), [[600, 300]]);
-    // Undo the tower, then bring it back.
+    // Water, with waves on it.
+    fireEvent.click(screen.getByRole("button", { name: "Water" }));
+    stroke(screen.getByTestId("draw-layer"), [[150, 100], [250, 120]]);
+    fireEvent.click(screen.getByRole("button", { name: "Waves" }));
+    stroke(screen.getByTestId("draw-layer"), [[200, 110]]);
+    // Undo the waves, then bring them back.
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
     fireEvent.click(screen.getByRole("button", { name: "Redo" }));
     // Hexes, not squares.
     fireEvent.change(screen.getByLabelText("Grid"), { target: { value: "hexes" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
-    await vi.waitFor(() => expect((server.files.get(path)?.data.drawing as { shapes: unknown[] }).shapes).toHaveLength(4));
+    await vi.waitFor(() => expect((server.files.get(path)?.data.drawing as { shapes: unknown[] }).shapes).toHaveLength(6));
     const drawing = server.files.get(path)?.data.drawing as { shapes: Record<string, unknown>[]; grid: { kind: string } };
-    expect(drawing.shapes.map((s) => s.type === "stroke" ? s.style : s.type === "stamp" ? s.stamp : s.type)).toEqual(["land", "road", "building", "tower"]);
+    expect(drawing.shapes.map((s) => s.type === "stroke" ? s.style : s.type === "stamp" ? s.stamp : s.type)).toEqual(["land", "road", "building", "tower", "water", "waves"]);
     expect(drawing.shapes[0]).toMatchObject({ points: [750, 500, 850, 550, 1000, 625], width: 90 });
     expect(drawing.shapes[2]).toMatchObject({ x: 1250, y: 250, w: 150, h: 150 });
     expect(drawing.grid.kind).toBe("hexes");
@@ -128,7 +133,7 @@ describe("drawing a map", () => {
     expect(await screen.findByRole("region", { name: "Editing a label" })).toBeInTheDocument();
     await vi.waitFor(() => expect(server.files.get(path)?.data.labels).toEqual([expect.objectContaining({ text: "New label", x: 0.5, y: 0.1 })]));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    await vi.waitFor(() => expect((server.files.get(path)?.data.drawing as { shapes: unknown[] }).shapes).toHaveLength(3));
+    await vi.waitFor(() => expect((server.files.get(path)?.data.drawing as { shapes: unknown[] }).shapes).toHaveLength(5)); // all but the road
   });
 
   it("shows a drawn map like any other, and draws over a picture to trace it", async () => {

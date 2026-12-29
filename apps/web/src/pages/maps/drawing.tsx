@@ -21,7 +21,7 @@ export const STROKE_STYLES = {
 export type StrokeStyle = keyof typeof STROKE_STYLES;
 export const TERRAIN: StrokeStyle[] = ["land", "water", "forest", "hills", "swamp"];
 export const PATHS: StrokeStyle[] = ["road", "river", "wall"];
-export const STAMPS: MapStamp["stamp"][] = ["tree", "tower", "house", "rocks", "ship", "mountain"];
+export const STAMPS: MapStamp["stamp"][] = ["tree", "tower", "house", "rocks", "ship", "mountain", "waves"];
 
 /** A smooth curve through the points (flat x, y pairs): Catmull-Rom, as cubic Béziers. */
 export function smoothPath(points: number[], closed = false): string {
@@ -122,6 +122,14 @@ function Stamp({ stamp }: { stamp: MapStamp["stamp"] }) {
           <path d="M -20 16 L -4 -16 L 12 16 Z" fill="#cdb98e" />
           <path d="M -4 -16 L -10 -4 L -4 -6 L 0 -2 Z" fill="#efe4cc" strokeWidth={1} />
           <path d="M 4 16 L 14 -2 L 22 16" fill="#d8c49a" />
+        </g>
+      );
+    case "waves":
+      // Crests only, in a deeper blue: detail on the water terrain, which shows through.
+      return (
+        <g fill="none" stroke="#4f7a93" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+          <path d="M -20 -4 q 5 -7 10 0 q 5 -7 10 0 q 5 -7 10 0 q 5 -7 10 0" />
+          <path d="M -15 9 q 5 -7 10 0 q 5 -7 10 0 q 5 -7 10 0" />
         </g>
       );
   }

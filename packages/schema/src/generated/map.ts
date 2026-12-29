@@ -158,7 +158,7 @@ export interface MapBuilding {
 export interface MapStamp {
   id: ItemId;
   type: "stamp";
-  stamp: "tree" | "tower" | "house" | "rocks" | "ship" | "mountain";
+  stamp: "tree" | "tower" | "house" | "rocks" | "ship" | "mountain" | "waves";
   x: number;
   y: number;
   size: number;

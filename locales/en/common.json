@@ -2587,7 +2587,8 @@
         "house": "House",
         "rocks": "Rocks",
         "ship": "Ship",
-        "mountain": "Mountain"
+        "mountain": "Mountain",
+        "waves": "Waves"
       },
       "size": "Size",
       "grid": "Grid",
