@@ -2588,7 +2588,13 @@
         "rocks": "Rocks",
         "ship": "Ship",
         "mountain": "Mountain",
-        "waves": "Waves"
+        "waves": "Waves",
+        "bridge": "Bridge",
+        "cave": "Cave",
+        "castle": "Castle",
+        "ruins": "Ruins",
+        "temple": "Temple",
+        "camp": "Camp"
       },
       "size": "Size",
       "grid": "Grid",

@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearContentCache } from "../../content/api";
 import { router as appRouter } from "../../router";
 import { fakeServer } from "../../test/fakeServer";
-import { addPoint, gridPath, smoothPath } from "./drawing";
+import i18n from "../../i18n";
+import { DrawingView, STAMPS, addPoint, gridPath, smoothPath } from "./drawing";
 
 const WORLD_ID = "01ARYZ6S41041061050R3GG28A";
 const TOWN = "01ARYZ6S41041061050R3GG28C";
@@ -158,5 +159,22 @@ describe("drawing a map", () => {
     const content = await within(viewer).findByTestId("map-content");
     expect(content.querySelector("img")).not.toBeNull();
     expect(content.querySelector("svg [data-shape]")).not.toBeNull();
+  });
+});
+
+describe("stamps", () => {
+  it("every stamp is allowed in a map, has a name, and draws something", () => {
+    for (const stamp of STAMPS) {
+      const drawing = { width: 400, height: 400, background: "parchment", shapes: [{ id: "s1", type: "stamp", stamp, x: 200, y: 200, size: 60 }] };
+      const doc = { kind: "map", schemaVersion: 1, id: "01ARYZ6S41041061050R3GG28M", worldId: "01ARYZ6S41041061050R3GG28A", name: "Map", drawing, visibility: "dm", createdAt: "2026-12-29T10:00:00.000Z", updatedAt: "2026-12-29T10:00:00.000Z" };
+      expect(validateDocument("map", doc), stamp).toMatchObject({ ok: true });
+      expect(i18n.exists(`maps.draw.stamps.${stamp}`), stamp).toBe(true);
+      // More than the same drawing without it (the background is drawn too).
+      const count = (d: typeof drawing) => {
+        cleanup();
+        return render(<DrawingView drawing={d as Parameters<typeof DrawingView>[0]["drawing"]} />).container.querySelectorAll("path, circle, rect").length;
+      };
+      expect(count(drawing), stamp).toBeGreaterThan(count({ ...drawing, shapes: [] }));
+    }
   });
 });

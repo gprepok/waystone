@@ -211,7 +211,13 @@
                       "rocks",
                       "ship",
                       "mountain",
-                      "waves"
+                      "waves",
+                      "bridge",
+                      "cave",
+                      "castle",
+                      "ruins",
+                      "temple",
+                      "camp"
                     ]
                   },
                   "x": {

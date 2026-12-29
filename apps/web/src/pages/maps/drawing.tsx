@@ -21,7 +21,7 @@ export const STROKE_STYLES = {
 export type StrokeStyle = keyof typeof STROKE_STYLES;
 export const TERRAIN: StrokeStyle[] = ["land", "water", "forest", "hills", "swamp"];
 export const PATHS: StrokeStyle[] = ["road", "river", "wall"];
-export const STAMPS: MapStamp["stamp"][] = ["tree", "tower", "house", "rocks", "ship", "mountain", "waves"];
+export const STAMPS: MapStamp["stamp"][] = ["tree", "tower", "house", "castle", "temple", "ruins", "camp", "cave", "bridge", "rocks", "ship", "mountain", "waves"];
 
 /** A smooth curve through the points (flat x, y pairs): Catmull-Rom, as cubic Béziers. */
 export function smoothPath(points: number[], closed = false): string {
@@ -122,6 +122,57 @@ function Stamp({ stamp }: { stamp: MapStamp["stamp"] }) {
           <path d="M -20 16 L -4 -16 L 12 16 Z" fill="#cdb98e" />
           <path d="M -4 -16 L -10 -4 L -4 -6 L 0 -2 Z" fill="#efe4cc" strokeWidth={1} />
           <path d="M 4 16 L 14 -2 L 22 16" fill="#d8c49a" />
+        </g>
+      );
+    case "bridge":
+      return (
+        <g {...ink}>
+          <path d="M -19 12 Q 0 -6 19 12" fill="none" />
+          <path d="M -20 -4 H 20 V 1 H -20 Z" fill="#b89a6a" />
+          <path d="M -20 -11 H 20 M -15 -11 V -4 M -5 -11 V -4 M 5 -11 V -4 M 15 -11 V -4" fill="none" strokeWidth={1.5} />
+        </g>
+      );
+    case "cave":
+      return (
+        <g {...ink}>
+          <path d="M -20 14 Q -17 -10 -4 -14 Q 12 -15 20 14 Z" fill="#b8a78a" />
+          <path d="M -8 14 Q -9 0 0 -2 Q 8 -1 8 14 Z" fill="#3a2e22" />
+        </g>
+      );
+    case "castle":
+      return (
+        <g {...ink}>
+          <path d="M -12 -4 H 12 V 16 H -12 Z" fill="#d8c4a0" />
+          <path d="M -20 -12 H -11 V 16 H -20 Z M 11 -12 H 20 V 16 H 11 Z" fill="#cdb98e" />
+          <path d="M -20 -12 V -16 H -17 V -12 M -14 -12 V -16 H -11 V -12 M 11 -12 V -16 H 14 V -12 M 17 -12 V -16 H 20 V -12" fill="none" strokeWidth={1.5} />
+          <path d="M -4 16 V 8 Q 0 3 4 8 V 16 Z" fill="#5a4630" />
+        </g>
+      );
+    case "ruins":
+      return (
+        <g {...ink}>
+          <path d="M -16 16 V -8 L -13 -11 L -10 -7 V 16 Z" fill="#cdb98e" />
+          <path d="M -3 16 V 4 L 0 2 L 3 5 V 16 Z" fill="#cdb98e" />
+          <path d="M 9 16 V -14 H 15 V -4 L 12 -1 V 16 Z" fill="#cdb98e" />
+          <path d="M -20 16 H 20" fill="none" />
+          <path d="M 3 14 L 7 11 L 9 15 Z M -9 15 L -6 12 L -4 15 Z" fill="#b8a78a" strokeWidth={1.2} />
+        </g>
+      );
+    case "temple":
+      return (
+        <g {...ink}>
+          <path d="M -19 -6 L 0 -17 L 19 -6 Z" fill="#d8c4a0" />
+          <path d="M -16 -6 H 16 V -3 H -16 Z" fill="#cdb98e" />
+          <path d="M -14 -3 V 12 M -5 -3 V 12 M 5 -3 V 12 M 14 -3 V 12" fill="none" strokeWidth={2.5} />
+          <path d="M -19 12 H 19 V 16 H -19 Z" fill="#cdb98e" />
+        </g>
+      );
+    case "camp":
+      return (
+        <g {...ink}>
+          <path d="M -17 14 L 0 -13 L 17 14 Z" fill="#c9a97c" />
+          <path d="M -5 14 L 0 2 L 5 14 Z" fill="#6b5238" />
+          <path d="M 0 -13 V -19 L 7 -17 L 0 -15" fill="#c0574a" strokeWidth={1.5} />
         </g>
       );
     case "waves":
