@@ -58,7 +58,7 @@ describe("players", () => {
     expect(await screen.findByText("Alex")).toBeInTheDocument();
     expect(screen.getByText("they/them")).toBeInTheDocument();
     const [[path, file] = []] = players(server);
-    expect(path).toMatch(new RegExp(`^${CAMPAIGN_DIR}/players/[0-9A-Z]{26}\.json$`));
+    expect(path).toMatch(new RegExp(`^${CAMPAIGN_DIR}/players/[0-9A-Z]{26}\\.json$`));
     expect(file?.data).toMatchObject({ kind: "player", name: "Alex", pronouns: "they/them", active: true });
   });
 

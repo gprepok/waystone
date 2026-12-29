@@ -25,3 +25,11 @@ describe("encounter difficulty (2024)", () => {
     expect(xpFromChallenge("CR 3")).toBeUndefined();
   });
 });
+
+describe("a challenge line crafted to be slow", () => {
+  it("reads a long run of digits quickly", () => {
+    const start = Date.now();
+    expect(xpFromChallenge(`${"1".repeat(100_000)} no experience`)).toBeUndefined();
+    expect(Date.now() - start).toBeLessThan(500);
+  });
+});

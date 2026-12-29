@@ -40,7 +40,8 @@ function versions() {
 /** The CHANGELOG section for `heading` ("Unreleased" or a version), without its heading line. */
 function section(heading) {
   const text = read(CHANGELOG);
-  const start = text.search(new RegExp(`^## \\[${heading.replaceAll(".", "\\.")}\\]`, "m"));
+  const escaped = heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const start = text.search(new RegExp(`^## \\[${escaped}\\]`, "m"));
   if (start < 0) return null;
   const rest = text.slice(start);
   const next = rest.slice(1).search(/^## \[/m);

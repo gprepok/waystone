@@ -134,6 +134,17 @@ const normaliseName = (s: string) => s.toLowerCase().replace(/[’']/g, "").repl
  * "2 Daggers, Arcane Focus (Quarterstaff), Robe, Spellbook, and 5 GP" -> pack items and named
  * leftovers (coins, "Book (prayers)"...). Plurals and "(…)" notes are tried both ways.
  */
+/** Runs of spaces (and line breaks) as one space. */
+const oneSpaced = (text: string) => text.replace(/\s+/g, " ").trim();
+
+/** "Arcane Focus (Quarterstaff)" as its name and its note in brackets, or null without one. */
+function bracketed(text: string): { name: string; note: string } | null {
+  if (!text.endsWith(")")) return null;
+  const open = text.indexOf("(");
+  if (open < 0 || open === text.length - 2) return null;
+  return { name: text.slice(0, open).trim(), note: text.slice(open + 1, -1) };
+}
+
 export function parseStartingEquipment(text: string, items: Iterable<Dnd5eItem>): StartingItem[] {
   const byName = new Map<string, Dnd5eItem>();
   for (const item of items) byName.set(normaliseName(item.name), item);
@@ -141,17 +152,19 @@ export function parseStartingEquipment(text: string, items: Iterable<Dnd5eItem>)
     const n = normaliseName(name);
     return byName.get(n) ?? byName.get(n.replace(/s$/, "")) ?? byName.get(n.replace(/es$/, ""));
   };
-  return text
-    .split(/,\s*(?:and\s+)?|\s+and\s+/)
+  // Spaces collapsed first, so the patterns below never weigh one run of spaces against another
+  // (which a long one, in a homebrew entry, could make very slow).
+  return oneSpaced(text)
+    .split(/, (?:and )?|,| and /)
     .map((part) => part.trim())
     .filter(Boolean)
     .map((part) => {
-      const m = /^(\d+)\s+(.*)$/.exec(part);
+      const m = /^(\d+) (.*)$/.exec(part);
       const quantity = m ? Number(m[1]) : 1;
       const name = (m?.[2] ?? part).trim();
       // "Arcane Focus (Quarterstaff)" is the Quarterstaff; "Book (prayers)" is a Book.
-      const inner = /^(.*?)\s*\((.+)\)$/.exec(name);
-      const item = (inner ? (find(inner[2] ?? "") ?? find(inner[1] ?? "")) : undefined) ?? find(name);
+      const inner = bracketed(name);
+      const item = (inner ? (find(inner.note) ?? find(inner.name)) : undefined) ?? find(name);
       return item ? { item: item.key, name, quantity } : { name, quantity };
     });
 }
@@ -166,11 +179,12 @@ export function baseItemOptions(magic: Dnd5eMagicItem, items: Iterable<Dnd5eItem
   if (!subtype || (magic.category !== "Weapon" && magic.category !== "Armor")) return [];
   const all = [...items];
   // A list of names: "Battleaxe, Greataxe, or Halberd".
-  const names = subtype.split(/,\s*(?:or\s+)?|\s+or\s+/).map((n) => n.trim().toLowerCase());
+  const names = oneSpaced(subtype).split(/, (?:or )?|,| or /).map((n) => n.trim().toLowerCase());
   const named = all.filter((i) => names.includes(i.name.toLowerCase()));
   if (named.length && named.length === names.length) return named;
 
-  const except = /Except (.+)$/i.exec(subtype)?.[1]?.toLowerCase();
+  const at = subtype.toLowerCase().indexOf("except ");
+  const except = at >= 0 ? subtype.slice(at + "except ".length).trim().toLowerCase() || undefined : undefined;
   const has = (word: string) => new RegExp(`\\b${word}\\b`, "i").test(subtype);
   return all.filter((i) => {
     if (except && i.name.toLowerCase() === except) return false;

@@ -41,6 +41,13 @@ def test_no_path_traversal(static_dir: Path) -> None:
     secret.write_text("secret", encoding="utf-8")
     client = TestClient(base_url="http://127.0.0.1", app=create_app(static_dir))
     assert "secret" not in client.get("/..%2Fsecret.txt").text
+    # Nor an absolute path, a drive, or backslashes: all answered with the app's page.
+    absolute = secret.resolve().as_posix()
+    backslashed = absolute.replace("/", "%5C")
+    for path in (f"/{absolute}", f"//{absolute}", f"/{backslashed}", "/..%5Csecret.txt"):
+        res = client.get(path)
+        assert "secret" not in res.text, path
+        assert res.text == "<html>index</html>", path
 
 
 def test_unknown_api_route_is_404_not_index(static_dir: Path) -> None:

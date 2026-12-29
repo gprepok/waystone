@@ -135,3 +135,30 @@ describe("feat choices", () => {
     expect(featChoices({ ...homebrew, rules: undefined })).toEqual({}); // named like the SRD's, but not it
   });
 });
+
+describe("text crafted to be slow (a shared homebrew entry)", () => {
+  const quick = (run: () => unknown) => {
+    const start = Date.now();
+    run();
+    return Date.now() - start;
+  };
+
+  it("reads starting equipment with long runs of spaces or brackets quickly", () => {
+    const spaces = `Dagger${" ".repeat(50_000)}x`;
+    expect(quick(() => parseStartingEquipment(spaces, items))).toBeLessThan(500);
+    const brackets = `${"(".repeat(50_000)}Dagger`;
+    expect(quick(() => parseStartingEquipment(brackets, items))).toBeLessThan(500);
+    // And still reads ordinary text the same way.
+    expect(parseStartingEquipment("2  Daggers,\n and   Arcane Focus (Quarterstaff)", items).map((x) => [x.name, x.quantity])).toEqual([
+      ["Daggers", 2],
+      ["Arcane Focus (Quarterstaff)", 1],
+    ]);
+  });
+
+  it("reads a magic item's base item with long lists or repeated words quickly", () => {
+    const base = { kind: "dnd5e.magic-item", schemaVersion: 1, key: "x", name: "X", category: "Weapon", description: "" } as unknown as Dnd5eMagicItem;
+    expect(quick(() => baseItemOptions({ ...base, subtype: `Any${" ".repeat(50_000)}or` }, items))).toBeLessThan(500);
+    expect(quick(() => baseItemOptions({ ...base, subtype: "Except ".repeat(20_000) }, items))).toBeLessThan(500);
+    expect(baseItemOptions({ ...base, category: "Armor", subtype: "Any Medium or Heavy, Except Hide Armor" }, items).map((i) => i.name)).not.toContain("Hide Armor");
+  });
+});

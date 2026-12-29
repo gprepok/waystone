@@ -61,7 +61,8 @@ export function difficulty(xp: number, budget: Budget): Difficulty {
 
 /** The XP a printed challenge line gives: "2 (XP 450; PB +2)" -> 450, "1/4 (50 XP)" -> 50. */
 export function xpFromChallenge(text: string | undefined): number | undefined {
-  const m = /XP\s*([\d,]+)|([\d,]+)\s*XP/i.exec(text ?? "");
+  // Bounded: no printed XP is longer, and a long run of digits can't make the search slow.
+  const m = /XP\s{0,3}([\d,]{1,12})|([\d,]{1,12})\s{0,3}XP/i.exec(text ?? "");
   const n = m ? Number((m[1] ?? m[2])!.replace(/,/g, "")) : Number.NaN;
   return Number.isFinite(n) ? n : undefined;
 }

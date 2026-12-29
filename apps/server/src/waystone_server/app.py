@@ -1,6 +1,6 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, FastAPI, HTTPException, Request, Response
@@ -103,8 +103,16 @@ def create_app(
         def spa(path: str) -> FileResponse:
             if path == "api" or path.startswith("api/"):
                 raise HTTPException(status_code=404)
-            candidate = (static_dir / path).resolve()
-            if path and candidate.is_file() and candidate.is_relative_to(static_dir.resolve()):
+            # Only a plain relative path, checked before the disk is touched: no "..", no
+            # absolute path or drive ("C:"), no backslashes.
+            parts = PurePosixPath(path).parts
+            unsafe = any(p == ".." or ":" in p or "\\" in p for p in parts)
+            if not path or path.startswith("/") or unsafe:
+                return FileResponse(index)
+            root = static_dir.resolve()
+            candidate = root.joinpath(*parts).resolve()
+            # And still inside once links are followed.
+            if candidate.is_relative_to(root) and candidate.is_file():
                 return FileResponse(candidate)
             return FileResponse(index)
 
