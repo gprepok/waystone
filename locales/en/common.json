@@ -2622,7 +2622,8 @@
       "unsaved": "Unsaved changes",
       "saved": "Saved",
       "conflict": "The map changed elsewhere; reload it to carry on",
-      "keys": "Ctrl+Z undoes, Ctrl+Y redoes, Ctrl+S saves. Drawing needs a mouse, pen or touch."
+      "keys": "Ctrl+Z undoes, Ctrl+Y redoes, Ctrl+S saves. Drawing needs a mouse, pen or touch.",
+      "failed": "Not saved: {{message}}"
     },
     "units": {
       "ft": "feet",

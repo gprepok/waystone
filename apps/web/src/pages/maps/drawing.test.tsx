@@ -137,6 +137,30 @@ describe("drawing a map", () => {
     await vi.waitFor(() => expect((server.files.get(path)?.data.drawing as { shapes: unknown[] }).shapes).toHaveLength(5)); // all but the road
   });
 
+  it("says so when a drawing isn't saved (too big for one map, say), and keeps it", async () => {
+    const server = seed();
+    renderApp(`/locations/${TOWN}`);
+    fireEvent.click(await screen.findByRole("button", { name: "New map" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByLabelText("Draw it"));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Add and start drawing" }));
+    const layer = await screen.findByTestId("draw-layer");
+    stroke(layer, [[300, 200], [340, 220], [400, 250]]);
+    // The server refuses the drawing.
+    const served = globalThis.fetch;
+    vi.stubGlobal("fetch", (url: RequestInfo | URL, init?: RequestInit) =>
+      init?.method === "PUT" && String(url).includes("/maps/")
+        ? Promise.resolve(Response.json({ error: "invalid_document", message: "Invalid map document" }, { status: 422 }))
+        : served(url, init),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("Not saved: Invalid map document")).toBeInTheDocument();
+    // Nothing was lost: once saving works again, the stroke drawn before is saved.
+    vi.stubGlobal("fetch", served);
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await vi.waitFor(() => expect((mapDoc(server)?.[1].data.drawing as { shapes: unknown[] }).shapes).toHaveLength(1));
+  });
+
   it("shows a drawn map like any other, and draws over a picture to trace it", async () => {
     const server = seed();
     const MAP = "01ARYZ6S41041061050R3GG28M";

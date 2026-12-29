@@ -6,6 +6,10 @@ Your worlds, kept on your own device: no account, no subscription, no server. Ev
 
 > **Status:** working towards the first release: worlds and campaigns, the SRD 5.2.1 compendium, characters, homebrew, running sessions, encounters and combat, maps, and a player view all work. See [CHANGELOG.md](CHANGELOG.md) for what's in it, and [docs/PLANNING.md](docs/PLANNING.md) for the vision, architecture and roadmap.
 
+## User guide
+
+- [Maps: how much you can put on one](docs/guide/maps.md): how big a map can get, what slows it down, and how to keep busy maps quick.
+
 ## Development
 
 ### Prerequisites

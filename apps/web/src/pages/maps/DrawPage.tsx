@@ -58,7 +58,8 @@ function Drawer({ map }: { map: StoredWorldMap }) {
   const [progress, setProgress] = useState<MapShape | null>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const [selected, setSelected] = useState<Selected>(null);
-  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "conflict">("idle");
+  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "conflict" | "failed">("idle");
+  const [failure, setFailure] = useState("");
   const dirty = draft !== saved;
 
   const commit = (next: MapDrawing) => {
@@ -81,11 +82,17 @@ function Drawer({ map }: { map: StoredWorldMap }) {
   };
   const save = async () => {
     setStatus("saving");
-    const result = await saveChanges(map, { drawing: draft });
-    if (result.status === "saved") {
-      setSaved(draft);
-      setStatus("saved");
-    } else setStatus("conflict");
+    try {
+      const result = await saveChanges(map, { drawing: draft });
+      if (result.status === "saved") {
+        setSaved(draft);
+        setStatus("saved");
+      } else setStatus("conflict");
+    } catch (err) {
+      // Refused (too big, say): the drawing stays here, unsaved, with the reason.
+      setFailure(err instanceof Error ? err.message : String(err));
+      setStatus("failed");
+    }
   };
 
   // Ctrl+Z / Ctrl+Y (or Ctrl+Shift+Z), and Ctrl+S, while the keyboard isn't in a field.
@@ -193,7 +200,7 @@ function Drawer({ map }: { map: StoredWorldMap }) {
   const actions = (
           <>
       <span role="status" className="text-sm text-muted">
-        {status === "saving" ? t("common.saving") : status === "conflict" ? t("maps.draw.conflict") : dirty ? t("maps.draw.unsaved") : status === "saved" ? t("maps.draw.saved") : ""}
+        {status === "saving" ? t("common.saving") : status === "conflict" ? t("maps.draw.conflict") : status === "failed" ? t("maps.draw.failed", { message: failure }) : dirty ? t("maps.draw.unsaved") : status === "saved" ? t("maps.draw.saved") : ""}
       </span>
       <Button variant="ghost" aria-label={t("maps.draw.undo")} disabled={!past.current.length} onClick={undo}>
         <Undo2 />
