@@ -1026,7 +1026,7 @@
       "other": "Other"
     },
     "parent": "Inside",
-    "topLevel": "Nowhere (top level)",
+    "topLevel": "The whole world",
     "breadcrumb": "Where it is",
     "placesHere": "Places here",
     "noPlacesHere": "No places inside this one yet.",
@@ -1040,7 +1040,7 @@
     "notFound": "This location doesn’t exist, or it was deleted.",
     "deleteTitle": "Delete “{{name}}”?",
     "deleteBody": "It moves to the trash. You can restore it from there.",
-    "deleteBodyChildren": "It moves to the trash; the places inside it move up to the top level until you restore it.",
+    "deleteBodyChildren": "It moves to the trash; the places inside it move up to the whole world until you restore it.",
     "readAloud": "Read-aloud text",
     "readAloudHint": "What you read to the players when they arrive. It stays out of the player view."
   },

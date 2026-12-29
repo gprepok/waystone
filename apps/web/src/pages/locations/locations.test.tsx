@@ -108,7 +108,7 @@ describe("locations", () => {
     renderApp(`/locations/${REGION}`);
     fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
     const inside = (await screen.findByLabelText("Inside")) as HTMLSelectElement;
-    expect([...inside.options].map((o) => o.text)).toEqual(["Nowhere (top level)"]); // not itself, not Gull's Rest
+    expect([...inside.options].map((o) => o.text)).toEqual(["The whole world"]); // not itself, not Gull's Rest
   });
 
   it("records which places and NPCs a campaign involves", async () => {
