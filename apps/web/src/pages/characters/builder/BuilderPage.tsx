@@ -231,9 +231,11 @@ function Summary({ draft, sheet, todo, onGo }: { draft: Draft; sheet: StepProps[
   const { t } = useTranslation();
   const labels = useLabels();
   const summary = useCharacterSummary();
+  // One column the width of the box (a long label can't widen it and push the number aside), the
+  // label on one or two lines above, and the numbers of a row level with each other.
   const fact = (label: string, value: ReactNode) => (
-    <div className="grid justify-items-center rounded-md border border-line bg-night/60 px-2 py-2">
-      <span className="text-xs font-bold tracking-[0.08em] text-faint uppercase">{label}</span>
+    <div className="grid grid-cols-[minmax(0,1fr)] grid-rows-[1fr_auto] justify-items-center gap-0.5 rounded-md border border-line bg-night/60 px-1 py-2 text-center">
+      <span className="self-center text-[0.65rem] leading-tight font-bold tracking-[0.04em] break-words text-faint uppercase">{label}</span>
       <span className="font-mono text-xl text-ink">{value}</span>
     </div>
   );
