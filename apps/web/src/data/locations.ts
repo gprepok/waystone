@@ -52,6 +52,24 @@ export function locationTree(locations: StoredLocation[]): LocationNode[] {
   return roots.map(build);
 }
 
+/**
+ * The world and its places as choices for a select, each place indented under the one it's in
+ * (an em space per level: a select collapses ordinary spaces). `exclude` leaves places out, with
+ * everything inside them (a place can't move inside itself).
+ */
+export function placeOptions(locations: StoredLocation[], wholeWorld: string, exclude?: Set<string>): { value: string; label: string }[] {
+  const out = [{ value: "", label: wholeWorld }];
+  const walk = (nodes: LocationNode[], depth: number) => {
+    for (const n of nodes) {
+      if (exclude?.has(n.location.data.id)) continue;
+      out.push({ value: n.location.data.id, label: `${"\u2003".repeat(depth)}${n.location.data.name}` });
+      walk(n.children, depth + 1);
+    }
+  };
+  walk(locationTree(locations), 0);
+  return out;
+}
+
 /** Whether `id` is `of` or one of its ancestors. */
 function isAncestor(id: string, of: string, byId: Map<string, StoredLocation>): boolean {
   const seen = new Set<string>();

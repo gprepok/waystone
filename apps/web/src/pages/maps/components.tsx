@@ -3,7 +3,7 @@ import { Badge, Button, Card, Checkbox, Dialog, Select, TextArea, TextField } fr
 import { ArrowDown, ArrowUp, Map as MapIcon, Plus } from "lucide-react";
 import { type FormEvent, type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type LocationNode, type StoredLocation, locationTree, useLocations } from "../../data/locations";
+import { type LocationNode, type StoredLocation, locationTree, placeOptions, useLocations } from "../../data/locations";
 import { type StoredWorldMap, type WorldMap, createMap, mapsOf, moveMap, useMaps } from "../../data/maps";
 import { diff, parseList } from "../../data/merge";
 import { worldFolder } from "../../data/paths";
@@ -20,18 +20,6 @@ import { DrawingView } from "./drawing";
 export const DRAWING_SIZES = { landscape: [2000, 1250], square: [1600, 1600], portrait: [1250, 2000], large: [4000, 2500] } as const;
 
 /** The world's places as select options, indented by how deep they sit. */
-export function placeOptions(locations: StoredLocation[], wholeWorld: string): { value: string; label: string }[] {
-  const out = [{ value: "", label: wholeWorld }];
-  const walk = (nodes: LocationNode[], depth: number) => {
-    for (const n of nodes) {
-      out.push({ value: n.location.data.id, label: `${" ".repeat(depth)}${n.location.data.name}` });
-      walk(n.children, depth + 1);
-    }
-  };
-  walk(locationTree(locations), 0);
-  return out;
-}
-
 export function MapCard({ map, isDefault, actions }: { map: StoredWorldMap; isDefault?: boolean; actions?: ReactNode }) {
   const { t } = useTranslation();
   const m = map.data;

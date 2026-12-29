@@ -2,6 +2,7 @@ import { validateDocument } from "@waystone/schema";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { StorageError, type StoredDocument, storage } from "../storage";
 import { newId } from "./ids";
+import { type StoredLocation, placeOptions } from "./locations";
 import { applyChanges, diff, overlappingChanges, parseList } from "./merge";
 import { CAMPAIGN_FILE, WORLD_FILE, campaignPath, slugify, worldPath } from "./paths";
 import { saveChanges } from "./save";
@@ -133,5 +134,28 @@ describe("created documents", () => {
     expect(validateDocument("campaign", campaign.data)).toMatchObject({ ok: true });
     const edited = applyChanges(campaign.data, { levelRange: { min: 1, max: 5 }, themes: ["sea"], startDate: "2027-01-09" });
     expect(validateDocument("campaign", edited)).toMatchObject({ ok: true });
+  });
+});
+
+describe("places as choices", () => {
+  const W = "01ARYZ6S41041061050R3GG28A";
+  const place = (id: string, name: string, parentId?: string): StoredLocation =>
+    ({ path: `worlds/w-${W}/entities/locations/${id}.json`, rev: "r", migrated: false, readOnly: false, data: { kind: "location", schemaVersion: 1, id, worldId: W, name, type: "other", ...(parentId ? { parentId } : {}), visibility: "dm", createdAt: "", updatedAt: "" } }) as StoredLocation;
+  const places = [place("coast", "The Saltmarsh Coast"), place("town", "Gull's Rest", "coast"), place("inn", "The Drowned Anchor", "town"), place("isle", "Isle of Bones")];
+
+  it("indents each place under the one it's in, after the whole world", () => {
+    expect(placeOptions(places, "The whole world").map((o) => o.label)).toEqual([
+      "The whole world",
+      "The Saltmarsh Coast",
+      " Gull's Rest",
+      "  The Drowned Anchor",
+      "Isle of Bones",
+    ]);
+  });
+
+  it("leaves out a place with everything inside it", () => {
+    expect(placeOptions(places, "The whole world", new Set(["town", "inn"])).map((o) => o.value)).toEqual(["", "coast", "isle"]);
+    // Excluding the parent alone hides its children too: they'd be inside the place being moved.
+    expect(placeOptions(places, "The whole world", new Set(["coast"])).map((o) => o.value)).toEqual(["", "isle"]);
   });
 });

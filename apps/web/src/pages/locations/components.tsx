@@ -13,6 +13,7 @@ import {
   type StoredLocation,
   createLocation,
   descendantIds,
+  placeOptions,
 } from "../../data/locations";
 import { diff, parseList } from "../../data/merge";
 import type { StoredWorld } from "../../data/worlds";
@@ -122,10 +123,7 @@ export function ParentSelect({
       label={t("locations.parent")}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      options={[
-        { value: "", label: t("locations.topLevel") },
-        ...locations.filter((l) => !exclude?.has(l.data.id)).map((l) => ({ value: l.data.id, label: l.data.name })),
-      ]}
+      options={placeOptions(locations, t("locations.topLevel"), exclude)}
     />
   );
 }
