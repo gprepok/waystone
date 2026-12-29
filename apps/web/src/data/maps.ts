@@ -1,6 +1,6 @@
 import type { MapDocument, MapDrawing, Picture } from "@waystone/schema";
-import { useMemo } from "react";
-import { type StoredDocument, type TrashItem, storage } from "../storage";
+import { useEffect, useMemo, useState } from "react";
+import { StorageError, type StoredDocument, type TrashItem, storage } from "../storage";
 import { type CollectionState, announceWrite, useCollection } from "./collection";
 import { newId, nowTimestamp } from "./ids";
 import { saveChanges } from "./save";
@@ -102,12 +102,32 @@ export async function updateMapItems<K extends "pins" | "labels" | "areas">(
   update: (list: NonNullable<WorldMap[K]>) => NonNullable<WorldMap[K]>,
 ): Promise<void> {
   let target = map;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const next = update((target.data[field] ?? []) as NonNullable<WorldMap[K]>);
-    const result = await saveChanges(target, { [field]: next } as Partial<WorldMap>);
-    if (result.status !== "conflict") return;
-    target = result.latest as StoredWorldMap;
+  try {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const next = update((target.data[field] ?? []) as NonNullable<WorldMap[K]>);
+      const result = await saveChanges(target, { [field]: next } as Partial<WorldMap>);
+      if (result.status === "deleted") throw new StorageError("not_found", "The map was deleted elsewhere.");
+      if (result.status !== "conflict") return;
+      target = result.latest as StoredWorldMap;
+    }
+    throw new StorageError("revision_conflict", "The map keeps changing; try again.");
+  } catch (err) {
+    // Callers don't wait for these saves: the map page shows what went wrong instead.
+    const message = err instanceof Error ? err.message : String(err);
+    for (const listener of saveFailures) listener(message);
   }
+}
+
+const saveFailures = new Set<(message: string) => void>();
+
+/** A save of a map's pins, labels or areas that failed (refused, deleted, ...), until dismissed. */
+export function useMapSaveFailure(): [string | null, () => void] {
+  const [message, setMessage] = useState<string | null>(null);
+  useEffect(() => {
+    saveFailures.add(setMessage);
+    return () => void saveFailures.delete(setMessage);
+  }, []);
+  return [message, () => setMessage(null)];
 }
 
 /** The pins, on any map, that stand for `id` (a place, an NPC, an encounter or a quest). */

@@ -466,6 +466,25 @@ describe("scale, measuring and areas", () => {
     expect(validateDocument("map", server.files.get(MAP_PATH)?.data)).toMatchObject({ ok: true });
   });
 
+  it("says so when a change to the map isn't saved, instead of quietly undoing it", async () => {
+    const area = { id: "freecoast", name: "The Free Coast", points: [0.2, 0.2, 0.5, 0.2, 0.4, 0.6], visibility: "dm" };
+    await open({ ...picture, areas: [area] });
+    // The server refuses the map (as one with out-of-date schemas would).
+    const served = globalThis.fetch;
+    vi.stubGlobal("fetch", (url: RequestInfo | URL, init?: RequestInit) =>
+      init?.method === "PUT" && String(url).includes("/maps/")
+        ? Promise.resolve(Response.json({ error: "invalid_document", message: "Invalid map document" }, { status: 422 }))
+        : served(url, init),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Edit pins and labels" }));
+    fireEvent.pointerDown(document.querySelector('[data-area="freecoast"]')!);
+    const inspector = await screen.findByRole("region", { name: "Editing an area" });
+    fireEvent.click(within(inspector).getByRole("button", { name: "Green" }));
+    const alert = await screen.findByText("That change wasn't saved: Invalid map document");
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    await vi.waitFor(() => expect(alert).not.toBeInTheDocument());
+  });
+
   it("measures a drawn map by its grid, in rounds of movement up close", async () => {
     const { viewer } = await open({ drawing: { width: 1200, height: 800, background: "grid-paper", grid: { kind: "squares", size: 40, label: "5 ft" }, shapes: [] } });
     // 1200 px at 40 px a square of 5 ft: 150 ft across.

@@ -1,10 +1,10 @@
 import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
 import type { MapPlacement, MapRegion } from "@waystone/schema";
-import { Button, Checkbox, RangeField, cn } from "@waystone/ui";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Hexagon, Layers, MapPin, MousePointer2, Ruler, Type, ZoomIn } from "lucide-react";
+import { Banner, Button, Checkbox, RangeField, cn } from "@waystone/ui";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CircleAlert, Hexagon, Layers, MapPin, MousePointer2, Ruler, Type, ZoomIn } from "lucide-react";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type StoredWorldMap, itemId, surfaceOf, updateMapItems, useMaps } from "../../data/maps";
+import { type StoredWorldMap, itemId, surfaceOf, updateMapItems, useMapSaveFailure, useMaps } from "../../data/maps";
 import { saveChanges } from "../../data/save";
 import { type Level, childGroups, deepestScale, groupRect, levelsAt } from "./atlas";
 import { DrawingView } from "./drawing";
@@ -32,6 +32,7 @@ interface Placing {
  */
 export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorldMap; editable: boolean; /** Fill the window (full screen). */ tall?: boolean }) {
   const { t } = useTranslation();
+  const [saveFailure, dismissSaveFailure] = useMapSaveFailure();
   const navigate = useNavigate();
   const search = route.useSearch() as { pin?: string; area?: string; at?: string };
   const m = map.data;
@@ -165,6 +166,9 @@ export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorld
   return (
     <div className="flex flex-wrap items-start gap-4">
       <div className="grid min-w-0 flex-[999_1_36rem] gap-2">
+        {saveFailure && (
+          <Banner tone="danger" icon={<CircleAlert />} title={t("maps.saveFailed", { message: saveFailure })} action={<Button size="sm" variant="ghost" onClick={dismissSaveFailure}>{t("common.dismiss")}</Button>} />
+        )}
         <div className="flex flex-wrap items-center gap-2">
           {levels.length > 1 && (
             <nav aria-label={t("maps.atlas.where")} className="flex flex-wrap items-center gap-1">

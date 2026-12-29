@@ -1,10 +1,10 @@
 import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
 import type { MapDrawing, MapShape, MapStamp } from "@waystone/schema";
-import { Button, RangeField, Select, TextField, cn } from "@waystone/ui";
-import { Brush, Eraser, Hand, Map as MapIcon, Maximize2, Redo2, Save, Type, Undo2 } from "lucide-react";
+import { Banner, Button, RangeField, Select, TextField, cn } from "@waystone/ui";
+import { Brush, CircleAlert, Eraser, Hand, Map as MapIcon, Maximize2, Redo2, Save, Type, Undo2 } from "lucide-react";
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type StoredWorldMap, itemId, surfaceOf, updateMapItems, useMaps } from "../../data/maps";
+import { type StoredWorldMap, itemId, surfaceOf, updateMapItems, useMapSaveFailure, useMaps } from "../../data/maps";
 import { saveChanges } from "../../data/save";
 import { useCanEdit } from "../../library";
 import { CardGridSkeleton, EmptyState, LoadError, PageHeader } from "../common";
@@ -41,6 +41,7 @@ const HISTORY = 100;
 
 function Drawer({ map }: { map: StoredWorldMap }) {
   const { t } = useTranslation();
+  const [saveFailure, dismissSaveFailure] = useMapSaveFailure();
   const navigate = useNavigate();
   const m = map.data;
   const full = (route.useSearch() as { full?: string }).full === "1";
@@ -208,6 +209,9 @@ function Drawer({ map }: { map: StoredWorldMap }) {
   );
   const body = (
     <>
+      {saveFailure && (
+        <Banner tone="danger" icon={<CircleAlert />} title={t("maps.saveFailed", { message: saveFailure })} action={<Button size="sm" variant="ghost" onClick={dismissSaveFailure}>{t("common.dismiss")}</Button>} />
+      )}
       <div className="flex flex-wrap items-start gap-4">
         <aside aria-label={t("maps.draw.tools")} className="grid min-w-0 flex-[0_1_15rem] gap-3">
           <div className="flex flex-wrap gap-1.5">
