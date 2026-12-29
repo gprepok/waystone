@@ -1,3 +1,5 @@
 * text=auto eol=lf
 *.{cmd,bat,ps1} text eol=crlf
 *.{png,jpg,jpeg,gif,webp,ico,pdf,woff,woff2} binary
+# Frozen migration fixtures: byte for byte as released (their MANIFEST.sha256 checks it).
+packages/schema/fixtures/*/** -text
