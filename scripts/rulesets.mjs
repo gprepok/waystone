@@ -27,15 +27,19 @@ try {
   process.exit(1);
 }
 
+/** A value with its objects' keys in order, so the order GitHub lists them in doesn't matter. */
+const sorted = (v) =>
+  Array.isArray(v) ? v.map(sorted) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v;
+
 /** What matters in a ruleset, comparable as text. */
 const shape = (r) =>
-  JSON.stringify({
+  JSON.stringify(sorted({
     target: r.target,
     enforcement: r.enforcement,
     include: [...(r.conditions?.ref_name?.include ?? [])].sort(),
     rules: (r.rules ?? []).map((x) => ({ type: x.type, parameters: x.parameters ?? null })).sort((a, b) => a.type.localeCompare(b.type)),
     bypass: (r.bypass_actors ?? []).map((b) => `${b.actor_type}:${b.actor_id}:${b.bypass_mode}`).sort(),
-  });
+  }));
 
 let differences = 0;
 for (const file of readdirSync(DIR).filter((f) => f.endsWith(".json"))) {
@@ -63,7 +67,8 @@ for (const file of readdirSync(DIR).filter((f) => f.endsWith(".json"))) {
   }
   if (apply) gh("-X", "PUT", `repos/${repo}/rulesets/${found.id}`, "--input", join(DIR, file)) && console.log("  updated");
 }
-for (const r of existing.filter((r) => !readdirSync(DIR).some((f) => JSON.parse(readFileSync(join(DIR, f), "utf8")).name === r.name))) {
+const named = readdirSync(DIR).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(DIR, f), "utf8")).name);
+for (const r of existing.filter((r) => !named.includes(r.name))) {
   console.log(`• also on GitHub, not in .github/rulesets: "${r.name}"`);
 }
 if (differences && !apply) console.log("\nRun with --apply to make GitHub match the files.");

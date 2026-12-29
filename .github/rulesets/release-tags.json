@@ -1,8 +1,8 @@
 {
-  "name": "Protect release tags",
+  "name": "main tag ruleset",
   "target": "tag",
   "enforcement": "active",
   "conditions": { "ref_name": { "include": ["refs/tags/v*"], "exclude": [] } },
-  "bypass_actors": [{ "actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always" }],
-  "rules": [{ "type": "creation" }, { "type": "update" }, { "type": "deletion" }, { "type": "non_fast_forward" }]
+  "bypass_actors": [{ "actor_id": 11618106, "actor_type": "User", "bypass_mode": "always" }],
+  "rules": [{ "type": "deletion" }, { "type": "non_fast_forward" }, { "type": "creation" }, { "type": "update" }]
 }
