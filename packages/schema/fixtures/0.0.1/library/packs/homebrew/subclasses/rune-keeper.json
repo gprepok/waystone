@@ -1,0 +1,39 @@
+{
+  "kind": "dnd5e.subclass",
+  "schemaVersion": 1,
+  "key": "homebrew:subclass:rune-keeper",
+  "name": "Rune Keeper",
+  "source": {
+    "pack": "homebrew"
+  },
+  "visibility": "players",
+  "createdAt": "2026-12-27T21:53:04.989Z",
+  "updatedAt": "2026-12-27T21:53:04.989Z",
+  "class": "homebrew:class:runeweaver",
+  "tagline": "Guard the old words",
+  "description": "Rune Keepers guard the oldest runes and the places they bind.",
+  "features": [
+    {
+      "level": 3,
+      "name": "Warden Rune",
+      "description": "When you carve a rune onto armor, its wearer also has Resistance to one damage type of your choice until the rune ends."
+    },
+    {
+      "level": 6,
+      "name": "Steadfast Script",
+      "description": "You have Advantage on saving throws to maintain Concentration while one of your runes is active."
+    }
+  ],
+  "ext": {
+    "fixtures": {
+      "keepMe": [
+        1,
+        "two",
+        {
+          "nested": true
+        }
+      ],
+      "note": "unknown to Waystone"
+    }
+  }
+}

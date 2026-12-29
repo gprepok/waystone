@@ -1,0 +1,54 @@
+{
+  "kind": "dnd5e.spell",
+  "key": "homebrew:spell:moonbeam-lance",
+  "name": "Moonbeam Lance",
+  "level": 2,
+  "school": "Evocation",
+  "classes": [
+    "Druid",
+    "Sorcerer",
+    "Wizard"
+  ],
+  "castingTime": {
+    "text": "Bonus Action",
+    "ritual": false,
+    "unit": "bonus-action"
+  },
+  "range": {
+    "text": "90 feet",
+    "kind": "distance",
+    "feet": 90
+  },
+  "components": {
+    "text": "V, S, M (a sliver of moonstone)",
+    "verbal": true,
+    "somatic": true,
+    "material": "a sliver of moonstone"
+  },
+  "duration": {
+    "text": "Instantaneous",
+    "concentration": false,
+    "unit": "instantaneous"
+  },
+  "description": "A lance of silver light streaks toward a creature you can see within range. Make a ranged spell attack. On a hit, the target takes 3d8 Radiant damage and sheds Dim Light in a 5-foot radius until the end of its next turn, so it can't benefit from being Invisible.",
+  "higherLevels": "The damage increases by 1d8 for each spell slot level above 2.",
+  "visibility": "players",
+  "schemaVersion": 1,
+  "source": {
+    "pack": "homebrew"
+  },
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "ext": {
+    "fixtures": {
+      "keepMe": [
+        1,
+        "two",
+        {
+          "nested": true
+        }
+      ],
+      "note": "unknown to Waystone"
+    }
+  }
+}

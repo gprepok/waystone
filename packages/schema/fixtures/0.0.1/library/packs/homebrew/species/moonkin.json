@@ -1,0 +1,65 @@
+{
+  "kind": "dnd5e.species",
+  "schemaVersion": 1,
+  "key": "homebrew:species:moonkin",
+  "name": "Moonkin",
+  "creatureType": "Fey",
+  "size": {
+    "text": "Small or Medium",
+    "options": [
+      "Small",
+      "Medium"
+    ]
+  },
+  "speed": {
+    "text": "35 feet",
+    "feet": 35
+  },
+  "description": "Silver-haired wanderers said to be born under a full moon. Their moods wax and wane with it.",
+  "traits": [
+    {
+      "name": "Lunar Phase",
+      "description": "Choose the phase you were born under: **Waxing** (you have Advantage on saving throws against being Frightened) or **Waning** (you can cast *Dancing Lights* without a spell slot)."
+    },
+    {
+      "name": "Moonlit Hide",
+      "description": "Your Hit Point maximum increases by 1, and it increases by 1 again whenever you gain a level."
+    },
+    {
+      "name": "Night Eyes",
+      "description": "You have Darkvision with a range of 60 feet."
+    },
+    {
+      "name": "Tidesense",
+      "description": "You have proficiency in one of these skills of your choice: Insight, Nature or Perception."
+    }
+  ],
+  "rules": {
+    "skills": {
+      "feature": "Tidesense",
+      "count": 1,
+      "options": [
+        "insight",
+        "nature",
+        "perception"
+      ]
+    },
+    "choices": [
+      {
+        "id": "lunar-phase",
+        "feature": "Lunar Phase",
+        "options": [
+          "Waxing",
+          "Waning"
+        ]
+      }
+    ],
+    "hitPointsPerLevel": 1
+  },
+  "visibility": "players",
+  "source": {
+    "pack": "homebrew"
+  },
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z"
+}

@@ -1,0 +1,19 @@
+{
+  "kind": "encounter",
+  "schemaVersion": 1,
+  "id": "01MAZ7E9X2K4R8T1V3W5Y7Z9A3",
+  "campaignId": "01MAVRSG7WRQ1WWP09S8JYGDXF",
+  "visibility": "dm",
+  "createdAt": "2026-12-28T12:50:30.000Z",
+  "updatedAt": "2026-12-28T12:50:30.000Z",
+  "name": "Reef sharks",
+  "summary": "Swimming out to the wreck.",
+  "status": "ready",
+  "monsters": [
+    {
+      "id": "sharks",
+      "monster": "srd-5.2:monster:reef-shark",
+      "count": 2
+    }
+  ]
+}

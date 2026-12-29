@@ -1,0 +1,14 @@
+{
+  "kind": "location",
+  "schemaVersion": 1,
+  "id": "01MAW2ZSZTHADR9SMA3X5VZBMF",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "worldId": "01MAVRSG7C04SV0D409RM0SQAY",
+  "name": "The Old Lighthouse",
+  "type": "landmark",
+  "visibility": "players",
+  "parentId": "01MAW2ZSZ1DN60HYF35JXY3H8B",
+  "summary": "Dark for twenty years.",
+  "readAloud": "The lighthouse leans over the black water. Its great lamp is dark, but a candle burns in the keeper's window, and something has scratched deep marks into the door."
+}

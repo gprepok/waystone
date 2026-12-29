@@ -1,0 +1,36 @@
+{
+  "kind": "dnd5e.item",
+  "key": "homebrew:item:moonweave",
+  "name": "Moonweave",
+  "category": "armor",
+  "cost": {
+    "text": "250 GP",
+    "cp": 25000
+  },
+  "weight": {
+    "text": "8 lb.",
+    "lb": 8
+  },
+  "description": "Silk armor woven with threads of moonlight. Light as cloth, tough as mail.",
+  "armor": {
+    "category": "Medium",
+    "donDoff": "5 Minutes to Don and 1 Minute to Doff",
+    "armorClass": {
+      "text": "15 + Dex modifier (max 2)",
+      "base": 15,
+      "addDex": true,
+      "maxDex": 2
+    },
+    "strength": {
+      "text": "—"
+    },
+    "stealthDisadvantage": false
+  },
+  "visibility": "dm",
+  "schemaVersion": 1,
+  "source": {
+    "pack": "homebrew"
+  },
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z"
+}

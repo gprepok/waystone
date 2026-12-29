@@ -1,0 +1,13 @@
+{
+  "kind": "location",
+  "schemaVersion": 1,
+  "id": "01MAW2ZT0N4XG9CF41HBKNRVJE",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "worldId": "01MAVRSG7C04SV0D409RM0SQAY",
+  "name": "Wreck of the Sea Queen",
+  "type": "landmark",
+  "visibility": "players",
+  "parentId": "01MAW2ZSYNCMBV2JHC522KD474",
+  "summary": "A treasure ship broken on the reef."
+}

@@ -1,0 +1,48 @@
+{
+  "kind": "character",
+  "schemaVersion": 1,
+  "id": "01MAWTB2R8Q4VJKQ55CQZZ29N5",
+  "campaignId": "01MAVRSG83NMDVXPMZGX9AK3H8",
+  "name": "Mirel Ashgrove",
+  "system": {
+    "id": "dnd5e",
+    "ruleset": "2024"
+  },
+  "build": {
+    "abilityScores": {
+      "method": "standard-array",
+      "base": {
+        "str": 15,
+        "con": 14,
+        "dex": 13,
+        "wis": 12,
+        "cha": 10,
+        "int": 8
+      }
+    },
+    "species": {
+      "key": "srd-5.2:species:dwarf"
+    },
+    "classes": [
+      {
+        "key": "srd-5.2:class:barbarian",
+        "level": 1
+      }
+    ]
+  },
+  "visibility": "players",
+  "createdAt": "2026-12-27T22:36:03.720Z",
+  "updatedAt": "2026-12-27T22:36:03.720Z",
+  "ext": {
+    "fixtures": {
+      "keepMe": [
+        1,
+        "two",
+        {
+          "nested": true
+        }
+      ],
+      "note": "unknown to Waystone"
+    }
+  }
+}

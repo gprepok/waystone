@@ -1,0 +1,37 @@
+{
+  "kind": "encounter",
+  "schemaVersion": 1,
+  "id": "01MAZ7E9X2K4R8T1V3W5Y7Z9A2",
+  "campaignId": "01MAVRSG7WRQ1WWP09S8JYGDXF",
+  "visibility": "dm",
+  "createdAt": "2026-12-28T12:50:30.000Z",
+  "updatedAt": "2026-12-28T12:50:30.000Z",
+  "name": "Smugglers at the lighthouse",
+  "summary": "If the party watches the lamp at midnight.",
+  "status": "ready",
+  "locationId": "01MAW2ZSZTHADR9SMA3X5VZBMF",
+  "monsters": [
+    {
+      "id": "pirates",
+      "monster": "srd-5.2:monster:bandit",
+      "count": 3
+    },
+    {
+      "id": "captain",
+      "monster": "srd-5.2:monster:bandit-captain",
+      "count": 1
+    }
+  ],
+  "treasure": [
+    {
+      "id": "ledger",
+      "type": "other",
+      "text": "A signal book listing the new-moon arrivals",
+      "visibility": "dm"
+    }
+  ],
+  "dmNotes": "The captain tries to parley first; the bandits flee if he falls.",
+  "tags": [
+    "smugglers"
+  ]
+}

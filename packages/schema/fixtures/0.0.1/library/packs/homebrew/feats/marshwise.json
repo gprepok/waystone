@@ -1,0 +1,37 @@
+{
+  "kind": "dnd5e.feat",
+  "key": "homebrew:feat:marshwise",
+  "name": "Marshwise",
+  "category": "Origin",
+  "repeatable": false,
+  "description": "You grew up among reeds and sinking ground.\n\n***Fen Sense.*** You gain proficiency in one of these skills of your choice: Nature, Perception or Survival.\n\n***Sure-Footed.*** Difficult Terrain made by mud, shallow water or reeds doesn't cost you extra movement.",
+  "rules": {
+    "skills": {
+      "count": 1,
+      "options": [
+        "nature",
+        "perception",
+        "survival"
+      ]
+    }
+  },
+  "visibility": "players",
+  "schemaVersion": 1,
+  "source": {
+    "pack": "homebrew"
+  },
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "ext": {
+    "fixtures": {
+      "keepMe": [
+        1,
+        "two",
+        {
+          "nested": true
+        }
+      ],
+      "note": "unknown to Waystone"
+    }
+  }
+}

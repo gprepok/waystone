@@ -1,0 +1,28 @@
+{
+  "kind": "dnd5e.magic-item",
+  "key": "homebrew:magic-item:ward-of-the-silverfen",
+  "name": "Ward of the Silverfen",
+  "metaText": "Wondrous Item, Uncommon (Requires Attunement)",
+  "category": "Wondrous Item",
+  "rarityText": "Uncommon",
+  "rarities": [
+    {
+      "rarity": "Uncommon"
+    }
+  ],
+  "attunement": {
+    "required": true
+  },
+  "description": "A silver brooch shaped like a crescent moon. While wearing it, you gain a +1 bonus to Armor Class and saving throws.",
+  "rules": {
+    "armorClass": 1,
+    "saves": 1
+  },
+  "visibility": "dm",
+  "schemaVersion": 1,
+  "source": {
+    "pack": "homebrew"
+  },
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z"
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "player",
+  "schemaVersion": 1,
+  "id": "01MAW2ZT51CAH45HEAB359DP0M",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "name": "Chris",
+  "pronouns": "he/him",
+  "active": true,
+  "dmNotes": "New to D&D; likes healing and helping."
+}

@@ -1,0 +1,40 @@
+{
+  "kind": "dnd5e.magic-item",
+  "key": "homebrew:magic-item:moonsilver-blade",
+  "name": "Moonsilver Blade",
+  "metaText": "Weapon (Any Sword), Rare (Requires Attunement)",
+  "category": "Weapon",
+  "subtype": "Any Sword",
+  "rarityText": "Rare",
+  "rarities": [
+    {
+      "rarity": "Rare"
+    }
+  ],
+  "attunement": {
+    "required": true
+  },
+  "description": "You gain a +2 bonus to attack rolls and damage rolls made with this magic weapon. In moonlight, its blade sheds Bright Light in a 10-foot radius and Dim Light for an additional 10 feet, and it deals an extra 1d6 Radiant damage to Undead.",
+  "rules": {
+    "bonus": 2
+  },
+  "visibility": "players",
+  "schemaVersion": 1,
+  "source": {
+    "pack": "homebrew"
+  },
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "ext": {
+    "fixtures": {
+      "keepMe": [
+        1,
+        "two",
+        {
+          "nested": true
+        }
+      ],
+      "note": "unknown to Waystone"
+    }
+  }
+}

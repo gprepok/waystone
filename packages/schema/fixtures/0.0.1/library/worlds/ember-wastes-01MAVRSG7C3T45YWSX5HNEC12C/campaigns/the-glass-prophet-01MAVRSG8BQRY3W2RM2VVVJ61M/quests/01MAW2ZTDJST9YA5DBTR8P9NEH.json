@@ -1,0 +1,44 @@
+{
+  "kind": "quest",
+  "schemaVersion": 1,
+  "id": "01MAW2ZTDJST9YA5DBTR8P9NEH",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "campaignId": "01MAVRSG8BQRY3W2RM2VVVJ61M",
+  "name": "Follow the Prophet",
+  "status": "active",
+  "visibility": "players",
+  "giverId": "01MAW2ZTCQQYNNGXRGZ4W7AZW5",
+  "locationIds": [
+    "01MAW2ZTCA2114R0CVQZF2EA1Z"
+  ],
+  "summary": "Find the Glass Prophet before the fire-born giants do.",
+  "objectives": [
+    {
+      "id": "trail",
+      "text": "Pick up the Prophet’s trail in Cinderhold",
+      "done": false,
+      "visibility": "players"
+    }
+  ],
+  "rewards": [
+    {
+      "id": "xp",
+      "type": "xp",
+      "amount": 1800,
+      "visibility": "dm"
+    }
+  ],
+  "ext": {
+    "fixtures": {
+      "keepMe": [
+        1,
+        "two",
+        {
+          "nested": true
+        }
+      ],
+      "note": "unknown to Waystone"
+    }
+  }
+}

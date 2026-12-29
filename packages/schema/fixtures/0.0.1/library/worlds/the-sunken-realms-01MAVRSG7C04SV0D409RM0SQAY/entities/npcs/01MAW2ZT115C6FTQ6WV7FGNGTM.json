@@ -1,0 +1,44 @@
+{
+  "kind": "npc",
+  "schemaVersion": 1,
+  "id": "01MAW2ZT115C6FTQ6WV7FGNGTM",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "worldId": "01MAVRSG7C04SV0D409RM0SQAY",
+  "name": "Harbourmaster Ilse Varn",
+  "category": "npc",
+  "visibility": "players",
+  "attitude": "indifferent",
+  "status": "alive",
+  "locationId": "01MAW2ZSZHQCAE3KZ541FJSJKP",
+  "summary": "Keeps the harbour’s ledgers, and its secrets.",
+  "source": "srd-5.2:monster:noble",
+  "stats": {
+    "creature": "Medium or Small Humanoid, Neutral",
+    "armorClass": "15",
+    "initiative": "+1 (11)",
+    "hitPoints": "9 (2d8)",
+    "speed": "30 ft.",
+    "abilities": {
+      "str": 11,
+      "dex": 12,
+      "con": 11,
+      "int": 12,
+      "wis": 14,
+      "cha": 16
+    },
+    "skills": "Deception +5, Insight +4, Persuasion +5",
+    "gear": "Breastplate, Rapier",
+    "senses": "Passive Perception 12",
+    "languages": "Common plus two other languages",
+    "challenge": "1/8 (XP 25; PB +2)",
+    "actions": "***Rapier.*** *Melee Attack Roll:* +3, reach 5 ft. *Hit:* 5 (1d8 + 1) Piercing damage.",
+    "reactions": "***Parry.*** *Trigger:* The noble is hit by a melee attack roll while holding a weapon. *Response:* The noble adds 2 to its AC against that attack, possibly causing it to miss."
+  },
+  "description": "Sharp-eyed and unhurried. She hires the party to raise the Drowned Crown, \"for the town\".",
+  "dmNotes": "Runs the smuggling ring. She wants the crown to buy her way into the Admiralty.",
+  "tags": [
+    "quest giver"
+  ],
+  "factionId": "01MAW3GD12R8F7R77RXT2M2XF6"
+}

@@ -1,0 +1,14 @@
+{
+  "kind": "location",
+  "schemaVersion": 1,
+  "id": "01MAW2ZSZHQCAE3KZ541FJSJKP",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "worldId": "01MAVRSG7C04SV0D409RM0SQAY",
+  "name": "Harbourmaster’s Office",
+  "type": "building",
+  "visibility": "players",
+  "parentId": "01MAW2ZSZ1DN60HYF35JXY3H8B",
+  "summary": "Ledgers, charts and a locked strongbox.",
+  "readAloud": "Ledgers are stacked to the ceiling. Behind the desk the harbourmaster does not look up: \"Name, ship, and what you're carrying. In that order.\""
+}

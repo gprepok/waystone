@@ -1,0 +1,16 @@
+{
+  "kind": "location",
+  "schemaVersion": 1,
+  "id": "01MAW2ZSZ8NH89D82SWCCTR6SM",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "worldId": "01MAVRSG7C04SV0D409RM0SQAY",
+  "name": "The Drowned Anchor",
+  "type": "building",
+  "visibility": "players",
+  "parentId": "01MAW2ZSZ1DN60HYF35JXY3H8B",
+  "summary": "Tavern by the harbour wall.",
+  "description": "Low beams, salt-stained floors and the best fish stew on the coast. The cellar connects to more tunnels than the owner admits.",
+  "dmNotes": "The cellar door behind the ale casks leads to the smugglers’ caves.",
+  "readAloud": "Fog presses against the windows of the Drowned Anchor. A fire spits in the hearth, and at the corner table a woman in a salt-stained captain's coat watches the door with one hand on her cutlass."
+}

@@ -1,0 +1,16 @@
+{
+  "kind": "npc",
+  "schemaVersion": 1,
+  "id": "01MAW2ZT1B50S2DG4W21EZAJ15",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "worldId": "01MAVRSG7C04SV0D409RM0SQAY",
+  "name": "Old Maren",
+  "category": "npc",
+  "visibility": "players",
+  "attitude": "friendly",
+  "status": "alive",
+  "locationId": "01MAW2ZSZTHADR9SMA3X5VZBMF",
+  "summary": "Lighthouse keeper with nothing left to keep.",
+  "description": "Remembers the night the @[Wreck of the Sea Queen](location:01MAW2ZT0N4XG9CF41HBKNRVJE) went down, and the lights that came up from the water. She prays to @[The Tide Mother](lore:01MAW3GD35AD64SK73X03WTJ5V) every evening, and doesn’t trust @[Harbourmaster Ilse Varn](npc:01MAW2ZT115C6FTQ6WV7FGNGTM)."
+}

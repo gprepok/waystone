@@ -1,0 +1,25 @@
+{
+  "kind": "faction",
+  "schemaVersion": 1,
+  "id": "01MAW3GD46T8CHJV19A07WHNPS",
+  "worldId": "01MAVRSG7C3T45YWSX5HNEC12C",
+  "name": "The Glassborn",
+  "visibility": "players",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "attitude": "indifferent",
+  "summary": "Pilgrims following the Glass Prophet’s trail.",
+  "headquartersId": "01MAW2ZTCA2114R0CVQZF2EA1Z",
+  "ext": {
+    "fixtures": {
+      "keepMe": [
+        1,
+        "two",
+        {
+          "nested": true
+        }
+      ],
+      "note": "unknown to Waystone"
+    }
+  }
+}

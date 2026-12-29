@@ -1,0 +1,12 @@
+{
+  "kind": "lore",
+  "schemaVersion": 1,
+  "id": "01MAW3GD3D854RRRYDG6JPYJEC",
+  "worldId": "01MAVRSG7C04SV0D409RM0SQAY",
+  "name": "The Sea Queen’s Last Voyage",
+  "visibility": "players",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "category": "history",
+  "summary": "The treasure ship that broke on the reef twenty years ago."
+}

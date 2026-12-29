@@ -1,0 +1,33 @@
+{
+  "kind": "campaign",
+  "schemaVersion": 1,
+  "id": "01MAVRSG83NMDVXPMZGX9AK3H8",
+  "worldId": "01MAVRSG7C04SV0D409RM0SQAY",
+  "name": "Salt and Bone",
+  "system": {
+    "id": "dnd5e",
+    "ruleset": "2024"
+  },
+  "status": "planning",
+  "summary": "A one-shot among the wreckers of Gull's Rest.",
+  "visibility": "dm",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "involves": {
+    "locations": [
+      "01MAW2ZSZ1DN60HYF35JXY3H8B",
+      "01MAW2ZSZ8NH89D82SWCCTR6SM"
+    ],
+    "npcs": [
+      "01MAW2ZT1M2ZDP6TZBRS0EATDZ",
+      "01MAW2ZT1B50S2DG4W21EZAJ15"
+    ],
+    "factions": [
+      "01MAW3GD12R8F7R77RXT2M2XF6",
+      "01MAW3GD1BZQKQRXMB9GF39ZXR"
+    ],
+    "lore": [
+      "01MAW3GD35AD64SK73X03WTJ5V"
+    ]
+  }
+}

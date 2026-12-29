@@ -1,0 +1,52 @@
+{
+  "kind": "encounter",
+  "schemaVersion": 1,
+  "id": "01MAZ7E9X2K4R8T1V3W5Y7Z9A1",
+  "campaignId": "01MAVRSG7WRQ1WWP09S8JYGDXF",
+  "visibility": "dm",
+  "createdAt": "2026-12-28T12:50:30.000Z",
+  "updatedAt": "2026-12-28T12:50:30.000Z",
+  "name": "Sahuagin raiders",
+  "summary": "They come up through the hull when the party starts searching the hold.",
+  "status": "ready",
+  "locationId": "01MAW2ZT0N4XG9CF41HBKNRVJE",
+  "monsters": [
+    {
+      "id": "sahuagin",
+      "monster": "srd-5.2:monster:sahuagin-warrior",
+      "count": 4
+    }
+  ],
+  "treasure": [
+    {
+      "id": "coins",
+      "type": "coins",
+      "amount": 85,
+      "unit": "gp",
+      "visibility": "dm"
+    },
+    {
+      "id": "trident",
+      "type": "other",
+      "text": "A coral-inlaid trident bearing the Drowned Crown's mark",
+      "visibility": "dm"
+    }
+  ],
+  "dmNotes": "Two attack from the water, two from the broken deck above. They retreat below 50% and drag a fallen enemy with them if they can.",
+  "tags": [
+    "sahuagin",
+    "wreck"
+  ],
+  "ext": {
+    "fixtures": {
+      "keepMe": [
+        1,
+        "two",
+        {
+          "nested": true
+        }
+      ],
+      "note": "unknown to Waystone"
+    }
+  }
+}

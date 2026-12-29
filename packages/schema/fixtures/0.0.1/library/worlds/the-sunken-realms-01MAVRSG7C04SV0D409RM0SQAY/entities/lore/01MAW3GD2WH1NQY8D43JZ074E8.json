@@ -1,0 +1,13 @@
+{
+  "kind": "lore",
+  "schemaVersion": 1,
+  "id": "01MAW3GD2WH1NQY8D43JZ074E8",
+  "worldId": "01MAVRSG7C04SV0D409RM0SQAY",
+  "name": "The Night Velmarra Drowned",
+  "visibility": "players",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "category": "legend",
+  "summary": "How the greatest city of the coast sank in a single night.",
+  "description": "They say @[The Drowned Queen](npc:01MAW2ZT28F15MM60XSAZVGN5J) made a bargain with the sea to save @[Velmarra](location:01MAW2ZT02D34BT3V5RX95XHT3) from a siege. The sea kept its word: no army ever took the city. See @[The Pact of the Crown](lore:01MAW3GD3YJ24TQTS3A45ZQ4FT)."
+}

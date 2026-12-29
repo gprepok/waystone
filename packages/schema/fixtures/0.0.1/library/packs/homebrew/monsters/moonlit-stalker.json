@@ -1,0 +1,136 @@
+{
+  "kind": "dnd5e.monster",
+  "key": "homebrew:monster:moonlit-stalker",
+  "name": "Moonlit Stalker",
+  "group": "Silverfen Creatures",
+  "meta": {
+    "text": "Large Monstrosity, Chaotic Evil",
+    "sizes": [
+      "Large"
+    ],
+    "type": "Monstrosity",
+    "alignment": "Chaotic Evil"
+  },
+  "armorClass": {
+    "text": "14",
+    "value": 14,
+    "note": "natural armor"
+  },
+  "initiative": {
+    "text": "+3 (13)",
+    "bonus": 3,
+    "score": 13
+  },
+  "hitPoints": {
+    "text": "30 (4d10 + 8)",
+    "average": 30,
+    "dice": 4,
+    "die": 10,
+    "bonus": 8
+  },
+  "speed": {
+    "text": "40 ft., Climb 30 ft.",
+    "walk": 40,
+    "climb": 30
+  },
+  "abilities": {
+    "str": {
+      "score": 16,
+      "mod": 3,
+      "save": 3
+    },
+    "dex": {
+      "score": 16,
+      "mod": 3,
+      "save": 3
+    },
+    "con": {
+      "score": 14,
+      "mod": 2,
+      "save": 2
+    },
+    "int": {
+      "score": 6,
+      "mod": -2,
+      "save": -2
+    },
+    "wis": {
+      "score": 12,
+      "mod": 1,
+      "save": 3
+    },
+    "cha": {
+      "score": 7,
+      "mod": -2,
+      "save": -2
+    }
+  },
+  "skills": {
+    "text": "Perception +3, Stealth +5",
+    "entries": [
+      {
+        "name": "Perception",
+        "bonus": 3
+      },
+      {
+        "name": "Stealth",
+        "bonus": 5
+      }
+    ]
+  },
+  "vulnerabilities": "Radiant",
+  "senses": {
+    "text": "Darkvision 60 ft.; Passive Perception 13",
+    "passivePerception": 13
+  },
+  "languages": "—",
+  "challenge": {
+    "text": "2 (XP 450; PB +2)",
+    "rating": "2",
+    "xpText": "450",
+    "xp": 450,
+    "proficiencyBonus": 2
+  },
+  "traits": [
+    {
+      "name": "Moon Shadow",
+      "description": "While in Dim Light or Darkness, the stalker has Advantage on Dexterity (Stealth) checks."
+    }
+  ],
+  "actions": [
+    {
+      "name": "Multiattack",
+      "description": "The stalker makes two Moonclaw attacks."
+    },
+    {
+      "name": "Moonclaw",
+      "description": "*Melee Attack Roll:* +5, reach 10 ft. *Hit:* 8 (1d10 + 3) Slashing damage."
+    }
+  ],
+  "reactions": [
+    {
+      "name": "Fade (Recharge 5–6)",
+      "description": "*Trigger:* The stalker is hit by an attack roll while in Dim Light or Darkness. *Response:* It teleports up to 30 feet to an unoccupied space it can see in Dim Light or Darkness.",
+      "usage": "Recharge 5–6"
+    }
+  ],
+  "visibility": "dm",
+  "schemaVersion": 1,
+  "source": {
+    "pack": "homebrew"
+  },
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "ext": {
+    "fixtures": {
+      "keepMe": [
+        1,
+        "two",
+        {
+          "nested": true
+        }
+      ],
+      "note": "unknown to Waystone"
+    }
+  }
+}

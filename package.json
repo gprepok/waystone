@@ -13,6 +13,7 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "package": "uv run --project apps/server --group packaging python packaging/build.py",
-    "package:installer": "uv run --project apps/server --group packaging python packaging/build.py --installer"
+    "package:installer": "uv run --project apps/server --group packaging python packaging/build.py --installer",
+    "fixtures:add": "uv run --project apps/server python apps/server/scripts/add_fixtures.py"
   }
 }

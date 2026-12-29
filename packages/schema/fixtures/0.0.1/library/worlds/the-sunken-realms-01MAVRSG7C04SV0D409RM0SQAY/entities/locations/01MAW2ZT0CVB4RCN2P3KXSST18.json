@@ -1,0 +1,14 @@
+{
+  "kind": "location",
+  "schemaVersion": 1,
+  "id": "01MAW2ZT0CVB4RCN2P3KXSST18",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "worldId": "01MAVRSG7C04SV0D409RM0SQAY",
+  "name": "The Sunken Palace",
+  "type": "dungeon",
+  "visibility": "dm",
+  "parentId": "01MAW2ZT02D34BT3V5RX95XHT3",
+  "summary": "Where the last queen of Velmarra was crowned, and drowned.",
+  "dmNotes": "The queen’s ghost waits in the throne room. She wants her crown back on her own head."
+}

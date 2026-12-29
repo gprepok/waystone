@@ -1,0 +1,51 @@
+{
+  "kind": "dnd5e.species",
+  "schemaVersion": 1,
+  "key": "homebrew:species:ashborn",
+  "name": "Ashborn",
+  "creatureType": "Humanoid",
+  "size": {
+    "text": "Medium",
+    "options": [
+      "Medium"
+    ]
+  },
+  "speed": {
+    "text": "30 feet",
+    "feet": 30
+  },
+  "description": "Descendants of the folk who survived the burning of the old capital. **DM note:** the players haven't met one yet.",
+  "traits": [
+    {
+      "name": "Ember Blood",
+      "description": "You have Resistance to Fire damage."
+    },
+    {
+      "name": "Survivor's Knack",
+      "description": "You gain an Origin feat of your choice."
+    }
+  ],
+  "rules": {
+    "originFeat": {
+      "feature": "Survivor's Knack"
+    }
+  },
+  "visibility": "dm",
+  "source": {
+    "pack": "homebrew"
+  },
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "ext": {
+    "fixtures": {
+      "keepMe": [
+        1,
+        "two",
+        {
+          "nested": true
+        }
+      ],
+      "note": "unknown to Waystone"
+    }
+  }
+}

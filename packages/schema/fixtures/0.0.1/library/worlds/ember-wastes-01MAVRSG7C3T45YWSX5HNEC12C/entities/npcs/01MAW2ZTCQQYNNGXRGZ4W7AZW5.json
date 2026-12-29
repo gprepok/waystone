@@ -1,0 +1,51 @@
+{
+  "kind": "npc",
+  "schemaVersion": 1,
+  "id": "01MAW2ZTCQQYNNGXRGZ4W7AZW5",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "worldId": "01MAVRSG7C3T45YWSX5HNEC12C",
+  "name": "The Glass Prophet",
+  "category": "npc",
+  "visibility": "players",
+  "attitude": "indifferent",
+  "status": "missing",
+  "locationId": "01MAW2ZTCA2114R0CVQZF2EA1Z",
+  "summary": "A preacher who walked into the dunes and never came back.",
+  "source": "srd-5.2:monster:priest",
+  "stats": {
+    "creature": "Medium or Small Humanoid (Cleric), Neutral",
+    "armorClass": "13",
+    "initiative": "+0 (10)",
+    "hitPoints": "38 (7d8 + 7)",
+    "speed": "30 ft.",
+    "abilities": {
+      "str": 16,
+      "dex": 10,
+      "con": 12,
+      "int": 13,
+      "wis": 16,
+      "cha": 13
+    },
+    "skills": "Medicine +7, Perception +5, Religion +5",
+    "gear": "Chain Shirt, Holy Symbol, Mace",
+    "senses": "Passive Perception 15",
+    "languages": "Common plus one other language",
+    "challenge": "2 (XP 450; PB +2)",
+    "actions": "***Multiattack.*** The priest makes two attacks, using Mace or Radiant Flame in any combination.\n\n***Mace.*** *Melee Attack Roll:* +5, reach 5 ft. *Hit:* 6 (1d6 + 3) Bludgeoning damage plus 5 (2d4) Radiant damage.\n\n***Radiant Flame.*** *Ranged Attack Roll:* +5, range 60 ft. *Hit:* 11 (2d10) Radiant damage.\n\n***Spellcasting.*** The priest casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 13):\n\n**At Will:** *Light*, *Thaumaturgy*\n\n**1/Day:** *Spirit Guardians*",
+    "bonusActions": "***Divine Aid (3/Day).*** The priest casts *Bless*, *Dispel Magic*, *Healing Word*, or *Lesser Restoration*, using the same spellcasting ability as Spellcasting."
+  },
+  "factionId": "01MAW3GD46T8CHJV19A07WHNPS",
+  "ext": {
+    "fixtures": {
+      "keepMe": [
+        1,
+        "two",
+        {
+          "nested": true
+        }
+      ],
+      "note": "unknown to Waystone"
+    }
+  }
+}

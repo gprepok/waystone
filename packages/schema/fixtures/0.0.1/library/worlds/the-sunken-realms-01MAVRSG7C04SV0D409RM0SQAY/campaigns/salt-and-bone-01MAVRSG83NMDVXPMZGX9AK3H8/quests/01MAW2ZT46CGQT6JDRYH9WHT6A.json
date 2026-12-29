@@ -1,0 +1,34 @@
+{
+  "kind": "quest",
+  "schemaVersion": 1,
+  "id": "01MAW2ZT46CGQT6JDRYH9WHT6A",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "campaignId": "01MAVRSG83NMDVXPMZGX9AK3H8",
+  "name": "The Wreckers of Gull’s Rest",
+  "status": "active",
+  "visibility": "players",
+  "giverId": "01MAW2ZT1B50S2DG4W21EZAJ15",
+  "locationIds": [
+    "01MAW2ZSZ1DN60HYF35JXY3H8B",
+    "01MAW2ZSZ8NH89D82SWCCTR6SM"
+  ],
+  "summary": "Someone lures ships onto the rocks with false lights.",
+  "objectives": [
+    {
+      "id": "who",
+      "text": "Find who lights the false beacon",
+      "done": false,
+      "visibility": "players"
+    }
+  ],
+  "rewards": [
+    {
+      "id": "bounty",
+      "type": "coins",
+      "amount": 150,
+      "unit": "gp",
+      "visibility": "players"
+    }
+  ]
+}

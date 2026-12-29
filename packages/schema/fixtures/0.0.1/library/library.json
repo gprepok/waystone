@@ -1,0 +1,13 @@
+{
+  "kind": "library",
+  "schemaVersion": 1,
+  "app": "waystone",
+  "id": "01MAVRSG5KY6WC8EHWSENCRX6K",
+  "name": "Demo library",
+  "createdAt": "2026-12-27T12:49:44Z",
+  "formatVersion": 1,
+  "formatWrittenBy": {
+    "appVersion": "0.0.1",
+    "at": "2026-12-27T12:49:44Z"
+  }
+}

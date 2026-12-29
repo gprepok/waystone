@@ -1,0 +1,73 @@
+{
+  "kind": "session",
+  "schemaVersion": 1,
+  "id": "01MAWV0DD5FB3P6059CQVQ7CP8",
+  "campaignId": "01MAVRSG7WRQ1WWP09S8JYGDXF",
+  "number": 2,
+  "name": "Session 2: Into the Fog",
+  "dmNotes": "Open with the fog. The smugglers' note leads to the old lighthouse.",
+  "visibility": "players",
+  "createdAt": "2026-12-27T22:47:42.757Z",
+  "updatedAt": "2026-12-28T09:26:49.276Z",
+  "startedAt": "2026-12-28T09:26:41.629Z",
+  "endedAt": "2026-12-28T09:26:49.276Z",
+  "scenes": [
+    {
+      "id": "anchor",
+      "title": "Fog at the Drowned Anchor",
+      "kinds": [
+        "social"
+      ],
+      "locationId": "01MAW2ZSZ8NH89D82SWCCTR6SM",
+      "npcIds": [
+        "01MAW2ZT1M2ZDP6TZBRS0EATDZ",
+        "01MAW2ZT1B50S2DG4W21EZAJ15"
+      ],
+      "summary": "Vex tells them about her lost crew member; Old Maren recognises the smugglers' paper."
+    },
+    {
+      "id": "wreck",
+      "title": "Down to the wreck",
+      "kinds": [
+        "exploration",
+        "fight"
+      ],
+      "locationId": "01MAW2ZT0N4XG9CF41HBKNRVJE",
+      "encounterId": "01MAZ7E9X2K4R8T1V3W5Y7Z9A1",
+      "summary": "The tide drops at dusk and the Sea Queen's hold can be reached. The sahuagin are waiting.",
+      "notes": "Slick timbers are Difficult Terrain. The hold floods in 5 rounds."
+    },
+    {
+      "id": "lighthouse",
+      "title": "The old lighthouse",
+      "kinds": [
+        "exploration",
+        "fight"
+      ],
+      "locationId": "01MAW2ZSZTHADR9SMA3X5VZBMF",
+      "encounterId": "01MAZ7E9X2K4R8T1V3W5Y7Z9A2",
+      "summary": "The lamp is lit at midnight. Whoever lights it isn't the keeper.",
+      "notes": "Rotten stairs: DC 12 Dexterity save or fall 10 feet (1d6)."
+    }
+  ],
+  "checklist": [
+    {
+      "id": "c1",
+      "text": "Everyone's coming",
+      "done": true
+    },
+    {
+      "id": "c2",
+      "text": "“Previously on…” ready to read",
+      "done": true
+    },
+    {
+      "id": "c3",
+      "text": "Player view published"
+    },
+    {
+      "id": "c4",
+      "text": "The smugglers' note printed"
+    }
+  ]
+}

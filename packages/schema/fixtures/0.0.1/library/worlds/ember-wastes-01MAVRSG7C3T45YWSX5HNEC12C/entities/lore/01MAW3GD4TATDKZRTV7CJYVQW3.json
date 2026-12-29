@@ -1,0 +1,24 @@
+{
+  "kind": "lore",
+  "schemaVersion": 1,
+  "id": "01MAW3GD4TATDKZRTV7CJYVQW3",
+  "worldId": "01MAVRSG7C3T45YWSX5HNEC12C",
+  "name": "The Burning",
+  "visibility": "players",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "category": "history",
+  "summary": "The day the dunes turned to glass.",
+  "ext": {
+    "fixtures": {
+      "keepMe": [
+        1,
+        "two",
+        {
+          "nested": true
+        }
+      ],
+      "note": "unknown to Waystone"
+    }
+  }
+}

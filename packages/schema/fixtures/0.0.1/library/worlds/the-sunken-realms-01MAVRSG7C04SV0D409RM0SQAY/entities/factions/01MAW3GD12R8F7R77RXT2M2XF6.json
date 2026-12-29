@@ -1,0 +1,17 @@
+{
+  "kind": "faction",
+  "schemaVersion": 1,
+  "id": "01MAW3GD12R8F7R77RXT2M2XF6",
+  "worldId": "01MAVRSG7C04SV0D409RM0SQAY",
+  "name": "The Saltwater Brotherhood",
+  "visibility": "players",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "attitude": "hostile",
+  "summary": "Smugglers who run Gull’s Rest after dark.",
+  "leaderId": "01MAW2ZT1M2ZDP6TZBRS0EATDZ",
+  "headquartersId": "01MAW2ZSZ8NH89D82SWCCTR6SM",
+  "goals": "Keep the harbour’s night trade flowing, and the Admiralty out.",
+  "description": "Fishermen by day, smugglers by night, led in public by @[Captain Vex](npc:01MAW2ZT1M2ZDP6TZBRS0EATDZ) from the back room of @[The Drowned Anchor](location:01MAW2ZSZ8NH89D82SWCCTR6SM). Everyone in @[Gull’s Rest](location:01MAW2ZSZ1DN60HYF35JXY3H8B) owes them something.",
+  "dmNotes": "Captain Vex is the face; Harbourmaster Ilse is the real leader and keeps the ledgers."
+}

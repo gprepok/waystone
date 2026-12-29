@@ -1,0 +1,58 @@
+{
+  "kind": "session",
+  "schemaVersion": 1,
+  "id": "01MAXZMDVZW27YWHY9CJAW136M",
+  "campaignId": "01MAVRSG7WRQ1WWP09S8JYGDXF",
+  "number": 3,
+  "name": "Session 3",
+  "date": "2026-12-28",
+  "visibility": "players",
+  "createdAt": "2026-12-28T09:27:47.327Z",
+  "updatedAt": "2026-12-28T19:07:12.561Z",
+  "startedAt": "2026-12-28T10:40:06.108Z",
+  "fight": {
+    "encounterId": "01MAZ7E9X2K4R8T1V3W5Y7Z9A3",
+    "name": "Reef sharks",
+    "startedAt": "2026-12-28T13:26:07.735Z",
+    "round": 1,
+    "combatants": [
+      {
+        "id": "3ef480da-a",
+        "characterId": "01MAW2ZTAKSXBPPAAWE8S7F2GB",
+        "name": "Bryn of the Tidewood",
+        "initiative": 13
+      },
+      {
+        "id": "91c8ff72-1",
+        "characterId": "01MAW2ZT592GXP9D9GZP6PC5FV",
+        "name": "Mirel Ashgrove",
+        "initiative": 13
+      },
+      {
+        "id": "5236c441-2",
+        "characterId": "01MAW2ZTAZXA0A4TR8JX08766V",
+        "name": "Torvald Stonebrow",
+        "initiative": 12
+      },
+      {
+        "id": "XGR7S275WS",
+        "monster": "srd-5.2:monster:reef-shark",
+        "name": "Reef Shark A",
+        "initiative": 16,
+        "hitPoints": 22,
+        "maxHitPoints": 22,
+        "armorClass": 12
+      },
+      {
+        "id": "6A5XWKFES5",
+        "monster": "srd-5.2:monster:reef-shark",
+        "name": "Reef Shark B",
+        "initiative": 18,
+        "hitPoints": 14,
+        "maxHitPoints": 22,
+        "armorClass": 12
+      }
+    ],
+    "turn": "91c8ff72-1"
+  }
+}

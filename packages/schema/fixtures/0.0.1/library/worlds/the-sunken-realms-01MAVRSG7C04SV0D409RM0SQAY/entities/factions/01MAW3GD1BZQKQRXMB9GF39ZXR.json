@@ -1,0 +1,14 @@
+{
+  "kind": "faction",
+  "schemaVersion": 1,
+  "id": "01MAW3GD1BZQKQRXMB9GF39ZXR",
+  "worldId": "01MAVRSG7C04SV0D409RM0SQAY",
+  "name": "The Coastal Watch",
+  "visibility": "players",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "attitude": "friendly",
+  "summary": "A handful of tired guards and one lantern.",
+  "headquartersId": "01MAW2ZSZ1DN60HYF35JXY3H8B",
+  "goals": "Keep the coast road safe and the wreckers away."
+}

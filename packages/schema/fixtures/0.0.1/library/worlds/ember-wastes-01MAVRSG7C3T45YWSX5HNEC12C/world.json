@@ -1,0 +1,25 @@
+{
+  "kind": "world",
+  "schemaVersion": 1,
+  "id": "01MAVRSG7C3T45YWSX5HNEC12C",
+  "name": "Ember Wastes",
+  "summary": "A cracked desert of glass dunes and fire-born giants.",
+  "visibility": "players",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "tags": [
+    "desert"
+  ],
+  "ext": {
+    "fixtures": {
+      "keepMe": [
+        1,
+        "two",
+        {
+          "nested": true
+        }
+      ],
+      "note": "unknown to Waystone"
+    }
+  }
+}

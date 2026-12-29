@@ -1,0 +1,12 @@
+{
+  "kind": "lore",
+  "schemaVersion": 1,
+  "id": "01MAW3GD3PWNVRSEN1F7F8KHJ0",
+  "worldId": "01MAVRSG7C04SV0D409RM0SQAY",
+  "name": "Dark-moon Tides",
+  "visibility": "players",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "category": "geography",
+  "summary": "Once each dark moon the sea pulls back for a night."
+}

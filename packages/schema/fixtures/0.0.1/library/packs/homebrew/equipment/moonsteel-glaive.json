@@ -1,0 +1,56 @@
+{
+  "kind": "dnd5e.item",
+  "key": "homebrew:item:moonsteel-glaive",
+  "name": "Moonsteel Glaive",
+  "category": "weapon",
+  "cost": {
+    "text": "40 GP",
+    "cp": 4000
+  },
+  "weight": {
+    "text": "6 lb.",
+    "lb": 6
+  },
+  "description": "Forged by the Moonkin smiths of the Silverfen; the blade glows faintly at night.",
+  "weapon": {
+    "category": "Martial",
+    "type": "Melee",
+    "damage": {
+      "text": "1d10 Slashing",
+      "dice": "1d10",
+      "type": "Slashing"
+    },
+    "propertiesText": "Heavy, Reach, Two-Handed",
+    "properties": [
+      {
+        "name": "Heavy"
+      },
+      {
+        "name": "Reach"
+      },
+      {
+        "name": "Two-Handed"
+      }
+    ],
+    "mastery": "Graze"
+  },
+  "visibility": "players",
+  "schemaVersion": 1,
+  "source": {
+    "pack": "homebrew"
+  },
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "ext": {
+    "fixtures": {
+      "keepMe": [
+        1,
+        "two",
+        {
+          "nested": true
+        }
+      ],
+      "note": "unknown to Waystone"
+    }
+  }
+}

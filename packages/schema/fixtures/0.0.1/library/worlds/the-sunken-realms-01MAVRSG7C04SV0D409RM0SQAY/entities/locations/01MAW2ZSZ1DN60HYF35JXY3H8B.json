@@ -1,0 +1,18 @@
+{
+  "kind": "location",
+  "schemaVersion": 1,
+  "id": "01MAW2ZSZ1DN60HYF35JXY3H8B",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "worldId": "01MAVRSG7C04SV0D409RM0SQAY",
+  "name": "Gull’s Rest",
+  "type": "town",
+  "visibility": "players",
+  "parentId": "01MAW2ZSYNCMBV2JHC522KD474",
+  "summary": "A smugglers’ harbour pretending to be a fishing town.",
+  "description": "Crooked houses, a crooked harbour and a lighthouse that hasn’t been lit in twenty years. Everyone here knows someone who knows a smuggler.",
+  "tags": [
+    "harbour",
+    "smugglers"
+  ]
+}

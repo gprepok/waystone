@@ -1,0 +1,23 @@
+{
+  "kind": "player",
+  "schemaVersion": 1,
+  "id": "01MAW2ZT4EDYPK238AYAQN0TWA",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "name": "Alex",
+  "pronouns": "they/them",
+  "active": true,
+  "dmNotes": "Discord: @alexplays. Can’t make the first Friday of the month.",
+  "ext": {
+    "fixtures": {
+      "keepMe": [
+        1,
+        "two",
+        {
+          "nested": true
+        }
+      ],
+      "note": "unknown to Waystone"
+    }
+  }
+}

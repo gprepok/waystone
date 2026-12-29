@@ -1,0 +1,38 @@
+{
+  "kind": "npc",
+  "schemaVersion": 1,
+  "id": "01MAW2ZT1ZNN68R25K083PAKAC",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "worldId": "01MAVRSG7C04SV0D409RM0SQAY",
+  "name": "Sahuagin raiders",
+  "category": "creature",
+  "visibility": "players",
+  "attitude": "hostile",
+  "locationId": "01MAW2ZT0N4XG9CF41HBKNRVJE",
+  "summary": "They claim the wreck, and the reef around it.",
+  "source": "srd-5.2:monster:sahuagin-warrior",
+  "stats": {
+    "creature": "Medium Fiend, Lawful Evil",
+    "armorClass": "12",
+    "initiative": "+0 (10)",
+    "hitPoints": "22 (4d8 + 4)",
+    "speed": "30 ft., Swim 40 ft.",
+    "abilities": {
+      "str": 13,
+      "dex": 11,
+      "con": 12,
+      "int": 12,
+      "wis": 13,
+      "cha": 9
+    },
+    "skills": "Perception +5",
+    "resistances": "Acid, Cold",
+    "senses": "Darkvision 120 ft.; Passive Perception 15",
+    "languages": "Sahuagin",
+    "challenge": "1/2 (XP 100; PB +2)",
+    "traits": "***Blood Frenzy.*** The sahuagin has Advantage on attack rolls against any creature that doesn’t have all its Hit Points.\n\n***Limited Amphibiousness.*** The sahuagin can breathe air and water, but it must be submerged at least once every 4 hours to avoid suffocating outside water.\n\n***Shark Telepathy.*** The sahuagin can magically control sharks within 120 feet of itself, using a special telepathy.",
+    "actions": "***Multiattack.*** The sahuagin makes two Claw attacks.\n\n***Claw.*** *Melee Attack Roll:* +3, reach 5 ft. *Hit:* 4 (1d6 + 1) Slashing damage.",
+    "bonusActions": "***Aquatic Charge.*** The sahuagin swims up to its Swim Speed straight toward an enemy it can see."
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "kind": "session",
+  "schemaVersion": 1,
+  "id": "01MAWV0D1HRMV87QTJT521YG5F",
+  "campaignId": "01MAVRSG7WRQ1WWP09S8JYGDXF",
+  "number": 1,
+  "name": "Session 1: Arrival",
+  "date": "2026-12-27",
+  "attendance": [
+    "01MAW2ZT4EDYPK238AYAQN0TWA",
+    "01MAW2ZT4PC77P50S0QYHH3VWX",
+    "01MAW2ZT51CAH45HEAB359DP0M"
+  ],
+  "recap": "The party arrived at the start of @[The Drowned Crown](campaign:01MAVRSG7WRQ1WWP09S8JYGDXF). They met @[The Glass Prophet](npc:01MAW2ZTCQQYNNGXRGZ4W7AZW5), who asked for help, and spent the night in the harbour inn.\n\n- The innkeeper warned them about the fog.\n- Someone left a note under the door.",
+  "dmNotes": "Next time: the note is from the smugglers. Have the fog roll in during the first scene.",
+  "tags": [
+    "arrival"
+  ],
+  "visibility": "players",
+  "startedAt": "2026-12-27T22:47:42.385Z",
+  "createdAt": "2026-12-27T22:47:42.385Z",
+  "updatedAt": "2026-12-27T22:47:42.747Z",
+  "endedAt": "2026-12-27T22:47:42.747Z",
+  "threads": [
+    {
+      "id": "note",
+      "text": "Who slipped the note under the door, and why?"
+    },
+    {
+      "id": "crew",
+      "text": "Vex's missing crew member"
+    },
+    {
+      "id": "fog",
+      "text": "Old Maren's warning about the fog",
+      "done": true
+    }
+  ],
+  "ext": {
+    "fixtures": {
+      "keepMe": [
+        1,
+        "two",
+        {
+          "nested": true
+        }
+      ],
+      "note": "unknown to Waystone"
+    }
+  }
+}

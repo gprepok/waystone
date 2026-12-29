@@ -1,0 +1,13 @@
+{
+  "kind": "lore",
+  "schemaVersion": 1,
+  "id": "01MAW3GD35AD64SK73X03WTJ5V",
+  "worldId": "01MAVRSG7C04SV0D409RM0SQAY",
+  "name": "The Tide Mother",
+  "visibility": "players",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "category": "religion",
+  "summary": "The fisherfolk’s goddess of the turning tide.",
+  "description": "Shrines of driftwood and shells line the harbour. Sailors leave a coin before every voyage and take it back if they return."
+}

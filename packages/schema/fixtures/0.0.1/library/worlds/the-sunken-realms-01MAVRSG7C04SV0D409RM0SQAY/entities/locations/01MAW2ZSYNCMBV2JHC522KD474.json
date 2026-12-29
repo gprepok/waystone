@@ -1,0 +1,13 @@
+{
+  "kind": "location",
+  "schemaVersion": 1,
+  "id": "01MAW2ZSYNCMBV2JHC522KD474",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "worldId": "01MAVRSG7C04SV0D409RM0SQAY",
+  "name": "The Saltmarsh Coast",
+  "type": "region",
+  "visibility": "players",
+  "summary": "Marsh, cliffs and a grey, restless sea.",
+  "description": "A long coast of salt marsh and chalk cliffs. Fishing villages cling to the few safe harbours; everything else belongs to the tide."
+}

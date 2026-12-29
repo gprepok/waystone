@@ -1,0 +1,14 @@
+{
+  "kind": "location",
+  "schemaVersion": 1,
+  "id": "01MAW2ZT02D34BT3V5RX95XHT3",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "worldId": "01MAVRSG7C04SV0D409RM0SQAY",
+  "name": "Velmarra",
+  "type": "city",
+  "visibility": "players",
+  "parentId": "01MAW2ZSYNCMBV2JHC522KD474",
+  "summary": "The drowned city that rises on dark-moon nights.",
+  "description": "For one night each dark moon the tide pulls back and Velmarra’s spires stand in the open air, dripping and silent."
+}

@@ -1,0 +1,48 @@
+{
+  "kind": "campaign",
+  "schemaVersion": 1,
+  "id": "01MAVRSG8BQRY3W2RM2VVVJ61M",
+  "worldId": "01MAVRSG7C3T45YWSX5HNEC12C",
+  "name": "The Glass Prophet",
+  "system": {
+    "id": "dnd5e",
+    "ruleset": "2024"
+  },
+  "status": "paused",
+  "summary": "Follow the prophet across the burning dunes.",
+  "visibility": "dm",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "levelRange": {
+    "min": 5,
+    "max": 5
+  },
+  "involves": {
+    "locations": [
+      "01MAW2ZTBG46F88GN2V1296M30",
+      "01MAW2ZTBYTD5QAT1516DQJQPM",
+      "01MAW2ZTCA2114R0CVQZF2EA1Z"
+    ],
+    "npcs": [
+      "01MAW2ZTCQQYNNGXRGZ4W7AZW5"
+    ],
+    "factions": [
+      "01MAW3GD46T8CHJV19A07WHNPS"
+    ],
+    "lore": [
+      "01MAW3GD4TATDKZRTV7CJYVQW3"
+    ]
+  },
+  "ext": {
+    "fixtures": {
+      "keepMe": [
+        1,
+        "two",
+        {
+          "nested": true
+        }
+      ],
+      "note": "unknown to Waystone"
+    }
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "kind": "character",
+  "schemaVersion": 1,
+  "id": "01MAW2ZT592GXP9D9GZP6PC5FV",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-28T13:33:16.331Z",
+  "campaignId": "01MAVRSG7WRQ1WWP09S8JYGDXF",
+  "playerId": "01MAW2ZT4EDYPK238AYAQN0TWA",
+  "name": "Mirel Ashgrove",
+  "system": {
+    "id": "dnd5e",
+    "ruleset": "2024"
+  },
+  "build": {
+    "abilityScores": {
+      "method": "standard-array",
+      "base": {
+        "str": 15,
+        "dex": 13,
+        "con": 14,
+        "int": 8,
+        "wis": 12,
+        "cha": 10
+      }
+    },
+    "species": {
+      "key": "srd-5.2:species:human",
+      "size": "Medium",
+      "skills": [
+        "perception"
+      ]
+    },
+    "background": {
+      "key": "srd-5.2:background:soldier",
+      "abilityIncreases": {
+        "str": 2,
+        "con": 1
+      },
+      "equipment": "A"
+    },
+    "classes": [
+      {
+        "key": "srd-5.2:class:fighter",
+        "level": 1,
+        "skills": [
+          "history",
+          "survival"
+        ],
+        "weaponMasteries": [
+          "srd-5.2:item:longsword",
+          "srd-5.2:item:shortbow",
+          "srd-5.2:item:dagger"
+        ],
+        "choices": {
+          "starting-equipment": "A"
+        }
+      }
+    ],
+    "feats": [
+      {
+        "key": "srd-5.2:feat:savage-attacker",
+        "source": "background"
+      },
+      {
+        "key": "srd-5.2:feat:alert",
+        "source": "species"
+      },
+      {
+        "key": "srd-5.2:feat:defense",
+        "source": "class",
+        "class": "srd-5.2:class:fighter",
+        "level": 1
+      }
+    ],
+    "equipment": [
+      {
+        "item": "srd-5.2:item:chain-mail",
+        "quantity": 1,
+        "equipped": true
+      },
+      {
+        "item": "srd-5.2:item:shield",
+        "quantity": 1,
+        "equipped": true
+      },
+      {
+        "item": "srd-5.2:item:longsword",
+        "quantity": 1,
+        "equipped": true
+      },
+      {
+        "item": "srd-5.2:item:shortbow",
+        "quantity": 1,
+        "equipped": true
+      },
+      {
+        "item": "srd-5.2:item:arrows",
+        "quantity": 20
+      },
+      {
+        "item": "srd-5.2:item:dagger",
+        "quantity": 2
+      },
+      {
+        "item": "srd-5.2:item:explorers-pack",
+        "quantity": 1
+      },
+      {
+        "name": "GP",
+        "quantity": 14
+      }
+    ]
+  },
+  "visibility": "players",
+  "details": {
+    "alignment": "Neutral Good",
+    "personality": "Steady, dry humour, keeps watch so others can sleep.",
+    "backstory": "Served on the coastal watch until the night the Sea Queen went down and the watch was ordered to look away."
+  },
+  "state": {
+    "hitPoints": 6
+  }
+}

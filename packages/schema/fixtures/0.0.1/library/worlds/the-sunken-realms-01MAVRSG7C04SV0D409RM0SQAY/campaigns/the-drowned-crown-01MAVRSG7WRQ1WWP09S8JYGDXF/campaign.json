@@ -1,0 +1,84 @@
+{
+  "kind": "campaign",
+  "schemaVersion": 1,
+  "id": "01MAVRSG7WRQ1WWP09S8JYGDXF",
+  "worldId": "01MAVRSG7C04SV0D409RM0SQAY",
+  "name": "The Drowned Crown",
+  "system": {
+    "id": "dnd5e",
+    "ruleset": "2024"
+  },
+  "status": "active",
+  "summary": "Recover the crown of Velmarra before the tide returns.",
+  "visibility": "players",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-28T11:53:16.319Z",
+  "levelRange": {
+    "min": 1,
+    "max": 10
+  },
+  "tone": "Eerie, adventurous",
+  "themes": [
+    "mystery",
+    "exploration"
+  ],
+  "startDate": "2027-01-09",
+  "inWorldDate": "First night of the dark moon",
+  "involves": {
+    "locations": [
+      "01MAW2ZSZ1DN60HYF35JXY3H8B",
+      "01MAW2ZSZ8NH89D82SWCCTR6SM",
+      "01MAW2ZSZHQCAE3KZ541FJSJKP",
+      "01MAW2ZSZTHADR9SMA3X5VZBMF",
+      "01MAW2ZT02D34BT3V5RX95XHT3",
+      "01MAW2ZT0CVB4RCN2P3KXSST18",
+      "01MAW2ZT0N4XG9CF41HBKNRVJE"
+    ],
+    "npcs": [
+      "01MAW2ZT115C6FTQ6WV7FGNGTM",
+      "01MAW2ZT1B50S2DG4W21EZAJ15",
+      "01MAW2ZT1M2ZDP6TZBRS0EATDZ",
+      "01MAW2ZT1ZNN68R25K083PAKAC",
+      "01MAW2ZT28F15MM60XSAZVGN5J"
+    ],
+    "factions": [
+      "01MAW3GD12R8F7R77RXT2M2XF6",
+      "01MAW3GD1BZQKQRXMB9GF39ZXR",
+      "01MAW3GD1K44TQGEAS2JMTSRM7"
+    ],
+    "lore": [
+      "01MAW3GD2WH1NQY8D43JZ074E8",
+      "01MAW3GD35AD64SK73X03WTJ5V",
+      "01MAW3GD3D854RRRYDG6JPYJEC",
+      "01MAW3GD3PWNVRSEN1F7F8KHJ0",
+      "01MAW3GD3YJ24TQTS3A45ZQ4FT"
+    ]
+  },
+  "description": "The party arrives in @[Gull’s Rest](location:01MAW2ZSZ1DN60HYF35JXY3H8B) as the @[The Saltwater Brotherhood](faction:01MAW3GD12R8F7R77RXT2M2XF6) tightens its grip. @[Harbourmaster Ilse Varn](npc:01MAW2ZT115C6FTQ6WV7FGNGTM) has a job for them, and @[Old Maren](npc:01MAW2ZT1B50S2DG4W21EZAJ15) has a warning.",
+  "secrets": [
+    {
+      "id": "smugglerpaper",
+      "text": "The note is written on smugglers' paper: Old Maren will recognise it.",
+      "found": false
+    },
+    {
+      "id": "vexcrew",
+      "text": "Vex's missing crew member was taken by the Sahuagin, not drowned.",
+      "locationId": "01MAW2ZSZ8NH89D82SWCCTR6SM",
+      "found": false
+    },
+    {
+      "id": "lamp",
+      "text": "Someone lights the lighthouse lamp at midnight to signal the smugglers.",
+      "locationId": "01MAW2ZSZTHADR9SMA3X5VZBMF",
+      "found": false
+    },
+    {
+      "id": "ledger",
+      "text": "The harbourmaster's ledger shows the same ship arriving every new moon, with no cargo listed.",
+      "locationId": "01MAW2ZSZHQCAE3KZ541FJSJKP",
+      "found": false
+    }
+  ],
+  "partyLocationId": "01MAW2ZSZTHADR9SMA3X5VZBMF"
+}

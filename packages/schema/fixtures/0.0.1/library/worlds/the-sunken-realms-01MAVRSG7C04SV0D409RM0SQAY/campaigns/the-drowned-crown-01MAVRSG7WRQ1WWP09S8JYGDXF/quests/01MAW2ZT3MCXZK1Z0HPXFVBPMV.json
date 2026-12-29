@@ -1,0 +1,40 @@
+{
+  "kind": "quest",
+  "schemaVersion": 1,
+  "id": "01MAW2ZT3MCXZK1Z0HPXFVBPMV",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "campaignId": "01MAVRSG7WRQ1WWP09S8JYGDXF",
+  "name": "Smugglers’ Run",
+  "status": "rumoured",
+  "visibility": "players",
+  "giverId": "01MAW2ZT1B50S2DG4W21EZAJ15",
+  "locationIds": [
+    "01MAW2ZSZ8NH89D82SWCCTR6SM"
+  ],
+  "summary": "Lights move on the water at night. Old Maren wants to know whose.",
+  "objectives": [
+    {
+      "id": "watch",
+      "text": "Watch the harbour from the lighthouse",
+      "done": false,
+      "visibility": "players"
+    },
+    {
+      "id": "cellar",
+      "text": "Find the way down from the Drowned Anchor’s cellar",
+      "done": false,
+      "visibility": "dm"
+    }
+  ],
+  "rewards": [
+    {
+      "id": "potions",
+      "type": "item",
+      "item": "srd-5.2:item:potion-of-healing",
+      "quantity": 2,
+      "visibility": "players",
+      "note": "Maren’s last two"
+    }
+  ]
+}

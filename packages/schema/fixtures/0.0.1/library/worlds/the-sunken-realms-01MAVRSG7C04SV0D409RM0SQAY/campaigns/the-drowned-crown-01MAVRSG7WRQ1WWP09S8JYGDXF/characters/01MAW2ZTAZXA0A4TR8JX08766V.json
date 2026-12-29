@@ -1,0 +1,130 @@
+{
+  "kind": "character",
+  "schemaVersion": 1,
+  "id": "01MAW2ZTAZXA0A4TR8JX08766V",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "campaignId": "01MAVRSG7WRQ1WWP09S8JYGDXF",
+  "playerId": "01MAW2ZT51CAH45HEAB359DP0M",
+  "name": "Torvald Stonebrow",
+  "system": {
+    "id": "dnd5e",
+    "ruleset": "2024"
+  },
+  "build": {
+    "abilityScores": {
+      "method": "standard-array",
+      "base": {
+        "str": 13,
+        "dex": 10,
+        "con": 14,
+        "int": 8,
+        "wis": 15,
+        "cha": 12
+      }
+    },
+    "species": {
+      "key": "srd-5.2:species:dwarf"
+    },
+    "background": {
+      "key": "srd-5.2:background:acolyte",
+      "abilityIncreases": {
+        "wis": 2,
+        "cha": 1
+      },
+      "equipment": "A"
+    },
+    "classes": [
+      {
+        "key": "srd-5.2:class:cleric",
+        "level": 1,
+        "skills": [
+          "history",
+          "medicine"
+        ],
+        "choices": {
+          "divine-order": "Protector",
+          "starting-equipment": "A"
+        }
+      }
+    ],
+    "feats": [
+      {
+        "key": "srd-5.2:feat:magic-initiate",
+        "source": "background"
+      }
+    ],
+    "equipment": [
+      {
+        "item": "srd-5.2:item:chain-mail",
+        "quantity": 1,
+        "equipped": true
+      },
+      {
+        "item": "srd-5.2:item:shield",
+        "quantity": 1,
+        "equipped": true
+      },
+      {
+        "item": "srd-5.2:item:mace",
+        "quantity": 1,
+        "equipped": true
+      },
+      {
+        "name": "GP",
+        "quantity": 7
+      }
+    ],
+    "spells": [
+      {
+        "key": "srd-5.2:spell:sacred-flame",
+        "class": "srd-5.2:class:cleric"
+      },
+      {
+        "key": "srd-5.2:spell:guidance",
+        "class": "srd-5.2:class:cleric"
+      },
+      {
+        "key": "srd-5.2:spell:light",
+        "class": "srd-5.2:class:cleric"
+      },
+      {
+        "key": "srd-5.2:spell:cure-wounds",
+        "class": "srd-5.2:class:cleric",
+        "prepared": true
+      },
+      {
+        "key": "srd-5.2:spell:healing-word",
+        "class": "srd-5.2:class:cleric",
+        "prepared": true
+      },
+      {
+        "key": "srd-5.2:spell:bless",
+        "class": "srd-5.2:class:cleric",
+        "prepared": true
+      },
+      {
+        "key": "srd-5.2:spell:shield-of-faith",
+        "class": "srd-5.2:class:cleric",
+        "prepared": true
+      },
+      {
+        "key": "srd-5.2:spell:thaumaturgy",
+        "feat": "srd-5.2:feat:magic-initiate"
+      },
+      {
+        "key": "srd-5.2:spell:spare-the-dying",
+        "feat": "srd-5.2:feat:magic-initiate"
+      },
+      {
+        "key": "srd-5.2:spell:sanctuary",
+        "feat": "srd-5.2:feat:magic-initiate"
+      }
+    ]
+  },
+  "visibility": "players",
+  "details": {
+    "alignment": "Lawful Good",
+    "personality": "Slow to speak, quick to help."
+  }
+}

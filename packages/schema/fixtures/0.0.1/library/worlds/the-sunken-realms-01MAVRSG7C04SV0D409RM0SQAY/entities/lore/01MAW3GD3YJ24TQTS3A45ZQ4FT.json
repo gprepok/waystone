@@ -1,0 +1,13 @@
+{
+  "kind": "lore",
+  "schemaVersion": 1,
+  "id": "01MAW3GD3YJ24TQTS3A45ZQ4FT",
+  "worldId": "01MAVRSG7C04SV0D409RM0SQAY",
+  "name": "The Pact of the Crown",
+  "visibility": "dm",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "category": "magic",
+  "summary": "What the queen really promised.",
+  "description": "Whoever wears the crown commands the tide, and owes the sea a life for every year they wear it."
+}

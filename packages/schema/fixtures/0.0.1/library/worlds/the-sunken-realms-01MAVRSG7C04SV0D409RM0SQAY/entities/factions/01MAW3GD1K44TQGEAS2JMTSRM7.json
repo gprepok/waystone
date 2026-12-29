@@ -1,0 +1,15 @@
+{
+  "kind": "faction",
+  "schemaVersion": 1,
+  "id": "01MAW3GD1K44TQGEAS2JMTSRM7",
+  "worldId": "01MAVRSG7C04SV0D409RM0SQAY",
+  "name": "The Court Beneath",
+  "visibility": "dm",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "attitude": "indifferent",
+  "summary": "The drowned nobles of Velmarra, still holding court.",
+  "leaderId": "01MAW2ZT28F15MM60XSAZVGN5J",
+  "headquartersId": "01MAW2ZT0CVB4RCN2P3KXSST18",
+  "goals": "Restore the crown to their queen, and the city to the surface."
+}

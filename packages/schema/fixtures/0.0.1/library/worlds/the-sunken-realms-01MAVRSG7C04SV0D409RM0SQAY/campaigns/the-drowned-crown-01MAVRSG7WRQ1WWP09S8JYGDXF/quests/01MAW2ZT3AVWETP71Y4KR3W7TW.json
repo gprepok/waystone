@@ -1,0 +1,84 @@
+{
+  "kind": "quest",
+  "schemaVersion": 1,
+  "id": "01MAW2ZT3AVWETP71Y4KR3W7TW",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "campaignId": "01MAVRSG7WRQ1WWP09S8JYGDXF",
+  "name": "Raise the Drowned Crown",
+  "status": "active",
+  "visibility": "players",
+  "giverId": "01MAW2ZT115C6FTQ6WV7FGNGTM",
+  "locationIds": [
+    "01MAW2ZT02D34BT3V5RX95XHT3",
+    "01MAW2ZT0CVB4RCN2P3KXSST18",
+    "01MAW2ZT0N4XG9CF41HBKNRVJE"
+  ],
+  "summary": "Recover the crown of Velmarra before the tide returns.",
+  "description": "@[Harbourmaster Ilse Varn](npc:01MAW2ZT115C6FTQ6WV7FGNGTM) pays well for the crown of @[Velmarra](location:01MAW2ZT02D34BT3V5RX95XHT3), which lies somewhere in @[The Sunken Palace](location:01MAW2ZT0CVB4RCN2P3KXSST18). The chart in the @[Wreck of the Sea Queen](location:01MAW2ZT0N4XG9CF41HBKNRVJE) shows the way; the next @[Dark-moon Tides](lore:01MAW3GD3PWNVRSEN1F7F8KHJ0) are in nine days.",
+  "objectives": [
+    {
+      "id": "wreck",
+      "text": "Find the wreck of the Sea Queen and its chart of Velmarra",
+      "done": true,
+      "visibility": "players"
+    },
+    {
+      "id": "tide",
+      "text": "Enter Velmarra on the night of the dark moon",
+      "done": false,
+      "visibility": "players"
+    },
+    {
+      "id": "crown",
+      "text": "Take the crown from the Sunken Palace",
+      "done": false,
+      "visibility": "players"
+    },
+    {
+      "id": "truth",
+      "text": "Learn that the Harbourmaster runs the smugglers",
+      "done": false,
+      "visibility": "dm"
+    }
+  ],
+  "rewards": [
+    {
+      "id": "gold",
+      "type": "coins",
+      "amount": 500,
+      "unit": "gp",
+      "visibility": "players",
+      "note": "promised by the Harbourmaster"
+    },
+    {
+      "id": "trident",
+      "type": "item",
+      "item": "srd-5.2:magic-item:trident-of-fish-command",
+      "quantity": 1,
+      "visibility": "dm",
+      "note": "in the palace treasury"
+    },
+    {
+      "id": "ring",
+      "type": "item",
+      "item": "srd-5.2:magic-item:ring-of-swimming",
+      "quantity": 1,
+      "visibility": "dm"
+    },
+    {
+      "id": "xp",
+      "type": "xp",
+      "amount": 1200,
+      "visibility": "dm"
+    },
+    {
+      "id": "blessing",
+      "type": "other",
+      "text": "The Drowned Queen’s blessing",
+      "visibility": "dm",
+      "note": "if the crown goes back to her"
+    }
+  ],
+  "dmNotes": "Three endings: give the crown to Ilse (she rises, the town suffers), keep it (the queen hunts them), or return it to the queen."
+}

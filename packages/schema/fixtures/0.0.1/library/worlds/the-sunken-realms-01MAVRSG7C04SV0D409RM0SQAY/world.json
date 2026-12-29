@@ -1,0 +1,17 @@
+{
+  "kind": "world",
+  "schemaVersion": 1,
+  "id": "01MAVRSG7C04SV0D409RM0SQAY",
+  "name": "The Sunken Realms",
+  "summary": "Drowned kingdoms beneath a restless sea, where the tide reveals old crowns.",
+  "visibility": "dm",
+  "createdAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "description": "When the moon is dark the tide pulls back for a single night, and the spires of Velmarra rise out of the water.\n\nThe coastal towns trade in salvage, rumours and the occasional cursed relic.",
+  "tags": [
+    "coastal",
+    "ruins",
+    "undead"
+  ],
+  "dmNotes": "The last queen of Velmarra is not dead. She is waiting."
+}

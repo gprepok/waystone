@@ -1,0 +1,48 @@
+{
+  "kind": "session",
+  "schemaVersion": 1,
+  "id": "01MAYH36SFH2QD829757QMV2GV",
+  "campaignId": "01MAVRSG7WRQ1WWP09S8JYGDXF",
+  "number": 4,
+  "name": "Session 4",
+  "date": "2026-12-28",
+  "visibility": "players",
+  "createdAt": "2026-12-28T14:32:57.391Z",
+  "updatedAt": "2026-12-28T14:40:07.172Z",
+  "checklist": [
+    {
+      "id": "K7V165KTN6",
+      "text": "Everyone's coming"
+    },
+    {
+      "id": "GYQXVJGTTY",
+      "text": "“Previously on…” ready to read"
+    },
+    {
+      "id": "8YK8DTQHTQ",
+      "text": "Player view published"
+    },
+    {
+      "id": "5XVHRBP3HQ",
+      "text": "Maps and handouts at hand"
+    },
+    {
+      "id": "SYV4AB6BR2",
+      "text": "Music and ambience ready"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "3WNA9J084M",
+      "title": "Fog at the Port",
+      "kinds": [
+        "fight"
+      ],
+      "locationId": "01MAW2ZSZ1DN60HYF35JXY3H8B",
+      "npcIds": [
+        "01MAW2ZT1M2ZDP6TZBRS0EATDZ"
+      ],
+      "encounterId": "01MAZ7E9X2K4R8T1V3W5Y7Z9A3"
+    }
+  ]
+}
