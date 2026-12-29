@@ -33,7 +33,7 @@ interface Placing {
 export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorldMap; editable: boolean; /** Fill the window (full screen). */ tall?: boolean }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const search = route.useSearch() as { pin?: string; at?: string };
+  const search = route.useSearch() as { pin?: string; area?: string; at?: string };
   const m = map.data;
   const picture = surfaceOf(m)!;
   const maps = useMaps(m.worldId);
@@ -41,19 +41,21 @@ export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorld
   const targets = usePinTargets(m.worldId);
   const [editing, setEditing] = useState(false);
   const [tool, setTool] = useState<Tool>("select");
-  const [selected, setSelected] = useState<Selected>(search.pin ? { kind: "pin", id: search.pin } : null);
+  const [selected, setSelected] = useState<Selected>(search.pin ? { kind: "pin", id: search.pin } : search.area ? { kind: "area", id: search.area } : null);
   const [floors, setFloors] = useState<Record<string, string>>({});
   const [asPlayers, setAsPlayers] = useState(false);
   const playerView = useIsPlayerView();
   const [placing, setPlacing] = useState<Placing | null>(null);
   const [focus, setFocus] = useState<{ x: number; y: number; key: string; width?: number } | undefined>(() => {
     const pin = (m.pins ?? []).find((p) => p.id === search.pin);
-    return pin ? { x: pin.x, y: pin.y, key: pin.id } : undefined;
+    if (pin) return { x: pin.x, y: pin.y, key: pin.id };
+    const area = (m.areas ?? []).find((a) => a.id === search.area);
+    return area ? { ...centreOf(area.points), key: area.id } : undefined;
   });
   // Where the view started, from the address (a linked spot), unless it opens at a pin.
   const [initial] = useState(() => {
     const [x, y, zoom] = (search.at ?? "").split(",").map(Number);
-    return !search.pin && Number.isFinite(x) && Number.isFinite(y) && zoom ? { x: x!, y: y!, zoom } : undefined;
+    return !search.pin && !search.area && Number.isFinite(x) && Number.isFinite(y) && zoom ? { x: x!, y: y!, zoom } : undefined;
   });
   const last = useRef<{ view: View; viewport: { width: number; height: number }; at: { x: number; y: number; zoom: number } } | null>(null);
   const [levelKey, setLevelKey] = useState("");
@@ -100,6 +102,8 @@ export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorld
     setSelected(s);
     const pin = s?.kind === "pin" ? pins.find((p) => p.id === s.id) : undefined;
     if (pin && !editing) setFocus({ x: pin.x, y: pin.y, key: `${pin.id}-${Date.now()}` });
+    const area = s?.kind === "area" ? areas.find((a) => a.id === s.id) : undefined;
+    if (area && !editing) setFocus({ ...centreOf(area.points), key: `${area.id}-${Date.now()}` });
   };
   // Measuring a route, setting the scale, drawing an area: points as fractions, flat.
   const [measuring, setMeasuring] = useState(false);
@@ -266,7 +270,7 @@ export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorld
             <>
               <PlacedMaps all={all} parent={map} overlay={o} floors={floors} asPlayers={asPlayers} placeName={placeName} items={itemsOf} {...(placing ? { skip: placing.childId } : {})} />
               {visible(areas).map((a) => (
-                <AreaOver key={a.id} area={a} surface={picture} overlay={o} editing={editing && tool === "select"} selected={selected?.kind === "area" && selected.id === a.id} onSelect={() => setSelected({ kind: "area", id: a.id })} />
+                <AreaOver key={a.id} area={a} surface={picture} overlay={o} editing={editing && tool === "select"} selected={selected?.kind === "area" && selected.id === a.id} onSelect={() => setSelected({ kind: "area", id: a.id })} {...(editing ? {} : { onOpen: () => setSelected({ kind: "area", id: a.id }) })} />
               ))}
               {measuring && <LineOver points={measured} surface={picture} overlay={o} />}
               {editing && tool === "scale" && <LineOver points={scalePoints} surface={picture} overlay={o} color="#ffc966" />}
@@ -318,7 +322,7 @@ export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorld
         ) : editing && tool === "area" ? (
           <AreaDraftPanel points={areaDraft} onUndo={() => setAreaDraft((a) => a.slice(0, -2))} onFinish={finishArea} onCancel={() => (setAreaDraft([]), setTool("select"))} />
         ) : editing && selectedArea ? (
-          <AreaInspector key={selectedArea.id} map={map} area={selectedArea} onDone={() => setSelected(null)} />
+          <AreaInspector key={selectedArea.id} map={map} area={selectedArea} targets={targets} onDone={() => setSelected(null)} />
         ) : editing && tool === "place" ? (
           <PlacePanel
             map={map}
@@ -346,13 +350,7 @@ export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorld
             <OnThisMap map={current.map} targets={targets} selected={selected} onSelect={current.map.path === map.path ? select : setSelected} asPlayers={asPlayers} />
             <PlacesWithMaps level={current} all={all} floors={floors} asPlayers={asPlayers} placeName={placeName} onZoom={zoomInto} />
             {current.map.path === map.path && (
-              <AreasList
-                areas={visible(areas)}
-                onSelect={(a) => {
-                  const c = centreOf(a.points);
-                  setFocus({ ...c, key: `${a.id}-${Date.now()}` });
-                }}
-              />
+              <AreasList areas={visible(areas)} selectedId={selected?.kind === "area" ? selected.id : undefined} targets={targets} onSelect={(a) => select({ kind: "area", id: a.id })} />
             )}
           </>
         )}

@@ -111,6 +111,10 @@ export async function updateMapItems<K extends "pins" | "labels" | "areas">(
 }
 
 /** The pins, on any map, that stand for `id` (a place, an NPC, an encounter or a quest). */
-export function pinsFor(maps: StoredWorldMap[], id: string): { map: StoredWorldMap; pinId: string }[] {
-  return maps.flatMap((map) => (map.data.pins ?? []).filter((p) => p.link?.id === id).map((p) => ({ map, pinId: p.id })));
+export function pinsFor(maps: StoredWorldMap[], id: string): ({ map: StoredWorldMap; pinId: string } | { map: StoredWorldMap; areaId: string })[] {
+  return maps.flatMap((map) => [
+    ...(map.data.pins ?? []).filter((p) => p.link?.id === id).map((p) => ({ map, pinId: p.id })),
+    // An area standing for it: a district, a faction's territory.
+    ...(map.data.areas ?? []).filter((a) => a.link?.id === id).map((a) => ({ map, areaId: a.id })),
+  ]);
 }

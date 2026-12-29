@@ -1,5 +1,5 @@
 import type { MapRegion, MapScale } from "@waystone/schema";
-import { Badge, Button, Checkbox, Select, TextField, cn } from "@waystone/ui";
+import { Badge, Button, Checkbox, Select, TextArea, TextField, cn } from "@waystone/ui";
 import { Trash2, Undo2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,7 +7,8 @@ import { type StoredWorldMap, updateMapItems } from "../../data/maps";
 import { saveChanges } from "../../data/save";
 import { type Overlay } from "./MapViewer";
 import { PACES, type Pace, UNITS, type Unit, formatLength, routeLength, scaleFrom, toMiles, travelDays, travelHours } from "./measure";
-import { PIN_COLORS, type PinColor } from "./pins";
+import { LinkSelect, PIN_COLORS, type PinColor, PinLinkTo, type PinTargets } from "./pins";
+import { Prose } from "../common";
 
 /**
  * Measuring and areas on a map (PLANNING.md Phase 3b, M6): a route measured for its length and
@@ -55,7 +56,8 @@ function centreOf(points: number[]): { x: number; y: number } {
   return { x: x / n, y: y / n };
 }
 
-export function AreaOver({ area, surface, overlay, selected, editing, onSelect }: { area: MapRegion; surface: Surface; overlay: Overlay; selected: boolean; editing: boolean; onSelect: () => void }) {
+/** `onOpen`: outside edit mode, the area's name opens it (its outline doesn't, so the map still pans over it). */
+export function AreaOver({ area, surface, overlay, selected, editing, onSelect, onOpen }: { area: MapRegion; surface: Surface; overlay: Overlay; selected: boolean; editing: boolean; onSelect: () => void; onOpen?: () => void }) {
   const color = PIN_COLORS[(area.color ?? "violet") as PinColor];
   const centre = centreOf(area.points);
   return (
@@ -79,13 +81,29 @@ export function AreaOver({ area, surface, overlay, selected, editing, onSelect }
           }}
         />
       </svg>
-      <span
-        aria-hidden
-        className="pointer-events-none absolute whitespace-nowrap rounded bg-night/70 px-1.5 py-0.5 text-xs font-bold tracking-[0.08em] uppercase"
-        style={{ left: `${centre.x * 100}%`, top: `${centre.y * 100}%`, color, transform: `translate(-50%, -50%) scale(${1 / overlay.scale})` }}
-      >
-        {area.name}
-      </span>
+      {onOpen && !editing ? (
+        <button
+          type="button"
+          data-map-item
+          aria-pressed={selected}
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpen();
+          }}
+          className={cn("absolute cursor-pointer whitespace-nowrap rounded border-0 bg-night/70 px-1.5 py-0.5 text-xs font-bold tracking-[0.08em] uppercase hover:bg-night/90", selected && "ring-2 ring-arcane")}
+          style={{ left: `${centre.x * 100}%`, top: `${centre.y * 100}%`, color, transform: `translate(-50%, -50%) scale(${1 / overlay.scale})` }}
+        >
+          {area.name}
+        </button>
+      ) : (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute whitespace-nowrap rounded bg-night/70 px-1.5 py-0.5 text-xs font-bold tracking-[0.08em] uppercase"
+          style={{ left: `${centre.x * 100}%`, top: `${centre.y * 100}%`, color, transform: `translate(-50%, -50%) scale(${1 / overlay.scale})` }}
+        >
+          {area.name}
+        </span>
+      )}
     </>
   );
 }
@@ -227,15 +245,26 @@ export function AreaDraftPanel({ points, onUndo, onFinish, onCancel }: { points:
   );
 }
 
-export function AreaInspector({ map, area, onDone }: { map: StoredWorldMap; area: MapRegion; onDone: () => void }) {
+export function AreaInspector({ map, area, targets, onDone }: { map: StoredWorldMap; area: MapRegion; targets: PinTargets; onDone: () => void }) {
   const { t } = useTranslation();
   const [name, setName] = useState(area.name);
+  const [note, setNote] = useState(area.note ?? "");
   const change = (fn: (a: MapRegion) => MapRegion | null) =>
     void updateMapItems(map, "areas", (list) => list.flatMap((a) => (a.id === area.id ? [fn(a)].filter((x): x is MapRegion => x !== null) : [a])));
   return (
     <section aria-label={t("maps.areas.editing")} className="grid gap-3">
       <h2 className="text-xs font-bold tracking-[0.08em] text-faint uppercase">{t("maps.areas.area")}</h2>
       <TextField label={t("fields.name")} value={name} maxLength={200} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() && name !== area.name && change((a) => ({ ...a, name: name.trim() }))} />
+      <LinkSelect
+        link={area.link}
+        targets={targets}
+        onChange={(link) =>
+          change((a) => {
+            const { link: _, ...rest } = a;
+            return link ? { ...rest, link } : rest;
+          })
+        }
+      />
       <fieldset className="grid gap-1.5">
         <legend className="mb-1 text-sm font-medium text-ink">{t("maps.pins.color")}</legend>
         <div className="flex flex-wrap gap-1.5">
@@ -245,6 +274,20 @@ export function AreaInspector({ map, area, onDone }: { map: StoredWorldMap; area
           })}
         </div>
       </fieldset>
+      <TextArea
+        label={t("maps.pins.note")}
+        value={note}
+        rows={3}
+        maxLength={2000}
+        onChange={(e) => setNote(e.target.value)}
+        onBlur={() =>
+          note !== (area.note ?? "") &&
+          change((a) => {
+            const { note: _, ...rest } = a;
+            return note.trim() ? { ...rest, note } : rest;
+          })
+        }
+      />
       <Checkbox label={t("maps.pins.playersSee")} checked={area.visibility === "players"} onChange={(e) => change((a) => ({ ...a, visibility: e.target.checked ? "players" : "dm" }))} />
       <div className="flex flex-wrap justify-between gap-2">
         <Button size="sm" variant="ghost" onClick={() => (change(() => null), onDone())}>
@@ -259,21 +302,34 @@ export function AreaInspector({ map, area, onDone }: { map: StoredWorldMap; area
   );
 }
 
-/** The map's areas, beside it. */
-export function AreasList({ areas, onSelect }: { areas: MapRegion[]; onSelect: (a: MapRegion) => void }) {
+/** The map's areas, beside it; the one chosen shows its note and what it stands for, as a pin does. */
+export function AreasList({ areas, selectedId, targets, onSelect }: { areas: MapRegion[]; selectedId?: string | undefined; targets: PinTargets; onSelect: (a: MapRegion) => void }) {
   const { t } = useTranslation();
   if (!areas.length) return null;
+  const chosen = areas.find((a) => a.id === selectedId);
   return (
     <section aria-labelledby="map-areas" className="grid gap-2">
       <h2 id="map-areas" className="text-xs font-bold tracking-[0.08em] text-faint uppercase">
         {t("maps.areas.title")}
       </h2>
+      {chosen && (
+        <div className="grid gap-2 rounded-lg border border-arcane/50 bg-raised p-3">
+          <p className="font-bold text-ink">{chosen.name}</p>
+          {chosen.note && <Prose text={chosen.note} />}
+          {chosen.link && targets.name(chosen.link) && (
+            <PinLinkTo link={chosen.link} className="w-fit text-sm text-arcane-ink underline-offset-4 hover:underline">
+              {t("maps.pins.open", { name: targets.name(chosen.link) })}
+            </PinLinkTo>
+          )}
+        </div>
+      )}
       <ul className="grid gap-1.5">
         {areas.map((a) => (
           <li key={a.id}>
-            <button type="button" onClick={() => onSelect(a)} className="flex w-full cursor-pointer items-center gap-2.5 rounded-md bg-raised px-2.5 py-2 text-left text-sm hover:bg-surface">
+            <button type="button" aria-pressed={a.id === selectedId} onClick={() => onSelect(a)} className="flex w-full cursor-pointer items-center gap-2.5 rounded-md bg-raised px-2.5 py-2 text-left text-sm hover:bg-surface">
               <span aria-hidden className="size-3 shrink-0 rounded-sm" style={{ background: PIN_COLORS[(a.color ?? "violet") as PinColor] }} />
               <span className="min-w-0 flex-1 truncate text-ink">{a.name}</span>
+              {a.link && <span className="text-xs text-faint">{t(`maps.pins.kinds.${a.link.kind}`)}</span>}
               {a.visibility === "dm" && <Badge>{t("common.dmOnly")}</Badge>}
             </button>
           </li>

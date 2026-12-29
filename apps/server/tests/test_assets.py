@@ -209,6 +209,7 @@ def test_player_view_keeps_only_shared_pins_and_hides_links_to_secrets(
     lib.documents.write(f"{WORLD}/entities/npcs/vex.json", shown_npc, None)
     lib.documents.write(f"{WORLD}/entities/npcs/spy.json", hidden_npc, None)
     pin = {"x": 0.5, "y": 0.5, "visibility": "players"}
+    area = {"points": [0.1, 0.1, 0.3, 0.1, 0.2, 0.3], "visibility": "players"}
     lib.documents.write(
         f"{WORLD}/maps/coast.json",
         {
@@ -226,6 +227,22 @@ def test_player_view_keeps_only_shared_pins_and_hides_links_to_secrets(
                 {"id": "a", "x": 0.2, "y": 0.2, "text": "THE COAST", "visibility": "players"},
                 {"id": "b", "x": 0.4, "y": 0.4, "text": "Smugglers' cove", "visibility": "dm"},
             ],
+            "areas": [
+                {
+                    **area,
+                    "id": "vexs",
+                    "name": "Vex's waters",
+                    "link": {"kind": "npc", "id": shown_npc["id"]},
+                },
+                {
+                    **area,
+                    "id": "spys",
+                    "name": "Quiet streets",
+                    "note": "Watched.",
+                    "link": {"kind": "npc", "id": hidden_npc["id"]},
+                },
+                {**area, "id": "den", "name": "The den", "visibility": "dm"},
+            ],
             "visibility": "players",
             "createdAt": TS,
             "updatedAt": TS,
@@ -239,6 +256,10 @@ def test_player_view_keeps_only_shared_pins_and_hides_links_to_secrets(
     assert shared["pins"][0]["link"]["id"] == shown_npc["id"]
     assert "link" not in shared["pins"][1]  # it stays a pin, without saying who it is
     assert [label["text"] for label in shared["labels"]] == ["THE COAST"]
+    # Areas the same way: a link to something hidden goes, the area and its note stay.
+    assert [a["id"] for a in shared["areas"]] == ["vexs", "spys"]
+    assert shared["areas"][0]["link"]["id"] == shown_npc["id"]
+    assert "link" not in shared["areas"][1] and shared["areas"][1]["note"] == "Watched."
 
 
 def test_a_map_placed_on_a_hidden_map_stands_alone_in_the_player_view(

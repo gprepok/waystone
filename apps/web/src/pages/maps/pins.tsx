@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { useEncounters } from "../../data/encounters";
 import { useLocations } from "../../data/locations";
 import { type StoredWorldMap, pinsFor, updateMapItems, useMaps } from "../../data/maps";
+import { useFactions } from "../../data/factions";
 import { useNpcs } from "../../data/npcs";
 import { useQuests } from "../../data/quests";
 import { useCampaigns } from "../../data/worlds";
@@ -55,6 +56,7 @@ export function usePinTargets(worldId: string) {
   const campaigns = useCampaigns(worldId);
   const encounters = useEncounters();
   const quests = useQuests();
+  const factions = useFactions(worldId);
   return useMemo(() => {
     const inWorld = new Set(campaigns.status === "ready" ? campaigns.docs.map((c) => c.data.id) : []);
     const list = (state: { status: string; docs?: { data: { id: string; name: string; campaignId?: string; worldId?: string } }[] }, campaignScoped: boolean) =>
@@ -66,10 +68,11 @@ export function usePinTargets(worldId: string) {
       npc: list(npcs, false),
       encounter: list(encounters, true),
       quest: list(quests, true),
+      faction: list(factions, false),
     };
     const names = new Map(Object.values(byKind).flatMap((l) => l.map((x) => [x.id, x.name] as const)));
     return { byKind, name: (link?: MapPinLink) => (link ? names.get(link.id) : undefined) };
-  }, [locations, npcs, campaigns, encounters, quests]);
+  }, [locations, npcs, campaigns, encounters, quests, factions]);
 }
 
 export type PinTargets = ReturnType<typeof usePinTargets>;
@@ -86,7 +89,29 @@ export function PinLinkTo({ link, children, className }: { link: MapPinLink; chi
       return <Link to="/encounters/$encounterId" params={{ encounterId: link.id }} {...props}>{children}</Link>;
     case "quest":
       return <Link to="/quests/$questId" params={{ questId: link.id }} {...props}>{children}</Link>;
+    case "faction":
+      return <Link to="/factions/$factionId" params={{ factionId: link.id }} {...props}>{children}</Link>;
   }
+}
+
+/** What a pin or an area stands for, chosen from the world's places, NPCs, factions, encounters and quests. */
+export function LinkSelect({ link, targets, onChange }: { link?: MapPinLink | undefined; targets: PinTargets; onChange: (link: MapPinLink | undefined) => void }) {
+  const { t } = useTranslation();
+  const kinds: MapPinLink["kind"][] = ["location", "npc", "faction", "encounter", "quest"];
+  return (
+    <Select
+      label={t("maps.pins.linksTo")}
+      value={link ? `${link.kind}|${link.id}` : ""}
+      onChange={(e) => {
+        const [kind, id] = e.target.value.split("|") as [MapPinLink["kind"], string];
+        onChange(e.target.value ? { kind, id } : undefined);
+      }}
+      options={[
+        { value: "", label: t("maps.pins.justANote") },
+        ...kinds.flatMap((kind) => targets.byKind[kind].map((x) => ({ value: `${kind}|${x.id}`, label: `${t(`maps.pins.kinds.${kind}`)}: ${x.name}` }))),
+      ]}
+    />
+  );
 }
 
 export const pinLabel = (pin: MapPin, targets: PinTargets, unnamed: string) => pin.label || targets.name(pin.link) || unnamed;
@@ -190,29 +215,11 @@ export function PinInspector({ map, pin, targets, onDone }: { map: StoredWorldMa
       const { [key]: _, ...rest } = p;
       return (value === undefined || value === "" ? rest : { ...rest, [key]: value }) as MapPin;
     });
-  const linkValue = pin.link ? `${pin.link.kind}|${pin.link.id}` : "";
-  const groups: [MapPinLink["kind"], string][] = [
-    ["location", t("maps.pins.kinds.location")],
-    ["npc", t("maps.pins.kinds.npc")],
-    ["encounter", t("maps.pins.kinds.encounter")],
-    ["quest", t("maps.pins.kinds.quest")],
-  ];
   return (
     <section aria-label={t("maps.pins.editing")} className="grid gap-3">
       <h2 className="text-xs font-bold tracking-[0.08em] text-faint uppercase">{t("maps.pins.pin")}</h2>
       <TextField label={t("maps.pins.label")} placeholder={targets.name(pin.link) ?? ""} hint={t("maps.pins.labelHint")} value={label} maxLength={200} onChange={(e) => setLabel(e.target.value)} onBlur={() => label !== (pin.label ?? "") && set("label", label.trim())} />
-      <Select
-        label={t("maps.pins.linksTo")}
-        value={linkValue}
-        onChange={(e) => {
-          const [kind, id] = e.target.value.split("|") as [MapPinLink["kind"], string];
-          set("link", e.target.value ? { kind, id } : undefined);
-        }}
-        options={[
-          { value: "", label: t("maps.pins.justANote") },
-          ...groups.flatMap(([kind, name]) => targets.byKind[kind].map((x) => ({ value: `${kind}|${x.id}`, label: `${name}: ${x.name}` }))),
-        ]}
-      />
+      <LinkSelect link={pin.link} targets={targets} onChange={(link) => set("link", link)} />
       <fieldset className="grid gap-1.5">
         <legend className="mb-1 text-sm font-medium text-ink">{t("maps.pins.icon")}</legend>
         <div className="flex flex-wrap gap-1.5">
@@ -328,7 +335,7 @@ export function OnThisMap({ map, targets, selected, onSelect, asPlayers = false 
   );
 }
 
-/** On a place's or an NPC's page: the maps it's pinned on, each opening at its pin. */
+/** On a place's, an NPC's or a faction's page: the maps it's on, each opening at its pin or area. */
 export function PinnedOn({ id }: { id: string }) {
   const { t } = useTranslation();
   const maps = useMaps();
@@ -338,10 +345,16 @@ export function PinnedOn({ id }: { id: string }) {
   return (
     <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
       <span>{t("maps.pins.pinnedOn")}</span>
-      {found.map(({ map, pinId }) => (
-        <Link key={`${map.path}-${pinId}`} to="/maps/$mapId" params={{ mapId: map.data.id }} search={{ pin: pinId }} className="inline-flex items-center gap-1 text-arcane-ink underline-offset-4 hover:underline">
+      {found.map((f) => (
+        <Link
+          key={`${f.map.path}-${"pinId" in f ? f.pinId : f.areaId}`}
+          to="/maps/$mapId"
+          params={{ mapId: f.map.data.id }}
+          search={"pinId" in f ? { pin: f.pinId } : { area: f.areaId }}
+          className="inline-flex items-center gap-1 text-arcane-ink underline-offset-4 hover:underline"
+        >
           <MapPinIcon className="size-3.5" aria-hidden />
-          {map.data.name}
+          {f.map.data.name}
         </Link>
       ))}
     </p>

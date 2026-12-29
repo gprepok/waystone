@@ -11,6 +11,7 @@ import { type StoredWorld, useCampaigns, useWorlds } from "../../data/worlds";
 import { useCanEdit } from "../../library";
 import type { StoredDocument } from "../../storage";
 import { CardGrid, CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, PageHeader, Prose, Section, Tags, VisibilityBadge } from "../common";
+import { PinnedOn } from "../maps/pins";
 import { MentionedIn } from "../mentions";
 import { AttitudeBadge, NpcCard } from "../npcs/components";
 import { CreateEntityDialog, FactionCard, FactionForm, LoreForm, LoreRow } from "./components";
@@ -159,6 +160,7 @@ export function FactionPage() {
           )}
         </p>
       )}
+      <PinnedOn id={f.id} />
       {f.goals && (
         <Section title={t("factions.goals")}>
           <Prose text={f.goals} />

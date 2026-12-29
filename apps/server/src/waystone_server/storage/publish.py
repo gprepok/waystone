@@ -246,16 +246,17 @@ def drop_hidden_refs(doc: dict[str, Any], shared_ids: set[str]) -> dict[str, Any
     placement = out.get("placement")
     if isinstance(placement, dict) and placement.get("mapId") not in shared_ids:
         del out["placement"]
-    # A map's pin linked to something hidden stays a pin, without the link.
-    if isinstance(out.get("pins"), list):
-        out["pins"] = [
-            {k: v for k, v in pin.items() if k != "link"}
-            if isinstance(pin, dict)
-            and isinstance(pin.get("link"), dict)
-            and pin["link"].get("id") not in shared_ids
-            else pin
-            for pin in out["pins"]
-        ]
+    # A map's pin or area linked to something hidden stays, without the link.
+    for field in ("pins", "areas"):
+        if isinstance(out.get(field), list):
+            out[field] = [
+                {k: v for k, v in item.items() if k != "link"}
+                if isinstance(item, dict)
+                and isinstance(item.get("link"), dict)
+                and item["link"].get("id") not in shared_ids
+                else item
+                for item in out[field]
+            ]
     involves = out.get("involves")
     if isinstance(involves, dict):
         out["involves"] = {

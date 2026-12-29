@@ -2459,7 +2459,8 @@
         "location": "Place",
         "npc": "NPC",
         "encounter": "Encounter",
-        "quest": "Quest"
+        "quest": "Quest",
+        "faction": "Faction"
       },
       "icon": "Icon",
       "icons": {

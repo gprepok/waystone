@@ -396,6 +396,38 @@ describe("scale, measuring and areas", () => {
     expect(await within(screen.getByRole("region", { name: "Areas" })).findByRole("button", { name: /The Free Coast/ })).toBeInTheDocument();
   });
 
+  it("links an area to a place, with a note, and opens it like a pin", async () => {
+    const area = { id: "freecoast", name: "The Free Coast", points: [0.2, 0.2, 0.5, 0.2, 0.4, 0.6], visibility: "dm" };
+    const { server, viewer } = await open({ ...picture, areas: [area] });
+    fireEvent.click(screen.getByRole("button", { name: "Edit pins and labels" }));
+    fireEvent.pointerDown(document.querySelector('[data-area="freecoast"]')!);
+    const inspector = await screen.findByRole("region", { name: "Editing an area" });
+    const linksTo = within(inspector).getByLabelText("Links to");
+    await within(linksTo).findByRole("option", { name: "Place: Gull's Rest" });
+    fireEvent.change(linksTo, { target: { value: `location|${TOWN}` } });
+    const note = within(inspector).getByLabelText("Note");
+    fireEvent.change(note, { target: { value: "Free of the crown's taxes since the last war." } });
+    fireEvent.blur(note);
+    await vi.waitFor(() =>
+      expect(server.files.get(MAP_PATH)?.data.areas).toEqual([
+        expect.objectContaining({ link: { kind: "location", id: TOWN }, note: "Free of the crown's taxes since the last war." }),
+      ]),
+    );
+    expect(validateDocument("map", server.files.get(MAP_PATH)?.data)).toMatchObject({ ok: true });
+
+    // Outside edit mode its name on the map opens it: the note, and what it stands for.
+    fireEvent.click(screen.getByRole("button", { name: "Stop editing" }));
+    fireEvent.click(await within(viewer).findByRole("button", { name: "The Free Coast" }));
+    const areas = screen.getByRole("region", { name: "Areas" });
+    expect(within(areas).getByText("Free of the crown's taxes since the last war.")).toBeInTheDocument();
+    expect(within(areas).getByRole("link", { name: "Open Gull's Rest" })).toHaveAttribute("href", `/locations/${TOWN}`);
+
+    // And the place lists the map, opening at the area.
+    renderApp(`/locations/${TOWN}`);
+    const onMap = await screen.findByRole("link", { name: "The coast" });
+    expect(onMap.getAttribute("href")).toContain("area=freecoast");
+  });
+
   it("measures a drawn map by its grid, in rounds of movement up close", async () => {
     const { viewer } = await open({ drawing: { width: 1200, height: 800, background: "grid-paper", grid: { kind: "squares", size: 40, label: "5 ft" }, shapes: [] } });
     // 1200 px at 40 px a square of 5 ft: 150 ft across.

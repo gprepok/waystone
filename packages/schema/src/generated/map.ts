@@ -176,6 +176,7 @@ export interface MapScale {
 export interface MapRegion {
   id: ItemId;
   name: string;
+  link?: MapPinLink;
   /**
    * Its outline: x1, y1, x2, y2… as fractions of the map.
    *
@@ -184,7 +185,18 @@ export interface MapRegion {
    */
   points: [Fraction, Fraction, Fraction, Fraction, Fraction, Fraction, ...Fraction[]];
   color?: "violet" | "gold" | "orange" | "green" | "red" | "blue";
+  /**
+   * A few words shown when it's opened (Markdown).
+   */
+  note?: string;
   visibility: Visibility;
+}
+/**
+ * What a pin or an area stands for: a place, an NPC, an encounter, a quest or a faction.
+ */
+export interface MapPinLink {
+  kind: "location" | "npc" | "encounter" | "quest" | "faction";
+  id: Ulid;
 }
 export interface MapPin {
   id: ItemId;
@@ -203,13 +215,6 @@ export interface MapPin {
    */
   note?: string;
   visibility: Visibility;
-}
-/**
- * What the pin is: a place, an NPC, an encounter or a quest.
- */
-export interface MapPinLink {
-  kind: "location" | "npc" | "encounter" | "quest";
-  id: Ulid;
 }
 export interface MapLabel {
   id: ItemId;

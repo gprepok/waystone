@@ -5,30 +5,85 @@
   "description": "`worlds/<world>/maps/<id>.json`: a map of one location, or of the whole world when it names none (PLANNING.md Phase 3b). A location can have several maps (floors, later versions); the one with the lowest `order` is shown first. Pins, placement on the parent location's map, scale and drawings come in later steps.",
   "type": "object",
   "properties": {
-    "kind": { "const": "map" },
-    "schemaVersion": { "const": 1 },
-    "id": { "$ref": "common.schema.json#/$defs/ulid" },
-    "worldId": { "$ref": "common.schema.json#/$defs/ulid" },
-    "locationId": { "description": "The place it shows; none for a map of the whole world.", "$ref": "common.schema.json#/$defs/ulid" },
-    "name": { "description": "e.g. 'Ground floor', 'After the fire'.", "$ref": "common.schema.json#/$defs/name" },
-    "summary": { "type": "string", "maxLength": 500 },
-    "picture": { "description": "The map's picture.", "$ref": "common.schema.json#/$defs/picture" },
+    "kind": {
+      "const": "map"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/ulid"
+    },
+    "worldId": {
+      "$ref": "common.schema.json#/$defs/ulid"
+    },
+    "locationId": {
+      "description": "The place it shows; none for a map of the whole world.",
+      "$ref": "common.schema.json#/$defs/ulid"
+    },
+    "name": {
+      "description": "e.g. 'Ground floor', 'After the fire'.",
+      "$ref": "common.schema.json#/$defs/name"
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "picture": {
+      "description": "The map's picture.",
+      "$ref": "common.schema.json#/$defs/picture"
+    },
     "drawing": {
       "title": "MapDrawing",
       "description": "A map drawn in Waystone (PLANNING.md Phase 3b, M5): shapes, not pixels, so it stays editable and sharp at any zoom. Drawn on its own background, or over the map's picture (traced) when it has one. Coordinates are in its own pixels.",
       "type": "object",
       "properties": {
-        "width": { "type": "integer", "minimum": 100, "maximum": 8000 },
-        "height": { "type": "integer", "minimum": 100, "maximum": 8000 },
-        "background": { "description": "'none' over the map's picture.", "type": "string", "enum": ["parchment", "grid-paper", "none"] },
+        "width": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 8000
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 8000
+        },
+        "background": {
+          "description": "'none' over the map's picture.",
+          "type": "string",
+          "enum": [
+            "parchment",
+            "grid-paper",
+            "none"
+          ]
+        },
         "grid": {
           "type": "object",
           "properties": {
-            "kind": { "type": "string", "enum": ["none", "squares", "hexes"] },
-            "size": { "description": "A square's (or hex's) width, in the drawing's pixels.", "type": "number", "minimum": 8, "maximum": 1000 },
-            "label": { "description": "What a square stands for, e.g. '5 ft'.", "type": "string", "maxLength": 20 }
+            "kind": {
+              "type": "string",
+              "enum": [
+                "none",
+                "squares",
+                "hexes"
+              ]
+            },
+            "size": {
+              "description": "A square's (or hex's) width, in the drawing's pixels.",
+              "type": "number",
+              "minimum": 8,
+              "maximum": 1000
+            },
+            "label": {
+              "description": "What a square stands for, e.g. '5 ft'.",
+              "type": "string",
+              "maxLength": 20
+            }
           },
-          "required": ["kind", "size"],
+          "required": [
+            "kind",
+            "size"
+          ],
           "additionalProperties": false
         },
         "shapes": {
@@ -43,13 +98,41 @@
                 "description": "A freehand stroke: a terrain brush, or a path (road, river, wall), smoothed through its points.",
                 "type": "object",
                 "properties": {
-                  "id": { "$ref": "#/$defs/itemId" },
-                  "type": { "const": "stroke" },
-                  "style": { "type": "string", "enum": ["land", "water", "forest", "hills", "swamp", "road", "river", "wall"] },
-                  "width": { "type": "number", "minimum": 1, "maximum": 1000 },
-                  "points": { "$ref": "#/$defs/points" }
+                  "id": {
+                    "$ref": "#/$defs/itemId"
+                  },
+                  "type": {
+                    "const": "stroke"
+                  },
+                  "style": {
+                    "type": "string",
+                    "enum": [
+                      "land",
+                      "water",
+                      "forest",
+                      "hills",
+                      "swamp",
+                      "road",
+                      "river",
+                      "wall"
+                    ]
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 1000
+                  },
+                  "points": {
+                    "$ref": "#/$defs/points"
+                  }
                 },
-                "required": ["id", "type", "style", "width", "points"],
+                "required": [
+                  "id",
+                  "type",
+                  "style",
+                  "width",
+                  "points"
+                ],
                 "additionalProperties": false
               },
               {
@@ -57,46 +140,111 @@
                 "description": "A closed area (a district, a kingdom, a field), shaded.",
                 "type": "object",
                 "properties": {
-                  "id": { "$ref": "#/$defs/itemId" },
-                  "type": { "const": "area" },
-                  "points": { "$ref": "#/$defs/points" }
+                  "id": {
+                    "$ref": "#/$defs/itemId"
+                  },
+                  "type": {
+                    "const": "area"
+                  },
+                  "points": {
+                    "$ref": "#/$defs/points"
+                  }
                 },
-                "required": ["id", "type", "points"],
+                "required": [
+                  "id",
+                  "type",
+                  "points"
+                ],
                 "additionalProperties": false
               },
               {
                 "title": "MapBuilding",
                 "type": "object",
                 "properties": {
-                  "id": { "$ref": "#/$defs/itemId" },
-                  "type": { "const": "building" },
-                  "x": { "type": "number" },
-                  "y": { "type": "number" },
-                  "w": { "type": "number", "minimum": 1 },
-                  "h": { "type": "number", "minimum": 1 }
+                  "id": {
+                    "$ref": "#/$defs/itemId"
+                  },
+                  "type": {
+                    "const": "building"
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "w": {
+                    "type": "number",
+                    "minimum": 1
+                  },
+                  "h": {
+                    "type": "number",
+                    "minimum": 1
+                  }
                 },
-                "required": ["id", "type", "x", "y", "w", "h"],
+                "required": [
+                  "id",
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
                 "additionalProperties": false
               },
               {
                 "title": "MapStamp",
                 "type": "object",
                 "properties": {
-                  "id": { "$ref": "#/$defs/itemId" },
-                  "type": { "const": "stamp" },
-                  "stamp": { "type": "string", "enum": ["tree", "tower", "house", "rocks", "ship", "mountain"] },
-                  "x": { "type": "number" },
-                  "y": { "type": "number" },
-                  "size": { "type": "number", "minimum": 4, "maximum": 2000 }
+                  "id": {
+                    "$ref": "#/$defs/itemId"
+                  },
+                  "type": {
+                    "const": "stamp"
+                  },
+                  "stamp": {
+                    "type": "string",
+                    "enum": [
+                      "tree",
+                      "tower",
+                      "house",
+                      "rocks",
+                      "ship",
+                      "mountain"
+                    ]
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "size": {
+                    "type": "number",
+                    "minimum": 4,
+                    "maximum": 2000
+                  }
                 },
-                "required": ["id", "type", "stamp", "x", "y", "size"],
+                "required": [
+                  "id",
+                  "type",
+                  "stamp",
+                  "x",
+                  "y",
+                  "size"
+                ],
                 "additionalProperties": false
               }
             ]
           }
         }
       },
-      "required": ["width", "height", "background", "shapes"],
+      "required": [
+        "width",
+        "height",
+        "background",
+        "shapes"
+      ],
       "additionalProperties": false
     },
     "scale": {
@@ -104,10 +252,26 @@
       "description": "How far the map's width is in the world (PLANNING.md Phase 3b, M6), set by measuring a known distance on it: kept apart from the picture's resolution.",
       "type": "object",
       "properties": {
-        "unit": { "type": "string", "enum": ["ft", "m", "mi", "km"] },
-        "width": { "description": "The map's width, in `unit`.", "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 }
+        "unit": {
+          "type": "string",
+          "enum": [
+            "ft",
+            "m",
+            "mi",
+            "km"
+          ]
+        },
+        "width": {
+          "description": "The map's width, in `unit`.",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000000
+        }
       },
-      "required": ["unit", "width"],
+      "required": [
+        "unit",
+        "width"
+      ],
       "additionalProperties": false
     },
     "areas": {
@@ -118,13 +282,52 @@
         "title": "MapRegion",
         "type": "object",
         "properties": {
-          "id": { "$ref": "#/$defs/itemId" },
-          "name": { "type": "string", "minLength": 1, "maxLength": 200 },
-          "points": { "description": "Its outline: x1, y1, x2, y2… as fractions of the map.", "type": "array", "minItems": 6, "maxItems": 4000, "items": { "$ref": "#/$defs/fraction" } },
-          "color": { "type": "string", "enum": ["violet", "gold", "orange", "green", "red", "blue"] },
-          "visibility": { "$ref": "common.schema.json#/$defs/visibility" }
+          "id": {
+            "$ref": "#/$defs/itemId"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "link": {
+            "$ref": "#/$defs/link"
+          },
+          "points": {
+            "description": "Its outline: x1, y1, x2, y2… as fractions of the map.",
+            "type": "array",
+            "minItems": 6,
+            "maxItems": 4000,
+            "items": {
+              "$ref": "#/$defs/fraction"
+            }
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "violet",
+              "gold",
+              "orange",
+              "green",
+              "red",
+              "blue"
+            ]
+          },
+          "note": {
+            "description": "A few words shown when it's opened (Markdown).",
+            "type": "string",
+            "maxLength": 2000
+          },
+          "visibility": {
+            "$ref": "common.schema.json#/$defs/visibility"
+          }
         },
-        "required": ["id", "name", "points", "visibility"],
+        "required": [
+          "id",
+          "name",
+          "points",
+          "visibility"
+        ],
         "additionalProperties": false
       }
     },
@@ -136,27 +339,64 @@
         "title": "MapPin",
         "type": "object",
         "properties": {
-          "id": { "$ref": "#/$defs/itemId" },
-          "x": { "$ref": "#/$defs/fraction" },
-          "y": { "$ref": "#/$defs/fraction" },
-          "label": { "description": "Shown beside it; the linked thing's name when empty.", "type": "string", "maxLength": 200 },
-          "link": {
-            "title": "MapPinLink",
-            "description": "What the pin is: a place, an NPC, an encounter or a quest.",
-            "type": "object",
-            "properties": {
-              "kind": { "type": "string", "enum": ["location", "npc", "encounter", "quest"] },
-              "id": { "$ref": "common.schema.json#/$defs/ulid" }
-            },
-            "required": ["kind", "id"],
-            "additionalProperties": false
+          "id": {
+            "$ref": "#/$defs/itemId"
           },
-          "icon": { "type": "string", "enum": ["pin", "tower", "house", "anchor", "door", "camp", "fight", "danger", "skull", "star"] },
-          "color": { "type": "string", "enum": ["violet", "gold", "orange", "green", "red", "blue"] },
-          "note": { "description": "A few words shown when it's opened (Markdown).", "type": "string", "maxLength": 2000 },
-          "visibility": { "$ref": "common.schema.json#/$defs/visibility" }
+          "x": {
+            "$ref": "#/$defs/fraction"
+          },
+          "y": {
+            "$ref": "#/$defs/fraction"
+          },
+          "label": {
+            "description": "Shown beside it; the linked thing's name when empty.",
+            "type": "string",
+            "maxLength": 200
+          },
+          "link": {
+            "$ref": "#/$defs/link"
+          },
+          "icon": {
+            "type": "string",
+            "enum": [
+              "pin",
+              "tower",
+              "house",
+              "anchor",
+              "door",
+              "camp",
+              "fight",
+              "danger",
+              "skull",
+              "star"
+            ]
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "violet",
+              "gold",
+              "orange",
+              "green",
+              "red",
+              "blue"
+            ]
+          },
+          "note": {
+            "description": "A few words shown when it's opened (Markdown).",
+            "type": "string",
+            "maxLength": 2000
+          },
+          "visibility": {
+            "$ref": "common.schema.json#/$defs/visibility"
+          }
         },
-        "required": ["id", "x", "y", "visibility"],
+        "required": [
+          "id",
+          "x",
+          "y",
+          "visibility"
+        ],
         "additionalProperties": false
       }
     },
@@ -168,14 +408,39 @@
         "title": "MapLabel",
         "type": "object",
         "properties": {
-          "id": { "$ref": "#/$defs/itemId" },
-          "x": { "$ref": "#/$defs/fraction" },
-          "y": { "$ref": "#/$defs/fraction" },
-          "text": { "type": "string", "minLength": 1, "maxLength": 200 },
-          "size": { "type": "string", "enum": ["small", "medium", "large"] },
-          "visibility": { "$ref": "common.schema.json#/$defs/visibility" }
+          "id": {
+            "$ref": "#/$defs/itemId"
+          },
+          "x": {
+            "$ref": "#/$defs/fraction"
+          },
+          "y": {
+            "$ref": "#/$defs/fraction"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ]
+          },
+          "visibility": {
+            "$ref": "common.schema.json#/$defs/visibility"
+          }
         },
-        "required": ["id", "x", "y", "text", "visibility"],
+        "required": [
+          "id",
+          "x",
+          "y",
+          "text",
+          "visibility"
+        ],
         "additionalProperties": false
       }
     },
@@ -184,28 +449,119 @@
       "description": "Where this map sits on another map (PLANNING.md Phase 3b, M4): a city's on its region's, a building's on its city's. Zooming into it there fades into this map. In fractions of the other map's picture; its height follows from this map's own shape. A place's other maps (floors, versions) without a placement of their own share the first one's.",
       "type": "object",
       "properties": {
-        "mapId": { "description": "The map it is placed on.", "$ref": "common.schema.json#/$defs/ulid" },
-        "x": { "description": "Its centre, from the left.", "$ref": "#/$defs/fraction" },
-        "y": { "description": "Its centre, from the top.", "$ref": "#/$defs/fraction" },
-        "width": { "description": "How wide it is, as a share of the other map's width.", "type": "number", "exclusiveMinimum": 0, "maximum": 4 },
-        "rotation": { "description": "Degrees, clockwise.", "type": "number", "minimum": -180, "maximum": 180 }
+        "mapId": {
+          "description": "The map it is placed on.",
+          "$ref": "common.schema.json#/$defs/ulid"
+        },
+        "x": {
+          "description": "Its centre, from the left.",
+          "$ref": "#/$defs/fraction"
+        },
+        "y": {
+          "description": "Its centre, from the top.",
+          "$ref": "#/$defs/fraction"
+        },
+        "width": {
+          "description": "How wide it is, as a share of the other map's width.",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 4
+        },
+        "rotation": {
+          "description": "Degrees, clockwise.",
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        }
       },
-      "required": ["mapId", "x", "y", "width"],
+      "required": [
+        "mapId",
+        "x",
+        "y",
+        "width"
+      ],
       "additionalProperties": false
     },
-    "order": { "description": "Among the place's maps, lowest first: the first is the place's default map.", "type": "integer", "minimum": 0, "maximum": 10000 },
-    "tags": { "$ref": "common.schema.json#/$defs/tags" },
-    "visibility": { "$ref": "common.schema.json#/$defs/visibility" },
-    "dmNotes": { "$ref": "common.schema.json#/$defs/dmNotes" },
-    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
-    "updatedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
-    "ext": { "$ref": "common.schema.json#/$defs/extensions" }
+    "order": {
+      "description": "Among the place's maps, lowest first: the first is the place's default map.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "tags": {
+      "$ref": "common.schema.json#/$defs/tags"
+    },
+    "visibility": {
+      "$ref": "common.schema.json#/$defs/visibility"
+    },
+    "dmNotes": {
+      "$ref": "common.schema.json#/$defs/dmNotes"
+    },
+    "createdAt": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "updatedAt": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "ext": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
   },
   "$defs": {
-    "itemId": { "description": "Short id, unique within its list.", "type": "string", "pattern": "^[A-Za-z0-9_-]{1,32}$" },
-    "fraction": { "type": "number", "minimum": 0, "maximum": 1 },
-    "points": { "description": "x1, y1, x2, y2…: the points, flat.", "type": "array", "minItems": 2, "maxItems": 20000, "items": { "type": "number" } }
+    "itemId": {
+      "description": "Short id, unique within its list.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,32}$"
+    },
+    "fraction": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "points": {
+      "description": "x1, y1, x2, y2…: the points, flat.",
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 20000,
+      "items": {
+        "type": "number"
+      }
+    },
+    "link": {
+      "title": "MapPinLink",
+      "description": "What a pin or an area stands for: a place, an NPC, an encounter, a quest or a faction.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "location",
+            "npc",
+            "encounter",
+            "quest",
+            "faction"
+          ]
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/ulid"
+        }
+      },
+      "required": [
+        "kind",
+        "id"
+      ],
+      "additionalProperties": false
+    }
   },
-  "required": ["kind", "schemaVersion", "id", "worldId", "name", "visibility", "createdAt", "updatedAt"],
+  "required": [
+    "kind",
+    "schemaVersion",
+    "id",
+    "worldId",
+    "name",
+    "visibility",
+    "createdAt",
+    "updatedAt"
+  ],
   "additionalProperties": false
 }

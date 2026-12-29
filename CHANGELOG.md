@@ -29,7 +29,8 @@ The first release is being prepared. It will include:
   dice in the open or in secret, rolls made at the table, an action bar on the keyboard) and
   Wrap-up (XP, loot, recap), all kept in the session's log.
 - **Encounters**: built from SRD, homebrew and NPC creatures, rated against the party.
-- **Maps**: upload or draw them, pin places, NPCs and encounters on them, label and outline areas,
+- **Maps**: upload or draw them, pin places, NPCs, factions, encounters and quests on them or outline
+  their areas (a district, a faction's territory) with a note, label them,
   set a scale to measure distances and travel time, and nest them (a region's map holds its
   cities', a city's its buildings'); the party's position on the map in Play.
 - **A player view** for your players: published into a separate folder, holding only what you
