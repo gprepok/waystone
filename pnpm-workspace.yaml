@@ -1,3 +1,11 @@
 packages:
   - apps/web
   - packages/*
+
+# Supply-chain safety (SECURITY.md). No dependency may run install scripts unless listed here, and
+# an install fails (rather than skipping it quietly) when a new one wants to.
+onlyBuiltDependencies: []
+strictDepBuilds: true
+# Versions published less than a day ago aren't picked: compromised releases are usually caught
+# and pulled within hours.
+minimumReleaseAge: 1440

@@ -14,17 +14,17 @@ jobs:
     name: The tag is this release
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: pnpm
-      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.14"
       - name: Version, tag and CHANGELOG agree
-        run: node scripts/version.mjs check --tag "${{ github.ref_name }}"
+        run: node scripts/version.mjs check --tag "$GITHUB_REF_NAME"
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
@@ -43,13 +43,13 @@ jobs:
         os: [windows-latest, macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: pnpm
-      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.14"
       - run: pnpm install --frozen-lockfile
@@ -64,14 +64,14 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
           Copy-Item packaging/out/Waystone-*-setup.exe dist/
-          Copy-Item packaging/out/Waystone.exe "dist/Waystone-${{ github.ref_name }}-windows-portable.exe"
+          Copy-Item packaging/out/Waystone.exe "dist/Waystone-$env:GITHUB_REF_NAME-windows-portable.exe"
       - name: macOS and Linux files
         if: runner.os != 'Windows'
         run: |
           mkdir -p dist
           os=$(echo "${{ runner.os }}" | tr '[:upper:]' '[:lower:]')
-          tar -czf "dist/Waystone-${{ github.ref_name }}-$os.tar.gz" -C packaging/out Waystone
-      - uses: actions/upload-artifact@v7
+          tar -czf "dist/Waystone-$GITHUB_REF_NAME-$os.tar.gz" -C packaging/out Waystone
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-${{ runner.os }}
           path: dist/*
@@ -84,8 +84,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           path: dist
           merge-multiple: true
