@@ -323,7 +323,7 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 - Data safety (§6.5): migration fixture corpus from every release, upgrade tests in CI, and a release checklist item for format changes.
 - Architecture Decision Records in `docs/adr/` for significant choices.
 - Conventional commits; semantic versioning; CHANGELOG. Done (2026-12-29, issue #4): one version for the whole app (`apps/server/pyproject.toml`, copied everywhere by `pnpm release:prepare`, checked in CI by `pnpm version:check`), `CHANGELOG.md`, the release checklist in `docs/RELEASING.md`, and a release workflow that builds a `v*` tag on every OS into a draft GitHub release.
-- CONTRIBUTING.md, CODE_OF_CONDUCT.md once the repo is public.
+- CONTRIBUTING.md and CODE_OF_CONDUCT.md (Contributor Covenant 2.1, adapted) — done 2026-12-29, issue #8.
 
 ---
 
@@ -348,7 +348,7 @@ Techniques: lazy loading per route, virtualised lists, search/indexing in a Web 
 - [x] Library format version + library-wide read-only (§6.5) — 2026-12-26
 - [ ] Data safety, remaining (§6.5): pre-upgrade snapshots + restore (#1), migration fixture corpus + upgrade tests in CI (#3). Trash (#2) done in 1.2
 
-Outstanding work is tracked as GitHub issues. **Before the first public release** (label `release-blocker`): #1 snapshots + restore, #3 fixture corpus + upgrade tests, #4 release checklist + CHANGELOG + versioning, #5 code signing, #7 name/trademark check, #8 CONTRIBUTING + code of conduct. Also open: #6 macOS/Linux packaging and testing, #9 e2e smoke test, #10 performance budget in CI, #11 lint rule against raw JSX strings, #12 first test locale. Rules and builder gaps (label `rules`): #14 class feature effects, #15 magic items, conditions and encumbrance, #16 spell validation and the Wizard's spellbook. Smaller: #17 move a character to another campaign. Done: #18 reopen the last library on start; #10 initial-JavaScript budget checked in CI (pages load on demand; 188 KB of 300 KB gzipped on 2026-12-27).
+Outstanding work is tracked as GitHub issues. **Before the first public release** (label `release-blocker`): all done (2026-12-29): #1 snapshots + restore, #3 fixture corpus + upgrade tests, #4 release checklist + CHANGELOG + versioning, #8 CONTRIBUTING + code of conduct. Deferred until Waystone is distributed widely: #5 code signing, #7 name/trademark check. Also open: #6 macOS/Linux packaging and testing, #9 e2e smoke test, #10 performance budget in CI, #11 lint rule against raw JSX strings, #12 first test locale. Rules and builder gaps (label `rules`): #14 class feature effects, #15 magic items, conditions and encumbrance, #16 spell validation and the Wizard's spellbook. Smaller: #17 move a character to another campaign. Done: #18 reopen the last library on start; #10 initial-JavaScript budget checked in CI (pages load on demand; 188 KB of 300 KB gzipped on 2026-12-27).
 
 ### Phase 1 — MVP
 Order of work (each step ends green, committed and pushed):
@@ -453,7 +453,7 @@ Later, each addable without reshaping data: battle maps with tokens for the comb
 
 | # | Risk / question | Mitigation / next step |
 |---|---|---|
-| R1 | Packaging Python + web UI on 3 OSes (code signing, macOS notarisation, antivirus false positives on PyInstaller exes) | Packaging spike in Phase 0. **Manual testing on Windows first**; CI builds macOS/Linux too, but they are untested until later. Plan for code signing before public release |
+| R1 | Packaging Python + web UI on 3 OSes (code signing, macOS notarisation, antivirus false positives on PyInstaller exes) | Packaging spike in Phase 0. **Manual testing on Windows first**; CI builds macOS/Linux too, but they are untested until later. Code signing (#5) is deferred until Waystone is distributed widely (decision 2026-12-29): unsigned builds make SmartScreen warn, and the release notes say so |
 | R2 | Getting SRD 5.2 into clean structured JSON from the official PDF is laborious | Pipeline driven by the PDF's own structure, with automatic cross-checks and a review report (ADR 0004). Spells, classes, subclasses, species, backgrounds and feats done (everything the character builder needs); the whole SRD 5.2.1 is extracted and cross-checked |
 | R3 | 2024 rules complexity (choices, feature interactions) in the rules engine | Modifiers pipeline with strong tests; start with a vertical slice (one class end-to-end) |
 | R4 | OneDrive sync conflicts / partial syncs | One file per entity, atomic writes, conflict detection UI |
@@ -495,3 +495,4 @@ Later, each addable without reshaping data: battle maps with tokens for the comb
 | 2026-12-27 | **Campaign details are prioritised** over the macOS/Linux installers (Phase 1b): locations, factions and lore belong to the world, quests to a campaign; structured fields plus Markdown; rewards are recorded as possible rewards only; maps later. |
 | 2026-12-27 | Windows installer built with **Inno Setup** (per-user by default, no admin) instead of WiX/MSI, because WiX 6+ requires accepting an extra EULA. |
 | 2026-12-28 | **Maps are pulled forward** from Phase 4 into Phase 3b: an atlas of placed, nested maps (region › city › building) that zooms through its levels; maps are uploaded or drawn in a simple built-in tool, a location can have several (floors, versions); battle maps with tokens come later. Delivered as M1–M8. |
+| 2026-12-29 | **Name check (#7) and code signing (#5) are no longer release blockers**: Waystone is a free tool that won't be hosted or distributed widely for a long time. Both stay open, to revisit before that. |

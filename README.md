@@ -4,13 +4,15 @@
 
 Your worlds, kept on your own device: no account, no subscription, no server. Everything is stored as plain JSON files in a folder you choose — local disk or a synced folder such as OneDrive.
 
-> **Status:** Phase 0 (foundations). Nothing usable yet. See [docs/PLANNING.md](docs/PLANNING.md) for the vision, architecture and roadmap.
+> **Status:** working towards the first release: worlds and campaigns, the SRD 5.2.1 compendium, characters, homebrew, running sessions, encounters and combat, maps, and a player view all work. See [CHANGELOG.md](CHANGELOG.md) for what's in it, and [docs/PLANNING.md](docs/PLANNING.md) for the vision, architecture and roadmap.
 
 ## Development
 
 ### Prerequisites
-- [Node.js](https://nodejs.org/) 22+ and [pnpm](https://pnpm.io/) 10 (`npm i -g pnpm`)
-- [Python](https://www.python.org/) 3.12+ and [uv](https://docs.astral.sh/uv/)
+- [Node.js](https://nodejs.org/) 22+ (CI uses 24) and [pnpm](https://pnpm.io/) 10 (`npm i -g pnpm`)
+- [Python](https://www.python.org/) 3.12+ (CI uses 3.14) and [uv](https://docs.astral.sh/uv/)
+
+How to contribute, and everything CI checks: [CONTRIBUTING.md](CONTRIBUTING.md). Releases: [docs/RELEASING.md](docs/RELEASING.md).
 
 ### Setup
 ```sh
@@ -49,13 +51,17 @@ The single-file executable opens the app in your default browser; close its cons
 ```
 apps/web        React + TypeScript UI (Vite, Tailwind, i18next)
 apps/server     Python local server (FastAPI) + launcher
-packages/       Shared TS packages (schema, core, system modules, ui) — coming in Phase 0/1
+packages/       Shared TS packages: schema (+ migration fixtures), system-dnd5e-2024 (rules engine), ui
 content/        Rules content packs (SRD 5.2.1: spells, classes, subclasses, species, backgrounds, feats, equipment, monsters, magic items, rules glossary, gameplay toolbox, rules chapters), built by tools/srd-pipeline
 locales/        UI translations
 packaging/      Executable/installer build scripts
 tools/          Build-time tools (srd-pipeline: official SRD PDF → content pack)
 docs/           Planning document and architecture decision records
 ```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
