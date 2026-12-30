@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Badge, Button, Checkbox, Dialog, Select, TextArea, TextField } from "@waystone/ui";
+import { Badge, Button, Card, Checkbox, Dialog, Select, TextArea, TextField } from "@waystone/ui";
 import { MapPin } from "lucide-react";
 import { type FormEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -27,6 +27,28 @@ export function LocationTypeBadge({ type }: { type: LocationType }) {
 }
 
 /** Places as a nested list: a region, its cities, their taverns. */
+/** A place as a card: on the page of the place it's in. */
+export function LocationCard({ node }: { node: LocationNode }) {
+  const { t } = useTranslation();
+  const l = node.location.data;
+  return (
+    <Link to="/locations/$locationId" params={{ locationId: l.id }} className="group block rounded-lg">
+      <Card interactive className="grid h-full content-start gap-2">
+        <span className="flex items-center gap-2 font-display text-xl text-ink group-hover:text-arcane-ink">
+          <MapPin className="size-4 shrink-0 text-arcane" aria-hidden />
+          {l.name}
+        </span>
+        {l.summary && <p className="line-clamp-2 text-sm text-muted">{l.summary}</p>}
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-1 text-sm text-faint">
+          <LocationTypeBadge type={l.type} />
+          <VisibilityBadge visibility={l.visibility} />
+          {node.children.length > 0 && <span>{t("locations.placesInside", { count: node.children.length })}</span>}
+        </div>
+      </Card>
+    </Link>
+  );
+}
+
 export function LocationTree({ nodes, depth = 0 }: { nodes: LocationNode[]; depth?: number }) {
   if (nodes.length === 0) return null;
   return (

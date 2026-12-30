@@ -12,12 +12,13 @@ import { useCanEdit } from "../../library";
 import { PictureView } from "../pictures";
 import { PlaceMaps } from "../maps/components";
 import { PinnedOn } from "../maps/pins";
-import { CardGrid, CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, PageHeader, Prose, Section, Tags, VisibilityBadge } from "../common";
+import { CardGrid, CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, PageHeader, Prose, Section, SectionEmpty, Tags, VisibilityBadge } from "../common";
+import { chipLink } from "../styles";
 import { NpcCard } from "../npcs/components";
-import { FactionCard } from "../factions/components";
+import { FactionCard, PlaceLore } from "../factions/components";
 import { MentionedIn } from "../mentions";
 import { LinkedQuests } from "../quests/components";
-import { CreateLocationDialog, LocationForm, LocationTree, LocationTypeBadge } from "./components";
+import { CreateLocationDialog, LocationCard, LocationForm, LocationTypeBadge } from "./components";
 
 const route = getRouteApi("/locations/$locationId");
 
@@ -109,6 +110,9 @@ export function LocationPage() {
       <PinnedOn id={l.id} />
       {world && <PlaceMaps world={world} location={location} editable={editable} />}
 
+      {/* Lore about the place: the entries that mention it (they leave "Mentioned in", below). */}
+      <PlaceLore world={world} place={l} editable={editable} />
+
       <Section
         title={t("locations.placesHere")}
         actions={
@@ -121,7 +125,15 @@ export function LocationPage() {
           )
         }
       >
-        {children.length ? <LocationTree nodes={children} /> : <p className="text-faint">{t("locations.noPlacesHere")}</p>}
+        {children.length ? (
+          <CardGrid>
+            {children.map((n) => (
+              <LocationCard key={n.location.path} node={n} />
+            ))}
+          </CardGrid>
+        ) : (
+          <SectionEmpty>{t("locations.noPlacesHere")}</SectionEmpty>
+        )}
       </Section>
 
       <Section title={t("locations.npcsHere")}>
@@ -132,7 +144,7 @@ export function LocationPage() {
             ))}
           </CardGrid>
         ) : (
-          <p className="text-faint">{t("locations.noNpcsHere")}</p>
+          <SectionEmpty>{t("locations.noNpcsHere")}</SectionEmpty>
         )}
       </Section>
 
@@ -148,19 +160,21 @@ export function LocationPage() {
         </Section>
       )}
 
-      <MentionedIn id={l.id} />
+      <MentionedIn id={l.id} exclude={["lore"]} />
 
       <LinkedQuests title={t("quests.questsHere")} filter={(q) => q.data.locationIds?.includes(l.id) ?? false} />
 
       {involvedIn.length > 0 && (
         <Section title={t("locations.inCampaigns")}>
-          <p className="flex flex-wrap gap-x-3 gap-y-1">
+          <ul className="flex flex-wrap gap-2">
             {involvedIn.map((c) => (
-              <Link key={c.path} to="/campaigns/$campaignId" params={{ campaignId: c.data.id }} className="text-arcane-ink underline-offset-4 hover:underline">
-                {c.data.name}
-              </Link>
+              <li key={c.path}>
+                <Link to="/campaigns/$campaignId" params={{ campaignId: c.data.id }} className={chipLink}>
+                  {c.data.name}
+                </Link>
+              </li>
             ))}
-          </p>
+          </ul>
         </Section>
       )}
 

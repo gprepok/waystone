@@ -4,6 +4,7 @@ import { type ChangeEvent, type KeyboardEvent, forwardRef, useId, useImperativeH
 import { useTranslation } from "react-i18next";
 import { normalise, score } from "../content/search";
 import { type Entity, type EntityKind, entityLink, mentionText, useBacklinks, useEntities } from "../data/entities";
+import { chipLink } from "./styles";
 
 const KINDS: EntityKind[] = ["world", "campaign", "location", "npc", "faction", "lore", "quest", "session", "character"];
 const isKind = (k: string): k is EntityKind => (KINDS as string[]).includes(k);
@@ -28,9 +29,10 @@ export function MentionLink({ mention }: { mention: Mention }) {
 }
 
 /** "Mentioned in": everything whose text links to this page. */
-export function MentionedIn({ id }: { id: string }) {
+/** `exclude`: kinds the page lists in a section of their own (a place's lore). */
+export function MentionedIn({ id, exclude = [] }: { id: string; exclude?: EntityKind[] }) {
   const { t } = useTranslation();
-  const backlinks = useBacklinks(id);
+  const backlinks = useBacklinks(id).filter((e) => !exclude.includes(e.kind));
   if (backlinks.length === 0) return null;
   return (
     <section className="grid gap-3">
@@ -38,7 +40,7 @@ export function MentionedIn({ id }: { id: string }) {
       <ul className="flex flex-wrap gap-2">
         {backlinks.map((e) => (
           <li key={e.id}>
-            <Link {...entityLink(e)} className="inline-flex items-center gap-2 rounded-md border border-line bg-surface/70 px-3 py-1.5 text-ink transition-colors hover:border-arcane/60 hover:text-arcane-ink">
+            <Link {...entityLink(e)} className={chipLink}>
               {e.name}
               <Badge>{t(`mentions.kinds.${e.kind}`)}</Badge>
             </Link>

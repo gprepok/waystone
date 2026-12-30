@@ -151,6 +151,16 @@ export function Section({
   );
 }
 
+/** A section's "nothing here yet": boxed like the cards that would fill it, but quiet. */
+export function SectionEmpty({ title, children }: { title?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="grid gap-1 rounded-lg border border-dashed border-line-strong px-4 py-3">
+      {title && <p className="text-ink">{title}</p>}
+      <p className="text-sm text-faint">{children}</p>
+    </div>
+  );
+}
+
 export function Tags({ tags }: { tags?: string[] }) {
   if (!tags?.length) return null;
   return (
