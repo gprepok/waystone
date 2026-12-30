@@ -23,6 +23,8 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.14"
+          enable-cache: true
+          cache-dependency-glob: "**/uv.lock"
       - name: Version, tag and CHANGELOG agree
         run: node scripts/version.mjs check --tag "$GITHUB_REF_NAME"
       - run: pnpm install --frozen-lockfile
@@ -52,6 +54,8 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.14"
+          enable-cache: true
+          cache-dependency-glob: "**/uv.lock"
       - run: pnpm install --frozen-lockfile
       - run: pnpm package
       # Inno Setup 6 is preinstalled on GitHub's Windows images.

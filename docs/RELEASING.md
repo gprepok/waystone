@@ -27,7 +27,8 @@ in the CHANGELOG or this checklist.
 
 ## Checklist
 
-1. **Main is green**: the last CI run on `main` passed, on every OS.
+1. **Main is green**: the last CI run on `main` passed. CI builds macOS and Linux only weekly; run it
+   on every OS first (Actions › CI › Run workflow, on `main`) and check that passes too.
 2. **CHANGELOG**: everything a user would notice since the last release is under
    `## [Unreleased]` in `CHANGELOG.md`, in their words (what they can now do, what's fixed), not
    the commits'.
