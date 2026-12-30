@@ -1043,7 +1043,9 @@
     "deleteBody": "It moves to the trash. You can restore it from there.",
     "deleteBodyChildren": "It moves to the trash; the places inside it move up to the whole world until you restore it.",
     "readAloud": "Read-aloud text",
-    "readAloudHint": "What you read to the players when they arrive. It stays out of the player view."
+    "readAloudHint": "What you read to the players when they arrive. It stays out of the player view.",
+    "placesInside_one": "{{count}} place inside",
+    "placesInside_other": "{{count}} places inside"
   },
   "quests": {
     "title": "Quests",

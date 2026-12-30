@@ -21,7 +21,7 @@ import { diff, parseList } from "../../data/merge";
 import { ATTITUDES, type Attitude, useNpcs } from "../../data/npcs";
 import type { StoredWorld } from "../../data/worlds";
 import { StorageError } from "../../storage";
-import { CardGrid, EmptyState, Section, VisibilityBadge } from "../common";
+import { CardGrid, Section, SectionEmpty, VisibilityBadge } from "../common";
 import { DocumentEditor } from "../editing/DocumentEditor";
 import { AttitudeBadge } from "../npcs/components";
 
@@ -98,7 +98,7 @@ export function PlaceLore({ world, place, editable }: { world: StoredWorld | und
           ))}
         </CardGrid>
       ) : (
-        <EmptyState icon={<BookOpenText />} title={t("lore.onPlace.none", { name: place.name })} body={t("lore.onPlace.noneBody", { name: place.name })} />
+        <SectionEmpty title={t("lore.onPlace.none", { name: place.name })}>{t("lore.onPlace.noneBody", { name: place.name })}</SectionEmpty>
       )}
       {creating && world && <CreateEntityDialog world={world} kind="lore" about={{ id: place.id, name: place.name }} onClose={() => setCreating(false)} />}
     </Section>

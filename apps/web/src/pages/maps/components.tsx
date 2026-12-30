@@ -9,7 +9,7 @@ import { diff, parseList } from "../../data/merge";
 import { worldFolder } from "../../data/paths";
 import type { StoredWorld } from "../../data/worlds";
 import { StorageError } from "../../storage";
-import { EmptyState, LoadError, Section, VisibilityBadge } from "../common";
+import { EmptyState, LoadError, Section, SectionEmpty, VisibilityBadge } from "../common";
 import { DocumentEditor } from "../editing/DocumentEditor";
 import { MentionTextArea } from "../mentions";
 import type { MapDrawing } from "@waystone/schema";
@@ -173,7 +173,7 @@ export function PlaceMaps({ world, location, editable }: { world: StoredWorld; l
         )
       }
     >
-      {maps.status === "ready" && mine.length === 0 && <p className="text-faint">{t("maps.noneHere")}</p>}
+      {maps.status === "ready" && mine.length === 0 && <SectionEmpty>{t("maps.noneHere")}</SectionEmpty>}
       <div className="grid gap-2">
         {mine.map((m, i) => (
           <MapCard

@@ -4,6 +4,7 @@ import { type ChangeEvent, type KeyboardEvent, forwardRef, useId, useImperativeH
 import { useTranslation } from "react-i18next";
 import { normalise, score } from "../content/search";
 import { type Entity, type EntityKind, entityLink, mentionText, useBacklinks, useEntities } from "../data/entities";
+import { chipLink } from "./styles";
 
 const KINDS: EntityKind[] = ["world", "campaign", "location", "npc", "faction", "lore", "quest", "session", "character"];
 const isKind = (k: string): k is EntityKind => (KINDS as string[]).includes(k);
@@ -39,7 +40,7 @@ export function MentionedIn({ id, exclude = [] }: { id: string; exclude?: Entity
       <ul className="flex flex-wrap gap-2">
         {backlinks.map((e) => (
           <li key={e.id}>
-            <Link {...entityLink(e)} className="inline-flex items-center gap-2 rounded-md border border-line bg-surface/70 px-3 py-1.5 text-ink transition-colors hover:border-arcane/60 hover:text-arcane-ink">
+            <Link {...entityLink(e)} className={chipLink}>
               {e.name}
               <Badge>{t(`mentions.kinds.${e.kind}`)}</Badge>
             </Link>
