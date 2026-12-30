@@ -1,4 +1,4 @@
-import type { MapDocument, MapDrawing, Picture } from "@waystone/schema";
+import type { MapDocument, MapDrawing, MapPlacement, MapScale, Picture } from "@waystone/schema";
 import { useEffect, useMemo, useState } from "react";
 import { StorageError, type StoredDocument, type TrashItem, storage } from "../storage";
 import { type CollectionState, announceWrite, useCollection } from "./collection";
@@ -48,7 +48,7 @@ export function mapsOf(maps: StoredWorldMap[], locationId: string | undefined): 
 
 export async function createMap(
   world: { folder: string; id: string },
-  fields: { name: string; locationId?: string; picture?: Picture; drawing?: MapDrawing },
+  fields: { name: string; locationId?: string; picture?: Picture; drawing?: MapDrawing; placement?: MapPlacement; scale?: MapScale },
   existing: StoredWorldMap[],
 ): Promise<StoredWorldMap> {
   const now = nowTimestamp();
@@ -62,6 +62,8 @@ export async function createMap(
     ...(fields.locationId ? { locationId: fields.locationId } : {}),
     ...(fields.picture ? { picture: fields.picture } : {}),
     ...(fields.drawing ? { drawing: fields.drawing } : {}),
+    ...(fields.placement ? { placement: fields.placement } : {}),
+    ...(fields.scale ? { scale: fields.scale } : {}),
     order: siblings.length ? Math.max(...siblings.map((m) => m.data.order ?? 0)) + 1 : 0,
     visibility: "dm",
     createdAt: now,

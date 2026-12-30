@@ -11,6 +11,8 @@ import { DrawingView } from "./drawing";
 import { MapViewer, type Overlay, type View } from "./MapViewer";
 import { useIsPlayerView } from "../../library";
 import { scaleFromGrid } from "./measure";
+import { SubMapDialog } from "./SubMapDialog";
+import { type Frame, frameOfView } from "./submap";
 import { AreaDraftPanel, AreaInspector, AreaOver, AreasList, LineOver, MeasurePanel, ScalePanel, centreOf } from "./measuring";
 import { PlacedMaps, PlacementEditor } from "./nested";
 import { LabelInspector, LabelMark, OnThisMap, PinInspector, PinMarker, type Selected, pinLabel, usePinTargets } from "./pins";
@@ -47,6 +49,8 @@ export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorld
   const [asPlayers, setAsPlayers] = useState(false);
   const playerView = useIsPlayerView();
   const [placing, setPlacing] = useState<Placing | null>(null);
+  // A map of what the view shows: its frame, while the dialog is open.
+  const [viewSubmap, setViewSubmap] = useState<Frame | null>(null);
   const [focus, setFocus] = useState<{ x: number; y: number; key: string; width?: number } | undefined>(() => {
     const pin = (m.pins ?? []).find((p) => p.id === search.pin);
     if (pin) return { x: pin.x, y: pin.y, key: pin.id };
@@ -246,7 +250,21 @@ export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorld
                 <span role="status" className="text-sm text-muted">
                   {t(`maps.edit.hints.${tool}`)}
                 </span>
-                <Button size="sm" variant="primary" className="ml-auto" onClick={() => (setEditing(false), setTool("select"), setPlacing(null))}>
+                {m.drawing && (
+                  <Button
+                    size="sm"
+                    className="ml-auto"
+                    onClick={() => {
+                      const at = last.current;
+                      const frame = at ? frameOfView(at.view, at.viewport, picture) : null;
+                      setViewSubmap(frame ?? { x0: 0, y0: 0, x1: 1, y1: 1 });
+                    }}
+                  >
+                    <Layers />
+                    {t("maps.submap.ofView")}
+                  </Button>
+                )}
+                <Button size="sm" variant="primary" className={m.drawing ? "" : "ml-auto"} onClick={() => (setEditing(false), setTool("select"), setPlacing(null))}>
                   {t("maps.edit.done")}
                 </Button>
               </>
@@ -359,6 +377,7 @@ export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorld
           </>
         )}
       </aside>
+      {viewSubmap && <SubMapDialog parent={map} frame={viewSubmap} onClose={() => setViewSubmap(null)} />}
     </div>
   );
 }
