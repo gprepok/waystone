@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  # macOS and Linux builds (untested platforms, and macOS minutes are dear): weekly, on demand
+  # (Actions › CI › Run workflow), and for every release (release.yml).
+  schedule:
+    - cron: "17 4 * * 1" # Mondays, 04:17 UTC
+  workflow_dispatch:
 
 # Read-only, whatever the repository's default: CI never writes to the repository.
 permissions:
@@ -27,6 +32,8 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.14"
+          enable-cache: true
+          cache-dependency-glob: "**/uv.lock"
       - run: pnpm install --frozen-lockfile
       - name: One version everywhere, and a CHANGELOG
         run: pnpm version:check
@@ -54,6 +61,8 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.14"
+          enable-cache: true
+          cache-dependency-glob: "**/uv.lock"
       - name: Cache the official SRD PDF (keyed by its pinned SHA-256)
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -76,8 +85,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Windows is the manually tested platform for now; macOS/Linux builds are unverified.
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        # Windows (the tested platform, and a required check) on every push and pull request;
+        # all three weekly and on demand. Windows keeps its job name, which the ruleset requires.
+        os: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && fromJSON('["windows-latest", "macos-latest", "ubuntu-latest"]') || fromJSON('["windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -89,6 +99,8 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.14"
+          enable-cache: true
+          cache-dependency-glob: "**/uv.lock"
       - run: pnpm install --frozen-lockfile
       - run: pnpm package
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
