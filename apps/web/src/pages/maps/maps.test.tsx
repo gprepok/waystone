@@ -485,6 +485,37 @@ describe("scale, measuring and areas", () => {
     await vi.waitFor(() => expect(alert).not.toBeInTheDocument());
   });
 
+  it("makes a map of a drawn area, of a new place, placed where the area was", async () => {
+    const area = { id: "cross", name: "The Cross", points: [0.2, 0.2, 0.3, 0.2, 0.3, 0.4], visibility: "dm" };
+    const shapes = [{ id: "keep", type: "stamp", stamp: "castle", x: 300, y: 240, size: 40 }];
+    const { server } = await open({ drawing: { width: 1200, height: 800, background: "parchment", grid: { kind: "squares", size: 40, label: "1 mile" }, shapes }, areas: [area] });
+    fireEvent.click(screen.getByRole("button", { name: "Edit pins and labels" }));
+    fireEvent.pointerDown(document.querySelector('[data-area="cross"]')!);
+    const inspector = await screen.findByRole("region", { name: "Editing an area" });
+    fireEvent.click(within(inspector).getByRole("button", { name: "Make a map of this area" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByLabelText("New place's name")).toHaveValue("The Cross");
+    expect(within(dialog).getByLabelText("Type")).toHaveValue("city");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Make the map" }));
+
+    const place = () => [...server.files.values()].map((f) => f.data).find((d) => d.kind === "location" && d.name === "The Cross");
+    await vi.waitFor(() => expect(maps(server).find((m) => m.name === "The Cross")).toBeDefined());
+    const sub = maps(server).find((m) => m.name === "The Cross")!;
+    expect(place()).toMatchObject({ type: "city", parentId: COAST });
+    // 120 × 160 px of a 1200 px map 30 miles across (40 px a mile-square): 3 miles across.
+    expect(sub).toMatchObject({
+      locationId: place()!.id,
+      placement: { mapId: MAP_ID, x: 0.25, y: 0.3, width: 0.1 },
+      scale: { unit: "mi", width: 3 },
+      drawing: { width: 2000, height: 2667, background: "parchment", shapes: [{ stamp: "castle", x: 1000, y: 1333.3, size: 667 }] },
+    });
+    expect(validateDocument("map", sub)).toMatchObject({ ok: true });
+    // The area now stands for the place.
+    await vi.waitFor(() => expect(server.files.get(MAP_PATH)?.data.areas).toEqual([expect.objectContaining({ link: { kind: "location", id: place()!.id } })]));
+    // And the new map opens to be drawn on.
+    expect(await screen.findByRole("heading", { name: /The Cross/ })).toBeInTheDocument();
+  });
+
   it("measures a drawn map by its grid, in rounds of movement up close", async () => {
     const { viewer } = await open({ drawing: { width: 1200, height: 800, background: "grid-paper", grid: { kind: "squares", size: 40, label: "5 ft" }, shapes: [] } });
     // 1200 px at 40 px a square of 5 ft: 150 ft across.

@@ -2706,7 +2706,20 @@
       "key": "Key",
       "scale": "Scale"
     },
-    "saveFailed": "That change wasn't saved: {{message}}"
+    "saveFailed": "That change wasn't saved: {{message}}",
+    "submap": {
+      "ofArea": "Make a map of this area",
+      "ofView": "Map of this view",
+      "title": "A map of this part",
+      "description": "A new map of the part of {{name}} you picked, placed on it there: zoom in on {{name}} and it takes over.",
+      "newPlace": "A new place",
+      "placeName": "New place's name",
+      "mapName": "Map name",
+      "mapNameHint": "Leave empty to name it after the place.",
+      "defaultName": "New map",
+      "how": "The shapes inside are copied and scaled up, so you can add streets and buildings on top.",
+      "create": "Make the map"
+    }
   },
   "backups": {
     "title": "Backups",

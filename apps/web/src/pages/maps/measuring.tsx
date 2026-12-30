@@ -1,6 +1,6 @@
 import type { MapRegion, MapScale } from "@waystone/schema";
 import { Badge, Button, Checkbox, Select, TextArea, TextField, cn } from "@waystone/ui";
-import { Trash2, Undo2 } from "lucide-react";
+import { Map as MapIcon, Trash2, Undo2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type StoredWorldMap, updateMapItems } from "../../data/maps";
@@ -9,6 +9,8 @@ import { type Overlay } from "./MapViewer";
 import { PACES, type Pace, UNITS, type Unit, formatLength, routeLength, scaleFrom, toMiles, travelDays, travelHours } from "./measure";
 import { LinkSelect, NewPlaceButton, PIN_COLORS, type PinColor, PinLinkTo, type PinTargets } from "./pins";
 import { Prose } from "../common";
+import { SubMapDialog } from "./SubMapDialog";
+import { frameOfArea } from "./submap";
 
 /**
  * Measuring and areas on a map (PLANNING.md Phase 3b, M6): a route measured for its length and
@@ -249,6 +251,7 @@ export function AreaInspector({ map, area, targets, onDone }: { map: StoredWorld
   const { t } = useTranslation();
   const [name, setName] = useState(area.name);
   const [note, setNote] = useState(area.note ?? "");
+  const [submap, setSubmap] = useState(false);
   const change = (fn: (a: MapRegion) => MapRegion | null) =>
     void updateMapItems(map, "areas", (list) => list.flatMap((a) => (a.id === area.id ? [fn(a)].filter((x): x is MapRegion => x !== null) : [a])));
   return (
@@ -291,6 +294,23 @@ export function AreaInspector({ map, area, targets, onDone }: { map: StoredWorld
         }
       />
       <Checkbox label={t("maps.pins.playersSee")} checked={area.visibility === "players"} onChange={(e) => change((a) => ({ ...a, visibility: e.target.checked ? "players" : "dm" }))} />
+      {map.data.drawing && frameOfArea(area.points) && (
+        <Button size="sm" variant="secondary" className="justify-self-start" onClick={() => setSubmap(true)}>
+          <MapIcon />
+          {t("maps.submap.ofArea")}
+        </Button>
+      )}
+      {submap && (
+        <SubMapDialog
+          parent={map}
+          frame={frameOfArea(area.points)!}
+          name={area.name === t("maps.areas.newName") ? "" : area.name}
+          locationId={area.link?.kind === "location" ? area.link.id : undefined}
+          // The area stands for the new map's place, unless it already stands for something.
+          onCreated={(id) => !area.link && change((a) => ({ ...a, link: { kind: "location", id } }))}
+          onClose={() => setSubmap(false)}
+        />
+      )}
       <div className="flex flex-wrap justify-between gap-2">
         <Button size="sm" variant="ghost" onClick={() => (change(() => null), onDone())}>
           <Trash2 />
