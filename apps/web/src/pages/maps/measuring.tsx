@@ -120,7 +120,7 @@ export function MeasurePanel({ points, surface, scale, onUndo, onClear, onDone }
     return whole ? (minutes ? t("maps.measure.hoursMinutes", { hours: whole, minutes }) : t("maps.measure.hours", { count: whole })) : t("maps.measure.minutes", { count: Math.max(1, minutes) });
   };
   return (
-    <section aria-labelledby="measuring" className="grid gap-3">
+    <section aria-labelledby="measuring" className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <h2 id="measuring" className="text-xs font-bold tracking-[0.08em] text-faint uppercase">
         {t("maps.measure.title")}
       </h2>
@@ -186,7 +186,7 @@ export function ScalePanel({ map, surface, points, scale, onClear }: { map: Stor
     void saveChanges(map, { scale: next }).then(onClear);
   };
   return (
-    <section aria-labelledby="map-scale" className="grid gap-3">
+    <section aria-labelledby="map-scale" className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <h2 id="map-scale" className="text-xs font-bold tracking-[0.08em] text-faint uppercase">
         {t("maps.scale.title")}
       </h2>
@@ -224,7 +224,7 @@ export function ScalePanel({ map, surface, points, scale, onClear }: { map: Stor
 export function AreaDraftPanel({ points, onUndo, onFinish, onCancel }: { points: number[]; onUndo: () => void; onFinish: () => void; onCancel: () => void }) {
   const { t } = useTranslation();
   return (
-    <section aria-labelledby="new-area" className="grid gap-3">
+    <section aria-labelledby="new-area" className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <h2 id="new-area" className="text-xs font-bold tracking-[0.08em] text-faint uppercase">
         {t("maps.areas.new")}
       </h2>
@@ -252,7 +252,7 @@ export function AreaInspector({ map, area, targets, onDone }: { map: StoredWorld
   const change = (fn: (a: MapRegion) => MapRegion | null) =>
     void updateMapItems(map, "areas", (list) => list.flatMap((a) => (a.id === area.id ? [fn(a)].filter((x): x is MapRegion => x !== null) : [a])));
   return (
-    <section aria-label={t("maps.areas.editing")} className="grid gap-3">
+    <section aria-label={t("maps.areas.editing")} className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <h2 className="text-xs font-bold tracking-[0.08em] text-faint uppercase">{t("maps.areas.area")}</h2>
       <TextField label={t("fields.name")} value={name} maxLength={200} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() && name !== area.name && change((a) => ({ ...a, name: name.trim() }))} />
       <LinkSelect
@@ -310,7 +310,7 @@ export function AreasList({ areas, selectedId, targets, onSelect }: { areas: Map
   if (!areas.length) return null;
   const chosen = areas.find((a) => a.id === selectedId);
   return (
-    <section aria-labelledby="map-areas" className="grid gap-2">
+    <section aria-labelledby="map-areas" className="grid grid-cols-[minmax(0,1fr)] gap-2">
       <h2 id="map-areas" className="text-xs font-bold tracking-[0.08em] text-faint uppercase">
         {t("maps.areas.title")}
       </h2>
@@ -325,12 +325,12 @@ export function AreasList({ areas, selectedId, targets, onSelect }: { areas: Map
           )}
         </div>
       )}
-      <ul className="grid gap-1.5">
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
         {areas.map((a) => (
           <li key={a.id}>
             <button type="button" aria-pressed={a.id === selectedId} onClick={() => onSelect(a)} className="flex w-full cursor-pointer items-center gap-2.5 rounded-md bg-raised px-2.5 py-2 text-left text-sm hover:bg-surface">
               <span aria-hidden className="size-3 shrink-0 rounded-sm" style={{ background: PIN_COLORS[(a.color ?? "violet") as PinColor] }} />
-              <span className="min-w-0 flex-1 truncate text-ink">{a.name}</span>
+              <span title={a.name} className="min-w-0 flex-1 truncate text-ink">{a.name}</span>
               {a.link && <span className="text-xs text-faint">{t(`maps.pins.kinds.${a.link.kind}`)}</span>}
               {a.visibility === "dm" && <Badge>{t("common.dmOnly")}</Badge>}
             </button>

@@ -318,7 +318,7 @@ export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorld
           )}
         />
       </div>
-      <aside aria-label={t("maps.pins.panel")} className="grid min-w-0 flex-[1_1_18rem] gap-4 rounded-xl border border-line bg-surface p-4 md:max-w-[22rem]">
+      <aside aria-label={t("maps.pins.panel")} className="grid grid-cols-[minmax(0,1fr)] min-w-0 flex-[1_1_18rem] content-start gap-4 rounded-xl border border-line bg-surface p-4 md:max-w-[22rem]">
         {measuring && scale ? (
           <MeasurePanel points={measured} surface={picture} scale={scale} onUndo={() => setMeasured((r) => r.slice(0, -2))} onClear={() => setMeasured([])} onDone={() => (setMeasuring(false), setMeasured([]))} />
         ) : editing && tool === "scale" ? (
@@ -383,11 +383,11 @@ function PlacesWithMaps({
   const groups = childGroups(all, level.map, floors).filter((g) => !(asPlayers && g.shown.data.visibility === "dm"));
   if (!groups.length) return null;
   return (
-    <section aria-labelledby="places-with-maps" className="grid gap-2">
+    <section aria-labelledby="places-with-maps" className="grid grid-cols-[minmax(0,1fr)] gap-2">
       <h2 id="places-with-maps" className="text-xs font-bold tracking-[0.08em] text-faint uppercase">
         {t("maps.atlas.placesWithMaps")}
       </h2>
-      <ul className="grid gap-1.5">
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
         {groups.map((g) => {
           const name = placeName(g.locationId) || g.shown.data.name;
           return (
@@ -439,13 +439,13 @@ function PlacePanel({
 
   if (!placing || !placingMap) {
     return (
-      <section aria-labelledby="place-a-map" className="grid gap-2">
+      <section aria-labelledby="place-a-map" className="grid grid-cols-[minmax(0,1fr)] gap-2">
         <h2 id="place-a-map" className="text-xs font-bold tracking-[0.08em] text-faint uppercase">
           {t("maps.place.title")}
         </h2>
         <p className="text-sm text-muted">{t("maps.place.intro")}</p>
         {candidates.length === 0 && <p className="text-sm text-faint">{t("maps.place.none")}</p>}
-        <ul className="grid gap-1.5">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
           {candidates.map((x) => {
             const here = x.data.placement?.mapId === map.data.id;
             const elsewhere = x.data.placement && !here ? all.find((y) => y.data.id === x.data.placement?.mapId) : undefined;
@@ -486,7 +486,7 @@ function PlacePanel({
   };
 
   return (
-    <section aria-labelledby="placing" className="grid gap-3">
+    <section aria-labelledby="placing" className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <h2 id="placing" className="text-xs font-bold tracking-[0.08em] text-faint uppercase">
         {t("maps.place.placing", { name: nameOf(placingMap) })}
       </h2>

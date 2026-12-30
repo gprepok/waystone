@@ -249,7 +249,7 @@ export function PinInspector({ map, pin, targets, onDone }: { map: StoredWorldMa
       return (value === undefined || value === "" ? rest : { ...rest, [key]: value }) as MapPin;
     });
   return (
-    <section aria-label={t("maps.pins.editing")} className="grid gap-3">
+    <section aria-label={t("maps.pins.editing")} className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <h2 className="text-xs font-bold tracking-[0.08em] text-faint uppercase">{t("maps.pins.pin")}</h2>
       <TextField label={t("maps.pins.label")} placeholder={targets.name(pin.link) ?? ""} hint={t("maps.pins.labelHint")} value={label} maxLength={200} onChange={(e) => setLabel(e.target.value)} onBlur={() => label !== (pin.label ?? "") && set("label", label.trim())} />
       <LinkSelect link={pin.link} targets={targets} onChange={(link) => set("link", link)} />
@@ -298,7 +298,7 @@ export function LabelInspector({ map, label, onDone }: { map: StoredWorldMap; la
   const change = (fn: (l: MapLabel) => MapLabel | null) =>
     void updateMapItems(map, "labels", (list) => list.flatMap((l) => (l.id === label.id ? [fn(l)].filter((x): x is MapLabel => x !== null) : [l])));
   return (
-    <section aria-label={t("maps.labels.editing")} className="grid gap-3">
+    <section aria-label={t("maps.labels.editing")} className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <h2 className="text-xs font-bold tracking-[0.08em] text-faint uppercase">{t("maps.labels.label")}</h2>
       <TextField label={t("maps.labels.text")} value={text} maxLength={200} onChange={(e) => setText(e.target.value)} onBlur={() => text.trim() && text !== label.text && change((l) => ({ ...l, text: text.trim() }))} />
       <Select
@@ -327,7 +327,7 @@ export function OnThisMap({ map, targets, selected, onSelect, asPlayers = false 
   const pins = (map.data.pins ?? []).filter((p) => !asPlayers || p.visibility === "players");
   const chosen = selected?.kind === "pin" ? pins.find((p) => p.id === selected.id) : undefined;
   return (
-    <section aria-labelledby="on-this-map" className="grid gap-2">
+    <section aria-labelledby="on-this-map" className="grid grid-cols-[minmax(0,1fr)] gap-2">
       <h2 id="on-this-map" className="text-xs font-bold tracking-[0.08em] text-faint uppercase">
         {t("maps.pins.onThisMap")}
       </h2>
@@ -343,7 +343,7 @@ export function OnThisMap({ map, targets, selected, onSelect, asPlayers = false 
           )}
         </div>
       )}
-      <ul className="grid gap-1.5">
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
         {pins.map((p) => {
           const Icon = PIN_ICONS[(p.icon ?? "pin") as PinIcon];
           return (
@@ -357,7 +357,7 @@ export function OnThisMap({ map, targets, selected, onSelect, asPlayers = false 
                 <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full text-night [&_svg]:size-3.5" style={{ background: PIN_COLORS[(p.color ?? "violet") as PinColor] }}>
                   <Icon />
                 </span>
-                <span className="min-w-0 flex-1 truncate text-ink">{pinLabel(p, targets, t("maps.pins.unnamed"))}</span>
+                <span title={pinLabel(p, targets, t("maps.pins.unnamed"))} className="min-w-0 flex-1 truncate text-ink">{pinLabel(p, targets, t("maps.pins.unnamed"))}</span>
                 {p.link && <span className="text-xs text-faint">{t(`maps.pins.kinds.${p.link.kind}`)}</span>}
                 {p.visibility === "dm" && <Badge>{t("common.dmOnly")}</Badge>}
               </button>
