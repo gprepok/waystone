@@ -28,9 +28,10 @@ export function MentionLink({ mention }: { mention: Mention }) {
 }
 
 /** "Mentioned in": everything whose text links to this page. */
-export function MentionedIn({ id }: { id: string }) {
+/** `exclude`: kinds the page lists in a section of their own (a place's lore). */
+export function MentionedIn({ id, exclude = [] }: { id: string; exclude?: EntityKind[] }) {
   const { t } = useTranslation();
-  const backlinks = useBacklinks(id);
+  const backlinks = useBacklinks(id).filter((e) => !exclude.includes(e.kind));
   if (backlinks.length === 0) return null;
   return (
     <section className="grid gap-3">

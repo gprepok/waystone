@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { locationTree } from "../../data/locations";
 import { router as appRouter } from "../../router";
 import type { StoredDocument } from "../../storage";
-import { fakeServer } from "../../test/fakeServer";
+import { TEST_LIBRARY, fakeServer } from "../../test/fakeServer";
 
 const WORLD_ID = "01ARYZ6S41041061050R3GG28A";
 const CAMPAIGN_ID = "01ARYZ6S41041061050R3GG28B";
@@ -21,8 +21,8 @@ const location = (id: string, name: string, type: string, parentId?: string) => 
   visibility: "dm", createdAt: TS, updatedAt: TS,
 }); // prettier-ignore
 
-function seed() {
-  const server = fakeServer();
+function seed(library = TEST_LIBRARY) {
+  const server = fakeServer(library);
   server.put(`${WORLD_DIR}/world.json`, {
     kind: "world", schemaVersion: 1, id: WORLD_ID, name: "Sunken Realms", visibility: "dm", createdAt: TS, updatedAt: TS,
   }); // prettier-ignore
@@ -136,5 +136,66 @@ describe("locations", () => {
     fireEvent.keyDown(overview, { key: "ArrowRight" });
     expect(await screen.findByRole("tab", { name: "Sessions", selected: true })).toBeInTheDocument();
     expect(router.state.location.search).toEqual({ tab: "sessions" });
+  });
+});
+
+describe("a place's lore", () => {
+  const LORE = "01ARYZ6S41041061050R3GG28L";
+  const OTHER = "01ARYZ6S41041061050R3GG28M";
+  const lore = (id: string, name: string, about: string, fields: Record<string, unknown> = {}) => ({
+    kind: "lore", schemaVersion: 1, id, worldId: WORLD_ID, name, category: "history", description: about,
+    visibility: "dm", createdAt: TS, updatedAt: TS, ...fields,
+  }); // prettier-ignore
+  // A section's heading starts with its title (a count may follow).
+  const sectionOf = (title: string) => screen.getByRole("heading", { name: new RegExp(`^${title}`) }).closest("section") as HTMLElement;
+
+  it("lists the lore that mentions the place, which leaves Mentioned in", async () => {
+    const server = seed();
+    server.put(`${WORLD_DIR}/entities/lore/${LORE}.json`, lore(LORE, "The Night of Black Sails", `Raiders burned @[Gull’s Rest](location:${PORT}).`, { summary: "The harbour burned." }));
+    server.put(`${WORLD_DIR}/entities/lore/${OTHER}.json`, lore(OTHER, "The salt wars", `Fought along @[The Saltmarsh Coast](location:${REGION}).`));
+    server.put(`${WORLD_DIR}/entities/npcs/${NPC}.json`, {
+      kind: "npc", schemaVersion: 1, id: NPC, worldId: WORLD_ID, name: "Old Maren", category: "npc", locationId: PORT,
+      description: `Born in @[Gull’s Rest](location:${PORT}).`, visibility: "dm", createdAt: TS, updatedAt: TS,
+    }); // prettier-ignore
+    renderApp(`/locations/${PORT}`);
+    const card = await screen.findByRole("link", { name: /The Night of Black Sails/ });
+    const section = sectionOf("Lore");
+    expect(section).toContainElement(card);
+    expect(card).toHaveTextContent("History");
+    expect(card).toHaveTextContent("The harbour burned.");
+    expect(within(section).getByText("1 entry mentions Gull’s Rest")).toBeInTheDocument();
+    expect(within(section).queryByText("The salt wars")).toBeNull(); // about the coast, not the town
+    // Mentioned in keeps the rest (the NPC), without the lore.
+    const mentioned = sectionOf("Mentioned in");
+    expect(within(mentioned).getByRole("link", { name: /Old Maren/ })).toBeInTheDocument();
+    expect(within(mentioned).queryByText("The Night of Black Sails")).toBeNull();
+  });
+
+  it("starts new lore from the place, already mentioning it", async () => {
+    const server = seed();
+    renderApp(`/locations/${PORT}`);
+    expect(await screen.findByText("No lore about Gull’s Rest yet")).toBeInTheDocument();
+    fireEvent.click(within(sectionOf("Lore")).getByRole("button", { name: "New lore" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("In Sunken Realms, about Gull’s Rest.")).toBeInTheDocument();
+    const description = within(dialog).getByLabelText("Description") as HTMLTextAreaElement;
+    expect(description.value).toBe(`@[Gull’s Rest](location:${PORT}) `);
+    fireEvent.change(within(dialog).getByLabelText("Name"), { target: { value: "The Night of Black Sails" } });
+    fireEvent.change(within(dialog).getByLabelText("Summary"), { target: { value: "The harbour burned." } });
+    fireEvent.change(description, { target: { value: `${description.value}thirty years ago.` } });
+    fireEvent.click(within(dialog).getByLabelText("Players can see this"));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Add lore" }));
+
+    expect(await screen.findByRole("heading", { name: "The Night of Black Sails", level: 1 })).toBeInTheDocument();
+    const [, file] = [...server.files.entries()].find(([, f]) => f.data.kind === "lore") ?? [];
+    expect(file?.data).toMatchObject({ name: "The Night of Black Sails", summary: "The harbour burned.", visibility: "players", description: `@[Gull’s Rest](location:${PORT}) thirty years ago.` });
+    expect(validateDocument("lore", file?.data)).toMatchObject({ ok: true });
+  });
+
+  it("shows no empty Lore section where nothing can be added (the player view)", async () => {
+    seed({ ...TEST_LIBRARY, readOnly: "player_view" });
+    renderApp(`/locations/${PORT}`);
+    expect(await screen.findByRole("heading", { name: "Gull’s Rest", level: 1 })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /^Lore/ })).toBeNull();
   });
 });

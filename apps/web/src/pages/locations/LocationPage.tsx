@@ -14,7 +14,7 @@ import { PlaceMaps } from "../maps/components";
 import { PinnedOn } from "../maps/pins";
 import { CardGrid, CardGridSkeleton, ConfirmDialog, EmptyState, LoadError, PageHeader, Prose, Section, Tags, VisibilityBadge } from "../common";
 import { NpcCard } from "../npcs/components";
-import { FactionCard } from "../factions/components";
+import { FactionCard, PlaceLore } from "../factions/components";
 import { MentionedIn } from "../mentions";
 import { LinkedQuests } from "../quests/components";
 import { CreateLocationDialog, LocationForm, LocationTree, LocationTypeBadge } from "./components";
@@ -109,6 +109,9 @@ export function LocationPage() {
       <PinnedOn id={l.id} />
       {world && <PlaceMaps world={world} location={location} editable={editable} />}
 
+      {/* Lore about the place: the entries that mention it (they leave "Mentioned in", below). */}
+      <PlaceLore world={world} place={l} editable={editable} />
+
       <Section
         title={t("locations.placesHere")}
         actions={
@@ -148,7 +151,7 @@ export function LocationPage() {
         </Section>
       )}
 
-      <MentionedIn id={l.id} />
+      <MentionedIn id={l.id} exclude={["lore"]} />
 
       <LinkedQuests title={t("quests.questsHere")} filter={(q) => q.data.locationIds?.includes(l.id) ?? false} />
 

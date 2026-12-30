@@ -1157,6 +1157,15 @@
       "magic": "Magic",
       "geography": "Geography",
       "other": "Other"
+    },
+    "onPlace": {
+      "count_one": "{{count}} entry mentions {{name}}",
+      "count_other": "{{count}} entries mention {{name}}",
+      "none": "No lore about {{name}} yet",
+      "noneBody": "Its history, legends or what its people believe. Start one here, or mention {{name}} in any lore entry and it appears in this list.",
+      "dialogDescription": "In {{world}}, about {{name}}.",
+      "summaryPlaceholder": "One line, shown on cards",
+      "descriptionHint": "Type @ to mention more places, NPCs or factions. Each place mentioned lists this lore."
     }
   },
   "mentions": {

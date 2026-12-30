@@ -16,7 +16,7 @@ The first release is being prepared. It will include:
   copies a sync tool made when two devices edited at once are listed for you to choose from.
 - **Worlds and campaigns**, with places (in a hierarchy), NPCs and creatures, factions, lore and
   quests (objectives, possible rewards); `@mentions` link any of them, and each lists what
-  mentions it. Pictures for places, NPCs and maps.
+  mentions it. A place's page shows its lore, and new lore can be started from there. Pictures for places, NPCs and maps.
 - **The SRD 5.2.1 compendium** (D&D 2024 rules): spells, classes and subclasses, species,
   backgrounds, feats, equipment, magic items, monsters, the rules glossary and the gameplay
   toolbox, searchable from anywhere (Ctrl+K).

@@ -50,11 +50,16 @@ export function createFaction(world: StoredWorld, fields: { name: string }): Pro
   return create(`${entitiesDir(world)}/factions/${data.id}.json`, data) as Promise<StoredFaction>;
 }
 
-export function createLore(world: StoredWorld, fields: { name: string; category: LoreCategory }): Promise<StoredLore> {
+export function createLore(
+  world: StoredWorld,
+  fields: { name: string; category: LoreCategory; summary?: string; description?: string; visibility?: "dm" | "players" },
+): Promise<StoredLore> {
   const now = nowTimestamp();
   const data: Lore = {
     kind: "lore", schemaVersion: 1, id: newId(), worldId: world.data.id, name: fields.name, category: fields.category,
-    visibility: "dm", createdAt: now, updatedAt: now,
+    ...(fields.summary ? { summary: fields.summary } : {}),
+    ...(fields.description ? { description: fields.description } : {}),
+    visibility: fields.visibility ?? "dm", createdAt: now, updatedAt: now,
   }; // prettier-ignore
   return create(`${entitiesDir(world)}/lore/${data.id}.json`, data) as Promise<StoredLore>;
 }
