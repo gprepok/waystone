@@ -89,6 +89,10 @@
       "required": ["day", "minutes"],
       "additionalProperties": false
     },
+    "advancement": {
+      "description": "How characters advance: by milestone (the DM says when; the default) or by experience points awarded in Wrap-up.",
+      "enum": ["milestone", "xp"]
+    },
     "partyLocationId": {
       "description": "Where the party is now: the world location Play mode last moved it to.",
       "$ref": "common.schema.json#/$defs/ulid"

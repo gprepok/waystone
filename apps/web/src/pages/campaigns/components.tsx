@@ -13,6 +13,7 @@ import {
   createCampaign,
 } from "../../data/worlds";
 import { StorageError } from "../../storage";
+import { AdvancementField } from "./advancement";
 import { StatusBadge, VisibilityBadge } from "../common";
 import { DocumentEditor } from "../editing/DocumentEditor";
 
@@ -130,6 +131,7 @@ function draftOf(c: Campaign) {
     tags: (c.tags ?? []).join(", "),
     players: c.visibility === "players",
     dmNotes: c.dmNotes ?? "",
+    advancement: c.advancement ?? "milestone",
   };
 }
 
@@ -163,6 +165,8 @@ export function CampaignForm({ campaign, onClose }: { campaign: StoredCampaign; 
     tags: parseList(draft.tags),
     visibility: draft.players ? "players" : "dm",
     dmNotes: draft.dmNotes,
+    // Milestone is the default: left out of the file.
+    advancement: draft.advancement === "xp" ? "xp" : undefined,
   });
   const labels: Record<string, string> = {
     name: t("fields.name"),
@@ -177,6 +181,7 @@ export function CampaignForm({ campaign, onClose }: { campaign: StoredCampaign; 
     tags: t("fields.tags"),
     visibility: t("fields.visibility"),
     dmNotes: t("fields.dmNotes"),
+    advancement: t("campaigns.advancement.label"),
   };
 
   return (
@@ -218,6 +223,7 @@ export function CampaignForm({ campaign, onClose }: { campaign: StoredCampaign; 
         onChange={(e) => set("description", e.target.value)}
         rows={8}
       />
+      <AdvancementField campaign={campaign} value={draft.advancement} onChange={(v) => set("advancement", v)} />
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField
           label={t("campaigns.levelMin")}

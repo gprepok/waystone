@@ -64,11 +64,12 @@ _FIELDS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "campaign": (
         (*_COMMON, "worldId", "system", "status", "summary", "description", "levelRange", "tone")
         + ("themes", "involves", "playerIds", "startDate", "inWorldDate", "clock")
-        + ("partyLocationId", "links"),
+        + ("partyLocationId", "advancement", "links"),
         (*_DM_COMMON, "secrets"),  # the party learns them in play
     ),
     "character": (
-        (*_COMMON, "campaignId", "playerId", "system", "build", "state", "details", "links"),
+        (*_COMMON, "campaignId", "playerId", "system", "build", "state", "details", "links")
+        + ("xp", "xpHistory"),
         _DM_COMMON,
     ),
     "player": (
@@ -108,7 +109,7 @@ _FIELDS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "session": (
         (*_COMMON, "campaignId", "number", "date", "startedAt", "endedAt", "attendance", "recap"),
         # The fight (monsters' HP, the turn order) and the DM's plan for the session.
-        (*_DM_COMMON, "fight", "scenes", "threads", "checklist", "awarded"),
+        (*_DM_COMMON, "fight", "scenes", "threads", "checklist", "awarded", "xpAwarded"),
     ),
     "dnd5e.background": (
         (*_HOMEBREW, "description", "abilityScores", "feat", "skills", "tool", "equipment"),

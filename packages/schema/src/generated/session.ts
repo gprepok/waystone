@@ -95,6 +95,7 @@ export interface SessionDocument {
    * @maxItems 500
    */
   awarded?: SessionAward[];
+  xpAwarded?: SessionXpAward;
   fight?: SessionFight;
   tags?: Tags;
   visibility: Visibility;
@@ -148,6 +149,20 @@ export interface SessionAward {
    * Left behind, or handled outside the app.
    */
   left?: boolean;
+}
+/**
+ * The session's XP, given out in Wrap-up (in a campaign that advances by XP), once. DM-only.
+ */
+export interface SessionXpAward {
+  at: Timestamp;
+  /**
+   * XP each character got.
+   */
+  each: number;
+  /**
+   * @maxItems 100
+   */
+  to: Ulid[];
 }
 /**
  * The fight being run, if any (PLANNING.md Phase 3.8): the turn order and the monsters' state. Characters' Hit Points, conditions, concentration and death saves stay on their sheets. A finished fight is kept in the log, not here.

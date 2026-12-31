@@ -1,11 +1,13 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { SessionAward } from "@waystone/schema";
+import { xpProgress } from "@waystone/system-dnd5e-2024";
 import { Badge, Button, Card, Checkbox, Select, TextArea, TextField } from "@waystone/ui";
 import { CalendarPlus, Check, MapPin, Pencil, Plus, Sparkles, TrendingUp } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type StoredCharacter, useCharacters } from "../../data/characters";
 import { useEncounters } from "../../data/encounters";
+import { addXp, advancesByXp, characterLevel, undoSessionXp, xpOf } from "../../data/experience";
 import { logEvent } from "../../data/events";
 import { useLocations } from "../../data/locations";
 import { useNpcs } from "../../data/npcs";
@@ -20,6 +22,7 @@ import { Prose } from "../common";
 import { MentionTextArea } from "../mentions";
 import { RewardText, useItemNames } from "../quests/components";
 import { CheckList } from "./PrepareView";
+import { XpBar, XpNext } from "../characters/experience";
 
 /**
  * Wrap-up mode (PLANNING.md Phase 3.10): after the session, from its log. The XP earned and the
@@ -67,7 +70,7 @@ export function WrapUpView({
   return (
     <div className="flex flex-wrap items-start gap-4">
       <aside className="flex min-w-0 flex-[1_1_18rem] flex-col gap-4 md:max-w-[22rem]">
-        <Experience campaign={campaign} events={events ?? []} party={party} editable={editable} />
+        <Experience campaign={campaign} session={session} events={events ?? []} party={party} characters={all} editable={editable} onLog={log} />
         <LootPanel campaign={campaign} session={session} events={events ?? []} party={party} characters={all} editable={editable} onLog={log} />
       </aside>
       <div className="flex min-w-0 flex-[999_1_32rem] flex-col gap-4">
@@ -82,52 +85,225 @@ export function WrapUpView({
   );
 }
 
-/** The XP the session's fights and quests were worth, and each character's milestone level-up. */
-function Experience({ campaign, events, party, editable }: { campaign: StoredCampaign; events: LoggedEvent[]; party: StoredCharacter[]; editable: boolean }) {
+/**
+ * The XP the session's fights and quests were worth. By milestone, for the record, with each
+ * character's Level up; by XP, shared out between those who played and given to them once.
+ */
+function Experience({
+  campaign,
+  session,
+  events,
+  party,
+  characters,
+  editable,
+  onLog,
+}: {
+  campaign: StoredCampaign;
+  session: StoredSession;
+  events: LoggedEvent[];
+  party: StoredCharacter[];
+  characters: StoredCharacter[];
+  editable: boolean;
+  onLog: (type: string, data: Record<string, unknown>) => void;
+}) {
   const { t } = useTranslation();
   const quests = useQuests(campaign.data.id);
   const xp = sessionXp(events, quests.status === "ready" ? quests.docs.map((q) => q.data) : []);
   const total = xp.reduce((n, x) => n + x.xp, 0);
+  const byXp = advancesByXp(campaign.data);
   return (
     <Panel id="wrapup-xp" title={t("wrapup.experience")}>
       {xp.length === 0 && <p className="text-sm text-faint">{t("wrapup.noXp")}</p>}
       <ul className="grid gap-1.5">
         {xp.map((x, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: the log's order, never reordered
-          <li key={i} className="flex items-center justify-between gap-2 rounded-md bg-raised px-2.5 py-1.5 text-sm">
+          <li key={i} className="flex justify-between gap-2 rounded-md bg-raised px-2.5 py-1.5 text-sm">
             <span>{t(x.kind === "fight" ? "wrapup.xpFight" : "wrapup.xpQuest", { name: x.name })}</span>
             <b className="font-mono">{x.xp.toLocaleString()}</b>
           </li>
         ))}
       </ul>
-      {total > 0 && party.length > 0 && (
-        <p className="flex justify-between text-sm text-muted">
-          <span>{t("wrapup.xpShared", { xp: total.toLocaleString(), count: party.length })}</span>
-          <b className="font-mono text-success">{t("wrapup.xpEach", { xp: Math.floor(total / party.length).toLocaleString() })}</b>
-        </p>
-      )}
-      <p className="text-xs text-faint">{t("wrapup.milestoneHint")}</p>
-      {editable && (
-        <ul className="grid gap-1.5">
-          {party.map((c) => (
-            <li key={c.path} className="flex items-center justify-between gap-2 text-sm">
-              <span className="text-ink">
-                {c.data.name} <span className="text-muted">{t("wrapup.level", { level: c.data.build.classes.reduce((n, x) => n + x.level, 0) })}</span>
-              </span>
-              <Link
-                to="/characters/$characterId/level-up"
-                params={{ characterId: c.data.id }}
-                className="inline-flex items-center gap-1 rounded-md border border-line px-2.5 py-1 text-arcane-ink hover:border-arcane/50"
-                aria-label={t("wrapup.levelUpNamed", { name: c.data.name })}
-              >
-                <TrendingUp className="size-3.5" aria-hidden />
-                {t("wrapup.levelUp")}
-              </Link>
-            </li>
-          ))}
-        </ul>
+      {byXp ? (
+        session.data.xpAwarded ? (
+          <XpAwarded session={session} characters={characters} editable={editable} onLog={onLog} />
+        ) : (
+          editable && <AwardXp session={session} xp={xp} total={total} party={party} characters={characters} onLog={onLog} />
+        )
+      ) : (
+        <>
+          {total > 0 && party.length > 0 && (
+            <p className="flex justify-between text-sm text-muted">
+              <span>{t("wrapup.xpShared", { xp: total.toLocaleString(), count: party.length })}</span>
+              <b className="font-mono text-success">{t("wrapup.xpEach", { xp: Math.floor(total / party.length).toLocaleString() })}</b>
+            </p>
+          )}
+          <p className="text-xs text-faint">{t("wrapup.milestoneHint")}</p>
+          {editable && (
+            <ul className="grid gap-1.5">
+              {party.map((c) => (
+                <li key={c.path} className="flex items-center justify-between gap-2 text-sm">
+                  <span className="text-ink">
+                    {c.data.name} <span className="text-muted">{t("wrapup.level", { level: characterLevel(c.data) })}</span>
+                  </span>
+                  <LevelUpLink character={c} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
     </Panel>
+  );
+}
+
+function LevelUpLink({ character, ready = false }: { character: StoredCharacter; ready?: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <Link
+      to="/characters/$characterId/level-up"
+      params={{ characterId: character.data.id }}
+      className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 hover:border-arcane/50 ${ready ? "border-success/50 text-success" : "border-line text-arcane-ink"}`}
+      aria-label={t("wrapup.levelUpNamed", { name: character.data.name })}
+    >
+      <TrendingUp className="size-3.5" aria-hidden />
+      {ready ? t("wrapup.levelUpNamed", { name: character.data.name }) : t("wrapup.levelUp")}
+    </Link>
+  );
+}
+
+/** Share the session's XP between the characters ticked (those who played, at first), and give it. */
+function AwardXp({
+  session,
+  xp,
+  total,
+  party,
+  characters,
+  onLog,
+}: {
+  session: StoredSession;
+  xp: { kind: "fight" | "quest" }[];
+  total: number;
+  party: StoredCharacter[];
+  characters: StoredCharacter[];
+  onLog: (type: string, data: Record<string, unknown>) => void;
+}) {
+  const { t } = useTranslation();
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const chosen = picked ?? party.map((c) => c.data.id);
+  const each = chosen.length ? Math.floor(total / chosen.length) : 0;
+  const toggle = (id: string) => setPicked(chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id]);
+
+  const award = async () => {
+    setBusy(true);
+    const to = characters.filter((c) => chosen.includes(c.data.id));
+    const fights = xp.filter((x) => x.kind === "fight").length;
+    const quests = xp.length - fights;
+    const entry = { amount: each, reason: session.data.name, sessionId: session.data.id, ...(fights ? { fights } : {}), ...(quests ? { quests } : {}) };
+    await Promise.all(to.map((c) => addXp(c, entry)));
+    const ids = to.map((c) => c.data.id);
+    await saveChanges(session, { xpAwarded: { at: new Date().toISOString(), each, to: ids } });
+    onLog("xp.awarded", { each, to: ids });
+    setBusy(false);
+  };
+
+  if (total === 0) return null;
+  return (
+    <>
+      <p className="flex justify-between text-sm text-muted">
+        <span>{t("wrapup.xpShared", { xp: total.toLocaleString(), count: chosen.length })}</span>
+        <b className="font-mono text-success">{t("wrapup.xpEach", { xp: each.toLocaleString() })}</b>
+      </p>
+      <ul className="grid gap-2">
+        {characters.map((c) => {
+          const on = chosen.includes(c.data.id);
+          const level = characterLevel(c.data);
+          const now = xpOf(c.data);
+          return (
+            <li key={c.path} className={`grid gap-1.5 rounded-md border px-2.5 py-2 text-sm ${on ? "border-line" : "border-dashed border-line text-faint"}`}>
+              <span className="flex items-center gap-2">
+                <Checkbox
+                  className="min-w-0 flex-1"
+                  checked={on}
+                  onChange={() => toggle(c.data.id)}
+                  label={
+                    <>
+                      {c.data.name} <span className="text-muted">{party.includes(c) ? t("wrapup.level", { level }) : t("wrapup.levelAway", { level })}</span>
+                    </>
+                  }
+                />
+                {on ? (
+                  <span className="font-mono text-xs text-muted">
+                    {now.toLocaleString()} → <b className="text-ink">{(now + each).toLocaleString()}</b>
+                  </span>
+                ) : (
+                  <span className="text-xs">{t("wrapup.noShare")}</span>
+                )}
+              </span>
+              {on && (
+                <span className="flex items-center gap-2 pl-8">
+                  <XpBar xp={now} level={level} adding={each} />
+                  <XpNext xp={now + each} level={level} />
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-faint">{t("wrapup.awardHint")}</p>
+        <Button size="sm" variant="primary" disabled={busy || !chosen.length} onClick={() => void award()}>
+          {t("wrapup.award", { xp: each.toLocaleString() })}
+        </Button>
+      </div>
+    </>
+  );
+}
+
+/** The session's XP, given: to whom, Level up for those who now can, and Undo. */
+function XpAwarded({
+  session,
+  characters,
+  editable,
+  onLog,
+}: {
+  session: StoredSession;
+  characters: StoredCharacter[];
+  editable: boolean;
+  onLog: (type: string, data: Record<string, unknown>) => void;
+}) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const award = session.data.xpAwarded!;
+  const to = characters.filter((c) => award.to.includes(c.data.id));
+  const ready = to.filter((c) => xpProgress(xpOf(c.data), characterLevel(c.data)).ready);
+  const undo = async () => {
+    setBusy(true);
+    await Promise.all(to.map((c) => undoSessionXp(c, session.data.id)));
+    await saveChanges(session, { xpAwarded: undefined });
+    onLog("xp.undone", { each: award.each, to: award.to });
+    setBusy(false);
+  };
+  return (
+    <div className="grid gap-2 rounded-md border border-line px-3 py-2.5 text-sm">
+      <span className="flex flex-wrap items-center justify-between gap-2">
+        <span className="flex items-center gap-1 text-success">
+          <Check className="size-3.5" aria-hidden />
+          {t("wrapup.awarded", { xp: award.each.toLocaleString(), names: to.map((c) => c.data.name).join(", ") })}
+        </span>
+        {editable && (
+          <Button size="sm" variant="ghost" disabled={busy} onClick={() => void undo()}>
+            {t("wrapup.undoAward")}
+          </Button>
+        )}
+      </span>
+      {editable && ready.length > 0 && (
+        <span className="flex flex-wrap gap-2">
+          {ready.map((c) => (
+            <LevelUpLink key={c.path} character={c} ready />
+          ))}
+        </span>
+      )}
+    </div>
   );
 }
 

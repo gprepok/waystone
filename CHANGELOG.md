@@ -22,6 +22,9 @@ The first release is being prepared. It will include:
   toolbox, searchable from anywhere (Ctrl+K).
 - **Characters**: a 2024 character builder, a sheet with every number derived from the rules,
   levelling up (including multiclassing), and hit points, conditions and rests in play.
+- **Experience points**, for campaigns that choose them over milestones: Wrap-up shares the
+  session's XP between those who played and awards it once; the sheet shows progress to the next
+  level, story awards and corrections, and where the XP came from.
 - **Homebrew**: your own species, classes and subclasses, backgrounds, feats, spells, equipment,
   magic items and creatures, written the way the SRD writes them and used by the builder and sheet.
 - **Running sessions**: Prepare (last time's recap and loose threads, the plan), Play (the scene,
