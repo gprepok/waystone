@@ -18,6 +18,8 @@ import { IssueList, KEY_NAMES, rememberNames, signed, useExplain, useLabels } fr
 import { useCharacterSummary } from "./components";
 import { MentionLink, MentionedIn } from "../mentions";
 import { usePlayerNames } from "./players";
+import { ExperienceStrip } from "./experience";
+import { advancesByXp } from "../../data/experience";
 import { type CharacterContext, useCharacter } from "./useCharacter";
 
 const route = getRouteApi("/characters/$characterId");
@@ -154,6 +156,8 @@ function Sheet({ context }: { context: Extract<CharacterContext, { status: "read
       </header>
 
       <IssueList issues={sheet.issues} />
+
+      {advancesByXp(context.campaign?.data) && <ExperienceStrip character={context.character} canEdit={canEdit} />}
 
       <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
         <Stat icon={<Shield />} label={t("sheet.ac")} value={sheet.armorClass} />

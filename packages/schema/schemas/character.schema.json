@@ -54,6 +54,31 @@
       },
       "additionalProperties": false
     },
+    "xp": {
+      "description": "Experience points, in a campaign that advances by XP. Absent: the least for the character's level.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000000
+    },
+    "xpHistory": {
+      "description": "Where the XP came from, newest last: a session's award (Wrap-up), a story award or a correction.",
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "title": "XpEntry",
+        "type": "object",
+        "properties": {
+          "at": { "$ref": "common.schema.json#/$defs/timestamp" },
+          "amount": { "description": "XP added (negative: taken away).", "type": "integer", "minimum": -10000000, "maximum": 10000000 },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "sessionId": { "description": "The session whose Wrap-up awarded it.", "$ref": "common.schema.json#/$defs/ulid" },
+          "fights": { "description": "Fights in the session's award.", "type": "integer", "minimum": 0, "maximum": 1000 },
+          "quests": { "description": "Completed quests in the session's award.", "type": "integer", "minimum": 0, "maximum": 1000 }
+        },
+        "required": ["at", "amount"],
+        "additionalProperties": false
+      }
+    },
     "details": {
       "title": "CharacterDetails",
       "type": "object",

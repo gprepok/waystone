@@ -76,6 +76,18 @@
         "additionalProperties": false
       }
     },
+    "xpAwarded": {
+      "title": "SessionXpAward",
+      "description": "The session's XP, given out in Wrap-up (in a campaign that advances by XP), once. DM-only.",
+      "type": "object",
+      "properties": {
+        "at": { "$ref": "common.schema.json#/$defs/timestamp" },
+        "each": { "description": "XP each character got.", "type": "integer", "minimum": 0, "maximum": 10000000 },
+        "to": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/ulid" }, "uniqueItems": true, "maxItems": 100 }
+      },
+      "required": ["at", "each", "to"],
+      "additionalProperties": false
+    },
     "fight": {
       "title": "SessionFight",
       "description": "The fight being run, if any (PLANNING.md Phase 3.8): the turn order and the monsters' state. Characters' Hit Points, conditions, concentration and death saves stay on their sheets. A finished fight is kept in the log, not here.",

@@ -66,6 +66,10 @@ export interface CampaignDocument {
   inWorldDate?: string;
   clock?: CampaignClock;
   /**
+   * How characters advance: by milestone (the DM says when; the default) or by experience points awarded in Wrap-up.
+   */
+  advancement?: "milestone" | "xp";
+  /**
    * Where the party is now: the world location Play mode last moved it to.
    */
   partyLocationId?: Ulid;

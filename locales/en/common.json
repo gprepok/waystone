@@ -181,7 +181,8 @@
     "loadFailed": "Couldn't load: {{message}}",
     "delete": "Delete",
     "deleting": "Deleting…",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "close": "Close"
   },
   "fields": {
     "name": "Name",
@@ -328,6 +329,16 @@
       "remove": "Remove {{name}} from this campaign",
       "factions": "Factions in this campaign",
       "lore": "Lore for this campaign"
+    },
+    "advancement": {
+      "label": "How characters advance",
+      "milestone": "Milestone",
+      "milestoneHint": "Characters level up when the story calls for it. Wrap-up shows the session's XP for the record only.",
+      "xp": "Experience points",
+      "xpHint": "Characters earn XP from fights and quests, awarded at wrap-up. Their sheets show progress to the next level.",
+      "starting": "Starting XP for characters with none yet: the least for their level",
+      "startingHint": "Change any of them later with Adjust XP on their sheet.",
+      "startingXp": "{{xp}} XP"
     }
   },
   "trash": {
@@ -2339,7 +2350,13 @@
     "toPrepare": "To prepare",
     "toPreparePlaceholder": "The smugglers' caves: a map, two fights, the crown's messenger.",
     "createNext": "Create Session {{number}}",
-    "noNext": "No next session planned yet."
+    "noNext": "No next session planned yet.",
+    "levelAway": "level {{level}} · away",
+    "noShare": "no share",
+    "award": "Award {{xp}} XP each",
+    "awardHint": "Tick who gets a share. Awarding adds it to their sheets, once; levelling up stays your call.",
+    "awarded": "{{xp}} XP awarded to {{names}}",
+    "undoAward": "Undo"
   },
   "actions": {
     "label": "Actions",
@@ -2743,5 +2760,39 @@
     "deleteOne": "Delete the backup from {{when}}",
     "deleteTitle": "Delete the backup from {{when}}?",
     "deleteBody": "It is deleted from this computer for good. The library itself isn't changed."
+  },
+  "xp": {
+    "title": "Experience",
+    "total": "{{xp}} XP",
+    "progress": "{{xp}} of {{next}} XP for level {{level}}",
+    "maxLevel": "Highest level",
+    "ready": "Ready for level {{level}}",
+    "toNext": "{{xp}} XP to level {{level}}",
+    "levelAt": "Lv {{level}} · {{xp}}",
+    "readyHint": "Enough XP for level {{level}}: level up to choose the new features.",
+    "adjust": "Adjust XP",
+    "history": "History",
+    "dialogTitle": "{{name}}'s experience",
+    "dialogBody": "{{xp}} XP now. Add XP for something outside a session's tally (a story award, good roleplay) or correct a mistake.",
+    "direction": "Add or take away",
+    "add": "Add",
+    "takeAway": "Take away",
+    "amount": "XP",
+    "reason": "What for",
+    "reasonPlaceholder": "Talked the keeper down",
+    "alsoTo": "Give the same to",
+    "submitAdd_one": "Add {{xp}} XP",
+    "submitAdd_other": "Add {{xp}} XP to {{count}}",
+    "submitTake_one": "Take away {{xp}} XP",
+    "submitTake_other": "Take away {{xp}} XP from {{count}}",
+    "noHistory": "No XP awarded yet.",
+    "noReason": "XP",
+    "storyAward": "story award",
+    "correction": "correction",
+    "session": "session",
+    "fights_one": "{{count}} fight",
+    "fights_other": "{{count}} fights",
+    "quests_one": "{{count}} quest",
+    "quests_other": "{{count}} quests"
   }
 }

@@ -1,5 +1,5 @@
 import { RouterProvider, createMemoryHistory, createRouter } from "@tanstack/react-router";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { validateDocument } from "@waystone/schema";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearContentCache } from "../../content/api";
@@ -167,5 +167,103 @@ describe("Wrap-up mode", () => {
     // It opens in Prepare, where this session is last time, with its thread.
     expect(await screen.findByRole("region", { name: "Last time · Session 1" })).toBeInTheDocument();
     expect(screen.getByLabelText("Alex suspects the mayor")).toBeInTheDocument();
+  });
+});
+
+describe("XP tracking", () => {
+  /** The campaign advances by XP; Tobin has 100 XP already, Mira none yet (0 at level 1). */
+  function seedXp() {
+    const server = seed();
+    server.put(`${CAMPAIGN_DIR}/campaign.json`, { ...server.files.get(`${CAMPAIGN_DIR}/campaign.json`)!.data, advancement: "xp" });
+    server.put(TOBIN_PATH, { ...character(TOBIN, BEA, "Tobin", []), xp: 100 });
+    return server;
+  }
+  const doc = (server: ReturnType<typeof fakeServer>, path: string) => server.files.get(path)!.data;
+
+  it("shares the session's XP between those who played, once, and can take it back", async () => {
+    const server = seedXp();
+    renderApp(`/sessions/${SESSION_ID}`);
+    const xp = await screen.findByRole("region", { name: "Experience" });
+    // 200 for the fight, 300 for the quest: 250 each.
+    expect(await within(xp).findByText("500 XP shared by 2")).toBeInTheDocument();
+    expect(within(xp).getByText("+250 each")).toBeInTheDocument();
+    expect(within(xp).getByText("Ready for level 2")).toBeInTheDocument(); // Tobin: 100 + 250
+    expect(within(xp).getByText("50 XP to level 2")).toBeInTheDocument(); // Mira: 0 + 250
+
+    // Without Tobin, Mira gets it all; back with him, it's shared again.
+    fireEvent.click(within(xp).getByRole("checkbox", { name: /Tobin/ }));
+    expect(within(xp).getByText("+500 each")).toBeInTheDocument();
+    fireEvent.click(within(xp).getByRole("checkbox", { name: /Tobin/ }));
+
+    fireEvent.click(within(xp).getByRole("button", { name: "Award 250 XP each" }));
+    await vi.waitFor(() => expect(doc(server, SESSION_PATH).xpAwarded).toMatchObject({ each: 250, to: [MIRA, TOBIN] }));
+    expect(doc(server, MIRA_PATH)).toMatchObject({ xp: 250, xpHistory: [{ amount: 250, reason: "Session 1", sessionId: SESSION_ID, fights: 1, quests: 1 }] });
+    expect(doc(server, TOBIN_PATH)).toMatchObject({ xp: 350 });
+    for (const [kind, path] of [["character", MIRA_PATH], ["character", TOBIN_PATH], ["session", SESSION_PATH]] as const) {
+      expect(validateDocument(kind, doc(server, path))).toMatchObject({ ok: true });
+    }
+    // Given: no second award, and Level up for the one who can.
+    expect(await within(xp).findByText("250 XP awarded to Mira, Tobin")).toBeInTheDocument();
+    expect(within(xp).queryByRole("button", { name: /Award/ })).not.toBeInTheDocument();
+    expect(within(xp).getByRole("link", { name: "Level up Tobin" })).toHaveAttribute("href", `/characters/${TOBIN}/level-up`);
+    expect(within(xp).queryByRole("link", { name: "Level up Mira" })).not.toBeInTheDocument();
+
+    fireEvent.click(within(xp).getByRole("button", { name: "Undo" }));
+    await vi.waitFor(() => expect(doc(server, SESSION_PATH).xpAwarded).toBeUndefined());
+    await vi.waitFor(() => expect(doc(server, TOBIN_PATH)).toMatchObject({ xp: 100 }));
+    expect(doc(server, TOBIN_PATH).xpHistory).toBeUndefined();
+    expect(await within(xp).findByRole("button", { name: "Award 250 XP each" })).toBeInTheDocument();
+  });
+
+  it("shows the way to the next level on the sheet, and adjusts XP for several characters", async () => {
+    const server = seedXp();
+    renderApp(`/characters/${MIRA}`);
+    const strip = await screen.findByRole("region", { name: "Experience" });
+    expect(within(strip).getByText("0 XP")).toBeInTheDocument();
+    expect(within(strip).getByText("300 XP to level 2")).toBeInTheDocument();
+
+    fireEvent.click(within(strip).getByRole("button", { name: "Adjust XP" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("No XP awarded yet.")).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByLabelText("XP"), { target: { value: "300" } });
+    fireEvent.change(within(dialog).getByLabelText("What for"), { target: { value: "Talked the keeper down" } });
+    fireEvent.click(await within(dialog).findByRole("button", { name: "Tobin" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Add 300 XP to 2" }));
+    await vi.waitFor(() => expect(doc(server, MIRA_PATH)).toMatchObject({ xp: 300, xpHistory: [{ amount: 300, reason: "Talked the keeper down" }] }));
+    await vi.waitFor(() => expect(doc(server, TOBIN_PATH)).toMatchObject({ xp: 400 }));
+    expect(validateDocument("character", doc(server, MIRA_PATH))).toMatchObject({ ok: true });
+
+    // Now ready: the strip says so and leads to Level up.
+    expect(await within(strip).findByText("Ready for level 2")).toBeInTheDocument();
+    expect(within(strip).getByRole("link", { name: "Level up" })).toHaveAttribute("href", `/characters/${MIRA}/level-up`);
+
+    // A correction, in the history as one.
+    fireEvent.click(within(strip).getByRole("button", { name: "Adjust XP" }));
+    const again = await screen.findByRole("dialog");
+    fireEvent.click(within(again).getByRole("button", { name: "Take away" }));
+    fireEvent.change(within(again).getByLabelText("XP"), { target: { value: "50" } });
+    fireEvent.click(within(again).getByRole("button", { name: "Take away 50 XP" }));
+    await vi.waitFor(() => expect(doc(server, MIRA_PATH)).toMatchObject({ xp: 250 }));
+    fireEvent.click(await within(strip).findByRole("button", { name: "Adjust XP" }));
+    const history = within(await screen.findByRole("dialog")).getByRole("region", { name: "History" });
+    expect(within(history).getByText("correction")).toBeInTheDocument();
+    expect(within(history).getByText("story award")).toBeInTheDocument();
+  });
+
+  it("is chosen per campaign; milestone campaigns show no XP on the sheet", async () => {
+    const server = seed();
+    renderApp(`/characters/${MIRA}`);
+    expect(await screen.findByRole("heading", { name: "Mira" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Experience" })).not.toBeInTheDocument();
+
+    cleanup();
+    renderApp(`/campaigns/${CAMPAIGN_ID}`);
+    fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
+    fireEvent.click(await screen.findByRole("radio", { name: /Experience points/ }));
+    // Those with no XP yet start at the least for their level.
+    expect(await screen.findByText(/Starting XP/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await vi.waitFor(() => expect(doc(server, `${CAMPAIGN_DIR}/campaign.json`).advancement).toBe("xp"));
+    expect(validateDocument("campaign", doc(server, `${CAMPAIGN_DIR}/campaign.json`))).toMatchObject({ ok: true });
   });
 });

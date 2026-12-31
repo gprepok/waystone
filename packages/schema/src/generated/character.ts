@@ -58,6 +58,10 @@ export type BuildItem = (
   variant?: string;
 };
 /**
+ * UTC date-time in ISO 8601, e.g. 2026-12-26T21:00:00Z.
+ */
+export type Timestamp = string;
+/**
  * Markdown text.
  */
 export type RichText = string;
@@ -77,10 +81,6 @@ export type DmNotes = string;
  * @maxItems 1000
  */
 export type Links = Link[];
-/**
- * UTC date-time in ISO 8601, e.g. 2026-12-26T21:00:00Z.
- */
-export type Timestamp = string;
 
 /**
  * `worlds/<world>/campaigns/<campaign>/characters/<id>.json`: a player character. The sheet is calculated from `build` by the campaign's game system; `state` is what changes in play.
@@ -98,6 +98,16 @@ export interface CharacterDocument {
   system: GameSystemRef;
   build: Dnd5ECharacterBuild;
   state?: CharacterState;
+  /**
+   * Experience points, in a campaign that advances by XP. Absent: the least for the character's level.
+   */
+  xp?: number;
+  /**
+   * Where the XP came from, newest last: a session's award (Wrap-up), a story award or a correction.
+   *
+   * @maxItems 2000
+   */
+  xpHistory?: XpEntry[];
   details?: CharacterDetails;
   tags?: Tags;
   visibility: Visibility;
@@ -434,6 +444,26 @@ export interface CharacterState {
     successes?: number;
     failures?: number;
   };
+}
+export interface XpEntry {
+  at: Timestamp;
+  /**
+   * XP added (negative: taken away).
+   */
+  amount: number;
+  reason?: string;
+  /**
+   * The session whose Wrap-up awarded it.
+   */
+  sessionId?: Ulid;
+  /**
+   * Fights in the session's award.
+   */
+  fights?: number;
+  /**
+   * Completed quests in the session's award.
+   */
+  quests?: number;
 }
 export interface CharacterDetails {
   alignment?: string;
