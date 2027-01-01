@@ -38,6 +38,10 @@ The first release is being prepared. It will include:
   their areas (a district, a faction's territory) with a note, label them,
   set a scale to measure distances and travel time, and nest them (a region's map holds its
   cities', a city's its buildings'); the party's position on the map in Play.
+- **Drawing building interiors and dungeons**: rooms (square, round, octagonal, hexagonal) with
+  floors and shared walls, straight, curved and cave walls, doors and windows that sit in their
+  walls, furniture and dungeon features; select to move, turn, resize or duplicate; secret doors
+  and traps kept from players. The drawing tools fold into groups, with search and a compact rail.
 - **A player view** for your players: published into a separate folder, holding only what you
   share (no DM notes, stat blocks or secret entries), with a printable players' map.
 - **Backups**: a library in an older format is backed up on this computer before it is upgraded,

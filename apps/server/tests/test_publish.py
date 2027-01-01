@@ -592,5 +592,24 @@ def test_dm_only_entries_are_dropped_at_any_depth() -> None:
     }
 
 
+def test_a_drawings_dm_only_shapes_stay_with_the_dm() -> None:
+    room = {"id": "r", "type": "room", "form": "rect", "x": 0, "y": 0, "w": 100, "h": 100}
+    trap = {"id": "t", "type": "stamp", "stamp": "trap", "x": 50, "y": 50, "size": 50}
+    door = {"id": "d", "type": "opening", "kind": "secret", "x": 50, "y": 0, "width": 50}
+    doc = {
+        "kind": "map",
+        "id": "01ARYZ6S41041061050R3GG28A",
+        "name": "The inn",
+        "visibility": "players",
+        "drawing": {
+            "width": 2000,
+            "height": 1250,
+            "background": "grid-paper",
+            "shapes": [room, {**trap, "visibility": "dm"}, {**door, "visibility": "dm"}],
+        },
+    }
+    assert player_copy(doc)["drawing"]["shapes"] == [room]
+
+
 def test_a_kind_nobody_classified_is_never_published() -> None:
     assert player_copy({"kind": "prophecy", "name": "The end", "visibility": "players"}) is None

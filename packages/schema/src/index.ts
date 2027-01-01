@@ -71,6 +71,6 @@ export type { PlayerDocument } from "./generated/player";
 export type { CoinReward, ItemReward, OtherReward, QuestDocument, QuestObjective, QuestReward, XpReward } from "./generated/quest";
 export type { CheckItem, Combatant, SessionAward, SessionDocument, SessionFight, SessionScene } from "./generated/session";
 export type { EncounterDocument, EncounterMonster, EncounterOutcome } from "./generated/encounter";
-export type { MapArea, MapBuilding, MapDocument, MapDrawing, MapLabel, MapPin, MapPinLink, MapPlacement, MapRegion, MapScale, MapShape, MapStamp, MapStroke } from "./generated/map";
+export type { MapArea, MapBuilding, MapDocument, MapDrawing, MapLabel, MapOpening, MapPin, MapPinLink, MapPlacement, MapRegion, MapRoom, MapScale, MapShape, MapStamp, MapStroke, MapWall } from "./generated/map";
 export type { WorldDocument } from "./generated/world";
 export * from "./validate";

@@ -279,7 +279,7 @@ export function MapWorkspace({ map, editable, tall = false }: { map: StoredWorld
         <MapViewer
           key={m.picture?.asset ?? "drawing"}
           picture={{ ...picture, ...(m.picture ? { asset: m.picture.asset } : {}) }}
-          {...(m.drawing ? { drawing: <DrawingView drawing={m.drawing} /> } : {})}
+          {...(m.drawing ? { drawing: <DrawingView drawing={m.drawing} asPlayers={asPlayers} /> } : {})}
           label={t("maps.viewer.label", { name: m.name })}
           onPick={pick}
           maxScale={maxScale}

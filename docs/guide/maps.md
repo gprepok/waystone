@@ -76,6 +76,12 @@ points, than many thin ones. Turn up **Size** for big areas and save fine brushe
 **Use stamps for detail.** A tree, mountain or wave stamp is a single shape, however detailed it
 looks. A forest of stamps is lighter than a forest painted stroke by stroke.
 
+**Draw rooms, not walls, for buildings and dungeons.** A room (square, round, octagonal or
+hexagonal) is one shape with its floor and its walls, however big it is, and rooms drawn side by
+side share their walls. A whole inn or a dungeon level of rooms, doors and furniture is usually a
+few hundred shapes, well within a map's limits. Give each floor of a building, or each level of a
+dungeon, its own map.
+
 **Put notes in pins, not in labels.** A pin can hold a note and link to a place or NPC, and it only
 shows its details when you open it. Many labels covering a map are harder to read and add to its
 size.

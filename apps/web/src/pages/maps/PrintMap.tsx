@@ -88,7 +88,7 @@ function Sheet({ map, placeName, forDm, playerView, onVersion }: { map: WorldMap
           <h1 className="font-display text-3xl">{map.name}</h1>
           {placeName && placeName !== map.name && <p className="text-[#4a4438]">{placeName}</p>}
         </header>
-        <FittedMap map={map} surface={surface}>
+        <FittedMap asPlayers={!forDm} map={map} surface={surface}>
           {(o) => (
             <>
               {areas.map((a) => (
@@ -131,7 +131,7 @@ function Sheet({ map, placeName, forDm, playerView, onVersion }: { map: WorldMap
 }
 
 /** The map at its own pixels, scaled to the sheet's width, with what goes over it. */
-function FittedMap({ map, surface, children }: { map: WorldMap; surface: { width: number; height: number }; children: (o: Overlay) => ReactNode }) {
+function FittedMap({ map, surface, asPlayers, children }: { map: WorldMap; surface: { width: number; height: number }; asPlayers: boolean; children: (o: Overlay) => ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(800);
   useEffect(() => {
@@ -149,7 +149,7 @@ function FittedMap({ map, surface, children }: { map: WorldMap; surface: { width
     <div ref={box} data-testid="print-map" className="relative w-full overflow-hidden border border-black/20" style={{ aspectRatio: `${surface.width} / ${surface.height}` }}>
       <div className="absolute top-0 left-0 origin-top-left" style={{ width: surface.width, height: surface.height, transform: `scale(${k})` }}>
         {/* The whole picture: printing is worth its full size. */}
-        <MapSurface map={map} shownWidth={Number.POSITIVE_INFINITY} />
+        <MapSurface map={map} shownWidth={Number.POSITIVE_INFINITY} asPlayers={asPlayers} />
         {children(overlay)}
       </div>
     </div>
