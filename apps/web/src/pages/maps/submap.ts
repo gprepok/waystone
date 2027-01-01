@@ -1,4 +1,5 @@
 import type { MapDrawing, MapPlacement, MapScale, MapShape } from "@waystone/schema";
+import { shapeBounds, transformShape, unitOf } from "./geometry";
 import type { View } from "./MapViewer";
 
 /**
@@ -42,18 +43,6 @@ export function frameOfView(view: View, viewport: { width: number; height: numbe
   return tidy({ x0: toX(0), y0: toY(0), x1: toX(viewport.width), y1: toY(viewport.height) });
 }
 
-/** A shape's extent in drawing pixels (generous: a stroke's half-width, a stamp's size). */
-function bounds(s: MapShape): [number, number, number, number] {
-  if (s.type === "stroke" || s.type === "area") {
-    const pad = s.type === "stroke" ? s.width / 2 : 0;
-    const xs = s.points.filter((_, i) => i % 2 === 0);
-    const ys = s.points.filter((_, i) => i % 2 === 1);
-    return [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad];
-  }
-  if (s.type === "building") return [s.x, s.y, s.x + s.w, s.y + s.h];
-  return [s.x - s.size / 2, s.y - s.size / 2, s.x + s.size / 2, s.y + s.size / 2];
-}
-
 /**
  * The drawing of a frame of `parent`: its shapes that reach into the frame, moved and scaled up
  * (those running past its edges are cut off by the frame when shown), on the same background.
@@ -74,27 +63,15 @@ export function subDrawing(parent: MapDrawing, frame: Frame): MapDrawing {
   width = Math.min(8000, Math.max(100, width));
   height = Math.min(8000, Math.max(100, height));
   const k = width / fw;
-  const x = (n: number) => Math.round((n - fx) * k * 10) / 10;
-  const y = (n: number) => Math.round((n - fy) * k * 10) / 10;
-  const move = (pts: readonly number[]) => pts.map((n, i) => (i % 2 === 0 ? x(n) : y(n)));
+  const at = (x: number, y: number): [number, number] => [Math.round((x - fx) * k * 10) / 10, Math.round((y - fy) * k * 10) / 10];
+  const unit = unitOf(parent);
 
   const shapes = parent.shapes
     .filter((s) => {
-      const [l, t, r, b] = bounds(s);
+      const [l, t, r, b] = shapeBounds(s, unit);
       return r >= fx && l <= fx + fw && b >= fy && t <= fy + fh;
     })
-    .map((s): MapShape => {
-      switch (s.type) {
-        case "stroke":
-          return { ...s, points: move(s.points) as typeof s.points, width: Math.min(1000, Math.max(1, Math.round(s.width * k))) };
-        case "area":
-          return { ...s, points: move(s.points) as typeof s.points };
-        case "building":
-          return { ...s, x: x(s.x), y: y(s.y), w: Math.max(1, Math.round(s.w * k)), h: Math.max(1, Math.round(s.h * k)) };
-        case "stamp":
-          return { ...s, x: x(s.x), y: y(s.y), size: Math.min(2000, Math.max(4, Math.round(s.size * k))) };
-      }
-    });
+    .map((s) => round(transformShape(s, at, k)));
 
   const grid = parent.grid && parent.grid.kind !== "none" ? parent.grid : undefined;
   const gridSize = grid ? Math.round(grid.size * k) : 0;
@@ -119,4 +96,21 @@ export const subPlacement = (parentId: string, frame: Frame): MapPlacement => ({
 export function subScale(parent: MapScale | undefined, frame: Frame): MapScale | undefined {
   if (!parent) return undefined;
   return { unit: parent.unit, width: Number((parent.width * (frame.x1 - frame.x0)).toPrecision(6)) };
+}
+
+/** Lengths to whole pixels, as drawn: brushes, boxes, doors and stamps (within their limits). */
+function round(s: MapShape): MapShape {
+  switch (s.type) {
+    case "stroke":
+      return { ...s, width: Math.min(1000, Math.max(1, Math.round(s.width))) };
+    case "building":
+    case "room":
+      return { ...s, w: Math.max(1, Math.round(s.w)), h: Math.max(1, Math.round(s.h)) };
+    case "opening":
+      return { ...s, width: Math.min(2000, Math.max(1, Math.round(s.width))) };
+    case "stamp":
+      return { ...s, size: Math.min(2000, Math.max(4, Math.round(s.size))) };
+    default:
+      return s;
+  }
 }

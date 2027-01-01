@@ -6,7 +6,8 @@
  */
 export type Ulid = string;
 export type Name = string;
-export type MapShape = MapStroke | MapArea | MapBuilding | MapStamp;
+export type MapShape =
+  MapStroke | MapArea | MapBuilding | MapStamp | MapRoom | MapWall | MapOpening;
 /**
  * Short id, unique within its list.
  */
@@ -18,11 +19,11 @@ export type ItemId = string;
  * @maxItems 20000
  */
 export type Points = [number, number, ...number[]];
-export type Fraction = number;
 /**
  * Who can see this: only the DM, or also players (included in the published player view).
  */
 export type Visibility = "dm" | "players";
+export type Fraction = number;
 /**
  * @maxItems 100
  */
@@ -108,9 +109,13 @@ export interface MapDrawing {
   width: number;
   height: number;
   /**
+   * What it's a map of, which sets the tools and defaults it starts with; every tool works on every kind.
+   */
+  kind?: "outdoor" | "interior" | "dungeon";
+  /**
    * 'none' over the map's picture.
    */
-  background: "parchment" | "grid-paper" | "none";
+  background: "parchment" | "grid-paper" | "stone" | "none";
   grid?: {
     kind: "none" | "squares" | "hexes";
     /**
@@ -138,6 +143,10 @@ export interface MapStroke {
   style: "land" | "water" | "forest" | "hills" | "swamp" | "road" | "river" | "wall";
   width: number;
   points: Points;
+  /**
+   * DM-only shapes (a secret door, a trap) are left out for players.
+   */
+  visibility?: Visibility;
 }
 /**
  * A closed area (a district, a kingdom, a field), shaded.
@@ -146,6 +155,10 @@ export interface MapArea {
   id: ItemId;
   type: "area";
   points: Points;
+  /**
+   * DM-only shapes (a secret door, a trap) are left out for players.
+   */
+  visibility?: Visibility;
 }
 export interface MapBuilding {
   id: ItemId;
@@ -154,6 +167,10 @@ export interface MapBuilding {
   y: number;
   w: number;
   h: number;
+  /**
+   * DM-only shapes (a secret door, a trap) are left out for players.
+   */
+  visibility?: Visibility;
 }
 export interface MapStamp {
   id: ItemId;
@@ -171,10 +188,111 @@ export interface MapStamp {
     | "castle"
     | "ruins"
     | "temple"
-    | "camp";
+    | "camp"
+    | "table"
+    | "round-table"
+    | "chair"
+    | "bench"
+    | "bed"
+    | "chest"
+    | "barrel"
+    | "crate"
+    | "bookcase"
+    | "wardrobe"
+    | "fireplace"
+    | "rug"
+    | "counter"
+    | "stairs"
+    | "spiral-stairs"
+    | "ladder"
+    | "trapdoor"
+    | "pillar"
+    | "statue"
+    | "well"
+    | "fountain"
+    | "altar"
+    | "sarcophagus"
+    | "brazier"
+    | "torch"
+    | "lever"
+    | "cage"
+    | "pit"
+    | "spikes"
+    | "web"
+    | "bones"
+    | "rubble"
+    | "trap";
   x: number;
   y: number;
   size: number;
+  /**
+   * Turned clockwise, in degrees.
+   */
+  rotation?: number;
+  /**
+   * DM-only shapes (a secret door, a trap) are left out for players.
+   */
+  visibility?: Visibility;
+}
+/**
+ * A room: a floor and the wall around it, square, round (an oval when w and h differ), octagonal or hexagonal, in its box. Rooms side by side share their walls.
+ */
+export interface MapRoom {
+  id: ItemId;
+  type: "room";
+  form: "rect" | "round" | "octagon" | "hexagon";
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  floor: "wood" | "flagstone" | "tiles" | "dirt" | "carpet" | "water" | "lava" | "rubble" | "none";
+  /**
+   * The wall around it: thin (inside a building), thick (outside walls), rock (carved), or none.
+   */
+  wall: "thin" | "thick" | "rock" | "none";
+  /**
+   * DM-only shapes (a secret door, a trap) are left out for players.
+   */
+  visibility?: Visibility;
+}
+/**
+ * A wall through its points: straight segments, each bent into an arc by its bulge (0 straight; the arc's height over half its chord), or rough and freehand (cave).
+ */
+export interface MapWall {
+  id: ItemId;
+  type: "wall";
+  style: "thin" | "thick" | "rock" | "cave";
+  points: Points;
+  /**
+   * One per segment; missing ones are straight.
+   *
+   * @maxItems 10000
+   */
+  bulges?: number[];
+  /**
+   * DM-only shapes (a secret door, a trap) are left out for players.
+   */
+  visibility?: Visibility;
+}
+/**
+ * A door, window or opening, centred on its point and turned to lie along its wall, which it cuts.
+ */
+export interface MapOpening {
+  id: ItemId;
+  type: "opening";
+  kind:
+    "door" | "double" | "open" | "locked" | "portcullis" | "secret" | "window" | "slit" | "arch";
+  x: number;
+  y: number;
+  width: number;
+  /**
+   * Turned clockwise, in degrees.
+   */
+  rotation?: number;
+  /**
+   * DM-only shapes (a secret door, a trap) are left out for players.
+   */
+  visibility?: Visibility;
 }
 /**
  * How far the map's width is in the world (PLANNING.md Phase 3b, M6), set by measuring a known distance on it: kept apart from the picture's resolution.

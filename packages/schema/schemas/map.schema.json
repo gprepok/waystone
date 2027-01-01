@@ -48,12 +48,22 @@
           "minimum": 100,
           "maximum": 8000
         },
+        "kind": {
+          "description": "What it's a map of, which sets the tools and defaults it starts with; every tool works on every kind.",
+          "type": "string",
+          "enum": [
+            "outdoor",
+            "interior",
+            "dungeon"
+          ]
+        },
         "background": {
           "description": "'none' over the map's picture.",
           "type": "string",
           "enum": [
             "parchment",
             "grid-paper",
+            "stone",
             "none"
           ]
         },
@@ -124,6 +134,10 @@
                   },
                   "points": {
                     "$ref": "#/$defs/points"
+                  },
+                  "visibility": {
+                    "description": "DM-only shapes (a secret door, a trap) are left out for players.",
+                    "$ref": "common.schema.json#/$defs/visibility"
                   }
                 },
                 "required": [
@@ -148,6 +162,10 @@
                   },
                   "points": {
                     "$ref": "#/$defs/points"
+                  },
+                  "visibility": {
+                    "description": "DM-only shapes (a secret door, a trap) are left out for players.",
+                    "$ref": "common.schema.json#/$defs/visibility"
                   }
                 },
                 "required": [
@@ -180,6 +198,10 @@
                   "h": {
                     "type": "number",
                     "minimum": 1
+                  },
+                  "visibility": {
+                    "description": "DM-only shapes (a secret door, a trap) are left out for players.",
+                    "$ref": "common.schema.json#/$defs/visibility"
                   }
                 },
                 "required": [
@@ -217,7 +239,40 @@
                       "castle",
                       "ruins",
                       "temple",
-                      "camp"
+                      "camp",
+                      "table",
+                      "round-table",
+                      "chair",
+                      "bench",
+                      "bed",
+                      "chest",
+                      "barrel",
+                      "crate",
+                      "bookcase",
+                      "wardrobe",
+                      "fireplace",
+                      "rug",
+                      "counter",
+                      "stairs",
+                      "spiral-stairs",
+                      "ladder",
+                      "trapdoor",
+                      "pillar",
+                      "statue",
+                      "well",
+                      "fountain",
+                      "altar",
+                      "sarcophagus",
+                      "brazier",
+                      "torch",
+                      "lever",
+                      "cage",
+                      "pit",
+                      "spikes",
+                      "web",
+                      "bones",
+                      "rubble",
+                      "trap"
                     ]
                   },
                   "x": {
@@ -230,6 +285,16 @@
                     "type": "number",
                     "minimum": 4,
                     "maximum": 2000
+                  },
+                  "rotation": {
+                    "description": "Turned clockwise, in degrees.",
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
+                  },
+                  "visibility": {
+                    "description": "DM-only shapes (a secret door, a trap) are left out for players.",
+                    "$ref": "common.schema.json#/$defs/visibility"
                   }
                 },
                 "required": [
@@ -239,6 +304,185 @@
                   "x",
                   "y",
                   "size"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "title": "MapRoom",
+                "description": "A room: a floor and the wall around it, square, round (an oval when w and h differ), octagonal or hexagonal, in its box. Rooms side by side share their walls.",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/itemId"
+                  },
+                  "type": {
+                    "const": "room"
+                  },
+                  "form": {
+                    "type": "string",
+                    "enum": [
+                      "rect",
+                      "round",
+                      "octagon",
+                      "hexagon"
+                    ]
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "w": {
+                    "type": "number",
+                    "minimum": 1
+                  },
+                  "h": {
+                    "type": "number",
+                    "minimum": 1
+                  },
+                  "floor": {
+                    "type": "string",
+                    "enum": [
+                      "wood",
+                      "flagstone",
+                      "tiles",
+                      "dirt",
+                      "carpet",
+                      "water",
+                      "lava",
+                      "rubble",
+                      "none"
+                    ]
+                  },
+                  "wall": {
+                    "description": "The wall around it: thin (inside a building), thick (outside walls), rock (carved), or none.",
+                    "type": "string",
+                    "enum": [
+                      "thin",
+                      "thick",
+                      "rock",
+                      "none"
+                    ]
+                  },
+                  "visibility": {
+                    "description": "DM-only shapes (a secret door, a trap) are left out for players.",
+                    "$ref": "common.schema.json#/$defs/visibility"
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "form",
+                  "x",
+                  "y",
+                  "w",
+                  "h",
+                  "floor",
+                  "wall"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "title": "MapWall",
+                "description": "A wall through its points: straight segments, each bent into an arc by its bulge (0 straight; the arc's height over half its chord), or rough and freehand (cave).",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/itemId"
+                  },
+                  "type": {
+                    "const": "wall"
+                  },
+                  "style": {
+                    "type": "string",
+                    "enum": [
+                      "thin",
+                      "thick",
+                      "rock",
+                      "cave"
+                    ]
+                  },
+                  "points": {
+                    "$ref": "#/$defs/points"
+                  },
+                  "bulges": {
+                    "description": "One per segment; missing ones are straight.",
+                    "type": "array",
+                    "maxItems": 10000,
+                    "items": {
+                      "type": "number",
+                      "minimum": -4,
+                      "maximum": 4
+                    }
+                  },
+                  "visibility": {
+                    "description": "DM-only shapes (a secret door, a trap) are left out for players.",
+                    "$ref": "common.schema.json#/$defs/visibility"
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "style",
+                  "points"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "title": "MapOpening",
+                "description": "A door, window or opening, centred on its point and turned to lie along its wall, which it cuts.",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/itemId"
+                  },
+                  "type": {
+                    "const": "opening"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "door",
+                      "double",
+                      "open",
+                      "locked",
+                      "portcullis",
+                      "secret",
+                      "window",
+                      "slit",
+                      "arch"
+                    ]
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 2000
+                  },
+                  "rotation": {
+                    "description": "Turned clockwise, in degrees.",
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
+                  },
+                  "visibility": {
+                    "description": "DM-only shapes (a secret door, a trap) are left out for players.",
+                    "$ref": "common.schema.json#/$defs/visibility"
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "kind",
+                  "x",
+                  "y",
+                  "width"
                 ],
                 "additionalProperties": false
               }
