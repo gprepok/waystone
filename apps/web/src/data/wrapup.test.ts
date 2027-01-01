@@ -46,6 +46,32 @@ describe("the session's loot and XP", () => {
     ]);
   });
 
+  it("brings the treasure and XP of encounters resolved without a fight, and of loot found", () => {
+    const trap = { ...encounter("E3", "The shrine's trap", [{ id: "pot", type: "item", item: "srd-5.2:item:potion-of-healing", quantity: 2, visibility: "dm" }]), xp: 100 } as Encounter;
+    const skipped = { ...encounter("E4", "The toll bridge", [{ id: "gp", type: "coins", amount: 10, unit: "gp", visibility: "dm" }]), xp: 50 } as Encounter;
+    const found = { ...encounter("E5", "Found at The Drowned Anchor", [{ id: "gp", type: "coins", amount: 35, unit: "gp", visibility: "players" }]), found: true } as Encounter;
+    // A won fight's own XP comes on top of its creatures'.
+    const bonus = { ...raiders, xp: 50 } as Encounter;
+    const log = [
+      ...events,
+      ev("encounter.resolved", { encounterId: "E3", name: "The shrine's trap", outcome: "resolved" }),
+      ev("encounter.resolved", { encounterId: "E4", name: "The toll bridge", outcome: "passed" }),
+      ev("encounter.resolved", { encounterId: "E5", name: "Found at The Drowned Anchor", outcome: "found" }),
+    ];
+    const all = [bonus, fled, trap, skipped, found];
+    expect(sessionLoot(log, all, []).map((l) => [l.source.how, l.source.name, l.reward.id])).toEqual([
+      ["fight", "Sahuagin raiders", "gp"],
+      ["fight", "Sahuagin raiders", "spear"],
+      ["resolved", "The shrine's trap", "pot"],
+      ["found", "Found at The Drowned Anchor", "gp"],
+    ]);
+    expect(sessionXp(log, [crown], all)).toEqual([
+      { kind: "fight", name: "Sahuagin raiders", xp: 250 },
+      { kind: "resolved", name: "The shrine's trap", xp: 100 },
+      { kind: "quest", name: "The Drowned Crown", xp: 300 },
+    ]);
+  });
+
   it("splits coins as evenly as they go", () => {
     expect(splitCoins(40, 3)).toEqual([14, 13, 13]);
     expect(splitCoins(5, 0)).toEqual([]);

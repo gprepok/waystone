@@ -263,6 +263,12 @@ export function SessionLog({ session, stream, filters, compact }: { session: Ses
           extra: t("sessions.log.fightEndedExtra", { xp: Number(d.xp ?? 0).toLocaleString(), count: Number(d.rounds ?? 0) }),
           group: "combat",
         };
+      case "encounter.resolved":
+        return {
+          text: t(`sessions.log.encounter.${d.outcome === "found" ? "found" : d.outcome === "passed" ? "passed" : "resolved"}`, { name: d.name }),
+          ...(d.what ? { extra: String(d.what) } : d.xp ? { extra: t("sessions.log.encounterXp", { xp: Number(d.xp).toLocaleString() }) } : {}),
+          group: "combat",
+        };
       case "fight.cancelled":
         return { text: t("sessions.log.fightCancelled", { name: d.name }), group: "combat" };
       case "fight.hp":

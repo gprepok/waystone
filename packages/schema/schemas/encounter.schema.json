@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://waystone.invalid/schemas/encounter.schema.json",
   "title": "EncounterDocument",
-  "description": "`worlds/<world>/campaigns/<campaign>/encounters/<id>.json`: a prepared fight: which monsters and how many, where, and its treasure (PLANNING.md Phase 3.7). Its difficulty is worked out from the party when it is shown, not stored.",
+  "description": "`worlds/<world>/campaigns/<campaign>/encounters/<id>.json`: a prepared encounter (PLANNING.md Phase 3.7): a fight (which monsters and how many), or one with no fight (a trap, a chest, a bribe) resolved in play; where, and its treasure. Loot found in play is saved as one too. Its difficulty is worked out from the party when it is shown, not stored.",
   "type": "object",
   "properties": {
     "kind": { "const": "encounter" },
@@ -13,7 +13,7 @@
     "summary": { "type": "string", "maxLength": 500 },
     "locationId": { "description": "Where it is meant to happen.", "$ref": "common.schema.json#/$defs/ulid" },
     "status": {
-      "description": "Ready to run, or already fought.",
+      "description": "Ready to run, or done (fought, resolved, passed by, or found).",
       "type": "string",
       "enum": ["ready", "done"]
     },
@@ -43,6 +43,25 @@
       "type": "array",
       "maxItems": 100,
       "items": { "$ref": "quest.schema.json#/properties/rewards/items" }
+    },
+    "xp": {
+      "description": "XP for resolving it: all of it for an encounter with no fight, on top of the creatures' XP for a fight won.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000
+    },
+    "found": { "description": "Loot found in play, saved as an encounter on the spot (Play's Found loot).", "type": "boolean" },
+    "outcome": {
+      "title": "EncounterOutcome",
+      "description": "How and when it ended, in play.",
+      "type": "object",
+      "properties": {
+        "result": { "description": "Won (a fight), resolved or passed by (no fight), or found (Found loot).", "enum": ["won", "resolved", "passed", "found"] },
+        "sessionId": { "description": "The session it ended in.", "$ref": "common.schema.json#/$defs/ulid" },
+        "at": { "$ref": "common.schema.json#/$defs/timestamp" }
+      },
+      "required": ["result", "at"],
+      "additionalProperties": false
     },
     "tags": { "$ref": "common.schema.json#/$defs/tags" },
     "visibility": { "$ref": "common.schema.json#/$defs/visibility" },

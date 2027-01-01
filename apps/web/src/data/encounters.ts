@@ -1,9 +1,10 @@
-import type { Dnd5eMonster, EncounterDocument, EncounterMonster } from "@waystone/schema";
+import type { Dnd5eMonster, EncounterDocument, EncounterMonster, EncounterOutcome, QuestReward } from "@waystone/schema";
 import { type Budget, type Difficulty, difficulty, partyBudget, xpFromChallenge } from "@waystone/system-dnd5e-2024";
 import { useMemo } from "react";
 import { type StoredDocument, type TrashItem, storage } from "../storage";
 import type { Character } from "./characters";
 import { type CollectionState, announceWrite, useCollection } from "./collection";
+import { saveChanges } from "./save";
 import { newId, nowTimestamp } from "./ids";
 import type { Npc } from "./npcs";
 import type { StoredCampaign } from "./worlds";
@@ -46,6 +47,48 @@ export async function createEncounter(campaign: StoredCampaign, fields: { name: 
     ...(fields.locationId ? { locationId: fields.locationId } : {}),
     monsters: [],
     visibility: "dm", // a prepared fight is the DM's secret
+    createdAt: now,
+    updatedAt: now,
+  };
+  const path = `${encountersDir(campaign)}/${data.id}.json`;
+  const rev = await storage.writeDocument(path, data, null);
+  announceWrite(path);
+  return { path, rev, data, migrated: false, readOnly: false };
+}
+
+/** An encounter with no fight (a trap, a chest, a bribe): resolved in play rather than fought. */
+export const isFight = (e: Encounter) => (e.monsters?.length ?? 0) > 0;
+
+/** The XP for resolving it (or on top of a won fight's creatures): its own, and any XP in its treasure. */
+export const bonusXp = (e: Encounter) => (e.xp ?? 0) + (e.treasure ?? []).reduce((n, r) => n + (r.type === "xp" ? r.amount : 0), 0);
+
+/** Mark an encounter done in play: how it ended, and in which session. */
+export async function endEncounter(encounter: StoredEncounter, result: EncounterOutcome["result"], sessionId?: string): Promise<void> {
+  const outcome: EncounterOutcome = { result, ...(sessionId ? { sessionId } : {}), at: nowTimestamp() };
+  const changes = { status: "done", outcome } as Partial<Encounter>;
+  const saved = await saveChanges(encounter, changes);
+  if (saved.status === "conflict") await saveChanges(saved.latest as StoredEncounter, changes);
+}
+
+/** Loot found in play (Play's Found loot), saved as an encounter already found, to share out in wrap-up. */
+export async function createFoundLoot(
+  campaign: StoredCampaign,
+  fields: { name: string; locationId?: string; treasure: QuestReward[]; xp?: number; sessionId?: string },
+): Promise<StoredEncounter> {
+  const now = nowTimestamp();
+  const data: Encounter = {
+    kind: "encounter",
+    schemaVersion: 1,
+    id: newId(),
+    campaignId: campaign.data.id,
+    name: fields.name,
+    status: "done",
+    ...(fields.locationId ? { locationId: fields.locationId } : {}),
+    treasure: fields.treasure,
+    ...(fields.xp ? { xp: fields.xp } : {}),
+    found: true,
+    outcome: { result: "found", ...(fields.sessionId ? { sessionId: fields.sessionId } : {}), at: now },
+    visibility: "dm",
     createdAt: now,
     updatedAt: now,
   };

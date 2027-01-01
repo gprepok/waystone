@@ -6,16 +6,7 @@ import { Minus, Plus, Swords, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCharacters } from "../../data/characters";
-import {
-  type Encounter,
-  type EncounterRating,
-  type StoredEncounter,
-  createEncounter,
-  groupId,
-  groupInfo,
-  rateEncounter,
-  useEncounters,
-} from "../../data/encounters";
+import { type Encounter, type EncounterRating, type StoredEncounter, createEncounter, groupId, groupInfo, rateEncounter, useEncounters, bonusXp, isFight } from "../../data/encounters";
 import { useLocations } from "../../data/locations";
 import { diff, parseList } from "../../data/merge";
 import { type Npc, useNpcs } from "../../data/npcs";
@@ -95,15 +86,20 @@ export function monsterLine(e: Encounter, monsters: Map<string, Dnd5eMonster>, n
 export function EncounterCard({ encounter, rating, line }: { encounter: StoredEncounter; rating: EncounterRating; line: string }) {
   const { t } = useTranslation();
   const e = encounter.data;
+  const fight = isFight(e);
+  const bonus = bonusXp(e);
+  const treasure = (e.treasure ?? []).filter((x) => x.type !== "xp").length;
   return (
     <Link to="/encounters/$encounterId" params={{ encounterId: e.id }} className="block">
       <Card interactive className="grid gap-2">
         <span className="font-display text-xl text-ink">{e.name}</span>
-        <span className="text-sm text-muted">{line || t("encounters.noMonsters")}</span>
+        <span className="text-sm text-muted">{fight ? line : t("encounters.treasureCount", { count: treasure })}</span>
         <span className="flex flex-wrap items-center gap-2">
-          <DifficultyBadge difficulty={rating.difficulty} />
-          <span className="font-mono text-sm text-muted">{t("encounters.xp", { xp: rating.xp.toLocaleString() })}</span>
-          {e.status === "done" && <Badge>{t("encounters.done")}</Badge>}
+          {e.found ? <Badge tone="success">{t("encounters.found")}</Badge> : fight ? <DifficultyBadge difficulty={rating.difficulty} /> : <Badge tone="ember">{t("encounters.noFight")}</Badge>}
+          <span className="font-mono text-sm text-muted">
+            {fight && bonus ? t("encounters.xpPlus", { xp: rating.xp.toLocaleString(), bonus: bonus.toLocaleString() }) : t("encounters.xp", { xp: (fight ? rating.xp : bonus).toLocaleString() })}
+          </span>
+          {e.status === "done" && !e.found && <Badge>{t("encounters.done")}</Badge>}
         </span>
       </Card>
     </Link>
@@ -149,11 +145,20 @@ export function EncountersSection({ campaign, editable }: { campaign: StoredCamp
       {encounters.status === "ready" && encounters.docs.length > 0 && (
         <>
           <p className="text-sm text-muted">{t("encounters.forParty", { count: rating.partySize, levels: rating.partyLevels.join(", ") })}</p>
-          <CardGrid>
-            {encounters.docs.map((e) => (
-              <EncounterCard key={e.path} encounter={e} rating={rating.rate(e.data)} line={monsterLine(e.data, rating.monsters, rating.npcs)} />
-            ))}
-          </CardGrid>
+          {(["ready", "done"] as const).map((status) => {
+            const docs = encounters.docs.filter((e) => e.data.status === status);
+            if (!docs.length) return null;
+            return (
+              <section key={status} aria-label={t(`encounters.group.${status}`)} className="grid gap-3">
+                <h3 className="text-xs font-bold tracking-[0.08em] text-faint uppercase">{t(`encounters.group.${status}`)}</h3>
+                <CardGrid>
+                  {docs.map((e) => (
+                    <EncounterCard key={e.path} encounter={e} rating={rating.rate(e.data)} line={monsterLine(e.data, rating.monsters, rating.npcs)} />
+                  ))}
+                </CardGrid>
+              </section>
+            );
+          })}
         </>
       )}
     </Section>
@@ -174,6 +179,7 @@ export function EncounterForm({ encounter, campaign, onClose }: { encounter: Sto
     done: e.status === "done",
     monsters: e.monsters ?? [],
     treasure: e.treasure ?? [],
+    xp: e.xp ? String(e.xp) : "",
     tags: (e.tags ?? []).join(", "),
     players: e.visibility === "players",
     dmNotes: e.dmNotes ?? "",
@@ -188,6 +194,7 @@ export function EncounterForm({ encounter, campaign, onClose }: { encounter: Sto
     status: draft.done ? "done" : "ready",
     monsters: draft.monsters,
     treasure: draft.treasure,
+    xp: Math.max(0, Math.floor(Number(draft.xp) || 0)) || undefined,
     tags: parseList(draft.tags),
     visibility: draft.players ? "players" : "dm",
     dmNotes: draft.dmNotes,
@@ -269,10 +276,20 @@ export function EncounterForm({ encounter, campaign, onClose }: { encounter: Sto
         </div>
       </fieldset>
 
-      <RewardsEditor rewards={draft.treasure} onChange={(treasure) => set("treasure", treasure)} legend={t("encounters.treasure")} hint={t("encounters.treasureHint")} />
+      <TextField
+        className="max-w-md"
+        label={t("encounters.xpForResolving")}
+        hint={draft.monsters.length ? t("encounters.xpForResolvingFight") : t("encounters.xpForResolvingHint", { xp: preview.budget.low.toLocaleString() })}
+        type="number"
+        min={0}
+        max={1000000}
+        value={draft.xp}
+        onChange={(ev) => set("xp", ev.target.value)}
+      />
+      <RewardsEditor rewards={draft.treasure} onChange={(treasure) => set("treasure", treasure)} legend={t("encounters.treasure")} hint={t("encounters.treasureHint")} types={["item", "coins", "other"]} />
       <MentionTextArea label={t("encounters.tactics")} hint={t("fields.dmNotesHint")} value={draft.dmNotes} onChange={(ev) => set("dmNotes", ev.target.value)} rows={4} />
       <TextField label={t("fields.tags")} hint={t("fields.tagsHint")} value={draft.tags} onChange={(ev) => set("tags", ev.target.value)} />
-      <Checkbox label={t("encounters.markDone")} checked={draft.done} onChange={(ev) => set("done", ev.target.checked)} />
+      <Checkbox label={t("encounters.markDone")} hint={t("encounters.markDoneHint")} checked={draft.done} onChange={(ev) => set("done", ev.target.checked)} />
       <Checkbox label={t("fields.visibility")} hint={t("encounters.visibilityHint")} checked={draft.players} onChange={(ev) => set("players", ev.target.checked)} />
     </DocumentEditor>
   );

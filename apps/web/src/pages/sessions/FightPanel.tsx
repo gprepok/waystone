@@ -4,7 +4,7 @@ import { type FormEvent, type MouseEvent, type ReactNode, useMemo, useState } fr
 import { useTranslation } from "react-i18next";
 import { useRules } from "../../content/rules";
 import { CONDITIONS, changeHitPoints, currentHitPoints, deathSave, dyingState, toggleCondition, updateState } from "../../data/characterState";
-import { type Encounter, useEncounters } from "../../data/encounters";
+import { endEncounter, useEncounters } from "../../data/encounters";
 import {
   type Combatant,
   type CreatureAction,
@@ -25,7 +25,6 @@ import {
   updateCombatant,
   updateFight,
 } from "../../data/fights";
-import { saveChanges } from "../../data/save";
 import type { StoredSession } from "../../data/sessions";
 import type { StoredCampaign } from "../../data/worlds";
 import { d20, roll } from "../../dice/dice";
@@ -294,7 +293,7 @@ function RunningFight({ session, campaign, members, editable, onLog, fight }: Pr
             onEnd={(won) => {
               const xp = fightXp(fight, rating.monsters, rating.npcs, won);
               onLog("fight.ended", { name: fight.name, ...(fight.encounterId ? { encounterId: fight.encounterId } : {}), rounds: fight.round, xp, outcome: won ? "won" : "ended" });
-              if (won && encounter) void saveChanges(encounter, { status: "done" } as Partial<Encounter>);
+              if (won && encounter) void endEncounter(encounter, "won", session.data.id);
               void updateFight(session, () => null);
             }}
           />

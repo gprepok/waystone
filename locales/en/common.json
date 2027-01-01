@@ -1895,7 +1895,13 @@
         "slow": "slow",
         "normal": "normal",
         "fast": "fast"
-      }
+      },
+      "encounter": {
+        "resolved": "Resolved: {{name}}",
+        "passed": "Passed by: {{name}}",
+        "found": "{{name}}"
+      },
+      "encounterXp": "{{xp}} XP"
     },
     "modes": {
       "label": "Session mode",
@@ -2082,7 +2088,49 @@
     "readyEmpty": "No encounters ready for this campaign.",
     "here": "Here",
     "open": "Open {{name}}",
-    "prepare": "Prepare one"
+    "prepare": "Prepare one",
+    "noFight": "No fight",
+    "found": "Found",
+    "treasureCount_zero": "No treasure",
+    "treasureCount_one": "{{count}} treasure",
+    "treasureCount_other": "{{count}} treasures",
+    "xpPlus": "{{xp}} + {{bonus}} XP",
+    "resolve": "Resolve",
+    "resolveNamed": "Resolve {{name}}",
+    "resolveDone": "Done",
+    "howWent": "How did {{name}} go?",
+    "outcome": {
+      "resolved": "Resolved",
+      "resolvedHint_zero": "Its treasure goes to wrap-up",
+      "resolvedHint_one": "Its treasure and {{xp}} XP go to wrap-up",
+      "resolvedHint_other": "Its treasure and {{xp}} XP go to wrap-up",
+      "passed": "Passed it by, or failed",
+      "passedHint": "Marked done, nothing to hand out"
+    },
+    "group": {
+      "ready": "Ready",
+      "done": "Done"
+    },
+    "xpForResolving": "XP for resolving it",
+    "xpForResolvingHint": "Optional. A guide: a Low-difficulty fight for this party is worth {{xp}} XP.",
+    "xpForResolvingFight": "Optional: added to the creatures' XP when the fight is won.",
+    "markDoneHint": "Done outside a session: nothing to share out in wrap-up.",
+    "noFightTitle": "No fight",
+    "noFightBody": "A trap, a puzzle, a chest or a bribe: resolved in Play, not fought. Resolved, its treasure and XP go to the session's wrap-up.",
+    "foundTitle": "Found in play",
+    "foundBody": "Loot the party found that wasn't prepared, saved from Play's Found loot. It's shared out in that session's wrap-up.",
+    "ended": {
+      "won": "Won in",
+      "resolved": "Resolved in",
+      "passed": "Passed by in",
+      "found": "Found in"
+    },
+    "endedNoSession": {
+      "won": "Won in play.",
+      "resolved": "Resolved in play.",
+      "passed": "Passed by in play.",
+      "found": "Found in play."
+    }
   },
   "fight": {
     "start": "Start fight",
@@ -2281,8 +2329,6 @@
   "wrapup": {
     "experience": "Experience",
     "noXp": "No fights won or quests with XP this session.",
-    "xpFight": "Fight: {{name}}",
-    "xpQuest": "Quest: {{name}}",
     "xpShared_one": "{{xp}} XP for {{count}} character",
     "xpShared_other": "{{xp}} XP shared by {{count}}",
     "xpEach": "+{{xp}} each",
@@ -2325,7 +2371,10 @@
       "fightEnded": "They fought {{name}}.",
       "levelUp": "{{name}} reached level {{level}}.",
       "longRest": "They took a long rest.",
-      "shortRest": "They took a short rest."
+      "shortRest": "They took a short rest.",
+      "resolved": "They got past {{name}}.",
+      "foundAt": "At {{place}} they found {{what}}.",
+      "found": "They found {{what}}."
     },
     "changes": "What changed in the world",
     "changesHint": "Saved as it happened in play; listed here for the record.",
@@ -2357,7 +2406,19 @@
     "award": "Award {{xp}} XP each",
     "awardHint": "Tick who gets a share. Awarding adds it to their sheets, once; levelling up stays your call.",
     "awarded": "{{xp}} XP awarded to {{names}}",
-    "undoAward": "Undo"
+    "undoAward": "Undo",
+    "xpFrom": {
+      "fight": "Fight: {{name}}",
+      "resolved": "Resolved: {{name}}",
+      "found": "{{name}}",
+      "quest": "Quest: {{name}}"
+    },
+    "lootFrom": {
+      "fight": "Fight · {{name}}",
+      "resolved": "Resolved · {{name}}",
+      "found": "Found · {{name}}",
+      "quest": "Quest · {{name}}"
+    }
   },
   "actions": {
     "label": "Actions",
@@ -2401,7 +2462,9 @@
     "rulesPlaceholder": "Grappled, Fireball, Ghoul…",
     "rulesNone": "Nothing by that name.",
     "rulesResults": "Results",
-    "rulesBack": "Back to the results"
+    "rulesBack": "Back to the results",
+    "foundLoot": "Found loot",
+    "foundLootHint": "Record loot the party found, to share out in wrap-up"
   },
   "pictures": {
     "add": "Add a picture",
@@ -2795,5 +2858,17 @@
     "fights_other": "{{count}} fights",
     "quests_one": "{{count}} quest",
     "quests_other": "{{count}} quests"
+  },
+  "foundLoot": {
+    "title": "Found loot",
+    "description": "Something the party found that you hadn't prepared. It's saved as an encounter, already found, and offered in wrap-up.",
+    "where": "Where",
+    "partyHere": "{{place}} (the party is here)",
+    "name": "Found loot",
+    "nameAt": "Found at {{place}}",
+    "what": "What they found",
+    "whatHint": "Items from the compendium, coins, or anything else.",
+    "xp": "XP for it (optional)",
+    "save": "Save to share out later"
   }
 }

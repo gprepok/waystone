@@ -247,16 +247,24 @@ export function QuestForm({ quest, worldId, onClose }: { quest: StoredQuest; wor
 }
 
 /** Rewards (a quest's possible rewards, an encounter's treasure): items, coins, XP or anything else. */
+const REWARD_TYPES = ["item", "coins", "xp", "other"] as const;
+
 export function RewardsEditor({
   rewards,
   onChange,
   legend,
   hint,
+  types = REWARD_TYPES,
+  secrets = true,
 }: {
   rewards: QuestReward[];
   onChange: (rewards: QuestReward[]) => void;
   legend?: string;
   hint?: string;
+  /** The kinds of reward offered (a reward of another kind already there keeps its own). */
+  types?: readonly QuestReward["type"][];
+  /** Offer to keep each reward secret (not for loot found in front of the players). */
+  secrets?: boolean;
 }) {
   const { t } = useTranslation();
   const names = useItemNames();
@@ -272,7 +280,7 @@ export function RewardsEditor({
           label={t("quests.rewardType")}
           value={r.type}
           onChange={(e) => setReward(i, { ...newReward(e.target.value as QuestReward["type"]), id: r.id, visibility: r.visibility })}
-          options={(["item", "coins", "xp", "other"] as const).map((type) => ({ value: type, label: t(`quests.rewardTypes.${type}`) }))}
+          options={REWARD_TYPES.filter((type) => types.includes(type) || type === r.type).map((type) => ({ value: type, label: t(`quests.rewardTypes.${type}`) }))}
         />
         {r.type === "item" && (
           <div className="grid grid-cols-[minmax(0,1fr)_5rem] gap-2">
@@ -288,14 +296,14 @@ export function RewardsEditor({
         )}
         {r.type === "xp" && <TextField label={t("quests.amount")} type="number" min={1} value={r.amount} onChange={(e) => setReward(i, { ...r, amount: Math.max(1, Number(e.target.value) || 1) })} />}
         {r.type === "other" && <TextField label={t("quests.rewardText")} placeholder={t("quests.rewardTextPlaceholder")} value={r.text} onChange={(e) => setReward(i, { ...r, text: e.target.value })} maxLength={500} />}
-        <Checkbox label={t("quests.secret")} checked={r.visibility === "dm"} onChange={(e) => setReward(i, { ...r, visibility: e.target.checked ? "dm" : "players" })} />
+        {secrets && <Checkbox label={t("quests.secret")} checked={r.visibility === "dm"} onChange={(e) => setReward(i, { ...r, visibility: e.target.checked ? "dm" : "players" })} />}
         <Button variant="ghost" size="icon" aria-label={t("quests.removeReward", { n: i + 1 })} onClick={() => setReward(i, null)}>
           <Trash2 />
         </Button>
       </div>
     ))}
     <div className="flex flex-wrap gap-2">
-      {(["item", "coins", "xp", "other"] as const).map((type) => (
+      {types.map((type) => (
         <Button key={type} size="sm" onClick={() => onChange([...rewards, newReward(type)])}>
           <Plus />
           {t(`quests.addReward.${type}`)}
