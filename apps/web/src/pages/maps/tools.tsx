@@ -256,7 +256,7 @@ export function ToolPanel({ tool, onTool, kind }: { tool: Tool; onTool: (t: Tool
                       <ChevronDown className={cn("transition-transform", !isOpen && "-rotate-90")} />
                       {t(`maps.draw.groups.${g}`)}
                     </span>
-                    <span className="text-xs text-faint">{tools[g].length}</span>
+                    <span aria-hidden className="text-xs text-faint">{tools[g].length}</span>
                   </button>
                   {isOpen && (
                     <div className="flex flex-wrap gap-1.5">

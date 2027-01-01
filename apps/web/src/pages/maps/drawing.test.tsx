@@ -63,6 +63,7 @@ function stroke(layer: HTMLElement, points: [number, number][]) {
 
 beforeEach(() => {
   clearContentCache();
+  localStorage.clear(); // the tool panel's open groups and recent tools
   vi.stubGlobal("requestAnimationFrame", vi.fn());
   vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false })));
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
@@ -74,22 +75,21 @@ afterEach(() => {
 });
 
 describe("drawing a map", () => {
-  it("starts a drawn map on grid paper and draws it with brushes, paths, buildings, stamps and text", async () => {
+  it("starts a drawn map outdoors, on parchment, and draws it with brushes, paths, buildings, stamps and text", async () => {
     const server = seed();
     renderApp(`/locations/${TOWN}`);
     fireEvent.click(await screen.findByRole("button", { name: "New map" }));
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByLabelText("Draw it"));
-    fireEvent.change(within(dialog).getByLabelText("Start on"), { target: { value: "grid-paper" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Add and start drawing" }));
 
-    // Straight to drawing it, on grid paper with a 5 ft grid.
+    // Straight to drawing it: outdoors, on parchment.
     const layer = await screen.findByTestId("draw-layer");
     const [path, created] = mapDoc(server)!;
     expect(created.data).toMatchObject({
       name: "Gull's Rest",
       locationId: TOWN,
-      drawing: { width: 2000, height: 1250, background: "grid-paper", grid: { kind: "squares", size: 50, label: "5 ft" }, shapes: [] },
+      drawing: { width: 2000, height: 1250, kind: "outdoor", background: "parchment", grid: { kind: "none", size: 50 }, shapes: [] },
     });
     expect(created.data.picture).toBeUndefined();
 
@@ -200,5 +200,132 @@ describe("stamps", () => {
       };
       expect(count(drawing), stamp).toBeGreaterThan(count({ ...drawing, shapes: [] }));
     }
+  });
+});
+
+describe("drawing inside buildings and dungeons", () => {
+  const MAP_ID = "01ARYZ6S41041061050R3GG28M";
+  const MAP_PATH = `${WORLD_DIR}/maps/${MAP_ID}.json`;
+  const key = (k: string, extra: Record<string, unknown> = {}) => fireEvent.keyDown(window, { key: k, ...extra });
+  const shapes = (server: ReturnType<typeof fakeServer>) => (server.files.get(MAP_PATH)?.data.drawing as { shapes: Record<string, unknown>[] }).shapes;
+  /** A map of the inn, drawn: a room, a DM-only trap and a barrel. */
+  const seedInn = (extra: Record<string, unknown>[] = []) => {
+    const server = seed();
+    server.put(MAP_PATH, {
+      kind: "map", schemaVersion: 1, id: MAP_ID, worldId: WORLD_ID, locationId: TOWN, name: "The inn", order: 0, visibility: "players", createdAt: TS, updatedAt: TS,
+      drawing: { width: 2000, height: 1250, kind: "interior", background: "grid-paper", grid: { kind: "squares", size: 50, label: "5 ft" }, shapes: extra },
+    }); // prettier-ignore
+    return server;
+  };
+
+  it("starts an interior on grid paper with a 5 ft grid, and draws a room, doors, a window and furniture", async () => {
+    const server = seed();
+    renderApp(`/locations/${TOWN}`);
+    fireEvent.click(await screen.findByRole("button", { name: "New map" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByLabelText("Draw it"));
+    fireEvent.click(within(dialog).getByLabelText(/Building interior/));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Add and start drawing" }));
+    const layer = await screen.findByTestId("draw-layer");
+    const [path, created] = mapDoc(server)!;
+    expect(created.data.drawing).toMatchObject({ kind: "interior", background: "grid-paper", grid: { kind: "squares", size: 50, label: "5 ft" } });
+    // Rooms and walls, doors and windows, furniture: open; terrain folded away.
+    expect(screen.getByRole("button", { name: "Rooms and walls" })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Terrain" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("button", { name: "Land" })).not.toBeInTheDocument();
+
+    // A room, ready from the start: from (100, 100) to (250, 250), on the grid.
+    expect(screen.getByRole("button", { name: "Room" })).toHaveAttribute("aria-pressed", "true");
+    stroke(layer, [[40, 40], [70, 70], [101, 99]]);
+    // A door on its top wall, a window on its left one (turned upright), a secret door at the bottom.
+    fireEvent.click(screen.getByRole("button", { name: "Door" }));
+    stroke(layer, [[70, 41]]);
+    fireEvent.click(screen.getByRole("button", { name: "Window" }));
+    stroke(layer, [[41, 80]]);
+    fireEvent.click(screen.getByRole("button", { name: "Secret door" }));
+    stroke(layer, [[70, 99]]);
+    // A barrel, on the grid.
+    fireEvent.click(screen.getByRole("button", { name: "Barrel" }));
+    stroke(layer, [[81, 79]]);
+
+    // Select it: turn it, duplicate it, hide the copy from players, then delete the copy; move the barrel.
+    fireEvent.click(screen.getByRole("button", { name: "Select" }));
+    stroke(layer, [[80, 80]]);
+    const bar = await screen.findByRole("toolbar", { name: "The selected shape" });
+    expect(bar).toHaveTextContent("Stamp");
+    key("r");
+    key("d", { ctrlKey: true });
+    fireEvent.click(within(screen.getByRole("toolbar", { name: "The selected shape" })).getByLabelText("DM only"));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await vi.waitFor(() => expect((server.files.get(path)?.data.drawing as { shapes: unknown[] }).shapes).toHaveLength(6));
+    const saved = (server.files.get(path)?.data.drawing as { shapes: Record<string, unknown>[] }).shapes;
+    expect(saved[0]).toMatchObject({ type: "room", form: "rect", x: 100, y: 100, w: 150, h: 150, floor: "wood", wall: "thick" });
+    expect(saved[1]).toMatchObject({ type: "opening", kind: "door", x: 175, y: 100, width: 50 });
+    expect(saved[1]!.rotation).toBeUndefined();
+    expect(saved[2]).toMatchObject({ type: "opening", kind: "window", x: 100, y: 200, rotation: 90 });
+    expect(saved[3]).toMatchObject({ type: "opening", kind: "secret", y: 250, visibility: "dm" });
+    expect(saved[4]).toMatchObject({ type: "stamp", stamp: "barrel", x: 200, y: 200, size: 50, rotation: 90 });
+    expect(saved[5]).toMatchObject({ type: "stamp", stamp: "barrel", x: 250, y: 250, visibility: "dm" });
+    expect(validateDocument("map", server.files.get(path)?.data)).toMatchObject({ ok: true });
+    expect(await screen.findByText("Saved")).toBeInTheDocument();
+
+    key("Delete");
+    stroke(layer, [[80, 80], [90, 80]]);
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await vi.waitFor(() => expect((server.files.get(path)?.data.drawing as { shapes: unknown[] }).shapes).toHaveLength(5));
+    expect((server.files.get(path)?.data.drawing as { shapes: Record<string, unknown>[] }).shapes[4]).toMatchObject({ stamp: "barrel", x: 225, y: 200 });
+  });
+
+  it("draws a round tower and a curved wall", async () => {
+    const server = seedInn();
+    renderApp(`/maps/${MAP_ID}/draw`);
+    const layer = await screen.findByTestId("draw-layer");
+    // From the middle outwards: 100 across either way of (750, 500).
+    fireEvent.click(screen.getByRole("button", { name: "Round room" }));
+    stroke(layer, [[300, 200], [341, 200]]);
+    // A wall bent by half, from (1000, 750) to (1100, 750), finished with Enter.
+    fireEvent.click(screen.getByRole("button", { name: "Straight wall" }));
+    fireEvent.change(screen.getByLabelText("Bend (%)"), { target: { value: "50" } });
+    stroke(layer, [[400, 300]]);
+    stroke(layer, [[440, 300]]);
+    key("Enter");
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await vi.waitFor(() => expect(shapes(server)).toHaveLength(2));
+    expect(shapes(server)[0]).toMatchObject({ type: "room", form: "round", x: 650, y: 400, w: 200, h: 200 });
+    expect(shapes(server)[1]).toMatchObject({ type: "wall", style: "thin", points: [1000, 750, 1100, 750], bulges: [0.5] });
+    expect(validateDocument("map", server.files.get(MAP_PATH)?.data)).toMatchObject({ ok: true });
+  });
+
+  it("folds tool groups away, finds a tool by name, and shrinks to a rail of icons", async () => {
+    seedInn();
+    renderApp(`/maps/${MAP_ID}/draw`);
+    await screen.findByTestId("draw-layer");
+    fireEvent.click(screen.getByRole("button", { name: "Furniture" }));
+    expect(screen.queryByRole("button", { name: "Barrel" })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Find a tool"), { target: { value: "barr" } });
+    fireEvent.click(within(screen.getByRole("region", { name: "Tools found" })).getByRole("button", { name: "Barrel" }));
+    expect(screen.getByRole("button", { name: "Barrel" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.change(screen.getByLabelText("Find a tool"), { target: { value: "" } });
+    expect(within(screen.getByRole("region", { name: "Recent" })).getByRole("button", { name: "Barrel" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Shrink to icons" }));
+    fireEvent.click(screen.getByRole("button", { name: "Dungeon" }));
+    fireEvent.click(within(screen.getByRole("region", { name: "Dungeon" })).getByRole("button", { name: "Pit" }));
+    expect(screen.queryByRole("region", { name: "Dungeon" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show the tool names" })).toBeInTheDocument();
+  });
+
+  it("leaves DM-only shapes out when viewing the map as players", async () => {
+    seedInn([
+      { id: "room", type: "room", form: "rect", x: 100, y: 100, w: 300, h: 200, floor: "flagstone", wall: "rock" },
+      { id: "trap", type: "stamp", stamp: "trap", x: 200, y: 200, size: 50, visibility: "dm" },
+    ]);
+    renderApp(`/maps/${MAP_ID}`);
+    await screen.findByRole("region", { name: "Map: The inn" });
+    await vi.waitFor(() => expect(document.querySelector('[data-shape="trap"]')).not.toBeNull());
+    fireEvent.click(screen.getByRole("button", { name: "Edit pins and labels" }));
+    fireEvent.click(screen.getByLabelText("View as players"));
+    expect(document.querySelector('[data-shape="trap"]')).toBeNull();
+    expect(document.querySelector('[data-shape="room"]')).not.toBeNull();
   });
 });

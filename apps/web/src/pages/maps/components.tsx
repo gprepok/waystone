@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Badge, Button, Card, Checkbox, Dialog, Select, TextArea, TextField } from "@waystone/ui";
+import { Badge, Button, Card, Checkbox, Dialog, Select, TextArea, TextField, cn } from "@waystone/ui";
 import { ArrowDown, ArrowUp, Map as MapIcon, Plus } from "lucide-react";
 import { type FormEvent, type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,7 +14,7 @@ import { DocumentEditor } from "../editing/DocumentEditor";
 import { MentionTextArea } from "../mentions";
 import type { MapDrawing } from "@waystone/schema";
 import { PictureField, PictureView, usePictureDraft } from "../pictures";
-import { DrawingView } from "./drawing";
+import { DrawingView, drawingDefaults } from "./drawing";
 
 /** Sizes a drawn map can start at, in its own pixels. */
 export const DRAWING_SIZES = { landscape: [2000, 1250], square: [1600, 1600], portrait: [1250, 2000], large: [4000, 2500] } as const;
@@ -63,7 +63,7 @@ export function NewMapDialog({ world, locationId, onClose }: { world: StoredWorl
   const [place, setPlace] = useState(locationId ?? "");
   const [name, setName] = useState("");
   const [how, setHow] = useState<"upload" | "draw">("upload");
-  const [paper, setPaper] = useState<"parchment" | "grid-paper">("parchment");
+  const [kind, setKind] = useState<NonNullable<MapDrawing["kind"]>>("outdoor");
   const [size, setSize] = useState<keyof typeof DRAWING_SIZES>("landscape");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -79,13 +79,7 @@ export function NewMapDialog({ world, locationId, onClose }: { world: StoredWorl
     setBusy(true);
     try {
       const [width, height] = DRAWING_SIZES[size];
-      const drawing: MapDrawing = {
-        width,
-        height,
-        background: paper,
-        grid: paper === "grid-paper" ? { kind: "squares", size: 50, label: "5 ft" } : { kind: "none", size: 50 },
-        shapes: [],
-      };
+      const drawing: MapDrawing = { width, height, ...drawingDefaults(kind), shapes: [] };
       const map = await createMap(
         { folder: worldFolder(world.path), id: world.data.id },
         {
@@ -130,8 +124,8 @@ export function NewMapDialog({ world, locationId, onClose }: { world: StoredWorl
         {how === "upload" ? (
           <PictureField draft={pictures} world={worldFolder(world.path)} label={t("maps.picture")} alt={name || placeName || world.data.name} />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Select label={t("maps.startOn")} value={paper} onChange={(e) => setPaper(e.target.value as typeof paper)} options={[{ value: "parchment", label: t("maps.parchment") }, { value: "grid-paper", label: t("maps.gridPaper") }]} />
+          <div className="grid gap-4">
+            <MapKindField value={kind} onChange={setKind} />
             <Select
               label={t("maps.drawingSize")}
               value={size}
@@ -315,5 +309,27 @@ export function MapForm({ map, onClose }: { map: StoredWorldMap; onClose: () => 
       <Checkbox label={t("fields.visibility")} hint={t("maps.visibilityHint")} checked={draft.players} onChange={(e) => set("players", e.target.checked)} />
       <MentionTextArea label={t("fields.dmNotes")} hint={t("fields.dmNotesHint")} value={draft.dmNotes} onChange={(e) => set("dmNotes", e.target.value)} rows={4} />
     </DocumentEditor>
+  );
+}
+
+/** What a drawn map is of: outdoors, inside a building, or a dungeon; it sets the tools and defaults it starts with. */
+export function MapKindField({ value, onChange }: { value: NonNullable<MapDrawing["kind"]>; onChange: (kind: NonNullable<MapDrawing["kind"]>) => void }) {
+  const { t } = useTranslation();
+  return (
+    <fieldset className="grid gap-2">
+      <legend className="mb-1 text-sm font-medium text-ink">{t("maps.kind.label")}</legend>
+      <div className="grid gap-2 sm:grid-cols-3">
+        {(["outdoor", "interior", "dungeon"] as const).map((k) => (
+          <label key={k} className={cn("grid cursor-pointer gap-1 rounded-lg border p-3", value === k ? "border-arcane bg-arcane/8" : "border-line bg-night hover:border-line-strong")}>
+            <span className="flex items-center gap-2 text-ink">
+              <input type="radio" name="map-kind" value={k} checked={value === k} onChange={() => onChange(k)} className="size-4 accent-arcane" />
+              {t(`maps.kind.${k}`)}
+            </span>
+            <span className="text-xs text-muted">{t(`maps.kind.${k}Hint`)}</span>
+          </label>
+        ))}
+      </div>
+      <p className="text-xs text-faint">{t("maps.kind.note")}</p>
+    </fieldset>
   );
 }

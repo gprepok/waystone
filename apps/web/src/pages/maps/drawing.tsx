@@ -406,7 +406,7 @@ function Stamp({ stamp }: { stamp: MapStamp["stamp"] }) {
       );
     case "web":
       return (
-        <g fill="none" stroke="#f4f1e8" strokeWidth={1.2} opacity={0.9}>
+        <g fill="none" stroke="#9a958a" strokeWidth={1.3}>
           <path d="M -19 -19 L 19 19 M 19 -19 L -19 19 M 0 -20 V 20 M -20 0 H 20" />
           <path d="M -6 0 L 0 -6 L 6 0 L 0 6 Z M -12 0 L 0 -12 L 12 0 L 0 12 Z" />
         </g>
@@ -417,8 +417,8 @@ function Stamp({ stamp }: { stamp: MapStamp["stamp"] }) {
           <circle cx="-6" cy="-6" r="6" />
           <circle cx="-8" cy="-7" r="1.3" fill="#4a3a2a" strokeWidth={0} />
           <circle cx="-4" cy="-7" r="1.3" fill="#4a3a2a" strokeWidth={0} />
-          <path d="M 0 6 L 14 0 M -2 12 L 14 12" strokeWidth={3} stroke="#efe7d6" />
-          <path d="M 0 6 L 14 0 M -2 12 L 14 12" strokeWidth={1} stroke="#4a3a2a" fill="none" />
+          <path d="M 0 6 L 14 0 M -2 12 L 14 12" strokeWidth={4.5} stroke="#4a3a2a" strokeLinecap="round" />
+          <path d="M 0 6 L 14 0 M -2 12 L 14 12" strokeWidth={2.5} stroke="#efe7d6" strokeLinecap="round" fill="none" />
         </g>
       );
     case "rubble":
@@ -485,6 +485,7 @@ export function ShapeView({
   onPick,
   part,
   cut,
+  onDark = false,
 }: {
   shape: MapShape;
   ids: Record<string, string>;
@@ -493,6 +494,8 @@ export function ShapeView({
   part?: "floor" | "wall";
   /** How thick the wall under a door is, to cut it. */
   cut?: number;
+  /** On a dark background (stone): walls standing on it are drawn light, to show. */
+  onDark?: boolean;
 }) {
   const pick: ShapePick = onPick
     ? {
@@ -511,7 +514,7 @@ export function ShapeView({
   if (shape.type === "room") return <RoomView room={shape} ids={ids} unit={unit} part={part ?? "floor"} pick={pick} />;
   if (shape.type === "wall") {
     const d = shape.style === "cave" ? smoothPath(shape.points) : wallPath(shape);
-    return <path d={d} fill="none" stroke={WALL_INK[shape.style]} strokeWidth={WALL_WIDTH[shape.style] * unit} strokeLinecap={shape.style === "cave" ? "round" : "square"} strokeLinejoin="round" {...pick} />;
+    return <path d={d} fill="none" stroke={onDark ? "#8f897c" : WALL_INK[shape.style]} strokeWidth={WALL_WIDTH[shape.style] * unit} strokeLinecap={shape.style === "cave" ? "round" : "square"} strokeLinejoin="round" {...pick} />;
   }
   if (shape.type === "opening") return <OpeningView opening={shape} unit={unit} cut={cut ?? WALL_WIDTH.thin * unit} pick={pick} />;
   return (
@@ -711,7 +714,7 @@ export function DrawingView({
     return new Map(shapes.filter((s) => s.type === "opening").map((o) => [o.id, (nearestWall(walls, o.x, o.y, o.width)?.width ?? WALL_WIDTH.thin) * unit + 2 * unit]));
   }, [shapes, unit]);
   const view = (s: MapShape, part?: "floor" | "wall") => (
-    <ShapeView key={part ? `${s.id}-${part}` : s.id} shape={s} ids={ids} unit={unit} {...(onPick ? { onPick } : {})} {...(part ? { part } : {})} {...(s.type === "opening" ? { cut: cuts.get(s.id) } : {})} />
+    <ShapeView key={part ? `${s.id}-${part}` : s.id} shape={s} ids={ids} unit={unit} {...(onPick ? { onPick } : {})} {...(part ? { part } : {})} {...(s.type === "opening" ? { cut: cuts.get(s.id) ?? WALL_WIDTH.thin * unit } : {})} onDark={drawing.background === "stone"} />
   );
   const inLayer = (n: number) => shapes.filter((s) => layerOf(s) === n);
   return (

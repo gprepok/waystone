@@ -8,6 +8,9 @@ import { worldFolder } from "../../data/paths";
 import { useWorlds } from "../../data/worlds";
 import { StorageError } from "../../storage";
 import { scaleFromGrid } from "./measure";
+import type { MapDrawing } from "@waystone/schema";
+import { MapKindField } from "./components";
+import { drawingDefaults } from "./drawing";
 import { type Frame, subDrawing, subPlacement, subScale } from "./submap";
 
 /** "A new place" in the Map of list. */
@@ -43,6 +46,7 @@ export function SubMapDialog({
   const [placeName, setPlaceName] = useState(presetName ?? "");
   const [type, setType] = useState<LocationType>("city");
   const [name, setName] = useState("");
+  const [kind, setKind] = useState<NonNullable<MapDrawing["kind"]>>(p.drawing?.kind ?? "outdoor");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const world = worlds.status === "ready" ? worlds.docs.find((w) => w.data.id === p.worldId) : undefined;
@@ -64,7 +68,7 @@ export function SubMapDialog({
         {
           name: name.trim() || placeLabel || t("maps.submap.defaultName"),
           ...(locationId ? { locationId } : {}),
-          drawing: subDrawing(p.drawing, frame),
+          drawing: withKind(subDrawing(p.drawing, frame), kind),
           placement: subPlacement(p.id, frame),
           ...(scale ? { scale } : {}),
         },
@@ -95,6 +99,7 @@ export function SubMapDialog({
           </div>
         )}
         <TextField label={t("maps.submap.mapName")} placeholder={placeLabel || t("maps.submap.defaultName")} hint={t("maps.submap.mapNameHint")} value={name} onChange={(e) => setName(e.target.value)} maxLength={200} error={error ?? undefined} />
+        <MapKindField value={kind} onChange={setKind} />
         <p className="text-sm text-muted">{t("maps.submap.how")}</p>
         <div className="flex flex-wrap justify-end gap-2 pt-2">
           <Button variant="ghost" onClick={onClose}>
@@ -107,4 +112,11 @@ export function SubMapDialog({
       </form>
     </Dialog>
   );
+}
+
+/** The new map's kind: inside a building or a dungeon, it keeps the parent's grid (or gets a 5 ft one) on grid paper or stone. */
+function withKind(drawing: MapDrawing, kind: NonNullable<MapDrawing["kind"]>): MapDrawing {
+  if (kind === "outdoor") return { ...drawing, kind };
+  const start = drawingDefaults(kind);
+  return { ...drawing, kind, background: start.background, grid: drawing.grid && drawing.grid.kind !== "none" ? drawing.grid : start.grid };
 }

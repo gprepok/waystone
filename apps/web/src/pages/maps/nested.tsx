@@ -42,7 +42,7 @@ export function PlacedMaps(props: NestedProps) {
 }
 
 function PlacedMap({ group, ...props }: NestedProps & { group: ChildGroup }) {
-  const { parent, overlay, placeName, items } = props;
+  const { parent, overlay, placeName, items, asPlayers } = props;
   const picture = surfaceOf(parent.data)!;
   const child = surfaceOf(group.shown.data)!;
   const f = frameOf(group.placement, picture, child);
@@ -60,7 +60,7 @@ function PlacedMap({ group, ...props }: NestedProps & { group: ChildGroup }) {
       className="pointer-events-none absolute"
       style={{ left: f.cx - f.width / 2, top: f.cy - f.height / 2, width: f.width, height: f.height, transform: `rotate(${f.rotation}rad)`, transformOrigin: "50% 50%" }}
     >
-      {shown > 0 && <MapSurface map={group.shown.data} shownWidth={child.width * childScale * dpr} opacity={shown} />}
+      {shown > 0 && <MapSurface map={group.shown.data} shownWidth={child.width * childScale * dpr} opacity={shown} asPlayers={asPlayers} />}
       {shown < 1 && (
         <>
           <span aria-hidden className="absolute inset-0" style={{ outline: `${2 / overlay.scale}px dashed #5b3fc4`, background: "rgb(107 79 216 / 0.12)", opacity: 1 - shown }} />
