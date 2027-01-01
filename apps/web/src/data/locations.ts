@@ -9,7 +9,7 @@ export type Location = LocationDocument & { [key: string]: unknown };
 export type StoredLocation = StoredDocument<Location>;
 export type LocationType = LocationDocument["type"];
 
-export const LOCATION_TYPES: LocationType[] = ["region", "city", "town", "village", "dungeon", "building", "landmark", "other"];
+export const LOCATION_TYPES: LocationType[] = ["region", "city", "town", "village", "district", "dungeon", "building", "landmark", "other"];
 
 /** `worlds/<world>/entities/locations/<id>.json` (PLANNING.md Phase 1b). */
 export const LOCATION_FILE = /^worlds\/[^/]+\/entities\/locations\/[^/]+\.json$/;

@@ -103,6 +103,21 @@ describe("locations", () => {
     expect(validateDocument("location", file?.data)).toMatchObject({ ok: true });
   });
 
+  it("splits a town into districts", async () => {
+    const server = seed();
+    renderApp(`/locations/${PORT}`);
+    fireEvent.click(await screen.findByRole("button", { name: "New place here" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("Name"), { target: { value: "The Tar Quarter" } });
+    fireEvent.change(within(dialog).getByLabelText("Type"), { target: { value: "district" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Add location" }));
+    expect(await screen.findByRole("heading", { name: "The Tar Quarter", level: 1 })).toBeInTheDocument();
+    expect(screen.getByText("District or quarter")).toBeInTheDocument();
+    const [, file] = [...server.files.entries()].find(([, f]) => f.data.name === "The Tar Quarter") ?? [];
+    expect(file?.data).toMatchObject({ type: "district", parentId: PORT });
+    expect(validateDocument("location", file?.data)).toMatchObject({ ok: true });
+  });
+
   it("can't move a place inside itself", async () => {
     seed();
     renderApp(`/locations/${REGION}`);

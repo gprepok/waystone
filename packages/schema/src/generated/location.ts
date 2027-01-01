@@ -40,7 +40,16 @@ export interface LocationDocument {
   id: Ulid;
   worldId: Ulid;
   name: Name;
-  type: "region" | "city" | "town" | "village" | "dungeon" | "building" | "landmark" | "other";
+  type:
+    | "region"
+    | "city"
+    | "town"
+    | "village"
+    | "district"
+    | "dungeon"
+    | "building"
+    | "landmark"
+    | "other";
   /**
    * The location this one is in. A missing parent (e.g. deleted) puts it at the top level.
    */
