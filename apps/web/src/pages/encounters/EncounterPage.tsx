@@ -4,7 +4,8 @@ import { MapPin, Pencil, Swords, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { entrySlug } from "../../content/api";
 import { deleteErrorText } from "../../data/deleteErrors";
-import { type StoredEncounter, groupInfo, trashEncounter, useEncounters } from "../../data/encounters";
+import { type StoredEncounter, bonusXp, groupInfo, isFight, trashEncounter, useEncounters } from "../../data/encounters";
+import { useSessions } from "../../data/sessions";
 import { useLocations } from "../../data/locations";
 import { type StoredCampaign, useCampaigns } from "../../data/worlds";
 import { useCanEdit } from "../../library";
@@ -45,6 +46,8 @@ function Encounter({ encounter, campaign }: { encounter: StoredEncounter; campai
   const setSearch = (next: Record<string, string>) => void navigate({ to: "/encounters/$encounterId", params: { encounterId: e.id }, search: next, replace: true });
   const place = locations.status === "ready" ? locations.docs.find((l) => l.data.id === e.locationId) : undefined;
   const r = rating.rate(e);
+  const fight = isFight(e);
+  const bonus = bonusXp(e);
 
   const back = (
     <Link to="/campaigns/$campaignId" params={{ campaignId: campaign.data.id }} search={{ tab: "encounters" }} className="w-fit text-sm text-muted hover:text-arcane-ink">
@@ -85,8 +88,8 @@ function Encounter({ encounter, campaign }: { encounter: StoredEncounter; campai
         }
       />
       <div className="flex flex-wrap items-center gap-3">
-        <DifficultyBadge difficulty={r.difficulty} />
-        {e.status === "done" && <Badge>{t("encounters.done")}</Badge>}
+        {e.found ? <Badge tone="success">{t("encounters.found")}</Badge> : fight ? <DifficultyBadge difficulty={r.difficulty} /> : <Badge tone="ember">{t("encounters.noFight")}</Badge>}
+        {e.status === "done" && !e.outcome && <Badge>{t("encounters.done")}</Badge>}
         <VisibilityBadge visibility={e.visibility} />
         <Tags tags={e.tags} />
         {place && (
@@ -97,10 +100,20 @@ function Encounter({ encounter, campaign }: { encounter: StoredEncounter; campai
         )}
       </div>
 
-      <Section title={t("encounters.monsters")} badge={<Badge>{t("encounters.xp", { xp: r.xp.toLocaleString() })}</Badge>}>
-        {(e.monsters ?? []).length === 0 ? (
-          <p className="text-faint">{t("encounters.noMonsters")}</p>
-        ) : (
+      <Outcome encounter={encounter} />
+
+      {!fight && (
+        <Section title={t(e.found ? "encounters.foundTitle" : "encounters.noFightTitle")} badge={<Badge>{t("encounters.xp", { xp: bonus.toLocaleString() })}</Badge>}>
+          <p className="text-muted">{t(e.found ? "encounters.foundBody" : "encounters.noFightBody")}</p>
+        </Section>
+      )}
+
+      {fight && (
+      <Section
+        title={t("encounters.monsters")}
+        badge={<Badge>{bonus ? t("encounters.xpPlus", { xp: r.xp.toLocaleString(), bonus: bonus.toLocaleString() }) : t("encounters.xp", { xp: r.xp.toLocaleString() })}</Badge>}
+      >
+        {(
           <ul className="grid gap-2">
             {(e.monsters ?? []).map((g) => {
               const info = groupInfo(g, rating.monsters, rating.npcs);
@@ -131,6 +144,7 @@ function Encounter({ encounter, campaign }: { encounter: StoredEncounter; campai
           {r.unknown > 0 && <p className="text-sm text-warning">{t("encounters.unknownNote", { count: r.unknown })}</p>}
         </Card>
       </Section>
+      )}
 
       <Section title={t("encounters.treasure")}>
         {(e.treasure ?? []).length === 0 ? (
@@ -175,5 +189,28 @@ function Encounter({ encounter, campaign }: { encounter: StoredEncounter; campai
         />
       )}
     </article>
+  );
+}
+
+/** How and when it ended in play ("Resolved in Session 5"), linking to that session's wrap-up. */
+function Outcome({ encounter }: { encounter: StoredEncounter }) {
+  const { t } = useTranslation();
+  const sessions = useSessions(encounter.data.campaignId);
+  const outcome = encounter.data.outcome;
+  if (!outcome) return null;
+  const session = sessions.status === "ready" ? sessions.docs.find((s) => s.data.id === outcome.sessionId) : undefined;
+  return (
+    <p className="text-muted">
+      {session ? (
+        <>
+          {t(`encounters.ended.${outcome.result}`)}{" "}
+          <Link to="/sessions/$sessionId" params={{ sessionId: session.data.id }} search={{ mode: "wrapup" }} className="text-arcane-ink underline-offset-4 hover:underline">
+            {session.data.name}
+          </Link>
+        </>
+      ) : (
+        t(`encounters.endedNoSession.${outcome.result}`)
+      )}
+    </p>
   );
 }

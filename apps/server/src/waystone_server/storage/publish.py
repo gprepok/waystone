@@ -103,7 +103,8 @@ _FIELDS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
         _DM_COMMON,
     ),
     "encounter": (
-        (*_COMMON, "campaignId", "summary", "locationId", "status", "monsters", "treasure"),
+        (*_COMMON, "campaignId", "summary", "locationId", "status", "monsters", "treasure")
+        + ("xp", "found", "outcome"),
         _DM_COMMON,
     ),
     "session": (

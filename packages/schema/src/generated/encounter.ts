@@ -34,6 +34,10 @@ export type QuestReward = ItemReward | CoinReward | XpReward | OtherReward;
  */
 export type Visibility = "dm" | "players";
 /**
+ * UTC date-time in ISO 8601, e.g. 2026-12-26T21:00:00Z.
+ */
+export type Timestamp = string;
+/**
  * @maxItems 100
  */
 export type Tags = string[];
@@ -41,13 +45,9 @@ export type Tags = string[];
  * Markdown notes that are never published to players, regardless of visibility.
  */
 export type DmNotes = string;
-/**
- * UTC date-time in ISO 8601, e.g. 2026-12-26T21:00:00Z.
- */
-export type Timestamp = string;
 
 /**
- * `worlds/<world>/campaigns/<campaign>/encounters/<id>.json`: a prepared fight: which monsters and how many, where, and its treasure (PLANNING.md Phase 3.7). Its difficulty is worked out from the party when it is shown, not stored.
+ * `worlds/<world>/campaigns/<campaign>/encounters/<id>.json`: a prepared encounter (PLANNING.md Phase 3.7): a fight (which monsters and how many), or one with no fight (a trap, a chest, a bribe) resolved in play; where, and its treasure. Loot found in play is saved as one too. Its difficulty is worked out from the party when it is shown, not stored.
  */
 export interface EncounterDocument {
   kind: "encounter";
@@ -61,7 +61,7 @@ export interface EncounterDocument {
    */
   locationId?: Ulid;
   /**
-   * Ready to run, or already fought.
+   * Ready to run, or done (fought, resolved, passed by, or found).
    */
   status: "ready" | "done";
   /**
@@ -74,6 +74,15 @@ export interface EncounterDocument {
    * @maxItems 100
    */
   treasure?: QuestReward[];
+  /**
+   * XP for resolving it: all of it for an encounter with no fight, on top of the creatures' XP for a fight won.
+   */
+  xp?: number;
+  /**
+   * Loot found in play, saved as an encounter on the spot (Play's Found loot).
+   */
+  found?: boolean;
+  outcome?: EncounterOutcome;
   tags?: Tags;
   visibility: Visibility;
   /**
@@ -143,6 +152,20 @@ export interface OtherReward {
    */
   note?: string;
   visibility: Visibility;
+}
+/**
+ * How and when it ended, in play.
+ */
+export interface EncounterOutcome {
+  /**
+   * Won (a fight), resolved or passed by (no fight), or found (Found loot).
+   */
+  result: "won" | "resolved" | "passed" | "found";
+  /**
+   * The session it ended in.
+   */
+  sessionId?: Ulid;
+  at: Timestamp;
 }
 /**
  * Free-form data for plug-ins and future features, keyed by namespace. Preserved as-is.

@@ -31,7 +31,9 @@ The first release is being prepared. It will include:
   quests, time and weather, encounters, a combat tracker with initiative, damage and death saves,
   dice in the open or in secret, rolls made at the table, an action bar on the keyboard) and
   Wrap-up (XP, loot, recap), all kept in the session's log.
-- **Encounters**: built from SRD, homebrew and NPC creatures, rated against the party.
+- **Encounters**: built from SRD, homebrew and NPC creatures, rated against the party; or with
+  no fight at all (a trap, a chest, a bribe), resolved in Play, with XP for resolving them. Loot
+  found in play is saved as an encounter too, so wrap-up shares out everything the party got.
 - **Maps**: upload or draw them, pin places, NPCs, factions, encounters and quests on them or outline
   their areas (a district, a faction's territory) with a note, label them,
   set a scale to measure distances and travel time, and nest them (a region's map holds its

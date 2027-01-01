@@ -13,6 +13,8 @@ export type PlayAction =
   | "shortRest"
   | "longRest"
   | "fight"
+  /** Record loot found in play (saved as an encounter). */
+  | "foundLoot"
   /** Move the party to a place (its id): from the mini map (Phase 3b, M7). */
   | "moveTo"
   /** Start an encounter's fight (its id): from its pin on the mini map. */

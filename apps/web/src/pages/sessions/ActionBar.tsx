@@ -1,5 +1,5 @@
 import { Badge, Button, Dialog, TextField, cn } from "@waystone/ui";
-import { BookOpen, Clock, Coffee, Dices, EyeOff, Keyboard, MapPin, Moon, NotebookPen, SkipForward, Swords, X } from "lucide-react";
+import { BookOpen, Clock, Coffee, Dices, EyeOff, Gem, Keyboard, MapPin, Moon, NotebookPen, SkipForward, Swords, X } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { entrySlug, useIndex, useKind } from "../../content/api";
@@ -12,8 +12,8 @@ import { type PlayAction, runPlayAction } from "./playActions";
 
 /**
  * Play's action bar (PLANNING.md Phase 3.11): the DM's most used actions one key away, as in a
- * game's hotbar. A roll, a secret roll, a note, the fight, moving the party, time and rests, and a
- * rules lookup. Keys work when the keyboard isn't in a field.
+ * game's hotbar. A roll, a secret roll, a note, the fight, moving the party, time and rests, loot
+ * found, and a rules lookup. Keys work when the keyboard isn't in a field.
  */
 
 type Log = (type: string, data: Record<string, unknown>) => void;
@@ -61,6 +61,7 @@ export function ActionBar({ fight, editable, onLog }: { fight?: SessionFight; ed
     { key: "6", label: t("actions.hour"), hint: t("actions.hourHint"), icon: <Clock />, run: act("time"), writes: true },
     { key: "7", label: t("actions.shortRest"), hint: t("actions.shortRestHint"), icon: <Coffee />, run: act("shortRest"), writes: true },
     { key: "8", label: t("actions.longRest"), hint: t("actions.longRestHint"), icon: <Moon />, run: act("longRest"), writes: true },
+    { key: "9", label: t("actions.foundLoot"), hint: t("actions.foundLootHint"), icon: <Gem />, run: act("foundLoot"), writes: true },
     { key: "R", label: t("actions.rules"), hint: t("actions.rulesHint"), icon: <BookOpen />, run: () => (setPanel(null), setRules(true)) },
     { key: "?", label: t("actions.keys"), hint: t("actions.keysHint"), icon: <Keyboard />, run: () => toggle("keys") },
   ];

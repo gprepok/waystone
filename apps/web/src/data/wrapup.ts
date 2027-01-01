@@ -2,7 +2,7 @@ import type { QuestReward, SessionAward } from "@waystone/schema";
 import { useEffect, useRef, useState } from "react";
 import { type LoggedEvent, storage } from "../storage";
 import type { Character } from "./characters";
-import type { Encounter } from "./encounters";
+import { type Encounter, bonusXp } from "./encounters";
 import { mentionText } from "./entities";
 import { useEventsChanged } from "./events";
 import type { Quest } from "./quests";
@@ -10,8 +10,8 @@ import { type Session, idBefore } from "./sessions";
 
 /**
  * Wrap-up (PLANNING.md Phase 3.10): what a played session leaves behind, read from its log. The
- * XP of its fights and quests, the loot to hand out (a won encounter's treasure, a completed
- * quest's rewards), and a recap drafted from what happened.
+ * XP of its fights, encounters and quests, the loot to hand out (the treasure of an encounter won,
+ * resolved or found, a completed quest's rewards), and a recap drafted from what happened.
  */
 
 /** The campaign's logged events while the session ran (all of them since it started, while it runs). */
@@ -42,6 +42,8 @@ export function useSessionEvents(session: Session, stream: string): LoggedEvent[
 
 export interface LootSource {
   kind: "encounter" | "quest";
+  /** How it came: a fight won, an encounter resolved without one, loot found in play, a quest. */
+  how: "fight" | "resolved" | "found" | "quest";
   id: string;
   name: string;
 }
@@ -59,10 +61,16 @@ function completedQuests(events: LoggedEvent[], quests: Quest[]): Quest[] {
   return quests.filter((q) => last.get(q.id) === "completed");
 }
 
-/** Encounters whose fight the party won in the session. */
-function wonEncounters(events: LoggedEvent[], encounters: Encounter[]): Encounter[] {
-  const won = new Set(events.filter((e) => e.type === "fight.ended" && e.data.outcome === "won" && e.data.encounterId).map((e) => String(e.data.encounterId)));
-  return encounters.filter((e) => won.has(e.id));
+/** Encounters that bring their treasure: fights won, encounters resolved without one, and loot found, in the session. */
+function rewardingEncounters(events: LoggedEvent[], encounters: Encounter[]): { encounter: Encounter; how: "fight" | "resolved" | "found" }[] {
+  const how = new Map<string, "fight" | "resolved" | "found">();
+  for (const e of events) {
+    const id = e.data.encounterId ? String(e.data.encounterId) : undefined;
+    if (!id) continue;
+    if (e.type === "fight.ended" && e.data.outcome === "won") how.set(id, "fight");
+    if (e.type === "encounter.resolved" && (e.data.outcome === "resolved" || e.data.outcome === "found")) how.set(id, e.data.outcome);
+  }
+  return encounters.flatMap((encounter) => (how.has(encounter.id) ? [{ encounter, how: how.get(encounter.id)! }] : []));
 }
 
 /** The loot the session brought: won encounters' treasure and completed quests' rewards (XP apart). */
@@ -70,20 +78,33 @@ export function sessionLoot(events: LoggedEvent[], encounters: Encounter[], ques
   const from = (source: LootSource, rewards: QuestReward[] | undefined): Loot[] =>
     (rewards ?? []).flatMap((reward) => (reward.type === "xp" ? [] : [{ source, reward }]));
   return [
-    ...wonEncounters(events, encounters).flatMap((e) => from({ kind: "encounter", id: e.id, name: e.name }, e.treasure)),
-    ...completedQuests(events, quests).flatMap((q) => from({ kind: "quest", id: q.id, name: q.name }, q.rewards)),
+    ...rewardingEncounters(events, encounters).flatMap(({ encounter: e, how }) => from({ kind: "encounter", how, id: e.id, name: e.name }, e.treasure)),
+    ...completedQuests(events, quests).flatMap((q) => from({ kind: "quest", how: "quest", id: q.id, name: q.name }, q.rewards)),
   ];
 }
 
-/** The XP the session earned, for the record: each fight's (as logged when it ended) and completed quests' XP rewards. */
-export function sessionXp(events: LoggedEvent[], quests: Quest[]): { kind: "fight" | "quest"; name: string; xp: number }[] {
+export type XpSource = { kind: "fight" | "resolved" | "found" | "quest"; name: string; xp: number };
+
+/**
+ * The XP the session earned: each fight's (its creatures', as logged when it ended, and a won
+ * encounter's own XP on top), encounters resolved without a fight or found, and completed quests'
+ * XP rewards.
+ */
+export function sessionXp(events: LoggedEvent[], quests: Quest[], encounters: Encounter[] = []): XpSource[] {
+  const byId = new Map(encounters.map((e) => [e.id, e]));
+  const bonus = (id: unknown) => (id ? bonusXp(byId.get(String(id)) ?? ({} as Encounter)) : 0);
   const fights = events
-    .filter((e) => e.type === "fight.ended" && Number(e.data.xp) > 0)
-    .map((e) => ({ kind: "fight" as const, name: String(e.data.name ?? ""), xp: Number(e.data.xp) }));
+    .filter((e) => e.type === "fight.ended")
+    .map((e) => ({ kind: "fight" as const, name: String(e.data.name ?? ""), xp: Number(e.data.xp ?? 0) + (e.data.outcome === "won" ? bonus(e.data.encounterId) : 0) }))
+    .filter((x) => x.xp > 0);
+  const resolved = events
+    .filter((e) => e.type === "encounter.resolved" && (e.data.outcome === "resolved" || e.data.outcome === "found"))
+    .map((e) => ({ kind: e.data.outcome as "resolved" | "found", name: String(e.data.name ?? ""), xp: bonus(e.data.encounterId) }))
+    .filter((x) => x.xp > 0);
   const questXp = completedQuests(events, quests).flatMap((q) =>
     (q.rewards ?? []).flatMap((r) => (r.type === "xp" ? [{ kind: "quest" as const, name: q.name, xp: r.amount }] : [])),
   );
-  return [...fights, ...questXp];
+  return [...fights, ...resolved, ...questXp];
 }
 
 export const awardOf = (awarded: SessionAward[] | undefined, loot: Loot) => awarded?.find((a) => a.source === loot.source.id && a.reward === loot.reward.id);
@@ -170,6 +191,10 @@ export function draftRecap(events: LoggedEvent[], names: RecapNames, text: Recap
         break;
       case "fight.ended":
         say(text(d.outcome === "won" ? "fightWon" : "fightEnded", { name: String(d.name ?? "") }));
+        break;
+      case "encounter.resolved":
+        if (d.outcome === "resolved") say(text("resolved", { name: String(d.name ?? "") }));
+        if (d.outcome === "found" && d.what) say(d.locationId ? text("foundAt", { place: link("location", d.locationId, undefined), what: String(d.what) }) : text("found", { what: String(d.what) }));
         break;
       case "character.levelUp":
         say(text("levelUp", { name: link("character", d.characterId, undefined), level: d.level }));

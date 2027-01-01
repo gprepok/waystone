@@ -14,7 +14,7 @@ import { useNpcs } from "../../data/npcs";
 import { itemId, useQuests } from "../../data/quests";
 import { saveChanges } from "../../data/save";
 import { type Session, type StoredSession, createSession, updateList } from "../../data/sessions";
-import { type Loot, addLoot, awardOf, draftRecap, sessionLoot, sessionXp, splitCoins, useSessionEvents } from "../../data/wrapup";
+import { type Loot, type XpSource, addLoot, awardOf, draftRecap, sessionLoot, sessionXp, splitCoins, useSessionEvents } from "../../data/wrapup";
 import type { StoredCampaign } from "../../data/worlds";
 import { campaignStream } from "../../dice/DiceTray";
 import type { LoggedEvent } from "../../storage";
@@ -108,7 +108,8 @@ function Experience({
 }) {
   const { t } = useTranslation();
   const quests = useQuests(campaign.data.id);
-  const xp = sessionXp(events, quests.status === "ready" ? quests.docs.map((q) => q.data) : []);
+  const encounters = useEncounters(campaign.data.id);
+  const xp = sessionXp(events, quests.status === "ready" ? quests.docs.map((q) => q.data) : [], encounters.status === "ready" ? encounters.docs.map((e) => e.data) : []);
   const total = xp.reduce((n, x) => n + x.xp, 0);
   const byXp = advancesByXp(campaign.data);
   return (
@@ -117,7 +118,7 @@ function Experience({
       <ul className="grid gap-1.5">
         {xp.map((x, i) => (
           <li key={i} className="flex justify-between gap-2 rounded-md bg-raised px-2.5 py-1.5 text-sm">
-            <span>{t(x.kind === "fight" ? "wrapup.xpFight" : "wrapup.xpQuest", { name: x.name })}</span>
+            <span>{t(`wrapup.xpFrom.${x.kind}`, { name: x.name })}</span>
             <b className="font-mono">{x.xp.toLocaleString()}</b>
           </li>
         ))}
@@ -180,7 +181,7 @@ function AwardXp({
   onLog,
 }: {
   session: StoredSession;
-  xp: { kind: "fight" | "quest" }[];
+  xp: XpSource[];
   total: number;
   party: StoredCharacter[];
   characters: StoredCharacter[];
@@ -197,7 +198,7 @@ function AwardXp({
     setBusy(true);
     const to = characters.filter((c) => chosen.includes(c.data.id));
     const fights = xp.filter((x) => x.kind === "fight").length;
-    const quests = xp.length - fights;
+    const quests = xp.filter((x) => x.kind === "quest").length;
     const entry = { amount: each, reason: session.data.name, sessionId: session.data.id, ...(fights ? { fights } : {}), ...(quests ? { quests } : {}) };
     await Promise.all(to.map((c) => addXp(c, entry)));
     const ids = to.map((c) => c.data.id);
@@ -345,7 +346,7 @@ function LootPanel({
                 <span className="text-ink">
                   <RewardText reward={l.reward} names={names} />
                 </span>
-                <span className="text-xs text-faint">{l.source.name}</span>
+                <span className="text-xs text-faint">{t(`wrapup.lootFrom.${l.source.how}`, { name: l.source.name })}</span>
               </span>
               {done ? (
                 <span className="flex items-center gap-1 text-muted">
