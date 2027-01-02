@@ -315,6 +315,33 @@ describe("drawing inside buildings and dungeons", () => {
     expect(screen.getByRole("button", { name: "Show the tool names" })).toBeInTheDocument();
   });
 
+  it("selects, deletes and undoes text on the drawing", async () => {
+    const server = seedInn();
+    renderApp(`/maps/${MAP_ID}/draw`);
+    const labels = () => (server.files.get(MAP_PATH)?.data.labels ?? []) as { text: string }[];
+    fireEvent.click(await screen.findByRole("button", { name: "Text" }));
+    stroke(screen.getByTestId("draw-layer"), [[400, 50]]);
+    await vi.waitFor(() => expect(labels()).toHaveLength(1));
+    fireEvent.click(within(await screen.findByRole("region", { name: "Editing a label" })).getByRole("button", { name: "Done" }));
+
+    // With Select, the label is picked like a shape, and Delete removes it.
+    fireEvent.click(screen.getByRole("button", { name: "Select" }));
+    const mark = await screen.findByRole("button", { name: "New label" });
+    fireEvent.click(mark);
+    expect(await screen.findByRole("region", { name: "Editing a label" })).toBeInTheDocument();
+    key("Delete");
+    await vi.waitFor(() => expect(labels()).toHaveLength(0));
+    expect(screen.queryByRole("region", { name: "Editing a label" })).not.toBeInTheDocument();
+
+    // Undo brings it back, undo again takes back adding it, redo adds it again.
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    await vi.waitFor(() => expect(labels()).toHaveLength(1));
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    await vi.waitFor(() => expect(labels()).toHaveLength(0));
+    fireEvent.click(screen.getByRole("button", { name: "Redo" }));
+    await vi.waitFor(() => expect(labels()).toEqual([expect.objectContaining({ text: "New label" })]));
+  });
+
   it("leaves DM-only shapes out when viewing the map as players", async () => {
     seedInn([
       { id: "room", type: "room", form: "rect", x: 100, y: 100, w: 300, h: 200, floor: "flagstone", wall: "rock" },

@@ -292,11 +292,25 @@ export function PinInspector({ map, pin, targets, onDone }: { map: StoredWorldMa
   );
 }
 
-export function LabelInspector({ map, label, onDone }: { map: StoredWorldMap; label: MapLabel; onDone: () => void }) {
+export function LabelInspector({
+  map,
+  label,
+  onDone,
+  onChange,
+}: {
+  map: StoredWorldMap;
+  label: MapLabel;
+  onDone: () => void;
+  /** Makes the changes instead (the drawing page, to undo them); otherwise they're saved as they are. */
+  onChange?: (fn: (list: MapLabel[]) => MapLabel[]) => void;
+}) {
   const { t } = useTranslation();
   const [text, setText] = useState(label.text);
-  const change = (fn: (l: MapLabel) => MapLabel | null) =>
-    void updateMapItems(map, "labels", (list) => list.flatMap((l) => (l.id === label.id ? [fn(l)].filter((x): x is MapLabel => x !== null) : [l])));
+  const change = (fn: (l: MapLabel) => MapLabel | null) => {
+    const apply = (list: MapLabel[]) => list.flatMap((l) => (l.id === label.id ? [fn(l)].filter((x): x is MapLabel => x !== null) : [l]));
+    if (onChange) onChange(apply);
+    else void updateMapItems(map, "labels", apply);
+  };
   return (
     <section aria-label={t("maps.labels.editing")} className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <h2 className="text-xs font-bold tracking-[0.08em] text-faint uppercase">{t("maps.labels.label")}</h2>
