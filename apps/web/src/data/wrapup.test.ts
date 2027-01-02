@@ -103,6 +103,9 @@ describe("the recap's draft", () => {
       ev("secret.found", { text: "Someone lights the lamp at midnight." }),
       ev("fight.ended", { name: "Smugglers", outcome: "won", xp: 450 }),
       ev("character.levelUp", { characterId: "C1", level: 2 }),
+      ev("stash.changed", { kind: "sold", what: "4 × Rubies", coins: { gp: 200 } }),
+      ev("stash.changed", { kind: "spent", coins: { gp: 35 }, note: "a rowing boat" }),
+      ev("stash.changed", { kind: "given", what: "Rope" }),
     ];
     const names = {
       place: (id: string) => ({ L1: "The Drowned Anchor", L2: "The Old Lighthouse" })[id],
@@ -119,12 +122,14 @@ describe("the recap's draft", () => {
       "quest.active": "They took on {{quest}}.",
       fightWon: "They fought {{name}} and won.",
       levelUp: "{{name}} reached level {{level}}.",
+      sold: "They sold {{what}} for {{coins}}.",
+      spentOn: "They spent {{coins}} on {{note}}.",
     };
     const text = (key: string, values: Record<string, unknown>) => (lines[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_, k: string) => String(values[k]));
     expect(draftRecap(events, names, text)).toBe(
       [
         "The party went to @[The Drowned Anchor](location:L1). They met @[Captain Vex](npc:N1). @[Captain Vex](npc:N1) became friendly. They took on @[Into the Fog](quest:Q1).",
-        "The party went to @[The Old Lighthouse](location:L2). They learned: Someone lights the lamp at midnight. They fought Smugglers and won. @[Mira](character:C1) reached level 2.",
+        "The party went to @[The Old Lighthouse](location:L2). They learned: Someone lights the lamp at midnight. They fought Smugglers and won. @[Mira](character:C1) reached level 2. They sold 4 × Rubies for 200 gp. They spent 35 gp on a rowing boat.",
       ].join("\n\n"),
     );
   });

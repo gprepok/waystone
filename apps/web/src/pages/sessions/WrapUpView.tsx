@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { SessionAward } from "@waystone/schema";
 import { xpProgress } from "@waystone/system-dnd5e-2024";
-import { Badge, Button, Card, Checkbox, Select, TextArea, TextField } from "@waystone/ui";
+import { Badge, Button, Card, Checkbox, Select, TextArea, TextField, cn } from "@waystone/ui";
 import { CalendarPlus, Check, MapPin, Pencil, Plus, Sparkles, TrendingUp } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -21,6 +21,7 @@ import type { LoggedEvent } from "../../storage";
 import { Prose } from "../common";
 import { MentionTextArea } from "../mentions";
 import { RewardText, useItemNames } from "../quests/components";
+import { itemsText, putIn, updateStash } from "../../data/stash";
 import { CheckList } from "./PrepareView";
 import { XpBar, XpNext } from "../characters/experience";
 
@@ -351,10 +352,10 @@ function LootPanel({
               {done ? (
                 <span className="flex items-center gap-1 text-muted">
                   <Check className="size-3.5 text-success" aria-hidden />
-                  {done.left ? t("wrapup.left") : t("wrapup.givenTo", { names: (done.to ?? []).map(nameOf).join(", ") })}
+                  {done.stash ? t("wrapup.intoStash") : done.left ? t("wrapup.left") : t("wrapup.givenTo", { names: (done.to ?? []).map(nameOf).join(", ") })}
                 </span>
               ) : (
-                editable && <GiveLoot loot={l} session={session} party={party} characters={characters} onLog={onLog} />
+                editable && <GiveLoot loot={l} campaign={campaign} session={session} party={party} characters={characters} onLog={onLog} />
               )}
             </li>
           );
@@ -376,12 +377,14 @@ async function updateBuild(character: StoredCharacter, update: (build: StoredCha
 
 function GiveLoot({
   loot,
+  campaign,
   session,
   party,
   characters,
   onLog,
 }: {
   loot: Loot;
+  campaign: StoredCampaign;
   session: StoredSession;
   party: StoredCharacter[];
   characters: StoredCharacter[];
@@ -392,27 +395,46 @@ function GiveLoot({
   const placeable = loot.reward.type === "item" || coins;
   const [to, setTo] = useState(coins && party.length > 1 ? "split" : (party[0]?.data.id ?? ""));
   const [busy, setBusy] = useState(false);
+  // "Split between…": those ticked, at first those who played.
+  const [some, setSome] = useState<string[]>(() => party.map((c) => c.data.id));
+  const names = useItemNames();
 
   const give = async () => {
     setBusy(true);
     let award: SessionAward = { source: loot.source.id, reward: loot.reward.id };
+    const r = loot.reward;
     if (to === "left") award = { ...award, left: true };
-    else if (to === "split" && loot.reward.type === "coins") {
-      const shares = splitCoins(loot.reward.amount, party.length);
-      await Promise.all(party.map((c, i) => updateBuild(c, (b) => addLoot(b, loot.reward, shares[i]))));
-      award = { ...award, to: party.map((c) => c.data.id) };
+    else if (to === "stash") {
+      // Into the party stash: an item, coins, or something written down.
+      const items = r.type === "item" ? [{ item: r.item, quantity: r.quantity }] : r.type === "other" ? [{ name: r.text.trim().slice(0, 200), quantity: 1 }] : [];
+      const coins = r.type === "coins" ? { [r.unit]: r.amount } : undefined;
+      await updateStash(campaign, (st) => putIn(st, items, coins), {
+        kind: "in",
+        ...(items.length ? { what: itemsText(items, names) } : {}),
+        ...(coins ? { coins } : {}),
+        note: loot.source.name,
+        sessionId: session.data.id,
+      });
+      award = { ...award, stash: true };
+    } else if ((to === "split" || to === "some") && r.type === "coins") {
+      const who = to === "split" ? party : characters.filter((c) => some.includes(c.data.id));
+      const shares = splitCoins(r.amount, who.length);
+      await Promise.all(who.map((c, i) => updateBuild(c, (b) => addLoot(b, r, shares[i]))));
+      award = { ...award, to: who.map((c) => c.data.id) };
     } else {
       const character = characters.find((c) => c.data.id === to);
       if (character && placeable) await updateBuild(character, (b) => addLoot(b, loot.reward));
       award = { ...award, ...(character ? { to: [character.data.id] } : {}) };
     }
     await updateList(session, "awarded", (list) => [...list.filter((a) => !(a.source === award.source && a.reward === award.reward)), award]);
-    onLog("loot.given", { source: loot.source.id, reward: loot.reward.id, ...(award.to ? { to: award.to } : {}), ...(award.left ? { left: true } : {}) });
+    onLog("loot.given", { source: loot.source.id, reward: loot.reward.id, ...(award.to ? { to: award.to } : {}), ...(award.left ? { left: true } : {}), ...(award.stash ? { stash: true } : {}) });
     setBusy(false);
   };
 
   const options = [
     ...(coins && party.length > 1 ? [{ value: "split", label: t("wrapup.split", { count: party.length }) }] : []),
+    ...(coins && characters.length > 1 ? [{ value: "some", label: t("wrapup.splitSome") }] : []),
+    { value: "stash", label: t("wrapup.toStash") },
     ...party.map((c) => ({ value: c.data.id, label: c.data.name })),
     ...characters.filter((c) => !party.includes(c)).map((c) => ({ value: c.data.id, label: t("wrapup.away", { name: c.data.name }) })),
     { value: "left", label: placeable ? t("wrapup.leave") : t("wrapup.handled") },
@@ -420,9 +442,29 @@ function GiveLoot({
   return (
     <span className="flex flex-wrap items-end gap-2">
       <Select className="min-w-36 flex-1" label={t("wrapup.giveTo")} value={to} onChange={(e) => setTo(e.target.value)} options={options} />
-      <Button size="sm" disabled={busy || !to} onClick={() => void give()}>
+      <Button size="sm" disabled={busy || !to || (to === "some" && !some.length)} onClick={() => void give()}>
         {to === "left" ? t("wrapup.done") : t("wrapup.give")}
       </Button>
+      {to === "some" && loot.reward.type === "coins" && (
+        <span role="group" aria-label={t("wrapup.splitSome")} className="flex w-full flex-wrap gap-1.5">
+          {characters.map((c) => {
+            const on = some.includes(c.data.id);
+            const share = on ? splitCoins((loot.reward as { amount: number }).amount, some.length)[some.indexOf(c.data.id)] : undefined;
+            return (
+              <button
+                key={c.path}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setSome((x) => (on ? x.filter((id) => id !== c.data.id) : [...x, c.data.id]))}
+                className={cn("cursor-pointer rounded-full px-2.5 py-0.5 text-xs", on ? "bg-arcane/16 text-arcane-ink" : "border border-line-strong text-muted hover:text-ink")}
+              >
+                {party.includes(c) ? c.data.name : t("wrapup.away", { name: c.data.name })}
+                {share !== undefined && ` · ${share}`}
+              </button>
+            );
+          })}
+        </span>
+      )}
     </span>
   );
 }

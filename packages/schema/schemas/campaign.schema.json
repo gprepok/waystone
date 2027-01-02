@@ -89,6 +89,85 @@
       "required": ["day", "minutes"],
       "additionalProperties": false
     },
+    "stash": {
+      "title": "PartyStash",
+      "description": "What the party owns together: coins, and items nobody has taken yet (each perhaps carried by someone), with where it all came from and went.",
+      "type": "object",
+      "properties": {
+        "coins": {
+          "title": "StashCoins",
+          "description": "Coins by kind.",
+          "type": "object",
+          "properties": {
+            "cp": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+            "sp": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+            "ep": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+            "gp": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+            "pp": { "type": "integer", "minimum": 0, "maximum": 1000000000 }
+          },
+          "additionalProperties": false
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "title": "StashItem",
+            "type": "object",
+            "properties": {
+              "id": { "description": "Short id, unique within the stash.", "type": "string", "pattern": "^[A-Za-z0-9_-]{1,32}$" },
+              "item": { "description": "Compendium key of an item or magic item.", "type": "string", "minLength": 1, "maxLength": 200 },
+              "name": { "description": "For things that aren't in the compendium.", "type": "string", "minLength": 1, "maxLength": 200 },
+              "quantity": { "type": "integer", "minimum": 1, "maximum": 100000 },
+              "weight": { "description": "Pounds each, for things that aren't in the compendium.", "type": "number", "minimum": 0, "maximum": 100000 },
+              "carriedBy": { "description": "The character carrying it: it counts towards their carrying capacity.", "$ref": "common.schema.json#/$defs/ulid" },
+              "carrier": { "description": "Carried by something else (the cart, a mule): it counts against no one.", "type": "string", "minLength": 1, "maxLength": 100 },
+              "visibility": { "description": "DM-only: players see its cover name, or nothing.", "$ref": "common.schema.json#/$defs/visibility" },
+              "cover": { "description": "What players see while it's DM-only, e.g. 'a carved wand'.", "type": "string", "minLength": 1, "maxLength": 200 }
+            },
+            "required": ["id", "quantity"],
+            "anyOf": [{ "properties": { "item": { "type": "string" } }, "required": ["item"] }, { "properties": { "name": { "type": "string" } }, "required": ["name"] }],
+            "additionalProperties": false
+          }
+        },
+        "history": {
+          "type": "array",
+          "maxItems": 2000,
+          "items": {
+            "title": "StashEntry",
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,32}$" },
+              "at": { "$ref": "common.schema.json#/$defs/timestamp" },
+              "sessionId": { "description": "The session it happened in, if any.", "$ref": "common.schema.json#/$defs/ulid" },
+              "kind": {
+                "description": "In (from loot or by hand), given to a character, coins split, spent, sold, put in from a character, or taken out.",
+                "enum": ["in", "given", "split", "spent", "sold", "from", "removed"]
+              },
+              "what": { "description": "The items, in words.", "type": "string", "maxLength": 500 },
+              "coins": {
+                "title": "StashCoins",
+                "description": "Coins by kind.",
+                "type": "object",
+                "properties": {
+                  "cp": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+                  "sp": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+                  "ep": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+                  "gp": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+                  "pp": { "type": "integer", "minimum": 0, "maximum": 1000000000 }
+                },
+                "additionalProperties": false
+              },
+              "characters": { "description": "Who got it, or whom it came from.", "type": "array", "items": { "$ref": "common.schema.json#/$defs/ulid" }, "uniqueItems": true, "maxItems": 100 },
+              "note": { "description": "What for, or where from.", "type": "string", "maxLength": 200 },
+              "visibility": { "$ref": "common.schema.json#/$defs/visibility" }
+            },
+            "required": ["id", "at", "kind"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
     "advancement": {
       "description": "How characters advance: by milestone (the DM says when; the default) or by experience points awarded in Wrap-up.",
       "enum": ["milestone", "xp"]

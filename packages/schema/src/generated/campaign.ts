@@ -18,10 +18,56 @@ export type Tags = string[];
  * Real-world calendar date, e.g. 2026-12-26.
  */
 export type CalendarDate = string;
+export type StashItem = (
+  | {
+      item: string;
+    }
+  | {
+      name: string;
+    }
+) & {
+  /**
+   * Short id, unique within the stash.
+   */
+  id: string;
+  /**
+   * Compendium key of an item or magic item.
+   */
+  item?: string;
+  /**
+   * For things that aren't in the compendium.
+   */
+  name?: string;
+  quantity: number;
+  /**
+   * Pounds each, for things that aren't in the compendium.
+   */
+  weight?: number;
+  /**
+   * The character carrying it: it counts towards their carrying capacity.
+   */
+  carriedBy?: Ulid;
+  /**
+   * Carried by something else (the cart, a mule): it counts against no one.
+   */
+  carrier?: string;
+  /**
+   * DM-only: players see its cover name, or nothing.
+   */
+  visibility?: Visibility;
+  /**
+   * What players see while it's DM-only, e.g. 'a carved wand'.
+   */
+  cover?: string;
+};
 /**
  * Who can see this: only the DM, or also players (included in the published player view).
  */
 export type Visibility = "dm" | "players";
+/**
+ * UTC date-time in ISO 8601, e.g. 2026-12-26T21:00:00Z.
+ */
+export type Timestamp = string;
 /**
  * Markdown notes that are never published to players, regardless of visibility.
  */
@@ -30,10 +76,6 @@ export type DmNotes = string;
  * @maxItems 1000
  */
 export type Links = Link[];
-/**
- * UTC date-time in ISO 8601, e.g. 2026-12-26T21:00:00Z.
- */
-export type Timestamp = string;
 
 /**
  * `worlds/<world>/campaigns/<slug>-<id>/campaign.json`: a game run in a world with one ruleset.
@@ -65,6 +107,7 @@ export interface CampaignDocument {
    */
   inWorldDate?: string;
   clock?: CampaignClock;
+  stash?: PartyStash;
   /**
    * How characters advance: by milestone (the DM says when; the default) or by experience points awarded in Wrap-up.
    */
@@ -123,6 +166,68 @@ export interface CampaignClock {
   day: number;
   minutes: number;
   weather?: string;
+}
+/**
+ * What the party owns together: coins, and items nobody has taken yet (each perhaps carried by someone), with where it all came from and went.
+ */
+export interface PartyStash {
+  coins?: StashCoins;
+  /**
+   * @maxItems 1000
+   */
+  items?: StashItem[];
+  /**
+   * @maxItems 2000
+   */
+  history?: StashEntry[];
+}
+/**
+ * Coins by kind.
+ */
+export interface StashCoins {
+  cp?: number;
+  sp?: number;
+  ep?: number;
+  gp?: number;
+  pp?: number;
+}
+export interface StashEntry {
+  id: string;
+  at: Timestamp;
+  /**
+   * The session it happened in, if any.
+   */
+  sessionId?: Ulid;
+  /**
+   * In (from loot or by hand), given to a character, coins split, spent, sold, put in from a character, or taken out.
+   */
+  kind: "in" | "given" | "split" | "spent" | "sold" | "from" | "removed";
+  /**
+   * The items, in words.
+   */
+  what?: string;
+  coins?: StashCoins1;
+  /**
+   * Who got it, or whom it came from.
+   *
+   * @maxItems 100
+   */
+  characters?: Ulid[];
+  /**
+   * What for, or where from.
+   */
+  note?: string;
+  visibility?: Visibility;
+}
+/**
+ * Coins by kind.
+ */
+export interface StashCoins1 {
+  cp?: number;
+  sp?: number;
+  ep?: number;
+  gp?: number;
+  pp?: number;
 }
 export interface CampaignSecret {
   /**

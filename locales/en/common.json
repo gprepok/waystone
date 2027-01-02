@@ -916,7 +916,9 @@
     "saveOf": "{{ability}} save",
     "attackWith": "{{weapon}} attack",
     "damageWith": "{{weapon}} damage",
-    "spellAttackOf": "{{class}} spell attack"
+    "spellAttackOf": "{{class}} spell attack",
+    "carryingShared": "{{weight}} lb of it party stash",
+    "carryingForParty": "Carrying for the party"
   },
   "npcs": {
     "title": "NPCs & monsters",
@@ -1901,7 +1903,16 @@
         "passed": "Passed by: {{name}}",
         "found": "{{name}}"
       },
-      "encounterXp": "{{xp}} XP"
+      "encounterXp": "{{xp}} XP",
+      "stash": {
+        "in": "Into the party stash: {{what}}",
+        "given": "From the party stash: {{what}}",
+        "split": "Split from the party stash: {{coins}}",
+        "spent": "Spent from the party stash: {{coins}}",
+        "sold": "Sold from the party stash: {{what}} {{coins}}",
+        "from": "Into the party stash: {{what}}",
+        "removed": "Taken out of the party stash: {{what}}"
+      }
     },
     "modes": {
       "label": "Session mode",
@@ -2374,7 +2385,11 @@
       "shortRest": "They took a short rest.",
       "resolved": "They got past {{name}}.",
       "foundAt": "At {{place}} they found {{what}}.",
-      "found": "They found {{what}}."
+      "found": "They found {{what}}.",
+      "sold": "They sold {{what}} for {{coins}}.",
+      "soldFree": "They sold {{what}}.",
+      "spent": "They spent {{coins}}.",
+      "spentOn": "They spent {{coins}} on {{note}}."
     },
     "changes": "What changed in the world",
     "changesHint": "Saved as it happened in play; listed here for the record.",
@@ -2418,7 +2433,10 @@
       "resolved": "Resolved · {{name}}",
       "found": "Found · {{name}}",
       "quest": "Quest · {{name}}"
-    }
+    },
+    "toStash": "The party stash",
+    "splitSome": "Split between…",
+    "intoStash": "Into the party stash"
   },
   "actions": {
     "label": "Actions",
@@ -2989,5 +3007,93 @@
     "whatHint": "Items from the compendium, coins, or anything else.",
     "xp": "XP for it (optional)",
     "save": "Save to share out later"
+  },
+  "stash": {
+    "title": "Party stash",
+    "open": "Open",
+    "coins": "Coins",
+    "noCoins": "No coins",
+    "noItems": "Nothing in the stash yet. Loot goes in from a session's wrap-up, or add it here.",
+    "addItem": "Item",
+    "addCoins": "Coins",
+    "splitCoins": "Split coins…",
+    "spend": "Spend…",
+    "item": "Item",
+    "qty": "Qty",
+    "carriedByWeight": "Carried by · weight",
+    "actions": "Actions",
+    "lb": "{{lb}} lb",
+    "giveShort": "Give…",
+    "sold": "Sold…",
+    "giveNamed": "Give {{name}}",
+    "sellNamed": "{{name}} sold",
+    "editNamed": "Edit {{name}}",
+    "removeNamed": "Take {{name}} out of the stash",
+    "shownAs": "DM only · shown as “{{cover}}”",
+    "carrying": "Carrying shared gear:",
+    "carrierWeight": "{{who}} {{lb}} lb",
+    "someone": "someone",
+    "nobody": "Nobody",
+    "history": "History",
+    "more_one": "and {{count}} more",
+    "more_other": "and {{count}} more",
+    "pickToGive": "Choose what to give.",
+    "pickToSell": "Choose what was sold.",
+    "coinOf": "{{coin}} ({{count}})",
+    "giveTitle": "Give {{name}}",
+    "giveBody": "From the stash into a character's equipment.",
+    "give": "Give",
+    "to": "To",
+    "howMany": "How many",
+    "needsAttunement": "It needs attunement.",
+    "attuneNow_one": "Attune it to {{name}} now ({{count}} of 3 used)",
+    "attuneNow_other": "Attune it to {{name}} now ({{count}} of 3 used)",
+    "endAttunement": "All three in use: which attunement ends?",
+    "chooseOne": "Choose one",
+    "sellTitle": "Sold: {{name}}",
+    "sell": "Sell",
+    "for": "For",
+    "coin": "Coin",
+    "spendTitle": "Spend from the stash",
+    "spendThese": "Spend {{coins}}",
+    "whatFor": "What for",
+    "whatForPlaceholder": "Rooms at the inn",
+    "splitTitle": "Split coins",
+    "split": "Split",
+    "between": "Between",
+    "addCoinsTitle": "Coins into the stash",
+    "putIn": "Put in the stash",
+    "whereFrom": "Where from",
+    "addItemTitle": "Into the party stash",
+    "editTitle": "{{name}}",
+    "source": "Where it comes from",
+    "sources": {
+      "compendium": "From the compendium",
+      "written": "Written in",
+      "character": "From a character"
+    },
+    "name": "What it is",
+    "namePlaceholder": "Rubies, to sell in town",
+    "weight": "Weight each (lb)",
+    "fromWhom": "From",
+    "carriedBy": "Carried by",
+    "stillThem": "Still them",
+    "newCarrier": "Someone or something else…",
+    "carrierName": "Carried by",
+    "carrierPlaceholder": "The cart",
+    "secret": "DM only",
+    "secretHint": "Players don't see it, or see it by the name below until it's identified.",
+    "cover": "What players see",
+    "coverPlaceholder": "A carved wand",
+    "entries": {
+      "in": "Into the stash: {{what}}",
+      "given": "{{what}} given to {{who}}",
+      "split": "{{coins}} split between {{who}}",
+      "spent": "Spent {{coins}}",
+      "sold": "Sold {{what}}",
+      "from": "{{what}}, from {{who}}",
+      "removed": "Taken out: {{what}}",
+      "soldFor": "Sold {{what}} for {{coins}}"
+    }
   }
 }

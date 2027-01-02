@@ -1,5 +1,5 @@
 export type * from "./generated/common";
-export type { CampaignClock, CampaignDocument, CampaignInvolves, CampaignSecret, GameSystemRef, LevelRange } from "./generated/campaign";
+export type { CampaignClock, CampaignDocument, CampaignInvolves, CampaignSecret, GameSystemRef, LevelRange, PartyStash, StashCoins, StashEntry, StashItem } from "./generated/campaign";
 export type { CharacterDetails, CharacterDocument, CharacterState, XpEntry } from "./generated/character";
 export type {
   AbilityIncreases,

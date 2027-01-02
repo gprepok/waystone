@@ -64,7 +64,7 @@ _FIELDS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "campaign": (
         (*_COMMON, "worldId", "system", "status", "summary", "description", "levelRange", "tone")
         + ("themes", "involves", "playerIds", "startDate", "inWorldDate", "clock")
-        + ("partyLocationId", "advancement", "links"),
+        + ("partyLocationId", "advancement", "stash", "links"),
         (*_DM_COMMON, "secrets"),  # the party learns them in play
     ),
     "character": (
@@ -220,7 +220,22 @@ def player_copy(doc: dict[str, Any]) -> dict[str, Any] | None:
     if fields is None:
         return None
     shared = set(fields[0])
-    return {k: _drop_dm_only(v) for k, v in doc.items() if k in shared}
+    return {k: _drop_dm_only(_covered(k, v)) for k, v in doc.items() if k in shared}
+
+
+def _covered(field: str, value: Any) -> Any:
+    """A DM-only item in the party stash shows players its cover name ("a carved wand"), if any."""
+    if field != "stash" or not isinstance(value, dict) or not isinstance(value.get("items"), list):
+        return value
+    items = []
+    for item in value["items"]:
+        if isinstance(item, dict) and item.get("visibility") == "dm" and item.get("cover"):
+            keep = ("id", "quantity", "carriedBy", "carrier")
+            item = {**{k: item[k] for k in keep if k in item}, "name": item["cover"]}
+        elif isinstance(item, dict):
+            item = {k: v for k, v in item.items() if k != "cover"}
+        items.append(item)
+    return {**value, "items": items}
 
 
 def _drop_dm_only(value: Any) -> Any:

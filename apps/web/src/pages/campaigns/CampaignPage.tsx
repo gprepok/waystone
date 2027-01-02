@@ -23,6 +23,7 @@ import {
 import { MentionedIn } from "../mentions";
 import { CampaignForm } from "./components";
 import { CharactersSection } from "./characters";
+import { PartyStashSection } from "./stash";
 import { InvolvedSection } from "./involves";
 import { QuestsSection } from "./quests";
 import { EncountersSection } from "../encounters/components";
@@ -136,6 +137,7 @@ export function CampaignPage() {
       {tab === "party" && (<>
         <PlayersSection campaign={campaign} editable={editable} />
         <CharactersSection campaign={campaign} editable={editable} />
+        <PartyStashSection campaign={campaign} editable={editable} />
       </>)}
       {tab === "overview" && (<>
 

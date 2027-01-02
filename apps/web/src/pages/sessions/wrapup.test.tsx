@@ -267,3 +267,33 @@ describe("XP tracking", () => {
     expect(validateDocument("campaign", doc(server, `${CAMPAIGN_DIR}/campaign.json`))).toMatchObject({ ok: true });
   });
 });
+
+describe("loot into the party stash", () => {
+  it("splits coins between only some, and puts the rest in the stash", async () => {
+    const server = seed();
+    renderApp(`/sessions/${SESSION_ID}`);
+    const loot = await screen.findByRole("region", { name: "Loot to share out" });
+
+    // The 41 gp to Mira alone: Tobin unticked.
+    const coins = (await within(loot).findByText("41 gp")).closest("li") as HTMLElement;
+    fireEvent.change(within(coins).getByLabelText("To"), { target: { value: "some" } });
+    fireEvent.click(within(coins).getByRole("button", { name: /^Tobin/ }));
+    expect(within(coins).getByRole("button", { name: "Mira · 41" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(within(coins).getByRole("button", { name: "Give" }));
+    await vi.waitFor(() => expect(equipment(server, MIRA_PATH)).toEqual([{ name: "GP", quantity: 46 }]));
+    expect(equipment(server, TOBIN_PATH)).toEqual([]);
+
+    // The spears into the stash, noted where they came from.
+    const spears = within(loot).getByText(/Spear/).closest("li") as HTMLElement;
+    fireEvent.change(within(spears).getByLabelText("To"), { target: { value: "stash" } });
+    fireEvent.click(within(spears).getByRole("button", { name: "Give" }));
+    const campaign = `${CAMPAIGN_DIR}/campaign.json`;
+    await vi.waitFor(() => expect(server.files.get(campaign)?.data.stash).toMatchObject({ items: [{ item: "srd-5.2:item:spear", quantity: 3 }] }));
+    const history = (server.files.get(campaign)?.data.stash as { history: Record<string, unknown>[] }).history;
+    expect(history).toEqual([expect.objectContaining({ kind: "in", what: "3 × Spear", note: "Sahuagin raiders", sessionId: SESSION_ID })]);
+    expect(await within(spears).findByText("Into the party stash")).toBeInTheDocument();
+    await vi.waitFor(() => expect(server.files.get(SESSION_PATH)?.data.awarded).toContainEqual(expect.objectContaining({ reward: "spears", stash: true })));
+    expect(validateDocument("campaign", server.files.get(campaign)?.data)).toMatchObject({ ok: true });
+    expect(validateDocument("session", server.files.get(SESSION_PATH)?.data)).toMatchObject({ ok: true });
+  });
+});
