@@ -22,6 +22,7 @@ import { Prose } from "../common";
 import { MentionTextArea } from "../mentions";
 import { RewardText, useItemNames } from "../quests/components";
 import { itemsText, putIn, updateStash } from "../../data/stash";
+import { StashSummary } from "../campaigns/stash";
 import { CheckList } from "./PrepareView";
 import { XpBar, XpNext } from "../characters/experience";
 
@@ -73,6 +74,7 @@ export function WrapUpView({
       <aside className="flex min-w-0 flex-[1_1_18rem] flex-col gap-4 md:max-w-[22rem]">
         <Experience campaign={campaign} session={session} events={events ?? []} party={party} characters={all} editable={editable} onLog={log} />
         <LootPanel campaign={campaign} session={session} events={events ?? []} party={party} characters={all} editable={editable} onLog={log} />
+        <StashSummary campaign={campaign} />
       </aside>
       <div className="flex min-w-0 flex-[999_1_32rem] flex-col gap-4">
         <Recap key={session.path} session={session} campaign={campaign} events={events} editable={editable} />

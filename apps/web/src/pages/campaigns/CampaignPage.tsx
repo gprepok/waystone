@@ -136,8 +136,14 @@ export function CampaignPage() {
       {tab === "lore" && <InvolvedSection campaign={campaign} kind="lore" editable={editable} />}
       {tab === "party" && (<>
         <PlayersSection campaign={campaign} editable={editable} />
-        <CharactersSection campaign={campaign} editable={editable} />
-        <PartyStashSection campaign={campaign} editable={editable} />
+        <div className="flex flex-wrap items-start gap-5">
+          <div className="min-w-0 flex-[1_1_16rem] lg:max-w-[20rem]">
+            <CharactersSection campaign={campaign} editable={editable} compact />
+          </div>
+          <div className="min-w-0 flex-[999_1_34rem] pt-0 lg:pt-11">
+            <PartyStashSection campaign={campaign} editable={editable} />
+          </div>
+        </div>
       </>)}
       {tab === "overview" && (<>
 

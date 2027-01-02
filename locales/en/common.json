@@ -3026,9 +3026,6 @@
     "giveShort": "Give…",
     "sold": "Sold…",
     "giveNamed": "Give {{name}}",
-    "sellNamed": "{{name}} sold",
-    "editNamed": "Edit {{name}}",
-    "removeNamed": "Take {{name}} out of the stash",
     "shownAs": "DM only · shown as “{{cover}}”",
     "carrying": "Carrying shared gear:",
     "carrierWeight": "{{who}} {{lb}} lb",
@@ -3094,6 +3091,14 @@
       "from": "{{what}}, from {{who}}",
       "removed": "Taken out: {{what}}",
       "soldFor": "Sold {{what}} for {{coins}}"
-    }
+    },
+    "sessionShort": "S{{n}}",
+    "moreNamed": "More for {{name}}",
+    "edit": "Edit…",
+    "remove": "Take out of the stash",
+    "itemCount_zero": "No items",
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} items",
+    "openStash": "Open the stash ›"
   }
 }

@@ -78,7 +78,8 @@ describe("the party stash", () => {
     const spear = await screen.findByRole("row", { name: "Spear" });
 
     // Tobin carries the spears.
-    fireEvent.click(within(spear).getByRole("button", { name: "Edit Spear" }));
+    fireEvent.keyDown(within(spear).getByRole("button", { name: "More for Spear" }), { key: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Edit…" }));
     let dialog = await screen.findByRole("dialog");
     fireEvent.change(within(dialog).getByLabelText("Carried by"), { target: { value: `c:${TOBIN}` } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
@@ -121,7 +122,8 @@ describe("the party stash", () => {
     fireEvent.change(within(dialog).getByLabelText("What it is"), { target: { value: "Rubies" } });
     fireEvent.change(within(dialog).getByLabelText("How many"), { target: { value: "4" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Put in the stash" }));
-    fireEvent.click(within(await screen.findByRole("row", { name: "Rubies" })).getByRole("button", { name: "Rubies sold" }));
+    fireEvent.keyDown(within(await screen.findByRole("row", { name: "Rubies" })).getByRole("button", { name: "More for Rubies" }), { key: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Sold…" }));
     dialog = await screen.findByRole("dialog");
     fireEvent.change(within(dialog).getByLabelText("For"), { target: { value: "200" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Sell" }));

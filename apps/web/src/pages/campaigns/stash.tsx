@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { StashCoins, StashItem } from "@waystone/schema";
-import { Badge, Button, Card, Checkbox, Dialog, Select, TextField, cn } from "@waystone/ui";
-import { Coins, Gem, Pencil, Plus, Trash2 } from "lucide-react";
+import { Button, Checkbox, Dialog, Menu, MenuItem, Select, TextField, cn } from "@waystone/ui";
+import { Coins, Gem, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { type FormEvent, type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRules } from "../../content/rules";
@@ -29,9 +29,9 @@ import {
   updateBuild,
   updateStash,
 } from "../../data/stash";
+import { useSessions } from "../../data/sessions";
 import type { StoredCampaign } from "../../data/worlds";
 import { StorageError } from "../../storage";
-import { Section } from "../common";
 import { useItemNames } from "../quests/components";
 
 /**
@@ -433,147 +433,180 @@ function carrierText(kit: Kit, item: StashItem, words: { someone: string; nobody
   return item.carriedBy ? (nameOf(kit, item.carriedBy) ?? words.someone) : (item.carrier ?? words.nobody);
 }
 
-/** The whole stash, on the campaign's Party tab. */
+/** The whole stash, on the campaign's Party tab: its own card, as the mockup has it. */
 export function PartyStashSection({ campaign, editable }: { campaign: StoredCampaign; editable: boolean }) {
   const { t, i18n } = useTranslation();
   const kit = useStashKit(campaign);
+  const sessions = useSessions(campaign.data.id);
   const [open, setOpen] = useState<Open>(null);
   const stash = campaign.data.stash ?? {};
   const items = stash.items ?? [];
   const who = carriers(stash, kit.weightOf);
   const history = [...(stash.history ?? [])].reverse().slice(0, 30);
-  const when = (iso: string) => new Date(iso).toLocaleDateString(i18n.language, { day: "numeric", month: "short" });
-  const coinKinds = COIN_UNITS.filter((c) => c !== "ep" || stash.coins?.ep);
+  const numberOf = (id?: string) => (id && sessions.status === "ready" ? sessions.docs.find((s) => s.data.id === id)?.data.number : undefined);
+  const when = (h: HistoryEntry) => {
+    const n = numberOf(h.sessionId);
+    return n !== undefined ? t("stash.sessionShort", { n }) : new Date(h.at).toLocaleDateString(i18n.language, { day: "numeric", month: "short" });
+  };
+  const words = { someone: t("stash.someone"), nobody: t("stash.nobody") };
   return (
-    <Section
-      title={t("stash.title")}
-      actions={
-        editable && (
+    <section aria-labelledby="party-stash" className="grid min-w-0 gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="party-stash" className="font-display text-2xl text-ink">
+          {t("stash.title")}
+        </h2>
+        {editable && (
           <div className="flex flex-wrap gap-2">
             <Button size="sm" onClick={() => setOpen({ kind: "add" })}>
               <Plus />
               {t("stash.addItem")}
             </Button>
             <Button size="sm" onClick={() => setOpen({ kind: "coins" })}>
-              <Coins />
+              <Plus />
               {t("stash.addCoins")}
             </Button>
           </div>
-        )
-      }
-    >
-      <Card className="grid gap-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <dl aria-label={t("stash.coins")} className="grid min-w-0 flex-1 grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-2">
-            {coinKinds.map((c) => (
-              <div key={c} className={cn("rounded-md bg-raised px-2 py-1.5 text-center", c === "gp" && "ring-1 ring-warning/40")}>
-                <dt className="text-xs tracking-[0.1em] text-faint uppercase">{c}</dt>
-                <dd className={cn("font-mono text-lg", stash.coins?.[c] ? "text-ink" : "text-faint")}>{(stash.coins?.[c] ?? 0).toLocaleString()}</dd>
-              </div>
-            ))}
-          </dl>
-          {editable && (
-            <div className="flex flex-col gap-1.5">
-              <Button size="sm" variant="primary" disabled={noCoins(stash.coins) || !kit.characters.length} onClick={() => setOpen({ kind: "split" })}>
-                {t("stash.splitCoins")}
-              </Button>
-              <Button size="sm" disabled={noCoins(stash.coins)} onClick={() => setOpen({ kind: "spend" })}>
-                {t("stash.spend")}
-              </Button>
-            </div>
-          )}
-        </div>
+        )}
+      </div>
 
-        {items.length === 0 ? (
-          <p className="text-sm text-faint">{t("stash.noItems")}</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs tracking-[0.06em] text-faint uppercase">
-                <tr>
-                  <th scope="col" className="px-2 py-1.5">{t("stash.item")}</th>
-                  <th scope="col" className="px-2 py-1.5">{t("stash.qty")}</th>
-                  <th scope="col" className="px-2 py-1.5">{t("stash.carriedByWeight")}</th>
-                  {editable && <th scope="col" className="px-2 py-1.5"><span className="sr-only">{t("stash.actions")}</span></th>}
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((x) => {
-                  const lb = itemWeight(x, kit.weightOf) * x.quantity;
-                  const name = itemName(x, kit.names);
-                  return (
-                    <tr key={x.id} aria-label={name} className={cn("border-t border-line", x.visibility === "dm" && "bg-arcane/5")}>
-                      <td className="px-2 py-2">
-                        <span className={x.item ? "text-arcane-ink" : "text-ink"}>{name}</span>
-                        {x.visibility === "dm" && (
-                          <Badge className="ml-2" tone="arcane">
-                            {x.cover ? t("stash.shownAs", { cover: x.cover }) : t("common.dmOnly")}
-                          </Badge>
-                        )}
-                      </td>
-                      <td className="px-2 py-2 font-mono">{x.quantity}</td>
-                      <td className="px-2 py-2 text-muted">
-                        {carrierText(kit, x, { someone: t("stash.someone"), nobody: t("stash.nobody") })}
-                        {lb > 0 && <span className="text-faint"> · {t("stash.lb", { lb: Math.round(lb * 100) / 100 })}</span>}
-                      </td>
-                      {editable && (
-                        <td className="px-2 py-2">
-                          <span className="flex justify-end gap-1">
-                            <Button size="sm" variant="ghost" disabled={!kit.characters.length} onClick={() => setOpen({ kind: "give", item: x })} aria-label={t("stash.giveNamed", { name })}>
-                              {t("stash.giveShort")}
-                            </Button>
-                            <Button size="sm" variant="ghost" onClick={() => setOpen({ kind: "sell", item: x })} aria-label={t("stash.sellNamed", { name })}>
-                              {t("stash.sold")}
-                            </Button>
-                            <Button size="sm" variant="ghost" onClick={() => setOpen({ kind: "edit", item: x })} aria-label={t("stash.editNamed", { name })}>
-                              <Pencil />
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              aria-label={t("stash.removeNamed", { name })}
-                              onClick={() => void updateStash(campaign, (s) => takeOut(s, x.id, x.quantity), { kind: "removed", what: itemsText([x], kit.names), ...(x.visibility === "dm" ? { visibility: "dm" } : {}) })}
-                            >
-                              <Trash2 />
-                            </Button>
-                          </span>
-                        </td>
-                      )}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+      <div className="flex flex-wrap items-center gap-3">
+        <dl aria-label={t("stash.coins")} className="grid min-w-0 flex-[1_1_20rem] grid-cols-5 gap-2">
+          {COIN_UNITS.map((c) => (
+            <div key={c} className={cn("rounded-md bg-raised px-2 py-2 text-center", c === "gp" && "ring-1 ring-warning/40")}>
+              <dt className={cn("text-[0.7rem] tracking-[0.12em] uppercase", c === "gp" ? "text-warning" : "text-faint")}>{c}</dt>
+              <dd className={cn("font-mono text-lg", stash.coins?.[c] ? "text-ink" : "text-faint")}>{(stash.coins?.[c] ?? 0).toLocaleString()}</dd>
+            </div>
+          ))}
+        </dl>
+        {editable && (
+          <div className="grid gap-1.5">
+            <Button size="sm" variant="primary" disabled={noCoins(stash.coins) || !kit.characters.length} onClick={() => setOpen({ kind: "split" })}>
+              {t("stash.splitCoins")}
+            </Button>
+            <Button size="sm" disabled={noCoins(stash.coins)} onClick={() => setOpen({ kind: "spend" })}>
+              {t("stash.spend")}
+            </Button>
           </div>
         )}
+      </div>
 
-        {who.length > 0 && (
-          <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
-            <span className="text-faint">{t("stash.carrying")}</span>
-            {who.map((w) => (
-              <Badge key={w.character ?? `n:${w.carrier}`}>{t("stash.carrierWeight", { who: w.character ? (nameOf(kit, w.character) ?? t("stash.someone")) : w.carrier, lb: w.weight })}</Badge>
+      {items.length === 0 ? (
+        <p className="rounded-lg border border-dashed border-line px-4 py-5 text-center text-sm text-faint">{t("stash.noItems")}</p>
+      ) : (
+        <div className="overflow-x-auto rounded-lg border border-line">
+          <table className="w-full text-sm">
+            <thead className="bg-night/60 text-left text-xs font-bold tracking-[0.06em] text-faint uppercase">
+              <tr>
+                <th scope="col" className="px-3 py-2">{t("stash.item")}</th>
+                <th scope="col" className="w-16 px-3 py-2">{t("stash.qty")}</th>
+                <th scope="col" className="px-3 py-2">{t("stash.carriedByWeight")}</th>
+                {editable && <th scope="col" className="w-px px-3 py-2"><span className="sr-only">{t("stash.actions")}</span></th>}
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((x) => {
+                const lb = Math.round(itemWeight(x, kit.weightOf) * x.quantity * 100) / 100;
+                const name = itemName(x, kit.names);
+                return (
+                  <tr key={x.id} aria-label={name} className={cn("border-t border-line", x.visibility === "dm" && "bg-arcane/5")}>
+                    <td className="px-3 py-2.5">
+                      <span className={x.item ? "text-arcane-ink" : "text-ink"}>{name}</span>
+                      {x.visibility === "dm" && (
+                        <span className="ml-2 inline-block rounded border border-dashed border-arcane/70 px-1.5 text-xs text-arcane-ink">{x.cover ? t("stash.shownAs", { cover: x.cover }) : t("common.dmOnly")}</span>
+                      )}
+                    </td>
+                    <td className="px-3 py-2.5 font-mono text-ink">{x.quantity}</td>
+                    <td className="px-3 py-2.5 text-muted">
+                      {x.carriedBy || x.carrier ? carrierText(kit, x, words) : <span className="text-faint">{words.nobody}</span>}
+                      {lb > 0 && <span className="text-faint"> · {t("stash.lb", { lb })}</span>}
+                    </td>
+                    {editable && (
+                      <td className="px-3 py-2">
+                        <span className="flex items-center justify-end gap-1">
+                          <Button size="sm" disabled={!kit.characters.length} onClick={() => setOpen({ kind: "give", item: x })} aria-label={t("stash.giveNamed", { name })}>
+                            {t("stash.giveShort")}
+                          </Button>
+                          <Menu
+                            align="end"
+                            trigger={
+                              <Button size="icon" variant="ghost" aria-label={t("stash.moreNamed", { name })}>
+                                <MoreHorizontal />
+                              </Button>
+                            }
+                          >
+                            <MenuItem icon={<Coins />} onSelect={() => setOpen({ kind: "sell", item: x })}>
+                              {t("stash.sold")}
+                            </MenuItem>
+                            <MenuItem icon={<Pencil />} onSelect={() => setOpen({ kind: "edit", item: x })}>
+                              {t("stash.edit")}
+                            </MenuItem>
+                            <MenuItem
+                              icon={<Trash2 />}
+                              onSelect={() => void updateStash(campaign, (s) => takeOut(s, x.id, x.quantity), { kind: "removed", what: itemsText([x], kit.names), ...(x.visibility === "dm" ? { visibility: "dm" } : {}) })}
+                            >
+                              {t("stash.remove")}
+                            </MenuItem>
+                          </Menu>
+                        </span>
+                      </td>
+                    )}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {who.length > 0 && (
+        <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
+          <span className="text-faint">{t("stash.carrying")}</span>
+          {who.map((w) => (
+            <span key={w.character ?? `n:${w.carrier}`} className="rounded-full bg-raised px-2.5 py-0.5">
+              {t("stash.carrierWeight", { who: w.character ? (nameOf(kit, w.character) ?? words.someone) : w.carrier, lb: w.weight })}
+            </span>
+          ))}
+        </p>
+      )}
+
+      {history.length > 0 && (
+        <section aria-labelledby="stash-history" className="grid gap-1.5">
+          <h3 id="stash-history" className="text-xs font-bold tracking-[0.08em] text-faint uppercase">
+            {t("stash.history")}
+          </h3>
+          <ul className="grid gap-1 text-sm text-muted">
+            {history.map((h) => (
+              <li key={h.id} className="flex gap-2.5">
+                <span className="w-12 shrink-0 font-mono text-xs leading-5 text-faint">{when(h)}</span>
+                <span className={h.visibility === "dm" ? "opacity-70" : undefined}>
+                  <HistoryLine entry={h} kit={kit} />
+                </span>
+              </li>
             ))}
-          </p>
-        )}
-
-        {history.length > 0 && (
-          <section aria-labelledby="stash-history" className="grid gap-1.5">
-            <h3 id="stash-history" className="text-xs font-bold tracking-[0.08em] text-faint uppercase">
-              {t("stash.history")}
-            </h3>
-            <ul className="grid gap-1 text-sm text-muted">
-              {history.map((h) => (
-                <li key={h.id} className="flex gap-2">
-                  <span className="w-14 shrink-0 font-mono text-xs text-faint">{when(h.at)}</span>
-                  <span className={h.visibility === "dm" ? "opacity-70" : undefined}><HistoryLine entry={h} kit={kit} /></span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-      </Card>
+          </ul>
+        </section>
+      )}
       <Dialogs kit={kit} open={open} onClose={() => setOpen(null)} />
-    </Section>
+    </section>
+  );
+}
+
+/** The stash in a few lines, beside a session's loot: the coins, how many items, a way to it. */
+export function StashSummary({ campaign }: { campaign: StoredCampaign }) {
+  const { t } = useTranslation();
+  const stash = campaign.data.stash ?? {};
+  const count = (stash.items ?? []).length;
+  return (
+    <section aria-labelledby="stash-summary" className="grid gap-2 rounded-xl border border-line bg-surface p-4">
+      <h2 id="stash-summary" className="text-xs font-bold tracking-[0.08em] text-faint uppercase">
+        {t("stash.title")}
+      </h2>
+      <p className="font-mono text-sm text-ink">{coinsText(stash.coins) || t("stash.noCoins")}</p>
+      <p className="text-sm text-muted">{t("stash.itemCount", { count })}</p>
+      <Link to="/campaigns/$campaignId" params={{ campaignId: campaign.data.id }} search={{ tab: "party" }} className="w-fit text-sm text-arcane-ink hover:underline">
+        {t("stash.openStash")}
+      </Link>
+    </section>
   );
 }
 
