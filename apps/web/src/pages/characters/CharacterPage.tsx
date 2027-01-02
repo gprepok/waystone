@@ -18,6 +18,9 @@ import { IssueList, KEY_NAMES, rememberNames, signed, useExplain, useLabels } fr
 import { useCharacterSummary } from "./components";
 import { MentionLink, MentionedIn } from "../mentions";
 import { usePlayerNames } from "./players";
+import { useStashCarried } from "../campaigns/stash";
+import { itemsText } from "../../data/stash";
+import { useItemNames } from "../quests/components";
 import { ExperienceStrip } from "./experience";
 import { advancesByXp } from "../../data/experience";
 import { type CharacterContext, useCharacter } from "./useCharacter";
@@ -107,6 +110,10 @@ function Sheet({ context }: { context: Extract<CharacterContext, { status: "read
   rememberNames(context.rules);
   const c = context.character.data;
   const sheet = context.calculate(c.build, c.state);
+  // The party's gear they carry counts too.
+  const shared = useStashCarried(context.campaign, c.id);
+  const itemNames = useItemNames();
+  const carried = Math.round((sheet.carrying.weight + shared.weight) * 100) / 100;
   const playerName = context.campaign ? <PlayerName campaign={context.campaign} id={c.playerId} /> : null;
 
   return (
@@ -312,10 +319,16 @@ function Sheet({ context }: { context: Extract<CharacterContext, { status: "read
               <p><span className="font-bold text-ink">{t("sheet.tools")}:</span> {sheet.proficiencies.tools.join(", ") || "—"}</p>
               <p>
                 <span className="font-bold text-ink">{t("sheet.carrying")}:</span>{" "}
-                <span className={sheet.carrying.weight > sheet.carrying.capacity ? "text-warning" : undefined}>
-                  {t("sheet.carryingValue", { weight: sheet.carrying.weight, capacity: sheet.carrying.capacity })}
+                <span className={carried > sheet.carrying.capacity ? "text-warning" : undefined}>
+                  {t("sheet.carryingValue", { weight: carried, capacity: sheet.carrying.capacity })}
                 </span>
+                {shared.weight > 0 && <span className="text-muted"> · {t("sheet.carryingShared", { weight: shared.weight })}</span>}
               </p>
+              {shared.items.length > 0 && (
+                <p>
+                  <span className="font-bold text-ink">{t("sheet.carryingForParty")}:</span> {itemsText(shared.items, itemNames)}
+                </p>
+              )}
               <p><span className="font-bold text-ink">{t("sheet.attunement")}:</span> {t("sheet.attunementValue", sheet.attunement)}</p>
             </Card>
           </Section>

@@ -9,6 +9,8 @@ import { useCharacters } from "../../data/characters";
 import { useLocations } from "../../data/locations";
 import { useNpcs } from "../../data/npcs";
 import { useQuests } from "../../data/quests";
+import { coinsText } from "../../data/stash";
+import type { StashCoins } from "@waystone/schema";
 import { timeOfDay } from "../../data/clock";
 import { useEventsChanged } from "../../data/events";
 import { diff, parseList } from "../../data/merge";
@@ -268,6 +270,15 @@ export function SessionLog({ session, stream, filters, compact }: { session: Ses
           text: t(`sessions.log.encounter.${d.outcome === "found" ? "found" : d.outcome === "passed" ? "passed" : "resolved"}`, { name: d.name }),
           ...(d.what ? { extra: String(d.what) } : d.xp ? { extra: t("sessions.log.encounterXp", { xp: Number(d.xp).toLocaleString() }) } : {}),
           group: "combat",
+        };
+      case "stash.changed":
+        return {
+          text: t(`sessions.log.stash.${String(d.kind) as "in"}`, {
+            what: d.kind === "sold" ? (d.what ?? "") : [d.what, coinsText(d.coins as StashCoins | undefined)].filter(Boolean).join(", "),
+            coins: d.kind === "sold" && d.coins ? `(${coinsText(d.coins as StashCoins)})` : coinsText(d.coins as StashCoins | undefined),
+          }),
+          ...(d.note ? { extra: String(d.note) } : {}),
+          group: "party",
         };
       case "fight.cancelled":
         return { text: t("sessions.log.fightCancelled", { name: d.name }), group: "combat" };

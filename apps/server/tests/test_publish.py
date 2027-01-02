@@ -611,5 +611,55 @@ def test_a_drawings_dm_only_shapes_stay_with_the_dm() -> None:
     assert player_copy(doc)["drawing"]["shapes"] == [room]
 
 
+def test_the_party_stash_keeps_its_secrets() -> None:
+    wand = {"id": "w", "item": "srd-5.2:magic-item:wand-of-magic-missiles", "quantity": 1}
+    doc = {
+        "kind": "campaign",
+        "id": "01ARYZ6S41041061050R3GG28A",
+        "name": "The Drowned Crown",
+        "visibility": "players",
+        "stash": {
+            "coins": {"gp": 312},
+            "items": [
+                {
+                    "id": "p",
+                    "item": "srd-5.2:item:potion-of-healing",
+                    "quantity": 3,
+                    "carrier": "the cart",
+                },
+                {
+                    **wand,
+                    "visibility": "dm",
+                    "cover": "a carved wand",
+                    "carriedBy": "01ARYZ6S41041061050R3GG28C",
+                },
+                {"id": "x", "name": "The real map", "quantity": 1, "visibility": "dm"},
+            ],
+            "history": [
+                {"id": "h1", "at": "2027-01-02T10:00:00Z", "kind": "in", "what": "3 gp"},
+                {
+                    "id": "h2",
+                    "at": "2027-01-02T10:00:00Z",
+                    "kind": "in",
+                    "what": "Wand",
+                    "visibility": "dm",
+                },
+            ],
+        },
+    }
+    stash = player_copy(doc)["stash"]
+    assert stash["coins"] == {"gp": 312}
+    assert stash["items"] == [
+        {"id": "p", "item": "srd-5.2:item:potion-of-healing", "quantity": 3, "carrier": "the cart"},
+        {
+            "id": "w",
+            "quantity": 1,
+            "carriedBy": "01ARYZ6S41041061050R3GG28C",
+            "name": "a carved wand",
+        },
+    ]
+    assert [h["id"] for h in stash["history"]] == ["h1"]
+
+
 def test_a_kind_nobody_classified_is_never_published() -> None:
     assert player_copy({"kind": "prophecy", "name": "The end", "visibility": "players"}) is None

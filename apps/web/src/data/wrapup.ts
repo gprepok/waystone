@@ -1,4 +1,4 @@
-import type { QuestReward, SessionAward } from "@waystone/schema";
+import type { QuestReward, SessionAward, StashCoins } from "@waystone/schema";
 import { useEffect, useRef, useState } from "react";
 import { type LoggedEvent, storage } from "../storage";
 import type { Character } from "./characters";
@@ -7,6 +7,7 @@ import { mentionText } from "./entities";
 import { useEventsChanged } from "./events";
 import type { Quest } from "./quests";
 import { type Session, idBefore } from "./sessions";
+import { coinsText } from "./stash";
 
 /**
  * Wrap-up (PLANNING.md Phase 3.10): what a played session leaves behind, read from its log. The
@@ -196,6 +197,12 @@ export function draftRecap(events: LoggedEvent[], names: RecapNames, text: Recap
         if (d.outcome === "resolved") say(text("resolved", { name: String(d.name ?? "") }));
         if (d.outcome === "found" && d.what) say(d.locationId ? text("foundAt", { place: link("location", d.locationId, undefined), what: String(d.what) }) : text("found", { what: String(d.what) }));
         break;
+      case "stash.changed": {
+        const coins = coinsText(d.coins as StashCoins | undefined);
+        if (d.kind === "sold" && d.what) say(text(coins ? "sold" : "soldFree", { what: String(d.what), coins }));
+        if (d.kind === "spent" && coins) say(d.note ? text("spentOn", { coins, note: String(d.note) }) : text("spent", { coins }));
+        break;
+      }
       case "character.levelUp":
         say(text("levelUp", { name: link("character", d.characterId, undefined), level: d.level }));
         break;

@@ -31,6 +31,9 @@ The first release is being prepared. It will include:
   quests, time and weather, encounters, a combat tracker with initiative, damage and death saves,
   dice in the open or in secret, rolls made at the table, an action bar on the keyboard) and
   Wrap-up (XP, loot, recap), all kept in the session's log.
+- **A party stash** on each campaign: coins and items the party owns together, each perhaps
+  carried by someone (which counts on their sheet) or by the cart; loot goes in from wrap-up, and
+  comes out given, split between chosen characters, spent or sold, at any time, with a history.
 - **Encounters**: built from SRD, homebrew and NPC creatures, rated against the party; or with
   no fight at all (a trap, a chest, a bribe), resolved in Play, with XP for resolving them. Loot
   found in play is saved as an encounter too, so wrap-up shares out everything the party got.

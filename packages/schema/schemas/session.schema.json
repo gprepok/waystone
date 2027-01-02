@@ -70,7 +70,8 @@
           "source": { "description": "The encounter or quest the reward is from.", "$ref": "common.schema.json#/$defs/ulid" },
           "reward": { "description": "The reward's id in that encounter's treasure or quest's rewards.", "$ref": "#/$defs/itemId" },
           "to": { "description": "The characters it went to (several when coins were split).", "type": "array", "items": { "$ref": "common.schema.json#/$defs/ulid" }, "uniqueItems": true },
-          "left": { "description": "Left behind, or handled outside the app.", "type": "boolean" }
+          "left": { "description": "Left behind, or handled outside the app.", "type": "boolean" },
+          "stash": { "description": "Put in the party stash.", "type": "boolean" }
         },
         "required": ["source", "reward"],
         "additionalProperties": false

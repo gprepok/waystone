@@ -16,6 +16,7 @@ import type { StoredCampaign } from "../../data/worlds";
 import { campaignStream, tableRoll, useDice } from "../../dice/DiceTray";
 import { useCanEdit } from "../../library";
 import { useCharacterSummary } from "../characters/components";
+import { StashPanel } from "../campaigns/stash";
 import { ActionBar } from "./ActionBar";
 import { EncountersPanel } from "./EncountersPanel";
 import { FightPanel } from "./FightPanel";
@@ -117,6 +118,7 @@ export function PlayView({ session, campaign }: { session: StoredSession; campai
             canToggleHere={!selected.here || members.filter((m) => m.here).length > 1}
           />
         )}
+        <StashPanel campaign={campaign} sessionId={s.id} editable={canEdit} onLog={log} />
       </aside>
 
       <div className="flex min-w-0 flex-[999_1_32rem] flex-col gap-4">

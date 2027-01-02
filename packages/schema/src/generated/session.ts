@@ -149,6 +149,10 @@ export interface SessionAward {
    * Left behind, or handled outside the app.
    */
   left?: boolean;
+  /**
+   * Put in the party stash.
+   */
+  stash?: boolean;
 }
 /**
  * The session's XP, given out in Wrap-up (in a campaign that advances by XP), once. DM-only.
