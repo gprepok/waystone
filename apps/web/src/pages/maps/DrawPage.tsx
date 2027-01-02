@@ -1,5 +1,5 @@
 import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
-import type { MapDrawing, MapOpening, MapRoom, MapShape, MapStamp, MapWall } from "@waystone/schema";
+import type { MapDrawing, MapLabel, MapOpening, MapRoom, MapShape, MapStamp, MapWall } from "@waystone/schema";
 import { Banner, Button, Checkbox, RangeField, Select, TextField } from "@waystone/ui";
 import { CircleAlert, Copy, Map as MapIcon, Maximize2, Redo2, RotateCw, Save, Trash2, Undo2 } from "lucide-react";
 import { type PointerEvent, useEffect, useRef, useState } from "react";
@@ -49,6 +49,9 @@ const SQUARES: Partial<Record<MapStamp["stamp"], number>> = {
 /** Placed DM-only: players shouldn't see them until they're found. */
 const SECRET = new Set<string>(["stamp:trap", "opening:secret"]);
 
+/** One step to undo: the drawing as it was, or the map's labels as they were (saved as they change, apart from the drawing). */
+type Step = { drawing: MapDrawing } | { labels: MapLabel[] };
+
 type Drag =
   | { mode: "move"; from: { x: number; y: number }; shape: MapShape; before: MapDrawing; moved: boolean }
   | { mode: "rotate"; shape: MapShape; before: MapDrawing }
@@ -65,8 +68,8 @@ function Drawer({ map }: { map: StoredWorldMap }) {
   // A picture map without a drawing yet: draw over it (to trace it).
   const [saved, setSaved] = useState<MapDrawing>(() => m.drawing ?? { width: picture.width, height: picture.height, background: "none", grid: { kind: "none", size: 50 }, shapes: [] });
   const [draft, setDraft] = useState<MapDrawing>(saved);
-  const past = useRef<MapDrawing[]>([]);
-  const future = useRef<MapDrawing[]>([]);
+  const past = useRef<Step[]>([]);
+  const future = useRef<Step[]>([]);
   const interior = draft.kind === "interior" || draft.kind === "dungeon";
   const [tool, setTool] = useState<Tool>(m.drawing?.shapes.length ? "select" : interior ? "room:rect" : "land");
   const factor = draft.width / 2000;
@@ -92,24 +95,35 @@ function Drawer({ map }: { map: StoredWorldMap }) {
   const step = (part = 1) => (snap && grid.kind === "squares" ? grid.size * part : undefined);
   const pickedShape = draft.shapes.find((s) => s.id === picked);
 
-  const commit = (next: MapDrawing) => {
-    past.current = [...past.current.slice(-HISTORY + 1), draft];
+  const remember = (step: Step) => {
+    past.current = [...past.current.slice(-HISTORY + 1), step];
     future.current = [];
+  };
+  const commit = (next: MapDrawing) => {
+    remember({ drawing: draft });
     setDraft(next);
     setStatus("idle");
   };
-  const undo = () => {
-    const prev = past.current.pop();
-    if (!prev) return;
-    future.current.push(draft);
-    setDraft(prev);
+  /** Change the map's labels (saved straight away), as one step to undo. */
+  const changeLabels = (fn: (list: MapLabel[]) => MapLabel[]) => {
+    remember({ labels: m.labels ?? [] });
+    void updateMapItems(map, "labels", fn);
   };
-  const redo = () => {
-    const next = future.current.pop();
-    if (!next) return;
-    past.current.push(draft);
-    setDraft(next);
+  /** Go back (or forward) one step, keeping where we are for the other way. */
+  const travel = (from: Step[], to: Step[]) => {
+    const s = from.pop();
+    if (!s) return;
+    if ("drawing" in s) {
+      to.push({ drawing: draft });
+      setDraft(s.drawing);
+    } else {
+      to.push({ labels: m.labels ?? [] });
+      void updateMapItems(map, "labels", () => s.labels);
+      if (selected?.kind === "label" && !s.labels.some((l) => l.id === selected.id)) setSelected(null);
+    }
   };
+  const undo = () => travel(past.current, future.current);
+  const redo = () => travel(future.current, past.current);
   const save = async () => {
     setStatus("saving");
     try {
@@ -147,8 +161,12 @@ function Drawer({ map }: { map: StoredWorldMap }) {
   };
 
   // Ctrl+Z / Ctrl+Y (or Ctrl+Shift+Z), Ctrl+S and Ctrl+D; R, Delete, Enter and Esc; while the keyboard isn't in a field.
-  const keys = useRef({ undo, redo, save, duplicate, remove, replace, finishWall, pickedShape, progress });
-  keys.current = { undo, redo, save, duplicate, remove, replace, finishWall, pickedShape, progress };
+  const removeLabel = (id: string) => {
+    changeLabels((list) => list.filter((l) => l.id !== id));
+    setSelected(null);
+  };
+  const keys = useRef({ undo, redo, save, duplicate, remove, replace, finishWall, pickedShape, progress, selected, removeLabel });
+  keys.current = { undo, redo, save, duplicate, remove, replace, finishWall, pickedShape, progress, selected, removeLabel };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
@@ -163,9 +181,10 @@ function Drawer({ map }: { map: StoredWorldMap }) {
         else return;
       } else if (key === "enter" || key === "escape") {
         if (k.progress?.type === "wall") k.finishWall();
-        else if (key === "escape") setPicked(null);
+        else if (key === "escape") (setPicked(null), setSelected(null));
         else return;
       } else if (k.pickedShape && (key === "delete" || key === "backspace")) k.remove(k.pickedShape.id);
+      else if (k.selected?.kind === "label" && (key === "delete" || key === "backspace")) k.removeLabel(k.selected.id);
       else if (k.pickedShape && key === "r") k.replace(rotateShape(k.pickedShape, 90));
       else return;
       e.preventDefault();
@@ -181,6 +200,7 @@ function Drawer({ map }: { map: StoredWorldMap }) {
     if (progress?.type === "wall") finishWall();
     setTool(next);
     if (next !== "select") setPicked(null);
+    if (next !== "select" && next !== "text") setSelected(null);
   };
 
   /** A door or window where the pointer is: on the nearest wall, along it, or where it is. */
@@ -251,7 +271,7 @@ function Drawer({ map }: { map: StoredWorldMap }) {
         add({ id: itemId(), type: "stamp", stamp, x: s.x, y: s.y, size: inside ? Math.round(square * (SQUARES[stamp] ?? 1)) : (size ?? 60) });
       } else if (tool === "text") {
         const id = itemId();
-        void updateMapItems(map, "labels", (list) => [...list, { id, x: p.x / draft.width, y: p.y / draft.height, text: t("maps.labels.new"), visibility: "players" }]);
+        changeLabels((list) => [...list, { id, x: p.x / draft.width, y: p.y / draft.height, text: t("maps.labels.new"), visibility: "players" }]);
         setSelected({ kind: "label", id });
       }
     };
@@ -324,8 +344,7 @@ function Drawer({ map }: { map: StoredWorldMap }) {
       if (d) {
         // One step to undo, for the whole drag.
         if (draft !== d.before) {
-          past.current = [...past.current.slice(-HISTORY + 1), d.before];
-          future.current = [];
+          remember({ drawing: d.before });
           setStatus("idle");
         }
         return;
@@ -374,9 +393,6 @@ function Drawer({ map }: { map: StoredWorldMap }) {
             {...(tool === "erase" ? { onPick: (id: string) => commit({ ...draft, shapes: draft.shapes.filter((s) => s.id !== id) }) } : {})}
           />
         </div>
-        {(m.labels ?? []).map((l) => (
-          <LabelMark key={l.id} label={l} overlay={o} pictureWidth={picture.width} editing={tool === "text"} selected={selected?.kind === "label" && selected.id === l.id} onSelect={() => setSelected({ kind: "label", id: l.id })} onMove={(to) => void updateMapItems(map, "labels", (list) => list.map((x) => (x.id === l.id ? { ...x, ...to } : x)))} />
-        ))}
         {tool !== "move" && tool !== "erase" && (
           <div
             data-map-item
@@ -391,6 +407,18 @@ function Drawer({ map }: { map: StoredWorldMap }) {
             onDoubleClick={() => tool === "straight-wall" && finishWall()}
           />
         )}
+        {(m.labels ?? []).map((l) => (
+          <LabelMark
+            key={l.id}
+            label={l}
+            overlay={o}
+            pictureWidth={picture.width}
+            editing={tool === "text" || tool === "select"}
+            selected={selected?.kind === "label" && selected.id === l.id}
+            onSelect={() => (setSelected({ kind: "label", id: l.id }), setPicked(null))}
+            onMove={(to) => changeLabels((list) => list.map((x) => (x.id === l.id ? { ...x, ...to } : x)))}
+          />
+        ))}
       </>
     );
   };
@@ -525,7 +553,7 @@ function Drawer({ map }: { map: StoredWorldMap }) {
 
         {selectedLabel && (
           <aside aria-label={t("maps.labels.editing")} className="grid min-w-0 flex-[1_1_16rem] rounded-xl border border-line bg-surface p-4 md:max-w-[20rem]">
-            <LabelInspector key={selectedLabel.id} map={map} label={selectedLabel} onDone={() => setSelected(null)} />
+            <LabelInspector key={selectedLabel.id} map={map} label={selectedLabel} onDone={() => setSelected(null)} onChange={changeLabels} />
           </aside>
         )}
       </div>
